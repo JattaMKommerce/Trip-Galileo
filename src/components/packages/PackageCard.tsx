@@ -1,5 +1,8 @@
-import React from 'react';
-import { Calendar, MapPin, ArrowRight, MessageCircle } from 'lucide-react';
+import React, { useState } from 'react';
+import { 
+  Calendar, MapPin, ArrowRight, MessageCircle, Heart, 
+  Hotel, Utensils, Car, Sparkles, Check 
+} from 'lucide-react';
 import { HolidayPackage, TenantConfig } from '../../types/travel';
 import { formatPrice } from '../../utils/currency';
 import { generateWhatsAppLink, createPackageWhatsAppMessage } from '../../utils/whatsapp';
@@ -17,6 +20,8 @@ export const PackageCard: React.FC<PackageCardProps> = ({
   onViewDetails,
   onQuickEnquire
 }) => {
+  const [isSaved, setIsSaved] = useState(false);
+
   const whatsappUrl = generateWhatsAppLink(
     tenant.whatsappNumber,
     createPackageWhatsAppMessage(
@@ -30,8 +35,8 @@ export const PackageCard: React.FC<PackageCardProps> = ({
 
   return (
     <div className="glass-card" style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-      {/* Thumbnail Banner */}
-      <div style={{ position: 'relative', height: '220px', overflow: 'hidden' }}>
+      {/* Thumbnail Banner with badges */}
+      <div style={{ position: 'relative', height: '240px', overflow: 'hidden' }}>
         <img
           src={pkg.imageUrl}
           alt={pkg.title}
@@ -46,98 +51,130 @@ export const PackageCard: React.FC<PackageCardProps> = ({
           onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1)'; }}
         />
         
-        {/* Gradient Overlay */}
+        {/* Dark Gradient Overlay */}
         <div style={{
           position: 'absolute',
           inset: 0,
-          background: 'linear-gradient(to top, rgba(7, 15, 27, 0.95) 0%, rgba(7, 15, 27, 0.2) 60%, transparent 100%)'
+          background: 'linear-gradient(to top, rgba(7, 15, 27, 0.98) 0%, rgba(7, 15, 27, 0.25) 55%, transparent 100%)'
         }} />
 
-        {/* Duration Pill */}
+        {/* Top Badges Row */}
         <div style={{
           position: 'absolute',
           top: '14px',
           left: '14px',
-          background: 'rgba(7, 15, 27, 0.85)',
-          backdropFilter: 'blur(8px)',
-          border: '1px solid var(--border-glass)',
-          borderRadius: 'var(--radius-full)',
-          padding: '4px 12px',
-          fontSize: '0.78rem',
-          fontWeight: 700,
-          color: '#FFFFFF',
+          right: '14px',
           display: 'flex',
           alignItems: 'center',
-          gap: '5px'
+          justifyContent: 'space-between'
         }}>
-          <Calendar size={13} style={{ color: 'var(--accent)' }} />
-          <span>{pkg.durationDays}D / {pkg.durationNights}N</span>
+          {/* Duration Pill */}
+          <div style={{
+            background: 'rgba(7, 15, 27, 0.85)',
+            backdropFilter: 'blur(8px)',
+            border: '1px solid var(--border-glass)',
+            borderRadius: 'var(--radius-full)',
+            padding: '4px 12px',
+            fontSize: '0.78rem',
+            fontWeight: 700,
+            color: '#FFFFFF',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '5px'
+          }}>
+            <Calendar size={13} style={{ color: 'var(--accent)' }} />
+            <span>{pkg.durationDays}D / {pkg.durationNights}N</span>
+          </div>
+
+          {/* Wishlist Heart Button */}
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setIsSaved(!isSaved);
+            }}
+            style={{
+              width: '34px',
+              height: '34px',
+              borderRadius: '50%',
+              background: 'rgba(7, 15, 27, 0.75)',
+              backdropFilter: 'blur(8px)',
+              border: '1px solid var(--border-glass)',
+              color: isSaved ? '#F43F5E' : '#FFFFFF',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              transition: 'all 0.2s ease'
+            }}
+            aria-label="Save to Wishlist"
+            title={isSaved ? 'Saved to Wishlist' : 'Save to Wishlist'}
+          >
+            <Heart size={16} fill={isSaved ? '#F43F5E' : 'none'} />
+          </button>
         </div>
 
-        {/* Region / Category Pill */}
-        <div style={{
-          position: 'absolute',
-          top: '14px',
-          right: '14px'
-        }}>
-          <span className={`badge ${pkg.region === 'domestic' ? 'badge-blue' : 'badge-accent'}`}>
-            {pkg.region === 'domestic' ? '🇮🇳 India' : '✈️ Overseas'}
-          </span>
-        </div>
-
-        {/* Destination Pin */}
+        {/* Bottom Destination & Badges */}
         <div style={{
           position: 'absolute',
           bottom: '12px',
           left: '14px',
+          right: '14px',
           display: 'flex',
-          alignItems: 'center',
-          gap: '6px',
-          color: '#FFFFFF',
-          fontSize: '0.85rem',
-          fontWeight: 600
+          alignItems: 'flex-end',
+          justifyContent: 'space-between'
         }}>
-          <MapPin size={15} style={{ color: 'var(--accent)' }} />
-          <span>{pkg.destinationName}</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#FFFFFF', fontSize: '0.85rem', fontWeight: 700 }}>
+            <MapPin size={15} style={{ color: 'var(--accent)' }} />
+            <span>{pkg.destinationName}</span>
+          </div>
+
+          <span className={`badge ${pkg.region === 'domestic' ? 'badge-blue' : 'badge-accent'}`}>
+            {pkg.region === 'domestic' ? '🇮🇳 India' : '✈️ Overseas'}
+          </span>
         </div>
       </div>
 
       {/* Card Body */}
       <div style={{
-        padding: '20px',
+        padding: '22px 20px',
         display: 'flex',
         flexDirection: 'column',
         flexGrow: 1,
         justifyContent: 'space-between'
       }}>
         <div>
-          {/* Badges list */}
+          {/* Badges / Highlights */}
           {pkg.badges && pkg.badges.length > 0 && (
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '10px' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '12px' }}>
               {pkg.badges.map((b) => (
                 <span
                   key={b}
                   style={{
-                    fontSize: '0.7rem',
-                    background: 'rgba(255, 255, 255, 0.06)',
-                    border: '1px solid var(--border-glass)',
-                    color: 'var(--text-muted)',
+                    fontSize: '0.72rem',
+                    background: 'rgba(255, 159, 28, 0.12)',
+                    border: '1px solid rgba(255, 159, 28, 0.28)',
+                    color: 'var(--accent)',
                     padding: '2px 8px',
                     borderRadius: '4px',
-                    fontWeight: 600
+                    fontWeight: 700,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '4px'
                   }}
                 >
-                  {b}
+                  <Sparkles size={11} />
+                  <span>{b}</span>
                 </span>
               ))}
             </div>
           )}
 
           <h3 style={{
-            fontSize: '1.18rem',
+            fontSize: '1.2rem',
             marginBottom: '10px',
             color: '#FFFFFF',
-            lineHeight: 1.35
+            lineHeight: 1.35,
+            fontWeight: 800
           }}>
             {pkg.title}
           </h3>
@@ -146,7 +183,7 @@ export const PackageCard: React.FC<PackageCardProps> = ({
             fontSize: '0.88rem',
             color: 'var(--text-muted)',
             lineHeight: 1.5,
-            marginBottom: '18px',
+            marginBottom: '16px',
             display: '-webkit-box',
             WebkitLineClamp: 2,
             WebkitBoxOrient: 'vertical',
@@ -154,6 +191,75 @@ export const PackageCard: React.FC<PackageCardProps> = ({
           }}>
             {pkg.overview}
           </p>
+
+          {/* Day-by-Day Mini Route Timeline Strip */}
+          <div style={{
+            background: 'rgba(255, 255, 255, 0.03)',
+            border: '1px solid var(--border-glass)',
+            borderRadius: 'var(--radius-md)',
+            padding: '10px 12px',
+            marginBottom: '16px'
+          }}>
+            <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginBottom: '6px', fontWeight: 600 }}>
+              Route & Highlights Snapshot:
+            </div>
+            <div style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              overflowX: 'auto',
+              paddingBottom: '2px'
+            }}>
+              {pkg.dayItinerary.slice(0, 4).map((day) => (
+                <span
+                  key={day.dayNumber}
+                  style={{
+                    fontSize: '0.72rem',
+                    background: 'rgba(255, 255, 255, 0.06)',
+                    color: 'var(--text-sub)',
+                    padding: '2px 8px',
+                    borderRadius: 'var(--radius-full)',
+                    whiteSpace: 'nowrap'
+                  }}
+                  title={day.title}
+                >
+                  D{day.dayNumber}: {day.location.split(' ')[0]}
+                </span>
+              ))}
+              {pkg.dayItinerary.length > 4 && (
+                <span style={{ fontSize: '0.72rem', color: 'var(--accent)', fontWeight: 700, whiteSpace: 'nowrap' }}>
+                  +{pkg.dayItinerary.length - 4} Days
+                </span>
+              )}
+            </div>
+          </div>
+
+          {/* Quick Inclusions Bar */}
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '12px',
+            fontSize: '0.78rem',
+            color: 'var(--text-sub)',
+            marginBottom: '18px',
+            flexWrap: 'wrap'
+          }}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+              <Hotel size={13} style={{ color: '#38BDF8' }} /> Stays
+            </span>
+            <span>•</span>
+            <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+              <Car size={13} style={{ color: '#34D399' }} /> Transfers
+            </span>
+            <span>•</span>
+            <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+              <Utensils size={13} style={{ color: 'var(--accent)' }} /> Breakfast
+            </span>
+            <span>•</span>
+            <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+              <Check size={13} style={{ color: '#F472B6' }} /> Sightseeing
+            </span>
+          </div>
         </div>
 
         {/* Card Footer: Pricing and Actions */}
@@ -168,12 +274,12 @@ export const PackageCard: React.FC<PackageCardProps> = ({
             marginBottom: '16px'
           }}>
             <div>
-              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block' }}>
-                Starting From
+              <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', display: 'block' }}>
+                All Inclusive Starting At
               </span>
               <span style={{
                 fontFamily: 'var(--font-heading)',
-                fontSize: '1.45rem',
+                fontSize: '1.5rem',
                 fontWeight: 800,
                 color: 'var(--accent)'
               }}>
@@ -198,13 +304,13 @@ export const PackageCard: React.FC<PackageCardProps> = ({
             </a>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
             <button
               type="button"
               id={`pkg-view-details-${pkg.id}`}
               onClick={() => onViewDetails(pkg)}
               className="btn btn-outline btn-sm"
-              style={{ width: '100%' }}
+              style={{ width: '100%', padding: '10px 14px' }}
             >
               <span>View Itinerary</span>
             </button>
@@ -213,7 +319,7 @@ export const PackageCard: React.FC<PackageCardProps> = ({
               id={`pkg-quick-enquire-${pkg.id}`}
               onClick={() => onQuickEnquire(pkg)}
               className="btn btn-primary btn-sm"
-              style={{ width: '100%' }}
+              style={{ width: '100%', padding: '10px 14px' }}
             >
               <span>Book Quote</span>
               <ArrowRight size={14} />

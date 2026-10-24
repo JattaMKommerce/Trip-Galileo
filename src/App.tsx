@@ -1,4 +1,6 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
+import { TenantSwitcherBar } from './components/saas/TenantSwitcherBar';
+import { AgencyPortalModal } from './components/saas/AgencyPortalModal';
 import { Topbar } from './components/layout/Topbar';
 import { Navbar } from './components/layout/Navbar';
 import { HeroBanner } from './components/home/HeroBanner';
@@ -13,15 +15,16 @@ import { Testimonials } from './components/home/Testimonials';
 import { FaqAccordion } from './components/home/FaqAccordion';
 import { Footer } from './components/layout/Footer';
 import { FloatingWhatsApp } from './components/common/FloatingWhatsApp';
+import { SocialProofToast } from './components/common/SocialProofToast';
 
-import { DEFAULT_TENANT } from './data/defaultTenant';
+import { DEMO_TENANTS } from './data/tenants';
 import { DESTINATIONS } from './data/destinations';
 import { HOLIDAY_PACKAGES } from './data/packages';
-import { HolidayPackage, VisaCountryGuide, GITSlot } from './types/travel';
+import { HolidayPackage, VisaCountryGuide, GITSlot, TenantConfig } from './types/travel';
 import { Sparkles } from 'lucide-react';
 
 export const App: React.FC = () => {
-  const [tenant] = useState(DEFAULT_TENANT);
+  const [currentTenant, setCurrentTenant] = useState<TenantConfig>(DEMO_TENANTS[0]);
   
   // Search & Filters State
   const [activeFilter, setActiveFilter] = useState<'all' | 'domestic' | 'international'>('all');
@@ -33,8 +36,18 @@ export const App: React.FC = () => {
   const [detailModalPackage, setDetailModalPackage] = useState<HolidayPackage | null>(null);
   const [isVisaModalOpen, setIsVisaModalOpen] = useState(false);
   const [isLeadModalOpen, setIsLeadModalOpen] = useState(false);
+  const [isAgencyPortalOpen, setIsAgencyPortalOpen] = useState(false);
   const [leadModalPackage, setLeadModalPackage] = useState<HolidayPackage | null>(null);
   const [leadModalSlotInfo, setLeadModalSlotInfo] = useState<{ slot: GITSlot; totalAmount: number; summaryText: string } | null>(null);
+
+  // Dynamic Theme Token Injection based on selected Tenant!
+  useEffect(() => {
+    const root = document.documentElement;
+    root.style.setProperty('--accent', currentTenant.brandColors.accent);
+    root.style.setProperty('--accent-hover', currentTenant.brandColors.accentHover);
+    root.style.setProperty('--primary', currentTenant.brandColors.primary);
+    root.style.setProperty('--primary-light', currentTenant.brandColors.primaryLight);
+  }, [currentTenant]);
 
   // Filtered Packages Computation
   const filteredPackages = useMemo(() => {
@@ -119,11 +132,31 @@ export const App: React.FC = () => {
     setIsLeadModalOpen(true);
   };
 
+  const handleRequestEstimateQuote = (details: {
+    destination: string;
+    style: string;
+    hotelTier: string;
+    travellers: number;
+    estimatedTotal: number;
+  }) => {
+    setLeadModalPackage(null);
+    setLeadModalSlotInfo(null);
+    setSearchQuery(details.destination.split(' ')[0]);
+    setIsLeadModalOpen(true);
+  };
+
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      {/* 0. SaaS Multi-Tenant Live Switcher Bar */}
+      <TenantSwitcherBar
+        currentTenant={currentTenant}
+        onSelectTenant={(t) => setCurrentTenant(t)}
+        onOpenAgencyPortal={() => setIsAgencyPortalOpen(true)}
+      />
+
       {/* 1. Top Contact Bar */}
       <Topbar
-        tenant={tenant}
+        tenant={currentTenant}
         onOpenVisaModal={() => setIsVisaModalOpen(true)}
         onOpenLeadModal={() => {
           setLeadModalPackage(null);
@@ -134,7 +167,7 @@ export const App: React.FC = () => {
 
       {/* 2. Sticky Glass Navbar */}
       <Navbar
-        tenant={tenant}
+        tenant={currentTenant}
         destinations={DESTINATIONS}
         onSelectDestination={handleSelectDestination}
         onOpenVisaModal={() => setIsVisaModalOpen(true)}
@@ -147,9 +180,9 @@ export const App: React.FC = () => {
         setActiveFilter={setActiveFilter}
       />
 
-      {/* 3. Hero Section */}
+      {/* 3. Hero Section with Split-Screen & Instant Trip Estimator */}
       <HeroBanner
-        tenant={tenant}
+        tenant={currentTenant}
         onExplorePackages={() => {
           const el = document.getElementById('packages-section');
           el?.scrollIntoView({ behavior: 'smooth' });
@@ -161,6 +194,7 @@ export const App: React.FC = () => {
           setIsLeadModalOpen(true);
         }}
         onSelectMood={handleSelectMood}
+        onRequestEstimateQuote={handleRequestEstimateQuote}
       />
 
       {/* 4. Interactive Search Filter Widget */}
@@ -207,7 +241,7 @@ export const App: React.FC = () => {
                 <PackageCard
                   key={pkg.id}
                   pkg={pkg}
-                  tenant={tenant}
+                  tenant={currentTenant}
                   onViewDetails={(selected) => setDetailModalPackage(selected)}
                   onQuickEnquire={(selected) => handleOpenLeadModalForPackage(selected)}
                 />
@@ -249,7 +283,7 @@ export const App: React.FC = () => {
       />
 
       {/* 7. Value Pillars */}
-      <WhyChooseUs tenant={tenant} />
+      <WhyChooseUs tenant={currentTenant} />
 
       {/* 8. Verified Testimonials */}
       <Testimonials />
@@ -259,7 +293,7 @@ export const App: React.FC = () => {
 
       {/* 10. Multi-column Footer */}
       <Footer
-        tenant={tenant}
+        tenant={currentTenant}
         destinations={DESTINATIONS}
         onSelectDestination={handleSelectDestination}
         onOpenVisaModal={() => setIsVisaModalOpen(true)}
@@ -271,13 +305,16 @@ export const App: React.FC = () => {
       />
 
       {/* 11. Floating WhatsApp Button */}
-      <FloatingWhatsApp tenant={tenant} />
+      <FloatingWhatsApp tenant={currentTenant} />
+
+      {/* 12. Floating Social Proof Toast */}
+      <SocialProofToast />
 
       {/* MODAL 1: Package Detail Modal */}
       {detailModalPackage && (
         <PackageDetailModal
           pkg={detailModalPackage}
-          tenant={tenant}
+          tenant={currentTenant}
           onClose={() => setDetailModalPackage(null)}
           onOpenEnquiry={(pkg, slotInfo) => handleOpenLeadModalForPackage(pkg, slotInfo)}
         />
@@ -286,7 +323,7 @@ export const App: React.FC = () => {
       {/* MODAL 2: Visa Assistance Modal (Fixes production 404) */}
       {isVisaModalOpen && (
         <VisaAssistanceModal
-          tenant={tenant}
+          tenant={currentTenant}
           onClose={() => setIsVisaModalOpen(false)}
           onEnquireVisa={handleOpenVisaModalEnquiry}
         />
@@ -295,7 +332,7 @@ export const App: React.FC = () => {
       {/* MODAL 3: Lead & Inquiry Form Modal */}
       {isLeadModalOpen && (
         <LeadEnquiryModal
-          tenant={tenant}
+          tenant={currentTenant}
           initialPackage={leadModalPackage}
           initialSlotInfo={leadModalSlotInfo}
           onClose={() => {
@@ -303,6 +340,14 @@ export const App: React.FC = () => {
             setLeadModalPackage(null);
             setLeadModalSlotInfo(null);
           }}
+        />
+      )}
+
+      {/* MODAL 4: Agency B2B CRM Portal Preview */}
+      {isAgencyPortalOpen && (
+        <AgencyPortalModal
+          tenant={currentTenant}
+          onClose={() => setIsAgencyPortalOpen(false)}
         />
       )}
     </div>
