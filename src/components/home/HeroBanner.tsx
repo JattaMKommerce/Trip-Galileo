@@ -19,8 +19,7 @@ interface HeroBannerProps {
 export const HeroBanner: React.FC<HeroBannerProps> = ({
   onExplorePackages
 }) => {
-  // 5 User-uploaded hero slide images with Screensaver Ken Burns Zoom
-  // Slide 1 is Tien Shan Mountain with yurt tents & horse (Exact match to Vita Travel Screenshot 1!)
+  // All 9 User-Uploaded High-Res Slides with Screensaver Ken Burns Zoom
   const slides = [
     {
       id: 1,
@@ -56,22 +55,51 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
       title: 'Journey',
       subtitle: 'Sunrise balloon expeditions, surreal landscapes, and unforgettable journeys.',
       buttonText: 'Explore Flights'
+    },
+    {
+      id: 6,
+      image: '/images/hero/slide-6-snow-town.jpg',
+      title: 'Alpine',
+      subtitle: 'Snow-capped peaks, pine-scented valleys, and cozy winter retreats.',
+      buttonText: 'Explore Winter'
+    },
+    {
+      id: 7,
+      image: '/images/hero/slide-7-lake-boat.jpg',
+      title: 'Serenity',
+      subtitle: 'Hidden limestone coves, emerald waters, and untouched tropical wonders.',
+      buttonText: 'Explore Waters'
+    },
+    {
+      id: 8,
+      image: '/images/hero/slide-8-paris.png',
+      title: 'Wander',
+      subtitle: 'Iconic European capitals, world-renowned architecture, and timeless romance.',
+      buttonText: 'Explore Europe'
+    },
+    {
+      id: 9,
+      image: '/images/hero/slide-9-dubai.jpg',
+      title: 'Luxury',
+      subtitle: 'Ultra-modern skylines, desert glamour, and world-class luxury hospitality.',
+      buttonText: 'Explore Dubai'
     }
   ];
 
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [cycleSpeed, setCycleSpeed] = useState<number>(3000); // 3000ms or 300ms
   const timerRef = useRef<any>(null);
 
-  // Screensaver Auto-Cycle (Ken Burns Zoom + Crossfade)
+  // Screensaver Auto-Cycle
   useEffect(() => {
     timerRef.current = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % slides.length);
-    }, 8500);
+    }, cycleSpeed);
 
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
     };
-  }, [slides.length]);
+  }, [cycleSpeed, slides.length]);
 
   return (
     <section id="home" className="vita-hero">
@@ -85,7 +113,8 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             className="vita-hero-bg-layer"
             style={{
               opacity: isActive ? 1 : 0,
-              transition: 'opacity 1.8s cubic-bezier(0.4, 0, 0.2, 1)',
+              // Snappy 0.3s crossfade transition
+              transition: 'opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
               zIndex: isActive ? 1 : 0
             }}
           >
@@ -134,7 +163,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
         </div>
       </div>
 
-      {/* 4. Minimalist Screensaver Dots (Discreet bottom counter) */}
+      {/* 4. Minimalist Screensaver Controls (Bottom Center) */}
       <div style={{
         position: 'absolute',
         bottom: '28px',
@@ -142,30 +171,69 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
         transform: 'translateX(-50%)',
         display: 'flex',
         alignItems: 'center',
-        gap: '8px',
+        gap: '12px',
         zIndex: 4,
-        background: 'rgba(0, 0, 0, 0.25)',
-        backdropFilter: 'blur(8px)',
-        padding: '6px 14px',
+        background: 'rgba(0, 0, 0, 0.35)',
+        backdropFilter: 'blur(10px)',
+        padding: '6px 16px',
         borderRadius: '9999px',
-        border: '1px solid rgba(255, 255, 255, 0.15)'
+        border: '1px solid rgba(255, 255, 255, 0.18)'
       }}>
-        {slides.map((_, i) => (
+        {/* Dots for all 9 slides */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+          {slides.map((_, i) => (
+            <button
+              key={i}
+              type="button"
+              onClick={() => setCurrentSlide(i)}
+              style={{
+                width: i === currentSlide ? '18px' : '6px',
+                height: '6px',
+                borderRadius: '9999px',
+                background: i === currentSlide ? '#FFFFFF' : 'rgba(255, 255, 255, 0.4)',
+                transition: 'all 0.25s ease',
+                padding: 0
+              }}
+              aria-label={`Jump to slide ${i + 1}`}
+            />
+          ))}
+        </div>
+
+        {/* Speed Switcher (allows toggling between 0.3s rapid reel and 3.0s standard) */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '4px', borderLeft: '1px solid rgba(255,255,255,0.2)', paddingLeft: '8px' }}>
           <button
-            key={i}
             type="button"
-            onClick={() => setCurrentSlide(i)}
+            onClick={() => setCycleSpeed(300)}
             style={{
-              width: i === currentSlide ? '22px' : '7px',
-              height: '7px',
-              borderRadius: '9999px',
-              background: i === currentSlide ? '#FFFFFF' : 'rgba(255, 255, 255, 0.4)',
-              transition: 'all 0.3s ease',
-              padding: 0
+              fontSize: '0.68rem',
+              fontWeight: 700,
+              padding: '2px 6px',
+              borderRadius: '4px',
+              background: cycleSpeed === 300 ? '#FFFFFF' : 'transparent',
+              color: cycleSpeed === 300 ? '#0D2E37' : 'rgba(255, 255, 255, 0.7)',
+              transition: 'all 0.15s ease'
             }}
-            aria-label={`Jump to slide ${i + 1}`}
-          />
-        ))}
+            title="0.3s rapid shutter reel"
+          >
+            0.3s
+          </button>
+          <button
+            type="button"
+            onClick={() => setCycleSpeed(3000)}
+            style={{
+              fontSize: '0.68rem',
+              fontWeight: 700,
+              padding: '2px 6px',
+              borderRadius: '4px',
+              background: cycleSpeed === 3000 ? '#FFFFFF' : 'transparent',
+              color: cycleSpeed === 3000 ? '#0D2E37' : 'rgba(255, 255, 255, 0.7)',
+              transition: 'all 0.15s ease'
+            }}
+            title="3.0s standard slide cycle"
+          >
+            3s
+          </button>
+        </div>
       </div>
 
     </section>
