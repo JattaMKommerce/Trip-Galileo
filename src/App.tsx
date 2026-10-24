@@ -1,7 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { TenantSwitcherBar } from './components/saas/TenantSwitcherBar';
 import { AgencyPortalModal } from './components/saas/AgencyPortalModal';
-import { Topbar } from './components/layout/Topbar';
 import { Navbar } from './components/layout/Navbar';
 import { HeroBanner } from './components/home/HeroBanner';
 import { SearchWidget } from './components/home/SearchWidget';
@@ -16,7 +15,6 @@ import { Testimonials } from './components/home/Testimonials';
 import { FaqAccordion } from './components/home/FaqAccordion';
 import { Footer } from './components/layout/Footer';
 import { FloatingWhatsApp } from './components/common/FloatingWhatsApp';
-import { SocialProofToast } from './components/common/SocialProofToast';
 
 import { DEMO_TENANTS } from './data/tenants';
 import { DESTINATIONS } from './data/destinations';
@@ -41,7 +39,7 @@ export const App: React.FC = () => {
   const [leadModalPackage, setLeadModalPackage] = useState<HolidayPackage | null>(null);
   const [leadModalSlotInfo, setLeadModalSlotInfo] = useState<{ slot: GITSlot; totalAmount: number; summaryText: string } | null>(null);
 
-  // Dynamic Theme Token Injection based on selected Tenant!
+  // Dynamic Theme Token Injection based on selected Tenant
   useEffect(() => {
     const root = document.documentElement;
     root.style.setProperty('--accent', currentTenant.brandColors.accent);
@@ -148,25 +146,8 @@ export const App: React.FC = () => {
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      {/* 0. SaaS Multi-Tenant Live Switcher Bar */}
-      <TenantSwitcherBar
-        currentTenant={currentTenant}
-        onSelectTenant={(t) => setCurrentTenant(t)}
-        onOpenAgencyPortal={() => setIsAgencyPortalOpen(true)}
-      />
-
-      {/* 1. Top Contact Bar */}
-      <Topbar
-        tenant={currentTenant}
-        onOpenVisaModal={() => setIsVisaModalOpen(true)}
-        onOpenLeadModal={() => {
-          setLeadModalPackage(null);
-          setLeadModalSlotInfo(null);
-          setIsLeadModalOpen(true);
-        }}
-      />
-
-      {/* 2. Sticky Glass Navbar */}
+      
+      {/* 1. Vita Travel Glassmorphism Header (Screenshot 1 & 3) */}
       <Navbar
         tenant={currentTenant}
         destinations={DESTINATIONS}
@@ -181,7 +162,7 @@ export const App: React.FC = () => {
         setActiveFilter={setActiveFilter}
       />
 
-      {/* 3. Hero Section with Split-Screen & Instant Trip Estimator */}
+      {/* 2. Vita Travel Fullscreen Clean Hero with Screensaver Zoom (Screenshot 1) */}
       <HeroBanner
         tenant={currentTenant}
         onExplorePackages={() => {
@@ -198,123 +179,128 @@ export const App: React.FC = () => {
         onRequestEstimateQuote={handleRequestEstimateQuote}
       />
 
-      {/* 4. Interactive Search Filter Widget */}
-      <SearchWidget
-        searchQuery={searchQuery}
-        setSearchQuery={setSearchQuery}
-        activeFilter={activeFilter}
-        setActiveFilter={setActiveFilter}
-        selectedBudget={selectedBudget}
-        setSelectedBudget={setSelectedBudget}
-        selectedDuration={selectedDuration}
-        setSelectedDuration={setSelectedDuration}
-        totalResultsCount={filteredPackages.length}
-        onResetFilters={handleResetFilters}
-      />
+      {/* 3. Clean White Background Content System ("white background i want") */}
+      <div className="site-content-white">
 
-      {/* 5. Featured Holiday Packages Grid */}
-      <main id="packages-section" className="section-wrapper" style={{ paddingTop: '60px' }}>
-        <div className="container">
-          <div className="section-header">
-            <div className="section-eyebrow">
-              <Sparkles size={14} />
-              <span>Handcrafted Itineraries</span>
-            </div>
-            <h2 className="section-title">
-              {activeFilter === 'domestic'
-                ? 'Explore Incredible India'
-                : activeFilter === 'international'
-                ? 'Worldwide Holiday Collections'
-                : 'Featured Holiday Experiences'}
-            </h2>
-            <p className="section-subtitle">
-              Detailed day-by-day itineraries, vetted 4-star and 5-star hotels, verified inclusions, and flexible departure slots.
-            </p>
-          </div>
+        {/* 3.1 Search & Filter Widget */}
+        <SearchWidget
+          searchQuery={searchQuery}
+          setSearchQuery={setSearchQuery}
+          activeFilter={activeFilter}
+          setActiveFilter={setActiveFilter}
+          selectedBudget={selectedBudget}
+          setSelectedBudget={setSelectedBudget}
+          selectedDuration={selectedDuration}
+          setSelectedDuration={setSelectedDuration}
+          totalResultsCount={filteredPackages.length}
+          onResetFilters={handleResetFilters}
+        />
 
-          {filteredPackages.length > 0 ? (
-            <div style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
-              gap: '28px'
-            }}>
-              {filteredPackages.map((pkg) => (
-                <PackageCard
-                  key={pkg.id}
-                  pkg={pkg}
-                  tenant={currentTenant}
-                  onViewDetails={(selected) => setDetailModalPackage(selected)}
-                  onQuickEnquire={(selected) => handleOpenLeadModalForPackage(selected)}
-                />
-              ))}
-            </div>
-          ) : (
-            /* Empty State */
-            <div style={{
-              textAlign: 'center',
-              padding: '60px 20px',
-              background: 'rgba(255, 255, 255, 0.03)',
-              borderRadius: 'var(--radius-xl)',
-              border: '1px solid var(--border-glass)',
-              maxWidth: '600px',
-              margin: '0 auto'
-            }}>
-              <h3 style={{ fontSize: '1.4rem', color: '#FFFFFF', marginBottom: '8px' }}>
-                No Matching Packages Found
-              </h3>
-              <p style={{ fontSize: '0.92rem', color: 'var(--text-muted)', marginBottom: '24px' }}>
-                We couldn't find packages matching your exact filters. Try broadening your budget or clearing keywords.
+        {/* 3.2 Handcrafted Packages Grid on Clean White Background */}
+        <main id="packages-section" className="section-wrapper" style={{ paddingTop: '70px' }}>
+          <div className="container">
+            <div className="section-header">
+              <div className="section-eyebrow">
+                <Sparkles size={14} />
+                <span>Handcrafted Itineraries</span>
+              </div>
+              <h2 className="section-title">
+                {activeFilter === 'domestic'
+                  ? 'Explore Incredible India'
+                  : activeFilter === 'international'
+                  ? 'Worldwide Holiday Collections'
+                  : 'Featured Holiday Experiences'}
+              </h2>
+              <p className="section-subtitle">
+                Detailed day-by-day itineraries, vetted 4-star and 5-star hotels, verified inclusions, and flexible departure slots.
               </p>
-              <button
-                type="button"
-                onClick={handleResetFilters}
-                className="btn btn-primary"
-              >
-                Reset All Filters
-              </button>
             </div>
-          )}
-        </div>
-      </main>
 
-      {/* 6. Destination Showcase Grid */}
-      <DestinationShowcase
-        destinations={DESTINATIONS}
-        onSelectDestination={handleSelectDestination}
-      />
-
-      {/* 6.5 Interactive Trip Cost Estimator */}
-      <section className="section-wrapper" style={{ background: 'rgba(7, 15, 27, 0.7)' }}>
-        <div className="container" style={{ maxWidth: '820px' }}>
-          <div className="section-header" style={{ marginBottom: '32px' }}>
-            <div className="section-eyebrow">
-              <Sparkles size={14} />
-              <span>Instant Cost Calibration</span>
-            </div>
-            <h2 className="section-title">
-              Plan Your Journey with Live Rates
-            </h2>
-            <p className="section-subtitle">
-              Calculate an estimated price for your party and get an itemized proposal delivered to WhatsApp in seconds.
-            </p>
+            {filteredPackages.length > 0 ? (
+              <div style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
+                gap: '28px'
+              }}>
+                {filteredPackages.map((pkg) => (
+                  <PackageCard
+                    key={pkg.id}
+                    pkg={pkg}
+                    tenant={currentTenant}
+                    onViewDetails={(selected) => setDetailModalPackage(selected)}
+                    onQuickEnquire={(selected) => handleOpenLeadModalForPackage(selected)}
+                  />
+                ))}
+              </div>
+            ) : (
+              /* Empty State */
+              <div style={{
+                textAlign: 'center',
+                padding: '60px 20px',
+                background: '#F8FAFC',
+                borderRadius: 'var(--radius-xl)',
+                border: '1px solid #E2E8F0',
+                maxWidth: '600px',
+                margin: '0 auto'
+              }}>
+                <h3 style={{ fontSize: '1.4rem', color: '#0F172A', marginBottom: '8px' }}>
+                  No Matching Packages Found
+                </h3>
+                <p style={{ fontSize: '0.92rem', color: '#64748B', marginBottom: '24px' }}>
+                  We couldn't find packages matching your exact filters. Try broadening your budget or clearing keywords.
+                </p>
+                <button
+                  type="button"
+                  onClick={handleResetFilters}
+                  className="btn btn-primary"
+                >
+                  Reset All Filters
+                </button>
+              </div>
+            )}
           </div>
-          <InstantTripEstimator
-            tenant={currentTenant}
-            onRequestQuote={handleRequestEstimateQuote}
-          />
-        </div>
-      </section>
+        </main>
 
-      {/* 7. Value Pillars */}
-      <WhyChooseUs tenant={currentTenant} />
+        {/* 3.3 Destination Showcase Grid */}
+        <DestinationShowcase
+          destinations={DESTINATIONS}
+          onSelectDestination={handleSelectDestination}
+        />
 
-      {/* 8. Verified Testimonials */}
-      <Testimonials />
+        {/* 3.4 Interactive Trip Cost Estimator on White Background */}
+        <section className="section-wrapper">
+          <div className="container" style={{ maxWidth: '820px' }}>
+            <div className="section-header" style={{ marginBottom: '32px' }}>
+              <div className="section-eyebrow">
+                <Sparkles size={14} />
+                <span>Instant Cost Calibration</span>
+              </div>
+              <h2 className="section-title">
+                Plan Your Journey with Live Rates
+              </h2>
+              <p className="section-subtitle">
+                Calculate an estimated price for your party and get an itemized proposal delivered to WhatsApp in seconds.
+              </p>
+            </div>
+            <InstantTripEstimator
+              tenant={currentTenant}
+              onRequestQuote={handleRequestEstimateQuote}
+            />
+          </div>
+        </section>
 
-      {/* 9. FAQ Accordion */}
-      <FaqAccordion />
+        {/* 3.5 Value Pillars (Why Choose Us) */}
+        <WhyChooseUs tenant={currentTenant} />
 
-      {/* 10. Multi-column Footer */}
+        {/* 3.6 Verified Testimonials */}
+        <Testimonials />
+
+        {/* 3.7 FAQ Accordion */}
+        <FaqAccordion />
+
+      </div>
+
+      {/* 4. Luxury Dark Footer (Anchoring the base) */}
       <Footer
         tenant={currentTenant}
         destinations={DESTINATIONS}
@@ -327,11 +313,15 @@ export const App: React.FC = () => {
         }}
       />
 
-      {/* 11. Floating WhatsApp Button */}
-      <FloatingWhatsApp tenant={currentTenant} />
+      {/* 5. Floating SaaS Multi-Tenant Live Switcher Widget (bottom-left) */}
+      <TenantSwitcherBar
+        currentTenant={currentTenant}
+        onSelectTenant={(t) => setCurrentTenant(t)}
+        onOpenAgencyPortal={() => setIsAgencyPortalOpen(true)}
+      />
 
-      {/* 12. Floating Social Proof Toast */}
-      <SocialProofToast />
+      {/* 6. Floating WhatsApp Button (bottom-right) */}
+      <FloatingWhatsApp tenant={currentTenant} />
 
       {/* MODAL 1: Package Detail Modal */}
       {detailModalPackage && (
@@ -343,7 +333,7 @@ export const App: React.FC = () => {
         />
       )}
 
-      {/* MODAL 2: Visa Assistance Modal (Fixes production 404) */}
+      {/* MODAL 2: Visa Assistance Modal */}
       {isVisaModalOpen && (
         <VisaAssistanceModal
           tenant={currentTenant}

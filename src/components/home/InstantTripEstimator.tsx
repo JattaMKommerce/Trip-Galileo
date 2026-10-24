@@ -71,48 +71,54 @@ export const InstantTripEstimator: React.FC<InstantTripEstimatorProps> = ({
 
   return (
     <div style={{
-      background: 'rgba(11, 25, 44, 0.75)',
-      backdropFilter: 'blur(24px)',
-      WebkitBackdropFilter: 'blur(24px)',
-      border: '1.5px solid rgba(255, 159, 28, 0.35)',
+      background: '#FFFFFF',
+      border: '1px solid #E2E8F0',
       borderRadius: 'var(--radius-xl)',
-      padding: '28px 24px',
-      boxShadow: '0 20px 50px rgba(0, 0, 0, 0.6), 0 0 30px rgba(255, 159, 28, 0.12)',
+      padding: '32px 28px',
+      boxShadow: '0 12px 40px rgba(0, 0, 0, 0.06)',
       position: 'relative'
     }}>
       {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '18px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '22px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           <div style={{
-            width: '32px',
-            height: '32px',
-            borderRadius: '8px',
-            background: 'rgba(255, 159, 28, 0.2)',
+            width: '36px',
+            height: '36px',
+            borderRadius: '10px',
+            background: '#F1F5F9',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            color: 'var(--accent)'
+            color: '#0D2E37'
           }}>
-            <Sparkles size={16} />
+            <Sparkles size={18} />
           </div>
           <div>
-            <h3 style={{ fontSize: '1.15rem', color: '#FFFFFF', fontWeight: 800 }}>
+            <h3 style={{ fontSize: '1.2rem', color: '#0F172A', fontWeight: 800 }}>
               Instant Trip Estimator
             </h3>
-            <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-              Live pricing calibrated with verified supplier rates
+            <span style={{ fontSize: '0.78rem', color: '#64748B' }}>
+              Calibrated live with seasonal hotel & flight benchmarks
             </span>
           </div>
         </div>
 
-        <span className="badge badge-accent" style={{ fontSize: '0.7rem' }}>
-          Live Dynamic Quote
+        <span style={{
+          fontSize: '0.72rem',
+          fontWeight: 700,
+          background: '#FEF3C7',
+          color: '#92400E',
+          padding: '4px 10px',
+          borderRadius: '9999px',
+          border: '1px solid #FDE68A'
+        }}>
+          Live Quote
         </span>
       </div>
 
       {/* Step 1: Destination Selection */}
-      <div className="form-group" style={{ marginBottom: '14px' }}>
-        <label className="form-label" style={{ fontSize: '0.8rem' }} htmlFor="estimator-destination-select">
+      <div className="form-group" style={{ marginBottom: '16px' }}>
+        <label className="form-label" style={{ fontSize: '0.85rem' }} htmlFor="estimator-destination-select">
           <span>1. Select Destination</span>
         </label>
         <select
@@ -124,7 +130,7 @@ export const InstantTripEstimator: React.FC<InstantTripEstimatorProps> = ({
             if (found) setDuration(found.days);
           }}
           className="form-control"
-          style={{ background: '#0B192C', padding: '10px 14px', fontSize: '0.88rem' }}
+          style={{ background: '#F8FAFC', padding: '10px 14px', fontSize: '0.9rem', color: '#0F172A', borderColor: '#E2E8F0' }}
         >
           {destinationsList.map((d) => (
             <option key={d.name} value={d.name}>
@@ -135,39 +141,42 @@ export const InstantTripEstimator: React.FC<InstantTripEstimatorProps> = ({
       </div>
 
       {/* Step 2: Travel Style Pills */}
-      <div className="form-group" style={{ marginBottom: '14px' }}>
-        <label className="form-label" style={{ fontSize: '0.8rem' }}>
+      <div className="form-group" style={{ marginBottom: '16px' }}>
+        <label className="form-label" style={{ fontSize: '0.85rem' }}>
           <span>2. Travel Style</span>
         </label>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
-          {travelStyles.map((s) => (
-            <button
-              key={s.label}
-              type="button"
-              onClick={() => setStyle(s.label)}
-              style={{
-                padding: '8px 10px',
-                borderRadius: 'var(--radius-sm)',
-                fontSize: '0.78rem',
-                fontWeight: 600,
-                textAlign: 'left',
-                background: style === s.label ? 'rgba(255, 159, 28, 0.2)' : 'rgba(255, 255, 255, 0.04)',
-                border: style === s.label ? '1px solid var(--accent)' : '1px solid var(--border-glass)',
-                color: style === s.label ? '#FFFFFF' : 'var(--text-sub)',
-                transition: 'all 0.15s'
-              }}
-            >
-              {s.label}
-            </button>
-          ))}
+          {travelStyles.map((s) => {
+            const isSelected = style === s.label;
+            return (
+              <button
+                key={s.label}
+                type="button"
+                onClick={() => setStyle(s.label)}
+                style={{
+                  padding: '9px 12px',
+                  borderRadius: 'var(--radius-sm)',
+                  fontSize: '0.82rem',
+                  fontWeight: 600,
+                  textAlign: 'left',
+                  background: isSelected ? '#0D2E37' : '#F8FAFC',
+                  border: isSelected ? '1px solid #0D2E37' : '1px solid #E2E8F0',
+                  color: isSelected ? '#FFFFFF' : '#334155',
+                  transition: 'all 0.15s ease'
+                }}
+              >
+                {s.label}
+              </button>
+            );
+          })}
         </div>
       </div>
 
       {/* Step 3: Hotel Tier & Travellers */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '12px', marginBottom: '18px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '14px', marginBottom: '20px' }}>
         <div className="form-group" style={{ margin: 0 }}>
-          <label className="form-label" style={{ fontSize: '0.8rem' }} htmlFor="estimator-hotel-tier-select">
-            <Hotel size={13} style={{ color: 'var(--accent)' }} />
+          <label className="form-label" style={{ fontSize: '0.85rem' }} htmlFor="estimator-hotel-tier-select">
+            <Hotel size={14} style={{ color: '#0D2E37' }} />
             <span>Stay Tier</span>
           </label>
           <select
@@ -175,7 +184,7 @@ export const InstantTripEstimator: React.FC<InstantTripEstimatorProps> = ({
             value={hotelTier}
             onChange={(e) => setHotelTier(e.target.value)}
             className="form-control"
-            style={{ background: '#0B192C', padding: '10px 12px', fontSize: '0.85rem' }}
+            style={{ background: '#F8FAFC', padding: '10px 12px', fontSize: '0.88rem', color: '#0F172A', borderColor: '#E2E8F0' }}
           >
             {hotelTiers.map((h) => (
               <option key={h.label} value={h.label}>{h.label}</option>
@@ -184,8 +193,8 @@ export const InstantTripEstimator: React.FC<InstantTripEstimatorProps> = ({
         </div>
 
         <div className="form-group" style={{ margin: 0 }}>
-          <label className="form-label" style={{ fontSize: '0.8rem' }} htmlFor="estimator-travellers-select">
-            <Users size={13} style={{ color: 'var(--accent)' }} />
+          <label className="form-label" style={{ fontSize: '0.85rem' }} htmlFor="estimator-travellers-select">
+            <Users size={14} style={{ color: '#0D2E37' }} />
             <span>Travellers</span>
           </label>
           <select
@@ -193,7 +202,7 @@ export const InstantTripEstimator: React.FC<InstantTripEstimatorProps> = ({
             value={travellers}
             onChange={(e) => setTravellers(Number(e.target.value))}
             className="form-control"
-            style={{ background: '#0B192C', padding: '10px 12px', fontSize: '0.85rem' }}
+            style={{ background: '#F8FAFC', padding: '10px 12px', fontSize: '0.88rem', color: '#0F172A', borderColor: '#E2E8F0' }}
           >
             {[1, 2, 3, 4, 5, 6, 8, 10].map((n) => (
               <option key={n} value={n}>{n} {n === 1 ? 'Person' : 'Persons'}</option>
@@ -204,49 +213,49 @@ export const InstantTripEstimator: React.FC<InstantTripEstimatorProps> = ({
 
       {/* Live Total Display */}
       <div style={{
-        background: 'rgba(255, 255, 255, 0.04)',
-        border: '1px solid var(--border-glass)',
+        background: '#F8FAFC',
+        border: '1px solid #E2E8F0',
         borderRadius: 'var(--radius-md)',
-        padding: '14px 18px',
-        marginBottom: '18px',
+        padding: '16px 20px',
+        marginBottom: '20px',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between'
       }}>
         <div>
-          <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', display: 'block' }}>
-            Estimated Trip Cost ({travellers} Pax • {duration} Days)
+          <span style={{ fontSize: '0.75rem', color: '#64748B', display: 'block' }}>
+            Estimated Package Total ({travellers} Pax • {duration} Days)
           </span>
           <div style={{
-            fontFamily: 'var(--font-heading)',
-            fontSize: '1.55rem',
+            fontSize: '1.65rem',
             fontWeight: 800,
-            color: 'var(--accent)'
+            color: '#0F172A',
+            letterSpacing: '-0.02em'
           }}>
             {formatPrice(calculatedEstimate.total, 'INR')}
           </div>
         </div>
 
         <div style={{ textAlign: 'right' }}>
-          <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', display: 'block' }}>
+          <span style={{ fontSize: '0.75rem', color: '#64748B', display: 'block' }}>
             Per Person Approx.
           </span>
-          <span style={{ fontSize: '0.92rem', color: '#FFFFFF', fontWeight: 700 }}>
+          <span style={{ fontSize: '0.98rem', color: '#0D2E37', fontWeight: 700 }}>
             {formatPrice(calculatedEstimate.perPerson, 'INR')}
           </span>
         </div>
       </div>
 
       {/* Action Buttons */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
         <a
           href={whatsappUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="btn btn-whatsapp btn-sm"
-          style={{ padding: '10px 12px', fontSize: '0.82rem' }}
+          className="btn btn-whatsapp"
+          style={{ padding: '12px 16px', fontSize: '0.9rem', borderRadius: 'var(--radius-md)' }}
         >
-          <MessageCircle size={15} />
+          <MessageCircle size={16} />
           <span>Get on WhatsApp</span>
         </a>
 
@@ -260,11 +269,11 @@ export const InstantTripEstimator: React.FC<InstantTripEstimatorProps> = ({
             travellers,
             estimatedTotal: calculatedEstimate.total
           })}
-          className="btn btn-primary btn-sm"
-          style={{ padding: '10px 12px', fontSize: '0.82rem' }}
+          className="btn btn-primary"
+          style={{ padding: '12px 16px', fontSize: '0.9rem', borderRadius: 'var(--radius-md)' }}
         >
           <span>Request Proposal</span>
-          <ArrowRight size={14} />
+          <ArrowRight size={15} />
         </button>
       </div>
     </div>

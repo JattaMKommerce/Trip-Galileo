@@ -9,29 +9,29 @@ interface WhyChooseUsProps {
 export const WhyChooseUs: React.FC<WhyChooseUsProps> = ({ tenant }) => {
   const pillars = [
     {
-      icon: <Compass size={28} style={{ color: 'var(--accent)' }} />,
+      icon: <Compass size={28} style={{ color: '#0D2E37' }} />,
       title: 'Tailor-Made Itineraries',
-      desc: 'No rigid packages. Customize day-by-day sightseeing, hotel categories, and activities to fit your pace and preferences.'
+      desc: 'No rigid packages. Customize day-by-day sightseeing, hotel categories, and activities to fit your exact pace and preferences.'
     },
     {
-      icon: <ShieldCheck size={28} style={{ color: '#38BDF8' }} />,
+      icon: <ShieldCheck size={28} style={{ color: '#0284C7' }} />,
       title: 'Handpicked & Verified Stays',
       desc: 'We partner directly with pre-audited 4-star and 5-star properties ensuring hygienic rooms, great breakfasts, and central locations.'
     },
     {
-      icon: <DollarSign size={28} style={{ color: '#34D399' }} />,
+      icon: <DollarSign size={28} style={{ color: '#059669' }} />,
       title: 'Transparent Pricing',
       desc: 'Everything is clearly listed—entry tickets, transfers, and taxes. Zero surprise expenses or undisclosed fees during your journey.'
     },
     {
-      icon: <Headphones size={28} style={{ color: '#F472B6' }} />,
+      icon: <Headphones size={28} style={{ color: '#DB2777' }} />,
       title: '24/7 Dedicated Trip Concierge',
       desc: `From airport pickup to final return, your assigned ${tenant.agencyName} holiday manager is always a WhatsApp message or call away.`
     }
   ];
 
   return (
-    <section className="section-wrapper" style={{ background: 'rgba(7, 15, 27, 0.4)' }}>
+    <section className="section-wrapper section-wrapper-alt">
       <div className="container">
         <div className="section-header">
           <div className="section-eyebrow">
@@ -53,7 +53,7 @@ export const WhyChooseUs: React.FC<WhyChooseUsProps> = ({ tenant }) => {
           {pillars.map((pillar, index) => (
             <div
               key={index}
-              className="glass-card"
+              className="white-card"
               style={{
                 padding: '32px 24px',
                 textAlign: 'left'
@@ -62,9 +62,8 @@ export const WhyChooseUs: React.FC<WhyChooseUsProps> = ({ tenant }) => {
               <div style={{
                 width: '56px',
                 height: '56px',
-                borderRadius: 'var(--radius-md)',
-                background: 'rgba(255, 255, 255, 0.05)',
-                border: '1px solid var(--border-glass)',
+                borderRadius: '14px',
+                background: '#F1F5F9',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -73,11 +72,20 @@ export const WhyChooseUs: React.FC<WhyChooseUsProps> = ({ tenant }) => {
                 {pillar.icon}
               </div>
 
-              <h3 style={{ fontSize: '1.2rem', color: '#FFFFFF', marginBottom: '10px' }}>
+              <h3 style={{
+                fontSize: '1.25rem',
+                fontWeight: 700,
+                color: '#0F172A',
+                marginBottom: '10px'
+              }}>
                 {pillar.title}
               </h3>
 
-              <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)', lineHeight: '1.6' }}>
+              <p style={{
+                fontSize: '0.92rem',
+                color: '#64748B',
+                lineHeight: 1.6
+              }}>
                 {pillar.desc}
               </p>
             </div>

@@ -58,7 +58,7 @@ export const Testimonials: React.FC = () => {
           {reviews.map((rev, index) => (
             <div
               key={index}
-              className="glass-card"
+              className="white-card"
               style={{
                 padding: '28px',
                 display: 'flex',
@@ -70,15 +70,15 @@ export const Testimonials: React.FC = () => {
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
                   <div style={{ display: 'flex', gap: '3px' }}>
                     {[...Array(rev.rating)].map((_, i) => (
-                      <Star key={i} size={16} style={{ color: 'var(--accent)', fill: 'var(--accent)' }} />
+                      <Star key={i} size={16} style={{ color: '#F59E0B', fill: '#F59E0B' }} />
                     ))}
                   </div>
-                  <Quote size={24} style={{ color: 'rgba(255, 255, 255, 0.15)' }} />
+                  <Quote size={24} style={{ color: '#CBD5E1' }} />
                 </div>
 
                 <p style={{
                   fontSize: '0.95rem',
-                  color: 'var(--text-sub)',
+                  color: '#475569',
                   lineHeight: '1.6',
                   fontStyle: 'italic',
                   marginBottom: '20px'
@@ -88,22 +88,32 @@ export const Testimonials: React.FC = () => {
               </div>
 
               <div style={{
-                borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+                borderTop: '1px solid #F1F5F9',
                 paddingTop: '16px',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between'
               }}>
                 <div>
-                  <h4 style={{ fontSize: '1rem', color: '#FFFFFF', marginBottom: '2px' }}>
+                  <h4 style={{ fontSize: '1rem', color: '#0F172A', marginBottom: '2px', fontWeight: 700 }}>
                     {rev.author}
                   </h4>
-                  <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                  <span style={{ fontSize: '0.78rem', color: '#64748B' }}>
                     {rev.trip}
                   </span>
                 </div>
-                <span className="badge badge-success" style={{ fontSize: '0.7rem' }}>
-                  <CheckCircle size={11} style={{ marginRight: '3px' }} />
+                <span style={{
+                  fontSize: '0.72rem',
+                  fontWeight: 700,
+                  background: '#ECFDF5',
+                  color: '#065F46',
+                  padding: '3px 8px',
+                  borderRadius: '9999px',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '4px'
+                }}>
+                  <CheckCircle size={11} />
                   Verified Trip
                 </span>
               </div>

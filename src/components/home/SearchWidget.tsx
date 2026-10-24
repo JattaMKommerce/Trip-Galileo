@@ -1,5 +1,5 @@
 import React from 'react';
-import { MapPin, Calendar, SlidersHorizontal, X } from 'lucide-react';
+import { Search, MapPin, Calendar, SlidersHorizontal, X } from 'lucide-react';
 
 interface SearchWidgetProps {
   searchQuery: string;
@@ -30,19 +30,17 @@ export const SearchWidget: React.FC<SearchWidgetProps> = ({
 
   return (
     <div id="search-widget" style={{
-      marginTop: '-35px',
+      marginTop: '-40px',
       position: 'relative',
       zIndex: 10
     }}>
       <div className="container">
         <div style={{
-          background: 'rgba(15, 30, 54, 0.85)',
-          backdropFilter: 'blur(20px)',
-          WebkitBackdropFilter: 'blur(20px)',
-          border: '1px solid var(--border-glass)',
+          background: '#FFFFFF',
+          border: '1px solid #E2E8F0',
           borderRadius: 'var(--radius-xl)',
           padding: '24px 28px',
-          boxShadow: 'var(--shadow-lg)'
+          boxShadow: '0 12px 36px rgba(0, 0, 0, 0.06)'
         }}>
           {/* Top Region Tabs */}
           <div style={{
@@ -52,10 +50,10 @@ export const SearchWidget: React.FC<SearchWidgetProps> = ({
             flexWrap: 'wrap',
             gap: '16px',
             marginBottom: '20px',
-            borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+            borderBottom: '1px solid #F1F5F9',
             paddingBottom: '16px'
           }}>
-            <div style={{ display: 'flex', gap: '8px' }}>
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
               <button
                 type="button"
                 id="search-tab-all"
@@ -63,10 +61,11 @@ export const SearchWidget: React.FC<SearchWidgetProps> = ({
                 style={{
                   padding: '8px 18px',
                   borderRadius: 'var(--radius-full)',
-                  fontWeight: 700,
+                  fontWeight: 600,
                   fontSize: '0.88rem',
-                  background: activeFilter === 'all' ? 'var(--accent)' : 'rgba(255, 255, 255, 0.06)',
-                  color: activeFilter === 'all' ? '#070F1B' : 'var(--text-sub)',
+                  background: activeFilter === 'all' ? '#0D2E37' : '#F8FAFC',
+                  color: activeFilter === 'all' ? '#FFFFFF' : '#475569',
+                  border: activeFilter === 'all' ? 'none' : '1px solid #E2E8F0',
                   transition: 'all 0.2s ease'
                 }}
               >
@@ -79,14 +78,15 @@ export const SearchWidget: React.FC<SearchWidgetProps> = ({
                 style={{
                   padding: '8px 18px',
                   borderRadius: 'var(--radius-full)',
-                  fontWeight: 700,
+                  fontWeight: 600,
                   fontSize: '0.88rem',
-                  background: activeFilter === 'domestic' ? 'var(--accent)' : 'rgba(255, 255, 255, 0.06)',
-                  color: activeFilter === 'domestic' ? '#070F1B' : 'var(--text-sub)',
+                  background: activeFilter === 'domestic' ? '#0D2E37' : '#F8FAFC',
+                  color: activeFilter === 'domestic' ? '#FFFFFF' : '#475569',
+                  border: activeFilter === 'domestic' ? 'none' : '1px solid #E2E8F0',
                   transition: 'all 0.2s ease'
                 }}
               >
-                🇮🇳 Domestic Tours
+                🇮🇳 Domestic Getaways
               </button>
               <button
                 type="button"
@@ -95,36 +95,43 @@ export const SearchWidget: React.FC<SearchWidgetProps> = ({
                 style={{
                   padding: '8px 18px',
                   borderRadius: 'var(--radius-full)',
-                  fontWeight: 700,
+                  fontWeight: 600,
                   fontSize: '0.88rem',
-                  background: activeFilter === 'international' ? 'var(--accent)' : 'rgba(255, 255, 255, 0.06)',
-                  color: activeFilter === 'international' ? '#070F1B' : 'var(--text-sub)',
+                  background: activeFilter === 'international' ? '#0D2E37' : '#F8FAFC',
+                  color: activeFilter === 'international' ? '#FFFFFF' : '#475569',
+                  border: activeFilter === 'international' ? 'none' : '1px solid #E2E8F0',
                   transition: 'all 0.2s ease'
                 }}
               >
-                ✈️ International Holidays
+                ✈️ International Journeys
               </button>
             </div>
 
+            {/* Total Results Count & Reset */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-                Showing <strong style={{ color: '#FFFFFF' }}>{totalResultsCount}</strong> Curated Packages
+              <span style={{ fontSize: '0.85rem', color: '#64748B', fontWeight: 500 }}>
+                Showing <strong style={{ color: '#0F172A', fontWeight: 700 }}>{totalResultsCount}</strong> curated itineraries
               </span>
+
               {isFiltered && (
                 <button
                   type="button"
+                  id="search-reset-filters-btn"
                   onClick={onResetFilters}
                   style={{
                     display: 'flex',
                     alignItems: 'center',
                     gap: '4px',
-                    fontSize: '0.8rem',
-                    color: 'var(--accent)',
+                    fontSize: '0.82rem',
+                    color: '#EF4444',
+                    padding: '4px 10px',
+                    borderRadius: 'var(--radius-sm)',
+                    background: '#FEE2E2',
                     fontWeight: 600
                   }}
                 >
                   <X size={14} />
-                  <span>Reset</span>
+                  <span>Clear</span>
                 </button>
               )}
             </div>
@@ -135,102 +142,89 @@ export const SearchWidget: React.FC<SearchWidgetProps> = ({
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
             gap: '16px',
-            alignItems: 'center'
+            alignItems: 'flex-end'
           }}>
-            {/* Search Input */}
-            <div style={{ position: 'relative' }}>
-              <MapPin size={18} style={{
-                position: 'absolute',
-                left: '16px',
-                top: '50%',
-                transform: 'translateY(-50%)',
-                color: 'var(--accent)',
-                pointerEvents: 'none'
-              }} />
-              <input
-                type="text"
-                id="search-destination-input"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Destination or package name (e.g. Kashmir, Thailand)"
-                style={{
-                  width: '100%',
-                  padding: '14px 16px 14px 44px',
-                  background: 'rgba(255, 255, 255, 0.05)',
-                  border: '1px solid var(--border-glass)',
-                  borderRadius: 'var(--radius-md)',
-                  color: '#FFFFFF',
-                  fontSize: '0.92rem',
-                  outline: 'none',
-                  transition: 'border-color 0.2s'
-                }}
-              />
+            {/* 1. Destination / Keyword Search */}
+            <div className="form-group" style={{ marginBottom: 0 }}>
+              <label className="form-label" htmlFor="search-keyword-input">
+                <MapPin size={15} style={{ color: '#0D2E37' }} />
+                <span>Destination or Theme</span>
+              </label>
+              <div style={{ position: 'relative' }}>
+                <input
+                  id="search-keyword-input"
+                  type="text"
+                  placeholder="e.g. Bali, Kashmir, Honeymoon, Luxury..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="form-control"
+                  style={{
+                    paddingLeft: '38px',
+                    background: '#F8FAFC',
+                    borderColor: '#E2E8F0',
+                    color: '#0F172A'
+                  }}
+                />
+                <Search size={16} style={{
+                  position: 'absolute',
+                  left: '12px',
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  color: '#94A3B8'
+                }} />
+              </div>
             </div>
 
-            {/* Duration Filter */}
-            <div style={{ position: 'relative' }}>
-              <Calendar size={18} style={{
-                position: 'absolute',
-                left: '16px',
-                top: '50%',
-                transform: 'translateY(-50%)',
-                color: 'var(--text-muted)',
-                pointerEvents: 'none'
-              }} />
+            {/* 2. Duration Filter */}
+            <div className="form-group" style={{ marginBottom: 0 }}>
+              <label className="form-label" htmlFor="search-duration-select">
+                <Calendar size={15} style={{ color: '#0D2E37' }} />
+                <span>Trip Duration</span>
+              </label>
               <select
                 id="search-duration-select"
                 value={selectedDuration}
                 onChange={(e) => setSelectedDuration(e.target.value)}
+                className="form-control"
                 style={{
-                  width: '100%',
-                  padding: '14px 16px 14px 44px',
-                  background: '#0B192C',
-                  border: '1px solid var(--border-glass)',
-                  borderRadius: 'var(--radius-md)',
-                  color: '#FFFFFF',
-                  fontSize: '0.92rem',
-                  outline: 'none',
-                  cursor: 'pointer'
+                  background: '#F8FAFC',
+                  borderColor: '#E2E8F0',
+                  color: '#0F172A'
                 }}
               >
                 <option value="all">Any Duration</option>
-                <option value="short">Short Break (3 - 5 Days)</option>
-                <option value="medium">Standard Holiday (6 - 7 Days)</option>
+                <option value="short">Quick Getaway (3 - 5 Days)</option>
+                <option value="medium">Standard Vacation (6 - 7 Days)</option>
                 <option value="long">Extended Journey (8+ Days)</option>
               </select>
             </div>
 
-            {/* Budget Filter */}
-            <div style={{ position: 'relative' }}>
-              <SlidersHorizontal size={18} style={{
-                position: 'absolute',
-                left: '16px',
-                top: '50%',
-                transform: 'translateY(-50%)',
-                color: 'var(--text-muted)',
-                pointerEvents: 'none'
-              }} />
-              <select
-                id="search-budget-select"
+            {/* 3. Budget Range Slider */}
+            <div className="form-group" style={{ marginBottom: 0 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <label className="form-label" htmlFor="search-budget-slider" style={{ marginBottom: 0 }}>
+                  <SlidersHorizontal size={15} style={{ color: '#0D2E37' }} />
+                  <span>Max Budget / Person</span>
+                </label>
+                <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#0D2E37' }}>
+                  ₹{selectedBudget.toLocaleString('en-IN')}
+                </span>
+              </div>
+              <input
+                id="search-budget-slider"
+                type="range"
+                min="15000"
+                max="100000"
+                step="5000"
                 value={selectedBudget}
                 onChange={(e) => setSelectedBudget(Number(e.target.value))}
                 style={{
                   width: '100%',
-                  padding: '14px 16px 14px 44px',
-                  background: '#0B192C',
-                  border: '1px solid var(--border-glass)',
-                  borderRadius: 'var(--radius-md)',
-                  color: '#FFFFFF',
-                  fontSize: '0.92rem',
-                  outline: 'none',
+                  marginTop: '10px',
+                  accentColor: '#0D2E37',
                   cursor: 'pointer'
                 }}
-              >
-                <option value={100000}>All Price Ranges</option>
-                <option value={30000}>Under ₹30,000 per person</option>
-                <option value={50000}>Under ₹50,000 per person</option>
-                <option value={70000}>Under ₹70,000 per person</option>
-              </select>
+              />
             </div>
           </div>
         </div>

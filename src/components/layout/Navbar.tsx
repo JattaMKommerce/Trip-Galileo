@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Compass, Menu, X, ChevronDown, PhoneCall } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Menu, X, ChevronDown } from 'lucide-react';
 import { TenantConfig, Destination } from '../../types/travel';
 
 interface NavbarProps {
@@ -21,413 +21,270 @@ export const Navbar: React.FC<NavbarProps> = ({
   activeFilter,
   setActiveFilter
 }) => {
+  const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [domesticDropdownOpen, setDomesticDropdownOpen] = useState(false);
-  const [intlDropdownOpen, setIntlDropdownOpen] = useState(false);
+  const [destDropdownOpen, setDestDropdownOpen] = useState(false);
 
-  const domesticDests = destinations.filter((d) => d.region === 'domestic');
-  const intlDests = destinations.filter((d) => d.region === 'international');
+  // Track window scroll for Vita Travel glassmorphism transition (Screenshot 3)
+  useEffect(() => {
+    const handleScroll = () => {
+      if (window.scrollY > 25) {
+        setIsScrolled(true);
+      } else {
+        setIsScrolled(false);
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll();
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  const scrollToPackages = () => {
+    const el = document.getElementById('packages-section');
+    el?.scrollIntoView({ behavior: 'smooth' });
+  };
 
   return (
-    <nav style={{
-      position: 'sticky',
-      top: 0,
-      zIndex: 100,
-      background: 'rgba(11, 25, 44, 0.88)',
-      backdropFilter: 'blur(16px)',
-      WebkitBackdropFilter: 'blur(16px)',
-      borderBottom: '1px solid var(--border-glass)',
-      padding: '14px 0',
-      transition: 'all var(--transition-normal)'
-    }}>
-      <div className="container" style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: '24px'
-      }}>
-        {/* Brand Logo */}
-        <a
-          href="/"
-          id="nav-brand-logo"
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '10px',
-            textDecoration: 'none'
-          }}
-        >
-          <div style={{
-            width: '42px',
-            height: '42px',
-            borderRadius: '12px',
-            background: 'linear-gradient(135deg, #1E3E62 0%, #0B192C 100%)',
-            border: '1.5px solid var(--accent)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            boxShadow: '0 4px 12px rgba(255, 159, 28, 0.25)'
+    <header className={`vita-header ${isScrolled ? 'is-scrolled' : ''}`}>
+      <div className="vita-header-container">
+        
+        {/* 1. Left Brand Box with hairline vertical divider (Screenshot 1) */}
+        <a href="#home" className="vita-brand-box" id="nav-brand-logo">
+          {/* Subtle stylized asterisk / snowflake / compass logo */}
+          <svg width="22" height="22" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M20 17.205L13.6095 13.6996C12.4133 12.9782 11.6823 11.6852 11.6823 10.2906L11.6823 9.70778C11.6823 8.31409 12.4124 7.02172 13.6074 6.30002C15.3397 5.25382 20 2.82159 20 2.82159L20 7.68382L16.3212 9.34147C16.0543 9.46172 15.8827 9.72688 15.8827 10.0191C15.8828 10.3084 16.051 10.5714 16.314 10.6933L20 12.4016L20 17.205Z" fill="white"/>
+            <path d="M0 17.205L6.39049 13.6996C7.5867 12.9782 8.31769 11.6852 8.31769 10.2906L8.31769 9.70778C8.31769 8.31409 7.5876 7.02172 6.3926 6.30002C4.66027 5.25382 0 2.82159 0 2.82159L0 7.68382L3.67879 9.34147C3.94569 9.46172 4.11726 9.72688 4.11726 10.0191C4.11724 10.3084 3.94899 10.5714 3.68602 10.6933L0 12.4016L0 17.205Z" fill="white"/>
+            <path d="M17.1936 0L13.6802 6.37594C12.9571 7.56942 11.6612 8.29875 10.2634 8.29876H9.67924C8.28237 8.29875 6.98705 7.57032 6.26371 6.37805C5.21512 4.64966 2.77734 0 2.77734 0H7.65067L9.31209 3.67042C9.43262 3.9367 9.69839 4.10788 9.99123 4.10788C10.2812 4.10787 10.5448 3.94 10.667 3.67763L12.3792 0H17.1936Z" fill="white"/>
+            <path d="M2.75172 20L6.26513 13.6241C6.98819 12.4306 8.28413 11.7012 9.68189 11.7012L10.2661 11.7012C11.6629 11.7012 12.9583 12.4297 13.6816 13.622C14.7302 15.3503 17.168 20 17.168 20L12.2946 20L10.6332 16.3296C10.5127 16.0633 10.2469 15.8921 9.95408 15.8921C9.66412 15.8921 9.4005 16.06 9.27835 16.3224L7.56607 20L2.75172 20Z" fill="white"/>
+          </svg>
+          <span style={{
+            fontSize: '1.25rem',
+            fontWeight: 700,
+            letterSpacing: '-0.02em',
+            color: '#FFFFFF'
           }}>
-            <Compass size={24} style={{ color: 'var(--accent)' }} />
-          </div>
-          <div style={{ display: 'flex', flexDirection: 'column' }}>
-            <span style={{
-              fontFamily: 'var(--font-heading)',
-              fontSize: '1.45rem',
-              fontWeight: 800,
-              letterSpacing: '-0.02em',
-              background: 'linear-gradient(135deg, #FFFFFF 40%, #FF9F1C 100%)',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent'
-            }}>
-              {tenant.agencyName}
-            </span>
-            <span style={{
-              fontSize: '0.65rem',
-              fontWeight: 700,
-              letterSpacing: '0.14em',
-              textTransform: 'uppercase',
-              color: 'var(--text-muted)'
-            }}>
-              Holiday Concierge
-            </span>
-          </div>
+            {tenant.agencyName}
+          </span>
         </a>
 
-        {/* Desktop Navigation Links */}
-        <div style={{ display: 'none', alignItems: 'center', gap: '8px' }} className="d-lg-flex">
-          <a
-            href="#home"
-            id="nav-link-home"
-            onClick={() => { setActiveFilter('all'); }}
-            style={{
-              padding: '8px 14px',
-              borderRadius: 'var(--radius-sm)',
-              fontWeight: 600,
-              fontSize: '0.92rem',
-              color: activeFilter === 'all' ? 'var(--accent)' : 'var(--text-sub)'
-            }}
-          >
-            Home
-          </a>
+        {/* 2. Desktop Nav Links (Screenshot 1 & 3: Retreats, Coaches/Destinations, Contacts) */}
+        <ul className="vita-nav-links">
+          <li className="vita-nav-item">
+            <button
+              type="button"
+              id="nav-link-retreats"
+              onClick={() => {
+                setActiveFilter('all');
+                scrollToPackages();
+              }}
+              className="vita-nav-link"
+              style={{
+                color: activeFilter === 'all' ? '#FFFFFF' : 'rgba(255, 255, 255, 0.8)',
+                fontWeight: activeFilter === 'all' ? 600 : 500
+              }}
+            >
+              Retreats
+            </button>
+          </li>
 
-          {/* Domestic Dropdown */}
-          <div
+          {/* Destinations Dropdown */}
+          <li
+            className="vita-nav-item"
             style={{ position: 'relative' }}
-            onMouseEnter={() => setDomesticDropdownOpen(true)}
-            onMouseLeave={() => setDomesticDropdownOpen(false)}
+            onMouseEnter={() => setDestDropdownOpen(true)}
+            onMouseLeave={() => setDestDropdownOpen(false)}
           >
             <button
               type="button"
-              id="nav-dropdown-domestic-btn"
+              id="nav-link-destinations"
               onClick={() => {
-                setActiveFilter('domestic');
-                const el = document.getElementById('packages-section');
+                const el = document.getElementById('destinations-section');
                 el?.scrollIntoView({ behavior: 'smooth' });
               }}
-              style={{
-                padding: '8px 14px',
-                borderRadius: 'var(--radius-sm)',
-                fontWeight: 600,
-                fontSize: '0.92rem',
-                color: activeFilter === 'domestic' ? 'var(--accent)' : 'var(--text-sub)',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '5px'
-              }}
+              className="vita-nav-link"
+              style={{ display: 'flex', alignItems: 'center', gap: '4px' }}
             >
-              <span>Domestic</span>
-              <ChevronDown size={14} style={{
-                transform: domesticDropdownOpen ? 'rotate(180deg)' : 'none',
-                transition: 'transform 0.2s ease'
-              }} />
+              <span>Destinations</span>
+              <ChevronDown size={14} style={{ opacity: 0.7 }} />
             </button>
 
-            {domesticDropdownOpen && (
+            {/* Dropdown Menu */}
+            {destDropdownOpen && (
               <div style={{
                 position: 'absolute',
                 top: '100%',
                 left: 0,
-                width: '240px',
-                background: 'rgba(11, 25, 44, 0.96)',
+                minWidth: '220px',
+                background: 'rgba(13, 46, 55, 0.95)',
                 backdropFilter: 'blur(20px)',
-                border: '1px solid var(--border-glass)',
-                borderRadius: 'var(--radius-md)',
-                boxShadow: 'var(--shadow-lg)',
-                padding: '8px',
-                zIndex: 200,
-                animation: 'fadeIn 0.2s ease-out'
+                WebkitBackdropFilter: 'blur(20px)',
+                border: '1px solid rgba(255, 255, 255, 0.15)',
+                borderRadius: '8px',
+                padding: '8px 0',
+                boxShadow: '0 16px 36px rgba(0, 0, 0, 0.35)',
+                zIndex: 1050
               }}>
-                <div style={{
-                  padding: '6px 12px',
-                  fontSize: '0.72rem',
-                  fontWeight: 700,
-                  textTransform: 'uppercase',
-                  color: 'var(--accent)',
-                  letterSpacing: '0.08em',
-                  borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
-                  marginBottom: '4px'
-                }}>
-                  Explore India
+                <div style={{ padding: '6px 16px', fontSize: '0.72rem', color: 'rgba(255, 255, 255, 0.5)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+                  Curated Regions
                 </div>
-                {domesticDests.map((dest) => (
+                {destinations.slice(0, 6).map((dest) => (
                   <button
                     key={dest.id}
                     type="button"
                     onClick={() => {
                       onSelectDestination(dest.slug);
-                      setDomesticDropdownOpen(false);
+                      setDestDropdownOpen(false);
                     }}
                     style={{
                       width: '100%',
+                      textAlign: 'left',
+                      padding: '8px 16px',
+                      fontSize: '0.88rem',
+                      color: '#FFFFFF',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
-                      padding: '8px 12px',
-                      borderRadius: 'var(--radius-sm)',
-                      color: 'var(--text-sub)',
-                      fontSize: '0.88rem',
-                      textAlign: 'left',
-                      transition: 'background var(--transition-fast)'
+                      transition: 'background 0.15s ease'
                     }}
-                    onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)'; }}
+                    onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(255, 255, 255, 0.1)'; }}
                     onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
                   >
                     <span>{dest.name}</span>
-                    <span className="badge badge-accent" style={{ fontSize: '0.68rem', padding: '2px 6px' }}>
-                      {dest.packageCount}
+                    <span style={{ fontSize: '0.72rem', color: 'rgba(255, 255, 255, 0.5)' }}>
+                      {dest.packageCount} tours
                     </span>
                   </button>
                 ))}
               </div>
             )}
-          </div>
+          </li>
 
-          {/* International Dropdown */}
-          <div
-            style={{ position: 'relative' }}
-            onMouseEnter={() => setIntlDropdownOpen(true)}
-            onMouseLeave={() => setIntlDropdownOpen(false)}
-          >
+          <li className="vita-nav-item">
             <button
               type="button"
-              id="nav-dropdown-intl-btn"
-              onClick={() => {
-                setActiveFilter('international');
-                const el = document.getElementById('packages-section');
-                el?.scrollIntoView({ behavior: 'smooth' });
-              }}
-              style={{
-                padding: '8px 14px',
-                borderRadius: 'var(--radius-sm)',
-                fontWeight: 600,
-                fontSize: '0.92rem',
-                color: activeFilter === 'international' ? 'var(--accent)' : 'var(--text-sub)',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '5px'
-              }}
+              id="nav-link-visa"
+              onClick={onOpenVisaModal}
+              className="vita-nav-link"
             >
-              <span>International</span>
-              <ChevronDown size={14} style={{
-                transform: intlDropdownOpen ? 'rotate(180deg)' : 'none',
-                transition: 'transform 0.2s ease'
-              }} />
+              Visa Desk
             </button>
+          </li>
 
-            {intlDropdownOpen && (
-              <div style={{
-                position: 'absolute',
-                top: '100%',
-                left: 0,
-                width: '260px',
-                background: 'rgba(11, 25, 44, 0.96)',
-                backdropFilter: 'blur(20px)',
-                border: '1px solid var(--border-glass)',
-                borderRadius: 'var(--radius-md)',
-                boxShadow: 'var(--shadow-lg)',
-                padding: '8px',
-                zIndex: 200,
-                animation: 'fadeIn 0.2s ease-out'
-              }}>
-                <div style={{
-                  padding: '6px 12px',
-                  fontSize: '0.72rem',
-                  fontWeight: 700,
-                  textTransform: 'uppercase',
-                  color: 'var(--accent)',
-                  letterSpacing: '0.08em',
-                  borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
-                  marginBottom: '4px'
-                }}>
-                  Worldwide Escapes
-                </div>
-                {intlDests.map((dest) => (
-                  <button
-                    key={dest.id}
-                    type="button"
-                    onClick={() => {
-                      onSelectDestination(dest.slug);
-                      setIntlDropdownOpen(false);
-                    }}
-                    style={{
-                      width: '100%',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      padding: '8px 12px',
-                      borderRadius: 'var(--radius-sm)',
-                      color: 'var(--text-sub)',
-                      fontSize: '0.88rem',
-                      textAlign: 'left',
-                      transition: 'background var(--transition-fast)'
-                    }}
-                    onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)'; }}
-                    onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
-                  >
-                    <span>{dest.name}</span>
-                    <span className="badge badge-accent" style={{ fontSize: '0.68rem', padding: '2px 6px' }}>
-                      {dest.packageCount}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
+          <li className="vita-nav-item">
+            <button
+              type="button"
+              id="nav-link-contacts"
+              onClick={onOpenLeadModal}
+              className="vita-nav-link"
+            >
+              Contacts
+            </button>
+          </li>
+        </ul>
 
-          {/* Visa Assistance (Fixed 404 endpoint) */}
+        {/* 3. Right Box Button: "Explore" with vertical hairline divider (Screenshot 1 & 3) */}
+        <div className="vita-explore-box">
           <button
             type="button"
-            id="nav-link-visa"
-            onClick={onOpenVisaModal}
-            style={{
-              padding: '8px 14px',
-              borderRadius: 'var(--radius-sm)',
-              fontWeight: 600,
-              fontSize: '0.92rem',
-              color: 'var(--text-sub)'
-            }}
+            id="nav-btn-explore"
+            onClick={scrollToPackages}
+            className="vita-explore-btn"
           >
-            Visa Assistance
-          </button>
-
-          {/* Contact */}
-          <a
-            href="#contact"
-            id="nav-link-contact"
-            style={{
-              padding: '8px 14px',
-              borderRadius: 'var(--radius-sm)',
-              fontWeight: 600,
-              fontSize: '0.92rem',
-              color: 'var(--text-sub)'
-            }}
-          >
-            Contact
-          </a>
-        </div>
-
-        {/* Right CTA */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <button
-            type="button"
-            onClick={onOpenLeadModal}
-            id="nav-plan-trip-cta-btn"
-            className="btn btn-primary btn-sm"
-            style={{ fontWeight: 700 }}
-          >
-            <PhoneCall size={15} />
-            <span style={{ display: 'none' }} className="d-sm-inline">Plan My Trip</span>
-            <span className="d-sm-none">Enquire</span>
-          </button>
-
-          {/* Mobile Hamburger Toggle */}
-          <button
-            type="button"
-            id="nav-mobile-toggle-btn"
-            className="d-lg-none"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            style={{
-              width: '40px',
-              height: '40px',
-              borderRadius: 'var(--radius-md)',
-              background: 'rgba(255, 255, 255, 0.06)',
-              border: '1px solid var(--border-glass)',
-              color: '#FFFFFF',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center'
-            }}
-            aria-label="Toggle Navigation Menu"
-          >
-            {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+            Explore
           </button>
         </div>
+
+        {/* Mobile Hamburger Toggle */}
+        <button
+          type="button"
+          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          style={{
+            display: 'none',
+            color: '#FFFFFF',
+            padding: '8px'
+          }}
+          className="d-mobile-show"
+          aria-label="Toggle Navigation Menu"
+        >
+          {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+        </button>
+
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
         <div style={{
-          background: 'rgba(7, 15, 27, 0.98)',
-          backdropFilter: 'blur(20px)',
-          borderTop: '1px solid var(--border-glass)',
-          padding: '20px',
-          animation: 'fadeIn 0.2s ease-out'
-        }} className="d-lg-none">
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-            <button
-              type="button"
-              onClick={() => { setActiveFilter('all'); setMobileMenuOpen(false); }}
-              style={{ padding: '12px', textAlign: 'left', fontWeight: 600, color: 'var(--text-main)', borderBottom: '1px solid rgba(255, 255, 255, 0.05)' }}
-            >
-              All Packages
-            </button>
-            <button
-              type="button"
-              onClick={() => { setActiveFilter('domestic'); setMobileMenuOpen(false); }}
-              style={{ padding: '12px', textAlign: 'left', fontWeight: 600, color: 'var(--text-main)', borderBottom: '1px solid rgba(255, 255, 255, 0.05)' }}
-            >
-              🇮🇳 Domestic Tours
-            </button>
-            <button
-              type="button"
-              onClick={() => { setActiveFilter('international'); setMobileMenuOpen(false); }}
-              style={{ padding: '12px', textAlign: 'left', fontWeight: 600, color: 'var(--text-main)', borderBottom: '1px solid rgba(255, 255, 255, 0.05)' }}
-            >
-              ✈️ International Holidays
-            </button>
-            <button
-              type="button"
-              onClick={() => { onOpenVisaModal(); setMobileMenuOpen(false); }}
-              style={{ padding: '12px', textAlign: 'left', fontWeight: 600, color: 'var(--accent)', borderBottom: '1px solid rgba(255, 255, 255, 0.05)' }}
-            >
-              🛂 Visa Assistance Guide
-            </button>
-            <a
-              href="#contact"
-              onClick={() => setMobileMenuOpen(false)}
-              style={{ padding: '12px', textAlign: 'left', fontWeight: 600, color: 'var(--text-main)' }}
-            >
-              📍 Office & Support
-            </a>
-          </div>
+          position: 'fixed',
+          top: '68px',
+          left: 0,
+          right: 0,
+          background: 'rgba(13, 46, 55, 0.98)',
+          backdropFilter: 'blur(24px)',
+          WebkitBackdropFilter: 'blur(24px)',
+          borderBottom: '1px solid rgba(255, 255, 255, 0.15)',
+          padding: '24px 20px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '16px',
+          zIndex: 999
+        }}>
+          <button
+            type="button"
+            onClick={() => {
+              setActiveFilter('all');
+              scrollToPackages();
+              setMobileMenuOpen(false);
+            }}
+            style={{ textAlign: 'left', color: '#FFFFFF', fontSize: '1.1rem', fontWeight: 600, padding: '8px 0' }}
+          >
+            + Retreats
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              const el = document.getElementById('destinations-section');
+              el?.scrollIntoView({ behavior: 'smooth' });
+              setMobileMenuOpen(false);
+            }}
+            style={{ textAlign: 'left', color: '#FFFFFF', fontSize: '1.1rem', fontWeight: 600, padding: '8px 0' }}
+          >
+            + Destinations
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              onOpenVisaModal();
+              setMobileMenuOpen(false);
+            }}
+            style={{ textAlign: 'left', color: '#FFFFFF', fontSize: '1.1rem', fontWeight: 600, padding: '8px 0' }}
+          >
+            + Visa Desk
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              onOpenLeadModal();
+              setMobileMenuOpen(false);
+            }}
+            style={{ textAlign: 'left', color: '#FFFFFF', fontSize: '1.1rem', fontWeight: 600, padding: '8px 0' }}
+          >
+            + Contacts & Custom Itinerary
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              scrollToPackages();
+              setMobileMenuOpen(false);
+            }}
+            className="btn btn-vita-pill"
+            style={{ marginTop: '12px', justifyContent: 'center' }}
+          >
+            <span>Explore Retreats</span>
+            <span className="icon-box" />
+          </button>
         </div>
       )}
-
-      {/* Helper Responsive Visibility Styles */}
-      <style>{`
-        @media (min-width: 992px) {
-          .d-lg-flex { display: flex !important; }
-          .d-lg-none { display: none !important; }
-        }
-        @media (min-width: 768px) {
-          .d-md-flex { display: flex !important; }
-        }
-        @media (min-width: 576px) {
-          .d-sm-inline { display: inline !important; }
-          .d-sm-none { display: none !important; }
-        }
-      `}</style>
-    </nav>
+    </header>
   );
 };

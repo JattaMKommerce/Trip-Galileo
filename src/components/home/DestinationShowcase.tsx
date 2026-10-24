@@ -12,7 +12,7 @@ export const DestinationShowcase: React.FC<DestinationShowcaseProps> = ({
   onSelectDestination
 }) => {
   return (
-    <section className="section-wrapper" id="destinations-section">
+    <section className="section-wrapper section-wrapper-alt" id="destinations-section">
       <div className="container">
         <div className="section-header">
           <div className="section-eyebrow">
@@ -31,16 +31,17 @@ export const DestinationShowcase: React.FC<DestinationShowcaseProps> = ({
         <div style={{
           display: 'grid',
           gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))',
-          gap: '20px'
+          gap: '24px'
         }}>
           {destinations.map((dest) => (
             <div
               key={dest.id}
-              className="glass-card"
+              className="white-card"
               style={{
                 position: 'relative',
-                height: '240px',
-                cursor: 'pointer'
+                height: '260px',
+                cursor: 'pointer',
+                borderRadius: 'var(--radius-lg)'
               }}
               onClick={() => onSelectDestination(dest.slug)}
             >
@@ -54,19 +55,27 @@ export const DestinationShowcase: React.FC<DestinationShowcaseProps> = ({
                   objectFit: 'cover',
                   transition: 'transform 0.5s cubic-bezier(0.16, 1, 0.3, 1)'
                 }}
-                onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.1)'; }}
+                onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.08)'; }}
                 onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1)'; }}
               />
 
               <div style={{
                 position: 'absolute',
                 inset: 0,
-                background: 'linear-gradient(to top, rgba(7, 15, 27, 0.95) 0%, rgba(7, 15, 27, 0.2) 60%, transparent 100%)'
+                background: 'linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.15) 55%, transparent 100%)'
               }} />
 
               {/* Tag / Badge */}
               <div style={{ position: 'absolute', top: '14px', right: '14px' }}>
-                <span className={`badge ${dest.region === 'domestic' ? 'badge-blue' : 'badge-accent'}`}>
+                <span style={{
+                  background: 'rgba(255, 255, 255, 0.92)',
+                  color: '#0F172A',
+                  fontSize: '0.75rem',
+                  fontWeight: 700,
+                  padding: '4px 10px',
+                  borderRadius: '9999px',
+                  boxShadow: '0 2px 8px rgba(0,0,0,0.1)'
+                }}>
                   {dest.packageCount} {dest.packageCount === 1 ? 'Package' : 'Packages'}
                 </span>
               </div>
@@ -82,19 +91,26 @@ export const DestinationShowcase: React.FC<DestinationShowcaseProps> = ({
                 justifyContent: 'space-between'
               }}>
                 <div>
-                  <span style={{ fontSize: '0.75rem', color: 'var(--accent)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-                    {dest.category}
+                  <span style={{
+                    fontSize: '0.75rem',
+                    color: '#FDBA74',
+                    fontWeight: 700,
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.06em'
+                  }}>
+                    {dest.region === 'domestic' ? 'Incredible India' : 'International'}
                   </span>
-                  <h3 style={{ fontSize: '1.25rem', color: '#FFFFFF', marginTop: '2px' }}>
+                  <h3 style={{ fontSize: '1.25rem', color: '#FFFFFF', marginTop: '2px', fontWeight: 700 }}>
                     {dest.name}
                   </h3>
                 </div>
 
                 <div style={{
-                  width: '32px',
-                  height: '32px',
+                  width: '34px',
+                  height: '34px',
                   borderRadius: '50%',
-                  background: 'rgba(255, 255, 255, 0.1)',
+                  background: 'rgba(255, 255, 255, 0.25)',
+                  backdropFilter: 'blur(4px)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
