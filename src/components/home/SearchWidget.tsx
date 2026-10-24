@@ -30,7 +30,7 @@ export const SearchWidget: React.FC<SearchWidgetProps> = ({
 
   return (
     <div id="search-widget" style={{
-      marginTop: '-40px',
+      marginTop: '20px',
       position: 'relative',
       zIndex: 10
     }}>

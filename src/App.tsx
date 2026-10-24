@@ -15,6 +15,7 @@ import { Testimonials } from './components/home/Testimonials';
 import { FaqAccordion } from './components/home/FaqAccordion';
 import { Footer } from './components/layout/Footer';
 import { FloatingWhatsApp } from './components/common/FloatingWhatsApp';
+import { LiveTransitBookingEngine } from './components/booking/LiveTransitBookingEngine';
 
 import { DEMO_TENANTS } from './data/tenants';
 import { DESTINATIONS } from './data/destinations';
@@ -178,6 +179,15 @@ export const App: React.FC = () => {
         }}
         onSelectMood={handleSelectMood}
         onRequestEstimateQuote={handleRequestEstimateQuote}
+      />
+
+      {/* 2.5 Real-Time Transit Booking Engine (Flights, Trains, Buses - Domestic & International) */}
+      <LiveTransitBookingEngine
+        onOpenLeadModal={() => {
+          setLeadModalPackage(null);
+          setLeadModalSlotInfo(null);
+          setIsLeadModalOpen(true);
+        }}
       />
 
       {/* 3. Clean White Background Content System ("white background i want") */}
