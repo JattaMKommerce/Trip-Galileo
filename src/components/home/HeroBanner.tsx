@@ -19,7 +19,7 @@ interface HeroBannerProps {
 export const HeroBanner: React.FC<HeroBannerProps> = ({
   onExplorePackages
 }) => {
-  // All 9 User-Uploaded High-Res Slides with Screensaver Ken Burns Zoom
+  // All 9 User-Uploaded High-Res Slides - All standardized to exact 1024x576 (16:9)
   const slides = [
     {
       id: 1,
@@ -87,65 +87,88 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   ];
 
   const [currentSlide, setCurrentSlide] = useState(0);
-  const [cycleSpeed, setCycleSpeed] = useState<number>(3000); // 3000ms or 300ms
   const timerRef = useRef<any>(null);
 
-  // Screensaver Auto-Cycle
+  // Smooth Automatic Slide Cycle - Continuous and seamless
   useEffect(() => {
     timerRef.current = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % slides.length);
-    }, cycleSpeed);
+    }, 4000);
 
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
     };
-  }, [cycleSpeed, slides.length]);
+  }, [slides.length]);
 
   return (
     <section id="home" className="vita-hero">
       
-      {/* 1. Fullscreen Photographic Background with Ken Burns Screensaver Zoom */}
-      {slides.map((slide, index) => {
-        const isActive = index === currentSlide;
-        return (
-          <div
-            key={slide.id}
-            className="vita-hero-bg-layer"
-            style={{
-              opacity: isActive ? 1 : 0,
-              // Snappy 0.3s crossfade transition
-              transition: 'opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-              zIndex: isActive ? 1 : 0
-            }}
-          >
-            <img
-              src={slide.image}
-              alt={slide.title}
-              className={isActive ? (index % 2 === 0 ? 'ken-burns-active' : 'ken-burns-alt-active') : ''}
-              style={{
-                width: '100%',
-                height: '100%',
-                objectFit: 'cover',
-                transformOrigin: index % 2 === 0 ? 'center center' : 'top right',
-                willChange: 'transform'
-              }}
-            />
-          </div>
-        );
-      })}
+      {/* 1. Continuous Attached Slide Track (Zero gap, zero flicker, seamlessly attached) */}
+      <div style={{
+        position: 'absolute',
+        inset: 0,
+        overflow: 'hidden',
+        width: '100%',
+        height: '100%',
+        pointerEvents: 'none'
+      }}>
+        <div style={{
+          display: 'flex',
+          width: `${slides.length * 100}%`,
+          height: '100%',
+          transform: `translate3d(-${currentSlide * (100 / slides.length)}%, 0, 0)`,
+          transition: 'transform 1.2s cubic-bezier(0.25, 1, 0.35, 1)',
+          willChange: 'transform'
+        }}>
+          {slides.map((slide, index) => {
+            const isActive = index === currentSlide;
+            return (
+              <div
+                key={slide.id}
+                style={{
+                  width: `${100 / slides.length}%`,
+                  height: '100%',
+                  flex: `0 0 ${100 / slides.length}%`,
+                  position: 'relative',
+                  overflow: 'hidden'
+                }}
+              >
+                <img
+                  src={slide.image}
+                  alt={slide.title}
+                  style={{
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'cover',
+                    transform: isActive ? 'scale(1.06)' : 'scale(1.0)',
+                    transition: 'transform 6s cubic-bezier(0.25, 1, 0.5, 1)',
+                    willChange: 'transform',
+                    display: 'block'
+                  }}
+                />
+              </div>
+            );
+          })}
+        </div>
+      </div>
 
       {/* 2. Editorial Vignette Overlay (Vita Travel style: preserves pristine photography & enhances text) */}
       <div className="vita-hero-overlay" />
 
-      {/* 3. Hero Centerpiece (Clear Fullscreen & Clean - Screenshot 1) */}
+      {/* 3. Hero Centerpiece (Clear Fullscreen & Clean - Vita Travel Screenshot 1) */}
       <div className="vita-hero-content">
         {/* Massive Sans-serif Title ("Travel") */}
-        <h1 className="vita-hero-title">
+        <h1 className="vita-hero-title" style={{
+          transition: 'opacity 0.5s ease',
+          animation: 'fadeIn 0.6s ease-out'
+        }}>
           {slides[currentSlide].title}
         </h1>
 
         {/* Clean Editorial Subtitle */}
-        <p className="vita-hero-subtitle">
+        <p className="vita-hero-subtitle" style={{
+          transition: 'opacity 0.5s ease'
+        }}>
           {slides[currentSlide].subtitle}
         </p>
 
@@ -163,7 +186,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
         </div>
       </div>
 
-      {/* 4. Minimalist Screensaver Controls (Bottom Center) */}
+      {/* 4. Minimalist Attached Slide Indicator Dots (Discreet bottom counter - NO words) */}
       <div style={{
         position: 'absolute',
         bottom: '28px',
@@ -171,69 +194,31 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
         transform: 'translateX(-50%)',
         display: 'flex',
         alignItems: 'center',
-        gap: '12px',
+        gap: '8px',
         zIndex: 4,
-        background: 'rgba(0, 0, 0, 0.35)',
+        background: 'rgba(0, 0, 0, 0.28)',
         backdropFilter: 'blur(10px)',
-        padding: '6px 16px',
+        padding: '7px 18px',
         borderRadius: '9999px',
-        border: '1px solid rgba(255, 255, 255, 0.18)'
+        border: '1px solid rgba(255, 255, 255, 0.16)'
       }}>
-        {/* Dots for all 9 slides */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          {slides.map((_, i) => (
-            <button
-              key={i}
-              type="button"
-              onClick={() => setCurrentSlide(i)}
-              style={{
-                width: i === currentSlide ? '18px' : '6px',
-                height: '6px',
-                borderRadius: '9999px',
-                background: i === currentSlide ? '#FFFFFF' : 'rgba(255, 255, 255, 0.4)',
-                transition: 'all 0.25s ease',
-                padding: 0
-              }}
-              aria-label={`Jump to slide ${i + 1}`}
-            />
-          ))}
-        </div>
-
-        {/* Speed Switcher (allows toggling between 0.3s rapid reel and 3.0s standard) */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '4px', borderLeft: '1px solid rgba(255,255,255,0.2)', paddingLeft: '8px' }}>
+        {slides.map((_, i) => (
           <button
+            key={i}
             type="button"
-            onClick={() => setCycleSpeed(300)}
+            onClick={() => setCurrentSlide(i)}
             style={{
-              fontSize: '0.68rem',
-              fontWeight: 700,
-              padding: '2px 6px',
-              borderRadius: '4px',
-              background: cycleSpeed === 300 ? '#FFFFFF' : 'transparent',
-              color: cycleSpeed === 300 ? '#0D2E37' : 'rgba(255, 255, 255, 0.7)',
-              transition: 'all 0.15s ease'
+              width: i === currentSlide ? '22px' : '6px',
+              height: '6px',
+              borderRadius: '9999px',
+              background: i === currentSlide ? '#FFFFFF' : 'rgba(255, 255, 255, 0.45)',
+              transition: 'all 0.35s cubic-bezier(0.25, 1, 0.5, 1)',
+              padding: 0,
+              cursor: 'pointer'
             }}
-            title="0.3s rapid shutter reel"
-          >
-            0.3s
-          </button>
-          <button
-            type="button"
-            onClick={() => setCycleSpeed(3000)}
-            style={{
-              fontSize: '0.68rem',
-              fontWeight: 700,
-              padding: '2px 6px',
-              borderRadius: '4px',
-              background: cycleSpeed === 3000 ? '#FFFFFF' : 'transparent',
-              color: cycleSpeed === 3000 ? '#0D2E37' : 'rgba(255, 255, 255, 0.7)',
-              transition: 'all 0.15s ease'
-            }}
-            title="3.0s standard slide cycle"
-          >
-            3s
-          </button>
-        </div>
+            aria-label={`Jump to slide ${i + 1}`}
+          />
+        ))}
       </div>
 
     </section>
