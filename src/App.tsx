@@ -158,6 +158,7 @@ export const App: React.FC = () => {
           setLeadModalSlotInfo(null);
           setIsLeadModalOpen(true);
         }}
+        onOpenAgencyPortal={() => setIsAgencyPortalOpen(true)}
         activeFilter={activeFilter}
         setActiveFilter={setActiveFilter}
       />
