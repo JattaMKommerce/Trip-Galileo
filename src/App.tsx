@@ -5,6 +5,7 @@ import { Topbar } from './components/layout/Topbar';
 import { Navbar } from './components/layout/Navbar';
 import { HeroBanner } from './components/home/HeroBanner';
 import { SearchWidget } from './components/home/SearchWidget';
+import { InstantTripEstimator } from './components/home/InstantTripEstimator';
 import { PackageCard } from './components/packages/PackageCard';
 import { PackageDetailModal } from './components/packages/PackageDetailModal';
 import { VisaAssistanceModal } from './components/visa/VisaAssistanceModal';
@@ -281,6 +282,28 @@ export const App: React.FC = () => {
         destinations={DESTINATIONS}
         onSelectDestination={handleSelectDestination}
       />
+
+      {/* 6.5 Interactive Trip Cost Estimator */}
+      <section className="section-wrapper" style={{ background: 'rgba(7, 15, 27, 0.7)' }}>
+        <div className="container" style={{ maxWidth: '820px' }}>
+          <div className="section-header" style={{ marginBottom: '32px' }}>
+            <div className="section-eyebrow">
+              <Sparkles size={14} />
+              <span>Instant Cost Calibration</span>
+            </div>
+            <h2 className="section-title">
+              Plan Your Journey with Live Rates
+            </h2>
+            <p className="section-subtitle">
+              Calculate an estimated price for your party and get an itemized proposal delivered to WhatsApp in seconds.
+            </p>
+          </div>
+          <InstantTripEstimator
+            tenant={currentTenant}
+            onRequestQuote={handleRequestEstimateQuote}
+          />
+        </div>
+      </section>
 
       {/* 7. Value Pillars */}
       <WhyChooseUs tenant={currentTenant} />

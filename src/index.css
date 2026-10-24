@@ -35,12 +35,40 @@
   --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.5);
   --shadow-glow: 0 0 24px rgba(255, 159, 28, 0.3);
   
+  --font-serif: 'Cormorant Garamond', Georgia, serif;
   --font-heading: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
 
   --transition-fast: 0.15s cubic-bezier(0.4, 0, 0.2, 1);
   --transition-normal: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-  --transition-smooth: 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-smooth: 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Screensaver Zoom (Ken Burns Effect) */
+@keyframes kenBurnsZoom1 {
+  0% {
+    transform: scale(1.0) translate(0, 0);
+  }
+  100% {
+    transform: scale(1.15) translate(-1%, -1%);
+  }
+}
+
+@keyframes kenBurnsZoom2 {
+  0% {
+    transform: scale(1.15) translate(-1%, 0);
+  }
+  100% {
+    transform: scale(1.0) translate(0, 0);
+  }
+}
+
+.ken-burns-active {
+  animation: kenBurnsZoom1 8.5s ease-out forwards;
+}
+
+.ken-burns-alt-active {
+  animation: kenBurnsZoom2 8.5s ease-out forwards;
 }
 
 /* Reset & Box Sizing */
