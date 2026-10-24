@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /crm/
+Disallow: /admin/
+Disallow: /api/
+
+Sitemap: https://tripgalileo.com/sitemap.xml
