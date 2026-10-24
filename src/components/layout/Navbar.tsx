@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { 
-  ChevronDown, MapPin, Globe, FileText, 
-  Building2, ShieldCheck, Sparkles, X, Menu, ArrowRight 
+  ChevronDown, FileText, Building2, ShieldCheck, 
+  Sparkles, X, Menu 
 } from 'lucide-react';
 import { TenantConfig, Destination } from '../../types/travel';
 
@@ -36,7 +36,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   const intlTimeoutRef = useRef<any>(null);
   const servicesTimeoutRef = useRef<any>(null);
 
-  // Track window scroll for glassmorphism
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 25);
@@ -68,19 +67,20 @@ export const Navbar: React.FC<NavbarProps> = ({
             <path d="M2.75172 20L6.26513 13.6241C6.98819 12.4306 8.28413 11.7012 9.68189 11.7012L10.2661 11.7012C11.6629 11.7012 12.9583 12.4297 13.6816 13.622C14.7302 15.3503 17.168 20 17.168 20L12.2946 20L10.6332 16.3296C10.5127 16.0633 10.2469 15.8921 9.95408 15.8921C9.66412 15.8921 9.4005 16.06 9.27835 16.3224L7.56607 20L2.75172 20Z" fill="white"/>
           </svg>
           <span style={{
-            fontSize: '1.25rem',
-            fontWeight: 700,
+            fontSize: '1.24rem',
+            fontWeight: 600,
             letterSpacing: '-0.02em',
-            color: '#FFFFFF'
+            color: '#FFFFFF',
+            fontFamily: 'var(--font-ios)'
           }}>
             {tenant.agencyName}
           </span>
         </a>
 
-        {/* Desktop Navigation Links */}
+        {/* Navigation Links */}
         <ul className="vita-nav-links">
           
-          {/* 1. Domestic Dropdown (All Indian Cities & Getaways) */}
+          {/* 1. Domestic Dropdown (Clean normal text, no symbol, no 1 pill) */}
           <li
             className="vita-nav-item"
             style={{ position: 'relative' }}
@@ -103,96 +103,91 @@ export const Navbar: React.FC<NavbarProps> = ({
               }}
               className="vita-nav-link"
               style={{
-                color: activeFilter === 'domestic' ? 'var(--accent)' : '#FFFFFF',
-                fontWeight: 600,
-                borderBottom: activeFilter === 'domestic' ? '2.5px solid var(--accent)' : 'none',
-                paddingBottom: activeFilter === 'domestic' ? '2px' : 0
+                color: activeFilter === 'domestic' ? '#B48429' : '#FFFFFF',
+                fontWeight: 500,
+                fontFamily: 'var(--font-ios)',
+                letterSpacing: '-0.012em',
+                fontSize: '1rem',
+                position: 'relative'
               }}
             >
               <span>Domestic</span>
               <ChevronDown size={14} style={{
                 transform: domesticOpen ? 'rotate(180deg)' : 'none',
-                transition: 'transform 0.2s ease',
-                color: activeFilter === 'domestic' ? 'var(--accent)' : 'rgba(255, 255, 255, 0.7)'
+                transition: 'transform 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
+                color: activeFilter === 'domestic' ? '#B48429' : 'rgba(255, 255, 255, 0.75)'
               }} />
             </button>
 
-            {/* Domestic Mega Dropdown Menu */}
+            {/* Clean Dropdown Menu without symbol and without count pill */}
             {domesticOpen && (
-              <div style={{
-                position: 'absolute',
-                top: '100%',
-                left: '-20px',
-                width: '460px',
-                background: 'rgba(11, 25, 44, 0.96)',
-                backdropFilter: 'blur(24px)',
-                WebkitBackdropFilter: 'blur(24px)',
-                border: '1px solid rgba(255, 255, 255, 0.16)',
-                borderRadius: '14px',
-                padding: '20px',
-                boxShadow: '0 20px 50px rgba(0, 0, 0, 0.45)',
-                zIndex: 1100,
-                animation: 'fadeIn 0.2s ease-out'
-              }}>
-                <div style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  paddingBottom: '12px',
-                  marginBottom: '12px',
-                  borderBottom: '1px solid rgba(255, 255, 255, 0.1)'
-                }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <MapPin size={15} style={{ color: 'var(--accent)' }} />
-                    <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#FFFFFF', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-                      Domestic Holidays & Cities
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveFilter('domestic');
-                      scrollToPackages();
-                      setDomesticOpen(false);
-                    }}
-                    style={{ fontSize: '0.78rem', color: 'var(--accent)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '4px' }}
-                  >
-                    <span>View All</span>
-                    <ArrowRight size={12} />
-                  </button>
-                </div>
-
-                <div style={{
-                  display: 'grid',
-                  gridTemplateColumns: '1fr 1fr',
-                  gap: '6px'
-                }}>
+              <div
+                style={{
+                  position: 'absolute',
+                  top: 'calc(100% + 8px)',
+                  left: '-20px',
+                  width: '600px',
+                  maxWidth: '92vw',
+                  background: 'rgba(255, 255, 255, 0.95)',
+                  backdropFilter: 'blur(32px) saturate(190%)',
+                  WebkitBackdropFilter: 'blur(32px) saturate(190%)',
+                  borderRadius: '20px',
+                  padding: '20px 24px',
+                  boxShadow: '0 20px 50px rgba(0, 0, 0, 0.14), 0 4px 14px rgba(0, 0, 0, 0.04)',
+                  border: '1px solid rgba(255, 255, 255, 0.85)',
+                  zIndex: 1100,
+                  animation: 'fadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1)'
+                }}
+              >
+                {/* 3-Column Grid */}
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(3, 1fr)',
+                    columnGap: '20px',
+                    rowGap: '6px'
+                  }}
+                >
                   {domesticDests.map((dest) => (
                     <button
                       key={dest.id}
                       type="button"
+                      id={`nav-dest-${dest.slug}`}
                       onClick={() => {
                         onSelectDestination(dest.slug);
                         setDomesticOpen(false);
                       }}
                       style={{
-                        padding: '10px 12px',
+                        padding: '7px 10px',
                         borderRadius: '8px',
                         background: 'transparent',
                         textAlign: 'left',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: '2px',
-                        transition: 'background 0.15s ease'
+                        display: 'block',
+                        width: '100%',
+                        cursor: 'pointer',
+                        transition: 'background 0.15s ease, color 0.15s ease'
                       }}
-                      onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)'; }}
-                      onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.background = 'rgba(0, 0, 0, 0.04)';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.background = 'transparent';
+                      }}
                     >
-                      <span style={{ fontSize: '0.9rem', color: '#FFFFFF', fontWeight: 600 }}>
+                      <span
+                        style={{
+                          fontSize: '0.94rem',
+                          color: '#0F172A',
+                          fontWeight: 400,
+                          letterSpacing: '-0.01em',
+                          whiteSpace: 'nowrap',
+                          textOverflow: 'ellipsis',
+                          overflow: 'hidden',
+                          fontFamily: 'var(--font-ios)',
+                          display: 'block'
+                        }}
+                      >
                         {dest.name}
-                      </span>
-                      <span style={{ fontSize: '0.72rem', color: 'rgba(255, 255, 255, 0.5)' }}>
-                        {dest.category} • {dest.packageCount} tours
                       </span>
                     </button>
                   ))}
@@ -201,7 +196,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             )}
           </li>
 
-          {/* 2. International Dropdown (All Global Cities & Countries) */}
+          {/* 2. International Dropdown (Clean normal text, no symbol, no 1 pill) */}
           <li
             className="vita-nav-item"
             style={{ position: 'relative' }}
@@ -224,96 +219,94 @@ export const Navbar: React.FC<NavbarProps> = ({
               }}
               className="vita-nav-link"
               style={{
-                color: activeFilter === 'international' ? 'var(--accent)' : '#FFFFFF',
-                fontWeight: 600,
-                borderBottom: activeFilter === 'international' ? '2.5px solid var(--accent)' : 'none',
-                paddingBottom: activeFilter === 'international' ? '2px' : 0
+                color: activeFilter === 'international' ? '#B48429' : '#FFFFFF',
+                fontWeight: 500,
+                fontFamily: 'var(--font-ios)',
+                letterSpacing: '-0.012em',
+                fontSize: '1rem',
+                position: 'relative'
               }}
             >
               <span>International</span>
               <ChevronDown size={14} style={{
                 transform: intlOpen ? 'rotate(180deg)' : 'none',
-                transition: 'transform 0.2s ease',
-                color: activeFilter === 'international' ? 'var(--accent)' : 'rgba(255, 255, 255, 0.7)'
+                transition: 'transform 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
+                color: activeFilter === 'international' ? '#B48429' : 'rgba(255, 255, 255, 0.75)'
               }} />
             </button>
 
-            {/* International Mega Dropdown Menu */}
+            {/* Clean Dropdown Menu without symbol and without count pill */}
             {intlOpen && (
-              <div style={{
-                position: 'absolute',
-                top: '100%',
-                left: '-40px',
-                width: '480px',
-                background: 'rgba(11, 25, 44, 0.96)',
-                backdropFilter: 'blur(24px)',
-                WebkitBackdropFilter: 'blur(24px)',
-                border: '1px solid rgba(255, 255, 255, 0.16)',
-                borderRadius: '14px',
-                padding: '20px',
-                boxShadow: '0 20px 50px rgba(0, 0, 0, 0.45)',
-                zIndex: 1100,
-                animation: 'fadeIn 0.2s ease-out'
-              }}>
-                <div style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  paddingBottom: '12px',
-                  marginBottom: '12px',
-                  borderBottom: '1px solid rgba(255, 255, 255, 0.1)'
-                }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <Globe size={15} style={{ color: 'var(--accent)' }} />
-                    <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#FFFFFF', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-                      Worldwide Getaways & Capitals
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveFilter('international');
-                      scrollToPackages();
-                      setIntlOpen(false);
-                    }}
-                    style={{ fontSize: '0.78rem', color: 'var(--accent)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '4px' }}
-                  >
-                    <span>View All</span>
-                    <ArrowRight size={12} />
-                  </button>
-                </div>
-
-                <div style={{
-                  display: 'grid',
-                  gridTemplateColumns: '1fr 1fr',
-                  gap: '6px'
-                }}>
+              <div
+                style={{
+                  position: 'absolute',
+                  top: 'calc(100% + 8px)',
+                  left: '-100px',
+                  width: '640px',
+                  maxWidth: '94vw',
+                  background: 'rgba(255, 255, 255, 0.95)',
+                  backdropFilter: 'blur(32px) saturate(190%)',
+                  WebkitBackdropFilter: 'blur(32px) saturate(190%)',
+                  borderRadius: '20px',
+                  padding: '20px 24px',
+                  boxShadow: '0 20px 50px rgba(0, 0, 0, 0.14), 0 4px 14px rgba(0, 0, 0, 0.04)',
+                  border: '1px solid rgba(255, 255, 255, 0.85)',
+                  zIndex: 1100,
+                  animation: 'fadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1)'
+                }}
+              >
+                {/* 3-Column Grid */}
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(3, 1fr)',
+                    columnGap: '20px',
+                    rowGap: '4px',
+                    maxHeight: '480px',
+                    overflowY: 'auto',
+                    paddingRight: '6px'
+                  }}
+                >
                   {intlDests.map((dest) => (
                     <button
                       key={dest.id}
                       type="button"
+                      id={`nav-dest-${dest.slug}`}
                       onClick={() => {
                         onSelectDestination(dest.slug);
                         setIntlOpen(false);
                       }}
                       style={{
-                        padding: '10px 12px',
+                        padding: '6px 10px',
                         borderRadius: '8px',
                         background: 'transparent',
                         textAlign: 'left',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: '2px',
-                        transition: 'background 0.15s ease'
+                        display: 'block',
+                        width: '100%',
+                        cursor: 'pointer',
+                        transition: 'background 0.15s ease, color 0.15s ease'
                       }}
-                      onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)'; }}
-                      onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.background = 'rgba(0, 0, 0, 0.04)';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.background = 'transparent';
+                      }}
                     >
-                      <span style={{ fontSize: '0.9rem', color: '#FFFFFF', fontWeight: 600 }}>
+                      <span
+                        style={{
+                          fontSize: '0.94rem',
+                          color: '#0F172A',
+                          fontWeight: 400,
+                          letterSpacing: '-0.01em',
+                          whiteSpace: 'nowrap',
+                          textOverflow: 'ellipsis',
+                          overflow: 'hidden',
+                          fontFamily: 'var(--font-ios)',
+                          display: 'block'
+                        }}
+                      >
                         {dest.name}
-                      </span>
-                      <span style={{ fontSize: '0.72rem', color: 'rgba(255, 255, 255, 0.5)' }}>
-                        {dest.category} • {dest.packageCount} tours
                       </span>
                     </button>
                   ))}
@@ -334,14 +327,17 @@ export const Navbar: React.FC<NavbarProps> = ({
               className="vita-nav-link"
               style={{
                 color: '#FFFFFF',
-                fontWeight: 600
+                fontWeight: 500,
+                fontFamily: 'var(--font-ios)',
+                letterSpacing: '-0.012em',
+                fontSize: '1rem'
               }}
             >
               <span>Group Tours</span>
             </button>
           </li>
 
-          {/* 4. Services Dropdown (SaaS & Agency Concierge) */}
+          {/* 4. Services Dropdown */}
           <li
             className="vita-nav-item"
             style={{ position: 'relative' }}
@@ -361,43 +357,48 @@ export const Navbar: React.FC<NavbarProps> = ({
               className="vita-nav-link"
               style={{
                 color: '#FFFFFF',
-                fontWeight: 600
+                fontWeight: 500,
+                fontFamily: 'var(--font-ios)',
+                letterSpacing: '-0.012em',
+                fontSize: '1rem'
               }}
             >
               <span>Services</span>
               <ChevronDown size={14} style={{
                 transform: servicesOpen ? 'rotate(180deg)' : 'none',
-                transition: 'transform 0.2s ease',
-                color: 'rgba(255, 255, 255, 0.7)'
+                transition: 'transform 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
+                color: 'rgba(255, 255, 255, 0.75)'
               }} />
             </button>
 
-            {/* Services Dropdown */}
+            {/* Services Dropdown in iOS Glassmorphism */}
             {servicesOpen && (
               <div style={{
                 position: 'absolute',
-                top: '100%',
-                left: '-30px',
-                width: '320px',
-                background: 'rgba(11, 25, 44, 0.96)',
-                backdropFilter: 'blur(24px)',
-                WebkitBackdropFilter: 'blur(24px)',
-                border: '1px solid rgba(255, 255, 255, 0.16)',
-                borderRadius: '14px',
-                padding: '16px',
-                boxShadow: '0 20px 50px rgba(0, 0, 0, 0.45)',
+                top: 'calc(100% + 8px)',
+                left: '-40px',
+                width: '360px',
+                background: 'rgba(255, 255, 255, 0.88)',
+                backdropFilter: 'blur(36px) saturate(210%)',
+                WebkitBackdropFilter: 'blur(36px) saturate(210%)',
+                border: '1px solid rgba(255, 255, 255, 0.8)',
+                borderRadius: '22px',
+                padding: '18px',
+                boxShadow: '0 24px 60px rgba(0, 0, 0, 0.16), 0 4px 16px rgba(0, 0, 0, 0.04), inset 0 1px 1px rgba(255, 255, 255, 1)',
                 zIndex: 1100,
-                animation: 'fadeIn 0.2s ease-out'
+                animation: 'fadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1)'
               }}>
                 <div style={{
-                  fontSize: '0.72rem',
-                  fontWeight: 700,
-                  color: 'rgba(255, 255, 255, 0.5)',
+                  fontSize: '0.74rem',
+                  fontWeight: 600,
+                  color: '#64748B',
                   textTransform: 'uppercase',
                   letterSpacing: '0.08em',
-                  marginBottom: '10px'
+                  marginBottom: '12px',
+                  paddingLeft: '6px',
+                  fontFamily: 'var(--font-ios)'
                 }}>
-                  Travel Concierge & SaaS Solutions:
+                  Travel Concierge & SaaS Platform:
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
@@ -411,20 +412,19 @@ export const Navbar: React.FC<NavbarProps> = ({
                       display: 'flex',
                       alignItems: 'center',
                       gap: '12px',
-                      padding: '10px 12px',
-                      borderRadius: '8px',
+                      padding: '10px 14px',
+                      borderRadius: '12px',
                       background: 'transparent',
                       textAlign: 'left',
-                      color: '#FFFFFF',
                       transition: 'background 0.15s ease'
                     }}
-                    onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)'; }}
+                    onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(0, 0, 0, 0.04)'; }}
                     onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
                   >
-                    <FileText size={18} style={{ color: 'var(--accent)' }} />
+                    <FileText size={18} style={{ color: '#0D2E37' }} />
                     <div>
-                      <div style={{ fontSize: '0.88rem', fontWeight: 600 }}>Custom Itinerary Planning</div>
-                      <div style={{ fontSize: '0.72rem', color: 'rgba(255, 255, 255, 0.5)' }}>Bespoke private holiday proposals</div>
+                      <div style={{ fontSize: '0.92rem', fontWeight: 500, color: '#0A192F', fontFamily: 'var(--font-ios)' }}>Custom Itinerary Planning</div>
+                      <div style={{ fontSize: '0.76rem', color: '#64748B', fontFamily: 'var(--font-ios)' }}>Bespoke private holiday proposals</div>
                     </div>
                   </button>
 
@@ -438,20 +438,19 @@ export const Navbar: React.FC<NavbarProps> = ({
                       display: 'flex',
                       alignItems: 'center',
                       gap: '12px',
-                      padding: '10px 12px',
-                      borderRadius: '8px',
+                      padding: '10px 14px',
+                      borderRadius: '12px',
                       background: 'transparent',
                       textAlign: 'left',
-                      color: '#FFFFFF',
                       transition: 'background 0.15s ease'
                     }}
-                    onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)'; }}
+                    onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(0, 0, 0, 0.04)'; }}
                     onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
                   >
-                    <Building2 size={18} style={{ color: '#38BDF8' }} />
+                    <Building2 size={18} style={{ color: '#0284C7' }} />
                     <div>
-                      <div style={{ fontSize: '0.88rem', fontWeight: 600 }}>Corporate MICE & Groups</div>
-                      <div style={{ fontSize: '0.72rem', color: 'rgba(255, 255, 255, 0.5)' }}>Conferences & team retreats</div>
+                      <div style={{ fontSize: '0.92rem', fontWeight: 500, color: '#0A192F', fontFamily: 'var(--font-ios)' }}>Corporate MICE & Groups</div>
+                      <div style={{ fontSize: '0.76rem', color: '#64748B', fontFamily: 'var(--font-ios)' }}>Conferences & team retreats</div>
                     </div>
                   </button>
 
@@ -465,25 +464,24 @@ export const Navbar: React.FC<NavbarProps> = ({
                       display: 'flex',
                       alignItems: 'center',
                       gap: '12px',
-                      padding: '10px 12px',
-                      borderRadius: '8px',
+                      padding: '10px 14px',
+                      borderRadius: '12px',
                       background: 'transparent',
                       textAlign: 'left',
-                      color: '#FFFFFF',
                       transition: 'background 0.15s ease'
                     }}
-                    onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)'; }}
+                    onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(0, 0, 0, 0.04)'; }}
                     onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
                   >
-                    <ShieldCheck size={18} style={{ color: '#34D399' }} />
+                    <ShieldCheck size={18} style={{ color: '#059669' }} />
                     <div>
-                      <div style={{ fontSize: '0.88rem', fontWeight: 600 }}>E-Visa Processing Desk</div>
-                      <div style={{ fontSize: '0.72rem', color: 'rgba(255, 255, 255, 0.5)' }}>Express tourist visa verification</div>
+                      <div style={{ fontSize: '0.92rem', fontWeight: 500, color: '#0A192F', fontFamily: 'var(--font-ios)' }}>E-Visa Processing Desk</div>
+                      <div style={{ fontSize: '0.76rem', color: '#64748B', fontFamily: 'var(--font-ios)' }}>Express tourist visa verification</div>
                     </div>
                   </button>
 
-                  {/* Travel SaaS Platform Highlight */}
-                  <div style={{ borderTop: '1px solid rgba(255, 255, 255, 0.12)', paddingTop: '8px', marginTop: '4px' }}>
+                  {/* Travel Agency SaaS Engine */}
+                  <div style={{ borderTop: '1px solid rgba(0, 0, 0, 0.06)', paddingTop: '10px', marginTop: '4px' }}>
                     <button
                       type="button"
                       onClick={() => {
@@ -494,19 +492,19 @@ export const Navbar: React.FC<NavbarProps> = ({
                         width: '100%',
                         display: 'flex',
                         alignItems: 'center',
-                        gap: '10px',
-                        padding: '10px 12px',
-                        borderRadius: '8px',
-                        background: 'linear-gradient(135deg, rgba(255, 159, 28, 0.2) 0%, rgba(255, 159, 28, 0.05) 100%)',
-                        border: '1px solid rgba(255, 159, 28, 0.3)',
+                        gap: '12px',
+                        padding: '10px 14px',
+                        borderRadius: '12px',
+                        background: 'rgba(254, 243, 199, 0.8)',
+                        border: '1px solid rgba(253, 230, 138, 0.6)',
                         textAlign: 'left',
-                        color: 'var(--accent)'
+                        backdropFilter: 'blur(8px)'
                       }}
                     >
-                      <Sparkles size={18} />
+                      <Sparkles size={18} style={{ color: '#D97706' }} />
                       <div>
-                        <div style={{ fontSize: '0.88rem', fontWeight: 700 }}>Agency B2B SaaS Portal</div>
-                        <div style={{ fontSize: '0.72rem', color: 'rgba(255, 255, 255, 0.7)' }}>White-label travel engine & CRM</div>
+                        <div style={{ fontSize: '0.92rem', fontWeight: 600, color: '#92400E', fontFamily: 'var(--font-ios)' }}>Agency B2B SaaS Portal</div>
+                        <div style={{ fontSize: '0.74rem', color: '#B45309', fontFamily: 'var(--font-ios)' }}>White-label travel engine & CRM</div>
                       </div>
                     </button>
                   </div>
@@ -515,7 +513,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             )}
           </li>
 
-          {/* 5. Visa Desk (User: "keep visa desk") */}
+          {/* 5. Visa Desk */}
           <li className="vita-nav-item">
             <button
               type="button"
@@ -524,7 +522,10 @@ export const Navbar: React.FC<NavbarProps> = ({
               className="vita-nav-link"
               style={{
                 color: '#FFFFFF',
-                fontWeight: 600
+                fontWeight: 500,
+                fontFamily: 'var(--font-ios)',
+                letterSpacing: '-0.012em',
+                fontSize: '1rem'
               }}
             >
               <span>Visa Desk</span>
@@ -569,15 +570,14 @@ export const Navbar: React.FC<NavbarProps> = ({
           top: '68px',
           left: 0,
           right: 0,
-          background: 'rgba(11, 25, 44, 0.98)',
-          backdropFilter: 'blur(24px)',
-          WebkitBackdropFilter: 'blur(24px)',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.15)',
+          background: '#FFFFFF',
+          borderBottom: '1px solid #EDEFEF',
           padding: '24px 20px',
           display: 'flex',
           flexDirection: 'column',
           gap: '16px',
-          zIndex: 999
+          zIndex: 999,
+          boxShadow: '0 20px 40px rgba(0, 0, 0, 0.1)'
         }}>
           <button
             type="button"
@@ -586,9 +586,9 @@ export const Navbar: React.FC<NavbarProps> = ({
               scrollToPackages();
               setMobileMenuOpen(false);
             }}
-            style={{ textAlign: 'left', color: '#FFFFFF', fontSize: '1.1rem', fontWeight: 600, padding: '8px 0' }}
+            style={{ textAlign: 'left', color: '#0F172A', fontSize: '1.05rem', fontWeight: 700, padding: '8px 0' }}
           >
-            🇮🇳 Domestic Packages
+            🇮🇳 Domestic Packages ({domesticDests.length} Cities)
           </button>
           <button
             type="button"
@@ -597,9 +597,9 @@ export const Navbar: React.FC<NavbarProps> = ({
               scrollToPackages();
               setMobileMenuOpen(false);
             }}
-            style={{ textAlign: 'left', color: '#FFFFFF', fontSize: '1.1rem', fontWeight: 600, padding: '8px 0' }}
+            style={{ textAlign: 'left', color: '#0F172A', fontSize: '1.05rem', fontWeight: 700, padding: '8px 0' }}
           >
-            ✈️ International Holidays
+            ✈️ International Holidays ({intlDests.length} Destinations)
           </button>
           <button
             type="button"
@@ -607,7 +607,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               scrollToPackages();
               setMobileMenuOpen(false);
             }}
-            style={{ textAlign: 'left', color: '#FFFFFF', fontSize: '1.1rem', fontWeight: 600, padding: '8px 0' }}
+            style={{ textAlign: 'left', color: '#0F172A', fontSize: '1.05rem', fontWeight: 700, padding: '8px 0' }}
           >
             👥 Group Tours
           </button>
@@ -617,7 +617,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               onOpenVisaModal();
               setMobileMenuOpen(false);
             }}
-            style={{ textAlign: 'left', color: '#FFFFFF', fontSize: '1.1rem', fontWeight: 600, padding: '8px 0' }}
+            style={{ textAlign: 'left', color: '#0F172A', fontSize: '1.05rem', fontWeight: 700, padding: '8px 0' }}
           >
             🛂 Visa Desk
           </button>
@@ -627,7 +627,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               onOpenAgencyPortal();
               setMobileMenuOpen(false);
             }}
-            style={{ textAlign: 'left', color: 'var(--accent)', fontSize: '1.1rem', fontWeight: 700, padding: '8px 0' }}
+            style={{ textAlign: 'left', color: '#D97706', fontSize: '1.05rem', fontWeight: 800, padding: '8px 0' }}
           >
             ⚡ Agency B2B SaaS Portal
           </button>
@@ -637,11 +637,10 @@ export const Navbar: React.FC<NavbarProps> = ({
               scrollToPackages();
               setMobileMenuOpen(false);
             }}
-            className="btn btn-vita-pill"
+            className="btn btn-primary"
             style={{ marginTop: '12px', justifyContent: 'center' }}
           >
-            <span>Explore Packages</span>
-            <span className="icon-box" />
+            <span>Explore All Packages</span>
           </button>
         </div>
       )}
