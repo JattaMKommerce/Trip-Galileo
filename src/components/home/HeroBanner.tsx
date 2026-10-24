@@ -54,7 +54,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
       image: '/images/hero/slide-5-balloons.jpg',
       title: 'Journey',
       subtitle: 'Sunrise balloon expeditions, surreal landscapes, and unforgettable journeys.',
-      buttonText: 'Explore Flights'
+      buttonText: 'Explore Cappadocia'
     },
     {
       id: 6,

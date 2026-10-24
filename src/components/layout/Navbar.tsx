@@ -62,9 +62,55 @@ const DOMESTIC_DESTINATIONS: DomesticDestinationItem[] = [
   { id: 'west-bengal', state: 'West Bengal', name: 'Darjeeling', slug: 'westbengal' }
 ];
 
+interface InternationalDestinationItem {
+  id: string;
+  country: string;
+  name: string;
+  slug: string;
+}
+
+const INTERNATIONAL_DESTINATIONS: InternationalDestinationItem[] = [
+  { id: 'australia', country: 'Australia', name: 'Sydney & Melbourne', slug: 'australia' },
+  { id: 'austria', country: 'Austria', name: 'Vienna & Salzburg', slug: 'austria' },
+  { id: 'azerbaijan', country: 'Azerbaijan', name: 'Baku & Caspian', slug: 'azerbaijan' },
+  { id: 'bhutan', country: 'Bhutan', name: 'Paro & Thimphu', slug: 'bhutan' },
+  { id: 'egypt', country: 'Egypt', name: 'Cairo & Nile', slug: 'egypt' },
+  { id: 'france', country: 'France', name: 'Paris & Riviera', slug: 'france' },
+  { id: 'georgia', country: 'Georgia', name: 'Tbilisi & Batumi', slug: 'batumi' },
+  { id: 'germany', country: 'Germany', name: 'Munich & Bavaria', slug: 'germany' },
+  { id: 'greece', country: 'Greece', name: 'Santorini & Athens', slug: 'greece' },
+  { id: 'hong-kong', country: 'Hong Kong', name: 'Victoria Peak', slug: 'hongkong' },
+  { id: 'indonesia', country: 'Indonesia', name: 'Bali & Ubud', slug: 'bali' },
+  { id: 'italy', country: 'Italy', name: 'Rome & Venice', slug: 'italy' },
+  { id: 'japan', country: 'Japan', name: 'Tokyo & Kyoto', slug: 'japan' },
+  { id: 'kenya', country: 'Kenya', name: 'Masai Mara Safari', slug: 'kenya' },
+  { id: 'malaysia', country: 'Malaysia', name: 'Kuala Lumpur', slug: 'malaysia' },
+  { id: 'maldives', country: 'Maldives', name: 'Overwater Villas', slug: 'maldives' },
+  { id: 'mauritius', country: 'Mauritius', name: 'Belle Mare & Coast', slug: 'mauritius' },
+  { id: 'nepal', country: 'Nepal', name: 'Kathmandu & Pokhara', slug: 'nepal' },
+  { id: 'netherlands', country: 'Netherlands', name: 'Amsterdam & Canals', slug: 'netherlands' },
+  { id: 'new-zealand', country: 'New Zealand', name: 'Queenstown', slug: 'newzealand' },
+  { id: 'oman', country: 'Oman', name: 'Muscat & Wahiba', slug: 'oman' },
+  { id: 'philippines', country: 'Philippines', name: 'Boracay & Palawan', slug: 'philippines' },
+  { id: 'saudi-arabia', country: 'Saudi Arabia', name: 'Riyadh & AlUla', slug: 'saudi' },
+  { id: 'seychelles', country: 'Seychelles', name: 'Mahe Island', slug: 'seychelles' },
+  { id: 'singapore', country: 'Singapore', name: 'Marina Bay & Sentosa', slug: 'singapore' },
+  { id: 'south-africa', country: 'South Africa', name: 'Cape Town & Kruger', slug: 'southafrica' },
+  { id: 'south-korea', country: 'South Korea', name: 'Seoul & Busan', slug: 'seoul' },
+  { id: 'spain', country: 'Spain', name: 'Barcelona & Madrid', slug: 'spain' },
+  { id: 'sri-lanka', country: 'Sri Lanka', name: 'Colombo & Bentota', slug: 'srilanka' },
+  { id: 'switzerland', country: 'Switzerland', name: 'Zurich & Interlaken', slug: 'switzerland' },
+  { id: 'thailand', country: 'Thailand', name: 'Bangkok & Phuket', slug: 'thailand' },
+  { id: 'turkey', country: 'Turkey', name: 'Istanbul & Cappadocia', slug: 'turkey' },
+  { id: 'uae', country: 'UAE', name: 'Dubai & Abu Dhabi', slug: 'dubai' },
+  { id: 'united-kingdom', country: 'United Kingdom', name: 'London & Edinburgh', slug: 'uk' },
+  { id: 'united-states', country: 'United States', name: 'New York & California', slug: 'usa' },
+  { id: 'vietnam', country: 'Vietnam', name: 'Da Nang & Halong', slug: 'vietnam' }
+];
+
 export const Navbar: React.FC<NavbarProps> = ({
   tenant,
-  destinations,
+  destinations: _destinations,
   onSelectDestination,
   onOpenVisaModal,
   onOpenLeadModal,
@@ -96,8 +142,6 @@ export const Navbar: React.FC<NavbarProps> = ({
     const el = document.getElementById('packages-section');
     el?.scrollIntoView({ behavior: 'smooth' });
   };
-
-  const intlDests = destinations.filter((d) => d.region === 'international');
 
   return (
     <header className={`vita-header ${isScrolled ? 'is-scrolled' : ''}`}>
@@ -289,20 +333,20 @@ export const Navbar: React.FC<NavbarProps> = ({
               }} />
             </button>
 
-            {/* Clean Dropdown Menu without symbol and without count pill */}
+            {/* Clean Dropdown Menu covering 36 International Countries */}
             {intlOpen && (
               <div
                 style={{
                   position: 'absolute',
                   top: 'calc(100% + 8px)',
                   left: '-100px',
-                  width: '640px',
-                  maxWidth: '94vw',
+                  width: '780px',
+                  maxWidth: '95vw',
                   background: 'rgba(255, 255, 255, 0.95)',
                   backdropFilter: 'blur(32px) saturate(190%)',
                   WebkitBackdropFilter: 'blur(32px) saturate(190%)',
                   borderRadius: '20px',
-                  padding: '20px 24px',
+                  padding: '18px 22px',
                   boxShadow: '0 20px 50px rgba(0, 0, 0, 0.14), 0 4px 14px rgba(0, 0, 0, 0.04)',
                   border: '1px solid rgba(255, 255, 255, 0.85)',
                   zIndex: 1100,
@@ -314,24 +358,26 @@ export const Navbar: React.FC<NavbarProps> = ({
                   style={{
                     display: 'grid',
                     gridTemplateColumns: 'repeat(3, 1fr)',
-                    columnGap: '20px',
-                    rowGap: '4px',
-                    maxHeight: '480px',
+                    columnGap: '16px',
+                    rowGap: '3px',
+                    maxHeight: '460px',
                     overflowY: 'auto',
-                    paddingRight: '6px'
+                    paddingRight: '4px'
                   }}
                 >
-                  {intlDests.map((dest) => (
+                  {INTERNATIONAL_DESTINATIONS.map((dest) => (
                     <button
                       key={dest.id}
                       type="button"
                       id={`nav-dest-${dest.slug}`}
                       onClick={() => {
+                        setActiveFilter('international');
                         onSelectDestination(dest.slug);
+                        scrollToPackages();
                         setIntlOpen(false);
                       }}
                       style={{
-                        padding: '6px 10px',
+                        padding: '6px 9px',
                         borderRadius: '8px',
                         background: 'transparent',
                         textAlign: 'left',
@@ -349,7 +395,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     >
                       <span
                         style={{
-                          fontSize: '0.94rem',
+                          fontSize: '0.88rem',
                           color: '#0F172A',
                           fontWeight: 400,
                           letterSpacing: '-0.01em',
@@ -357,10 +403,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                           textOverflow: 'ellipsis',
                           overflow: 'hidden',
                           fontFamily: 'var(--font-ios)',
-                          display: 'block'
+                          display: 'flex',
+                          alignItems: 'baseline',
+                          gap: '5px'
                         }}
                       >
-                        {dest.name}
+                        <span style={{ color: '#0F172A', fontWeight: 400 }}>{dest.country}</span>
+                        <span style={{ color: '#94A3B8', fontSize: '0.76rem' }}>—</span>
+                        <span style={{ color: '#64748B', fontSize: '0.84rem' }}>{dest.name}</span>
                       </span>
                     </button>
                   ))}
@@ -651,9 +701,9 @@ export const Navbar: React.FC<NavbarProps> = ({
               scrollToPackages();
               setMobileMenuOpen(false);
             }}
-            style={{ textAlign: 'left', color: '#0F172A', fontSize: '1.05rem', fontWeight: 700, padding: '8px 0' }}
+            style={{ textAlign: 'left', color: '#0F172A', fontSize: '1.05rem', fontWeight: 500, padding: '8px 0' }}
           >
-            ✈️ International Holidays ({intlDests.length} Destinations)
+            ✈️ International Holidays ({INTERNATIONAL_DESTINATIONS.length} Destinations across 36 Countries)
           </button>
           <button
             type="button"
@@ -661,7 +711,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               scrollToPackages();
               setMobileMenuOpen(false);
             }}
-            style={{ textAlign: 'left', color: '#0F172A', fontSize: '1.05rem', fontWeight: 700, padding: '8px 0' }}
+            style={{ textAlign: 'left', color: '#0F172A', fontSize: '1.05rem', fontWeight: 500, padding: '8px 0' }}
           >
             👥 Group Tours
           </button>
@@ -671,7 +721,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               onOpenVisaModal();
               setMobileMenuOpen(false);
             }}
-            style={{ textAlign: 'left', color: '#0F172A', fontSize: '1.05rem', fontWeight: 700, padding: '8px 0' }}
+            style={{ textAlign: 'left', color: '#0F172A', fontSize: '1.05rem', fontWeight: 500, padding: '8px 0' }}
           >
             🛂 Visa Desk
           </button>
