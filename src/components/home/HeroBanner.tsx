@@ -19,7 +19,7 @@ interface HeroBannerProps {
 export const HeroBanner: React.FC<HeroBannerProps> = ({
   onExplorePackages
 }) => {
-  // All 9 User-Uploaded High-Res Slides - All standardized to exact 1024x576 (16:9)
+  // All 9 User-Uploaded High-Res Slides - All standardized to 1024x576 (16:9 Widescreen)
   const slides = [
     {
       id: 1,
@@ -87,12 +87,16 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   ];
 
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [prevSlide, setPrevSlide] = useState(0);
   const timerRef = useRef<any>(null);
 
-  // Smooth Automatic Slide Cycle - Continuous and seamless
+  // Smooth Automatic Fade Cycle (every 4 seconds)
   useEffect(() => {
     timerRef.current = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % slides.length);
+      setCurrentSlide((current) => {
+        setPrevSlide(current);
+        return (current + 1) % slides.length;
+      });
     }, 4000);
 
     return () => {
@@ -100,75 +104,83 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
     };
   }, [slides.length]);
 
+  const handleDotClick = (index: number) => {
+    if (index === currentSlide) return;
+    setPrevSlide(currentSlide);
+    setCurrentSlide(index);
+  };
+
   return (
     <section id="home" className="vita-hero">
       
-      {/* 1. Continuous Attached Slide Track (Zero gap, zero flicker, seamlessly attached) */}
-      <div style={{
-        position: 'absolute',
-        inset: 0,
-        overflow: 'hidden',
-        width: '100%',
-        height: '100%',
-        pointerEvents: 'none'
-      }}>
-        <div style={{
-          display: 'flex',
-          width: `${slides.length * 100}%`,
-          height: '100%',
-          transform: `translate3d(-${currentSlide * (100 / slides.length)}%, 0, 0)`,
-          transition: 'transform 1.2s cubic-bezier(0.25, 1, 0.35, 1)',
-          willChange: 'transform'
-        }}>
-          {slides.map((slide, index) => {
-            const isActive = index === currentSlide;
-            return (
-              <div
-                key={slide.id}
-                style={{
-                  width: `${100 / slides.length}%`,
-                  height: '100%',
-                  flex: `0 0 ${100 / slides.length}%`,
-                  position: 'relative',
-                  overflow: 'hidden'
-                }}
-              >
-                <img
-                  src={slide.image}
-                  alt={slide.title}
-                  style={{
-                    width: '100%',
-                    height: '100%',
-                    objectFit: 'cover',
-                    transform: isActive ? 'scale(1.06)' : 'scale(1.0)',
-                    transition: 'transform 6s cubic-bezier(0.25, 1, 0.5, 1)',
-                    willChange: 'transform',
-                    display: 'block'
-                  }}
-                />
-              </div>
-            );
-          })}
-        </div>
-      </div>
+      {/* 1. Flawless Optical Cross-Dissolve Layers (Fade Transition with Zero Dip / Zero Flash) */}
+      {slides.map((slide, index) => {
+        const isActive = index === currentSlide;
+        const isPrev = index === prevSlide;
 
-      {/* 2. Editorial Vignette Overlay (Vita Travel style: preserves pristine photography & enhances text) */}
+        // Layering logic:
+        // - Active slide is at zIndex: 2, fading in smoothly from 0 to 1
+        // - Previous slide stays underneath at zIndex: 1 with full opacity: 1 so background never flashes
+        // - Other slides sit at zIndex: 0 with opacity: 0
+        let zIndex = 0;
+        let opacity = 0;
+        let transition = 'opacity 1.0s cubic-bezier(0.4, 0, 0.2, 1)';
+
+        if (isActive) {
+          zIndex = 2;
+          opacity = 1;
+          transition = 'opacity 1.0s cubic-bezier(0.4, 0, 0.2, 1)';
+        } else if (isPrev) {
+          zIndex = 1;
+          opacity = 1;
+          transition = 'none'; // Stays fully solid underneath until incoming slide is opaque
+        } else {
+          zIndex = 0;
+          opacity = 0;
+          transition = 'none';
+        }
+
+        return (
+          <div
+            key={slide.id}
+            className="vita-hero-bg-layer"
+            style={{
+              zIndex,
+              opacity,
+              transition,
+              pointerEvents: 'none'
+            }}
+          >
+            <img
+              src={slide.image}
+              alt={slide.title}
+              // Active slide zooms (Slide 1 zooms immediately on load)
+              className={isActive ? 'ken-burns-active' : ''}
+              style={{
+                width: '100%',
+                height: '100%',
+                objectFit: 'cover',
+                display: 'block',
+                transformOrigin: 'center center',
+                willChange: 'transform'
+              }}
+            />
+          </div>
+        );
+      })}
+
+      {/* 2. Editorial Vignette Overlay (Vita Travel style: preserves photography & enhances readability) */}
       <div className="vita-hero-overlay" />
 
       {/* 3. Hero Centerpiece (Clear Fullscreen & Clean - Vita Travel Screenshot 1) */}
       <div className="vita-hero-content">
         {/* Massive Sans-serif Title ("Travel") */}
-        <h1 className="vita-hero-title" style={{
-          transition: 'opacity 0.5s ease',
-          animation: 'fadeIn 0.6s ease-out'
-        }}>
+        <h1 className="vita-hero-title">
           {slides[currentSlide].title}
         </h1>
 
         {/* Clean Editorial Subtitle */}
-        <p className="vita-hero-subtitle" style={{
-          transition: 'opacity 0.5s ease'
-        }}>
+        <p className="vita-hero-subtitle">
           {slides[currentSlide].subtitle}
         </p>
 
@@ -186,7 +198,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
         </div>
       </div>
 
-      {/* 4. Minimalist Attached Slide Indicator Dots (Discreet bottom counter - NO words) */}
+      {/* 4. Minimalist Slide Indicator Dots (Discreet bottom counter - NO speed text words) */}
       <div style={{
         position: 'absolute',
         bottom: '28px',
@@ -206,7 +218,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
           <button
             key={i}
             type="button"
-            onClick={() => setCurrentSlide(i)}
+            onClick={() => handleDotClick(i)}
             style={{
               width: i === currentSlide ? '22px' : '6px',
               height: '6px',
