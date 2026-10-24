@@ -16,6 +16,52 @@ interface NavbarProps {
   setActiveFilter: (filter: 'all' | 'domestic' | 'international') => void;
 }
 
+interface DomesticDestinationItem {
+  id: string;
+  state: string;
+  name: string;
+  slug: string;
+}
+
+const DOMESTIC_DESTINATIONS: DomesticDestinationItem[] = [
+  { id: 'andaman', state: 'Andaman & Nicobar', name: 'Havelock Island', slug: 'andaman' },
+  { id: 'andhra', state: 'Andhra Pradesh', name: 'Araku & Vizag', slug: 'andhra' },
+  { id: 'arunachal', state: 'Arunachal Pradesh', name: 'Tawang', slug: 'arunachal' },
+  { id: 'assam', state: 'Assam', name: 'Kaziranga', slug: 'assam' },
+  { id: 'bihar', state: 'Bihar', name: 'Bodh Gaya', slug: 'bihar' },
+  { id: 'chandigarh', state: 'Chandigarh', name: 'Rock Garden', slug: 'chandigarh' },
+  { id: 'chhattisgarh', state: 'Chhattisgarh', name: 'Chitrakote Falls', slug: 'chhattisgarh' },
+  { id: 'dadra-daman', state: 'Dadra & Daman', name: 'Diu Island', slug: 'daman-diu' },
+  { id: 'delhi', state: 'Delhi NCR', name: 'New Delhi', slug: 'delhi' },
+  { id: 'goa', state: 'Goa', name: 'Calangute & Panaji', slug: 'goa' },
+  { id: 'gujarat', state: 'Gujarat', name: 'Rann of Kutch', slug: 'gujarat' },
+  { id: 'haryana', state: 'Haryana', name: 'Kurukshetra', slug: 'haryana' },
+  { id: 'himachal', state: 'Himachal Pradesh', name: 'Manali', slug: 'manali' },
+  { id: 'jammu-kashmir', state: 'Jammu & Kashmir', name: 'Srinagar & Gulmarg', slug: 'kashmir' },
+  { id: 'jharkhand', state: 'Jharkhand', name: 'Netarhat', slug: 'jharkhand' },
+  { id: 'karnataka', state: 'Karnataka', name: 'Coorg', slug: 'karnataka' },
+  { id: 'kerala', state: 'Kerala', name: 'Munnar', slug: 'munnar' },
+  { id: 'ladakh', state: 'Ladakh', name: 'Leh & Pangong', slug: 'ladak' },
+  { id: 'lakshadweep', state: 'Lakshadweep', name: 'Agatti Island', slug: 'lakshadweep' },
+  { id: 'madhya-pradesh', state: 'Madhya Pradesh', name: 'Khajuraho', slug: 'madhyapradesh' },
+  { id: 'maharashtra', state: 'Maharashtra', name: 'Mahabaleshwar', slug: 'maharashtra' },
+  { id: 'manipur', state: 'Manipur', name: 'Loktak Lake', slug: 'manipur' },
+  { id: 'meghalaya', state: 'Meghalaya', name: 'Shillong', slug: 'meghalaya' },
+  { id: 'mizoram', state: 'Mizoram', name: 'Aizawl', slug: 'mizoram' },
+  { id: 'nagaland', state: 'Nagaland', name: 'Dzukou Valley', slug: 'nagaland' },
+  { id: 'odisha', state: 'Odisha', name: 'Puri', slug: 'odisha' },
+  { id: 'puducherry', state: 'Puducherry', name: 'French Quarter', slug: 'puducherry' },
+  { id: 'punjab', state: 'Punjab', name: 'Amritsar', slug: 'punjab' },
+  { id: 'rajasthan', state: 'Rajasthan', name: 'Jaipur', slug: 'rajasthan' },
+  { id: 'sikkim', state: 'Sikkim', name: 'Gangtok', slug: 'sikkim' },
+  { id: 'tamil-nadu', state: 'Tamil Nadu', name: 'Ooty', slug: 'tamilnadu' },
+  { id: 'telangana', state: 'Telangana', name: 'Hyderabad', slug: 'telangana' },
+  { id: 'tripura', state: 'Tripura', name: 'Unakoti', slug: 'tripura' },
+  { id: 'uttar-pradesh', state: 'Uttar Pradesh', name: 'Varanasi', slug: 'uttarpradesh' },
+  { id: 'uttarakhand', state: 'Uttarakhand', name: 'Rishikesh', slug: 'uttarakhand' },
+  { id: 'west-bengal', state: 'West Bengal', name: 'Darjeeling', slug: 'westbengal' }
+];
+
 export const Navbar: React.FC<NavbarProps> = ({
   tenant,
   destinations,
@@ -51,7 +97,6 @@ export const Navbar: React.FC<NavbarProps> = ({
     el?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const domesticDests = destinations.filter((d) => d.region === 'domestic');
   const intlDests = destinations.filter((d) => d.region === 'international');
 
   return (
@@ -80,7 +125,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         {/* Navigation Links */}
         <ul className="vita-nav-links">
           
-          {/* 1. Domestic Dropdown (Clean normal text, no symbol, no 1 pill) */}
+          {/* 1. Domestic Dropdown (All 28 States & 8 UTs Organized State-Wise) */}
           <li
             className="vita-nav-item"
             style={{ position: 'relative' }}
@@ -119,20 +164,20 @@ export const Navbar: React.FC<NavbarProps> = ({
               }} />
             </button>
 
-            {/* Clean Dropdown Menu without symbol and without count pill */}
+            {/* Clean Dropdown Menu covering 28 States and 8 UTs */}
             {domesticOpen && (
               <div
                 style={{
                   position: 'absolute',
                   top: 'calc(100% + 8px)',
                   left: '-20px',
-                  width: '600px',
-                  maxWidth: '92vw',
+                  width: '780px',
+                  maxWidth: '95vw',
                   background: 'rgba(255, 255, 255, 0.95)',
                   backdropFilter: 'blur(32px) saturate(190%)',
                   WebkitBackdropFilter: 'blur(32px) saturate(190%)',
                   borderRadius: '20px',
-                  padding: '20px 24px',
+                  padding: '18px 22px',
                   boxShadow: '0 20px 50px rgba(0, 0, 0, 0.14), 0 4px 14px rgba(0, 0, 0, 0.04)',
                   border: '1px solid rgba(255, 255, 255, 0.85)',
                   zIndex: 1100,
@@ -144,21 +189,26 @@ export const Navbar: React.FC<NavbarProps> = ({
                   style={{
                     display: 'grid',
                     gridTemplateColumns: 'repeat(3, 1fr)',
-                    columnGap: '20px',
-                    rowGap: '6px'
+                    columnGap: '16px',
+                    rowGap: '3px',
+                    maxHeight: '460px',
+                    overflowY: 'auto',
+                    paddingRight: '4px'
                   }}
                 >
-                  {domesticDests.map((dest) => (
+                  {DOMESTIC_DESTINATIONS.map((dest) => (
                     <button
                       key={dest.id}
                       type="button"
                       id={`nav-dest-${dest.slug}`}
                       onClick={() => {
+                        setActiveFilter('domestic');
                         onSelectDestination(dest.slug);
+                        scrollToPackages();
                         setDomesticOpen(false);
                       }}
                       style={{
-                        padding: '7px 10px',
+                        padding: '6px 9px',
                         borderRadius: '8px',
                         background: 'transparent',
                         textAlign: 'left',
@@ -176,7 +226,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     >
                       <span
                         style={{
-                          fontSize: '0.94rem',
+                          fontSize: '0.88rem',
                           color: '#0F172A',
                           fontWeight: 400,
                           letterSpacing: '-0.01em',
@@ -184,10 +234,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                           textOverflow: 'ellipsis',
                           overflow: 'hidden',
                           fontFamily: 'var(--font-ios)',
-                          display: 'block'
+                          display: 'flex',
+                          alignItems: 'baseline',
+                          gap: '5px'
                         }}
                       >
-                        {dest.name}
+                        <span style={{ color: '#0F172A', fontWeight: 400 }}>{dest.state}</span>
+                        <span style={{ color: '#94A3B8', fontSize: '0.76rem' }}>—</span>
+                        <span style={{ color: '#64748B', fontSize: '0.84rem' }}>{dest.name}</span>
                       </span>
                     </button>
                   ))}
@@ -586,9 +640,9 @@ export const Navbar: React.FC<NavbarProps> = ({
               scrollToPackages();
               setMobileMenuOpen(false);
             }}
-            style={{ textAlign: 'left', color: '#0F172A', fontSize: '1.05rem', fontWeight: 700, padding: '8px 0' }}
+            style={{ textAlign: 'left', color: '#0F172A', fontSize: '1.05rem', fontWeight: 500, padding: '8px 0' }}
           >
-            🇮🇳 Domestic Packages ({domesticDests.length} Cities)
+            🇮🇳 Domestic Packages ({DOMESTIC_DESTINATIONS.length} Destinations across 28 States & 8 UTs)
           </button>
           <button
             type="button"
