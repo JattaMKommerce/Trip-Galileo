@@ -150,15 +150,15 @@ img {
   display: flex;
   align-items: stretch;
   background: transparent;
-  border-bottom: 1px solid var(--vita-glass-border);
-  transition: background 0.35s ease, backdrop-filter 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+  border-bottom: none;
+  transition: background 0.35s ease, backdrop-filter 0.35s ease, box-shadow 0.35s ease;
 }
 
 .vita-header.is-scrolled {
   background: var(--vita-glass-bg);
   backdrop-filter: blur(var(--vita-glass-blur));
   -webkit-backdrop-filter: blur(var(--vita-glass-blur));
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom: none;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
 }
 
@@ -176,8 +176,8 @@ img {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding-right: 32px;
-  border-right: 1px solid var(--vita-glass-border);
+  padding-right: 24px;
+  border-right: none;
   color: #FFFFFF;
 }
 
@@ -213,8 +213,8 @@ img {
 .vita-explore-box {
   display: flex;
   align-items: center;
-  padding-left: 28px;
-  border-left: 1px solid var(--vita-glass-border);
+  padding-left: 20px;
+  border-left: none;
 }
 
 .vita-explore-btn {
