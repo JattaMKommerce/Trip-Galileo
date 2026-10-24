@@ -104,12 +104,6 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
     };
   }, [slides.length]);
 
-  const handleDotClick = (index: number) => {
-    if (index === currentSlide) return;
-    setPrevSlide(currentSlide);
-    setCurrentSlide(index);
-  };
-
   return (
     <section id="home" className="vita-hero">
       
@@ -196,41 +190,6 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             <span className="icon-box" />
           </button>
         </div>
-      </div>
-
-      {/* 4. Minimalist Slide Indicator Dots (Discreet bottom counter - NO speed text words) */}
-      <div style={{
-        position: 'absolute',
-        bottom: '28px',
-        left: '50%',
-        transform: 'translateX(-50%)',
-        display: 'flex',
-        alignItems: 'center',
-        gap: '8px',
-        zIndex: 4,
-        background: 'rgba(0, 0, 0, 0.28)',
-        backdropFilter: 'blur(10px)',
-        padding: '7px 18px',
-        borderRadius: '9999px',
-        border: '1px solid rgba(255, 255, 255, 0.16)'
-      }}>
-        {slides.map((_, i) => (
-          <button
-            key={i}
-            type="button"
-            onClick={() => handleDotClick(i)}
-            style={{
-              width: i === currentSlide ? '22px' : '6px',
-              height: '6px',
-              borderRadius: '9999px',
-              background: i === currentSlide ? '#FFFFFF' : 'rgba(255, 255, 255, 0.45)',
-              transition: 'all 0.35s cubic-bezier(0.25, 1, 0.5, 1)',
-              padding: 0,
-              cursor: 'pointer'
-            }}
-            aria-label={`Jump to slide ${i + 1}`}
-          />
-        ))}
       </div>
 
     </section>
