@@ -2,11 +2,17 @@ import React, { useState } from 'react';
 import { X, CheckCircle2, Send, MessageCircle, Calendar, Users, MapPin, Sparkles } from 'lucide-react';
 import { TenantConfig, HolidayPackage, GITSlot } from '../../types/travel';
 import { generateWhatsAppLink } from '../../utils/whatsapp';
+import { submitLead, validateLead } from '../../services/leads';
 
 interface LeadEnquiryModalProps {
   tenant: TenantConfig;
   initialPackage?: HolidayPackage | null;
   initialSlotInfo?: { slot: GITSlot; totalAmount: number; summaryText: string } | null;
+  initialDestination?: string;
+  initialTravelDate?: string;
+  initialAdults?: number;
+  initialChildren?: number;
+  initialNotes?: string;
   onClose: () => void;
 }
 
@@ -14,44 +20,61 @@ export const LeadEnquiryModal: React.FC<LeadEnquiryModalProps> = ({
   tenant,
   initialPackage,
   initialSlotInfo,
+  initialDestination,
+  initialTravelDate,
+  initialAdults,
+  initialChildren,
+  initialNotes,
   onClose
 }) => {
   const [name, setName] = useState('');
   const [mobile, setMobile] = useState('');
   const [email, setEmail] = useState('');
-  const [destination, setDestination] = useState(initialPackage?.destinationName || '');
-  const [travelDate, setTravelDate] = useState(initialSlotInfo?.slot.startDate || '');
-  const [adults, setAdults] = useState(2);
-  const [children, setChildren] = useState(0);
-  const [notes, setNotes] = useState(initialSlotInfo?.summaryText ? `Selected Departure: ${initialSlotInfo.summaryText}` : '');
+  const [destination, setDestination] = useState(initialPackage?.destinationName || initialDestination || '');
+  const [travelDate, setTravelDate] = useState(initialSlotInfo?.slot.startDate || initialTravelDate || '');
+  const [adults, setAdults] = useState(initialAdults ?? 2);
+  const [children, setChildren] = useState(initialChildren ?? 0);
+  const [notes, setNotes] = useState(initialSlotInfo?.summaryText ? `Group departure ${initialSlotInfo.slot.startLabel}: ${initialSlotInfo.summaryText}` : initialNotes || '');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage('');
 
-    if (!name.trim()) {
-      setErrorMessage('Please enter your full name');
-      return;
-    }
-    if (!mobile.trim() || mobile.length < 10) {
-      setErrorMessage('Please enter a valid 10-digit mobile number');
-      return;
-    }
-    if (!email.trim() || !email.includes('@')) {
-      setErrorMessage('Please enter a valid email address');
+    const invalid = validateLead({ name, mobile, email });
+    if (invalid) {
+      setErrorMessage(invalid);
       return;
     }
 
     setIsSubmitting(true);
-
-    // Simulate seamless async submission
-    setTimeout(() => {
-      setIsSubmitting(false);
+    try {
+      await submitLead(
+        {
+          source: initialSlotInfo ? 'group-departure' : initialPackage ? 'package' : 'general',
+          name,
+          mobile,
+          email,
+          destination,
+          travelDate,
+          adults,
+          children,
+          notes,
+          packageSlug: initialPackage?.slug,
+          packageTitle: initialPackage?.title,
+          slotId: initialSlotInfo?.slot.id,
+          estimatedAmount: initialSlotInfo?.totalAmount
+        },
+        tenant.subdomain
+      );
       setIsSuccess(true);
-    }, 700);
+    } catch (err) {
+      setErrorMessage((err as Error).message);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const whatsappMessage = `Hi ${tenant.agencyName}! 👋\n\nI have submitted an enquiry:\n` +
@@ -84,7 +107,7 @@ export const LeadEnquiryModal: React.FC<LeadEnquiryModalProps> = ({
                 <Sparkles size={14} />
                 <span>Personalized Concierge Proposal</span>
               </div>
-              <h2 style={{ fontSize: '1.65rem', color: '#FFFFFF', marginBottom: '6px' }}>
+              <h2 style={{ fontSize: '1.65rem', color: 'var(--text-dark)', marginBottom: '6px' }}>
                 {initialPackage ? `Plan Trip: ${initialPackage.title}` : `Plan Your Dream Holiday with ${tenant.agencyName}`}
               </h2>
               <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)' }}>
@@ -95,11 +118,11 @@ export const LeadEnquiryModal: React.FC<LeadEnquiryModalProps> = ({
             {/* Error Banner */}
             {errorMessage && (
               <div style={{
-                background: 'rgba(239, 68, 68, 0.15)',
+                background: '#FEF2F2',
                 border: '1px solid rgba(239, 68, 68, 0.4)',
                 borderRadius: 'var(--radius-sm)',
                 padding: '10px 14px',
-                color: '#F87171',
+                color: '#B91C1C',
                 fontSize: '0.88rem',
                 marginBottom: '18px'
               }}>
@@ -180,6 +203,7 @@ export const LeadEnquiryModal: React.FC<LeadEnquiryModalProps> = ({
                     type="date"
                     id="lead-travel-date"
                     value={travelDate}
+                    min={new Date().toISOString().slice(0, 10)}
                     onChange={(e) => setTravelDate(e.target.value)}
                     className="form-control"
                   />
@@ -197,9 +221,9 @@ export const LeadEnquiryModal: React.FC<LeadEnquiryModalProps> = ({
                     value={adults}
                     onChange={(e) => setAdults(Number(e.target.value))}
                     className="form-control"
-                    style={{ background: '#0B192C' }}
+                    
                   >
-                    {[1, 2, 3, 4, 5, 6, 8, 10, 15, 20].map((n) => (
+                    {Array.from({ length: 20 }, (_, i) => i + 1).map((n) => (
                       <option key={n} value={n}>{n} {n === 1 ? 'Adult' : 'Adults'}</option>
                     ))}
                   </select>
@@ -214,9 +238,9 @@ export const LeadEnquiryModal: React.FC<LeadEnquiryModalProps> = ({
                     value={children}
                     onChange={(e) => setChildren(Number(e.target.value))}
                     className="form-control"
-                    style={{ background: '#0B192C' }}
+                    
                   >
-                    {[0, 1, 2, 3, 4, 5].map((n) => (
+                    {Array.from({ length: 11 }, (_, i) => i).map((n) => (
                       <option key={n} value={n}>{n} Children</option>
                     ))}
                   </select>
@@ -264,8 +288,8 @@ export const LeadEnquiryModal: React.FC<LeadEnquiryModalProps> = ({
               height: '72px',
               borderRadius: '50%',
               background: 'rgba(52, 211, 153, 0.15)',
-              border: '2px solid #34D399',
-              color: '#34D399',
+              border: '2px solid #10B981',
+              color: '#059669',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -274,17 +298,17 @@ export const LeadEnquiryModal: React.FC<LeadEnquiryModalProps> = ({
               <CheckCircle2 size={40} />
             </div>
 
-            <h3 style={{ fontSize: '1.8rem', color: '#FFFFFF', marginBottom: '12px' }}>
+            <h3 style={{ fontSize: '1.8rem', color: 'var(--text-dark)', marginBottom: '12px' }}>
               Enquiry Submitted Successfully!
             </h3>
 
             <p style={{ fontSize: '0.95rem', color: 'var(--text-sub)', lineHeight: '1.6', maxWidth: '460px', margin: '0 auto 28px auto' }}>
-              Thank you, <strong style={{ color: '#FFFFFF' }}>{name}</strong>! Your inquiry for{' '}
+              Thank you, <strong style={{ color: 'var(--text-dark)' }}>{name}</strong>! Your inquiry for{' '}
               <strong style={{ color: 'var(--accent)' }}>{destination || initialPackage?.title || 'your holiday'}</strong> has been assigned to our senior travel consultant.
             </p>
 
             <div style={{
-              background: 'rgba(255, 255, 255, 0.04)',
+              background: '#F8FAFC',
               border: '1px solid var(--border-glass)',
               borderRadius: 'var(--radius-lg)',
               padding: '20px',
@@ -297,7 +321,7 @@ export const LeadEnquiryModal: React.FC<LeadEnquiryModalProps> = ({
               <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '0.88rem', color: 'var(--text-sub)' }}>
                 <li>✅ We will verify hotel room availability and updated flight rates.</li>
                 <li>✅ A customized PDF proposal will be shared via Email and WhatsApp.</li>
-                <li>✅ Dedicated concierge will call on <strong style={{ color: '#FFFFFF' }}>{mobile}</strong>.</li>
+                <li>✅ Dedicated concierge will call on <strong style={{ color: 'var(--text-dark)' }}>{mobile}</strong>.</li>
               </ul>
             </div>
 
@@ -319,7 +343,7 @@ export const LeadEnquiryModal: React.FC<LeadEnquiryModalProps> = ({
                 className="btn btn-outline"
                 style={{ padding: '12px 24px' }}
               >
-                <span>Back to Packages</span>
+                <span>Close</span>
               </button>
             </div>
           </div>

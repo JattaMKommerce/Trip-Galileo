@@ -1,0 +1,349 @@
+/**
+ * Website ⇄ CRM (TravBizz "Galileo" CRM Website API) through our own proxy at /api/crm.php.
+ *
+ * The CRM's field names were taken from its API docs; where the docs don't show a field,
+ * the mappers accept several likely names. Run `npm run crm:inspect` once the key is set to
+ * print the real response shapes and tighten these mappings if anything shows up empty.
+ */
+import { HolidayPackage, ItineraryDay, GITSlot } from '../types/travel';
+import { img } from '../data/images';
+
+const PROXY = '/api/crm.php';
+
+export const CRM_ENABLED = import.meta.env.VITE_CRM_ENABLED === '1';
+
+type Row = Record<string, unknown>;
+
+interface CrmList<T = Row> {
+  status: string;
+  data?: T[];
+  total?: number;
+  message?: string;
+}
+
+async function crmGet<T = Row>(params: Record<string, string | number>): Promise<T> {
+  const qs = new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)]));
+  const res = await fetch(`${PROXY}?${qs}`, { headers: { Accept: 'application/json' } });
+  const json = await res.json().catch(() => ({ status: 'error', message: 'Bad response' }));
+  if (!res.ok || json.status === 'error') throw new Error(json.message || `CRM error ${res.status}`);
+  return json as T;
+}
+
+/* ───────────── helpers that tolerate different column names ───────────── */
+
+function pick(row: Row | undefined, keys: string[]): unknown {
+  if (!row) return undefined;
+  for (const k of keys) {
+    const v = row[k];
+    if (v !== undefined && v !== null && v !== '') return v;
+  }
+  return undefined;
+}
+const str = (row: Row | undefined, keys: string[], fallback = '') => {
+  const v = pick(row, keys);
+  return v === undefined ? fallback : String(v).trim();
+};
+const num = (row: Row | undefined, keys: string[], fallback = 0) => {
+  const v = Number(pick(row, keys));
+  return Number.isFinite(v) && v > 0 ? v : fallback;
+};
+
+/** CRM rich text → plain text (we render our own layout). */
+export function stripHtml(html: string): string {
+  if (!html) return '';
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  return (doc.body.textContent || '').replace(/\s+\n/g, '\n').replace(/[ \t]+/g, ' ').trim();
+}
+
+/** Terms are stored as rich text or newline lists — return clean bullet lines. */
+function toLines(value: unknown): string[] {
+  if (!value) return [];
+  if (Array.isArray(value)) return value.map(String).map((s) => s.trim()).filter(Boolean);
+  const html = String(value);
+  if (/<li/i.test(html)) {
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    return [...doc.querySelectorAll('li')].map((li) => (li.textContent || '').trim()).filter(Boolean);
+  }
+  return stripHtml(html.replace(/<br\s*\/?>/gi, '\n').replace(/<\/p>/gi, '\n'))
+    .split(/\n+/)
+    .map((s) => s.replace(/^[•\-*\d.)\s]+/, '').trim())
+    .filter(Boolean);
+}
+
+function splitDestinations(value: unknown): string[] {
+  if (!value) return [];
+  if (Array.isArray(value)) return value.map((v) => (typeof v === 'object' && v ? str(v as Row, ['name', 'title', 'destination']) : String(v))).filter(Boolean);
+  return String(value).split(/[,|/]/).map((s) => s.trim()).filter(Boolean);
+}
+
+export function slugify(s: string): string {
+  return s.toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/[\s_]+/g, '-').replace(/-+/g, '-');
+}
+
+/** Map CRM destination text ("Srinagar", "Sinagpore", "Bāli") to our navbar destination slugs. */
+const DEST_ALIASES: Record<string, string> = {
+  srinagar: 'kashmir', gulmarg: 'kashmir', pahalgam: 'kashmir', sonmarg: 'kashmir', sonmargh: 'kashmir', jammu: 'kashmir', katra: 'kashmir', kashmir: 'kashmir',
+  leh: 'ladak', ladak: 'ladak', ladakh: 'ladak', manali: 'manali', shimla: 'manali', munnar: 'munnar', alleppey: 'munnar', kerala: 'munnar',
+  sikkim: 'sikkim', gangtok: 'sikkim', darjeeling: 'westbengal', meghalaya: 'meghalaya', shillong: 'meghalaya', assam: 'assam', 'arunachal pradesh': 'arunachal',
+  goa: 'goa', andaman: 'andaman', jaipur: 'rajasthan', udaipur: 'rajasthan', rajasthan: 'rajasthan', varanasi: 'uttarpradesh', agra: 'uttarpradesh', delhi: 'delhi',
+  'himachal pradesh': 'manali',
+  dubai: 'dubai', 'abu dhabi': 'dubai', bangkok: 'thailand', pattaya: 'thailand', phuket: 'thailand', thailand: 'thailand', krabi: 'thailand',
+  bali: 'bali', 'bāli': 'bali', singapore: 'singapore', sinagpore: 'singapore', malaysia: 'malaysia', 'kuala lumpur': 'malaysia', langkawi: 'malaysia',
+  maldives: 'maldives', mauritius: 'mauritius', colombo: 'srilanka', kandy: 'srilanka', bentota: 'srilanka', srilanka: 'srilanka', 'sri lanka': 'srilanka',
+  kathmandu: 'nepal', pokhara: 'nepal', nepal: 'nepal', bhutan: 'bhutan', tbilisi: 'batumi', batumi: 'batumi', georgia: 'batumi',
+  seoul: 'seoul', busan: 'seoul', hanoi: 'vietnam', 'da nang': 'vietnam', halong: 'vietnam', 'ho chi minh city': 'vietnam', 'phu quoc': 'vietnam', vietnam: 'vietnam',
+  hongkong: 'hongkong', 'hong kong': 'hongkong', macau: 'hongkong', shenzhen: 'hongkong', switzerland: 'switzerland', france: 'france', italy: 'italy',
+  germany: 'germany', belgium: 'switzerland', turkey: 'turkey', istanbul: 'turkey', japan: 'japan', egypt: 'egypt'
+};
+
+function destinationSlugsFor(names: string[]): string[] {
+  const out = names.map((n) => DEST_ALIASES[n.toLowerCase()] || slugify(n)).filter(Boolean);
+  return [...new Set(out)];
+}
+
+const THEME_KEYS: Array<[RegExp, string]> = [
+  [/honeymoon|romant|couple/i, 'honeymoon'], [/family|kid/i, 'family'], [/adventure|trek|raft/i, 'adventure'],
+  [/beach|island/i, 'beach'], [/hill|mountain|snow/i, 'hills'], [/pilgrim|spiritual|temple|relig/i, 'spiritual'], [/luxury|premium/i, 'luxury']
+];
+
+/* ───────────── packages ───────────── */
+
+export interface CrmPackage extends HolidayPackage {
+  crmId: string;
+  detailLoaded?: boolean;
+}
+
+function mapPackageSummary(row: Row, themeNames: Record<string, string>): CrmPackage {
+  const id = str(row, ['id', 'itinerary_id']);
+  const title = str(row, ['website_title', 'title', 'itinerary_name', 'package_name', 'name'], 'Holiday Package');
+  const nights = num(row, ['nights', 'total_nights', 'no_of_nights', 'night'], 0);
+  const days = num(row, ['days', 'total_days', 'no_of_days', 'day'], nights ? nights + 1 : 1);
+  const destNames = splitDestinations(pick(row, ['destinations', 'destination', 'destination_names', 'cities', 'locations']));
+  const regionRaw = str(row, ['website_itinerary_type', 'itinerary_type', 'region']).toLowerCase();
+  const themeName = themeNames[str(row, ['website_theme_id', 'theme_id'])] || str(row, ['theme', 'theme_name', 'website_theme']);
+  const themes = THEME_KEYS.filter(([re]) => re.test(`${themeName} ${title}`)).map(([, k]) => k);
+  const image = str(row, ['banner_image', 'cover_image', 'image_url', 'image', 'thumbnail_url', 'featured_image']);
+  const price = num(row, ['website_price', 'starting_price', 'price', 'per_adult_price', 'adult_price', 'package_price', 'total_price', 'public_price']);
+  const slugRaw = str(row, ['slug', 'website_slug', 'seo_slug', 'url_slug']);
+
+  return {
+    crmId: id,
+    id: `crm-${id}`,
+    slug: slugRaw ? slugify(slugRaw) : `${slugify(title)}-${id}`,
+    title,
+    destinationId: destinationSlugsFor(destNames)[0] || slugify(title),
+    destinationName: destNames.slice(0, 3).join(', ') || title,
+    destinationSlugs: destinationSlugsFor(destNames),
+    region: regionRaw.includes('dom') ? 'domestic' : 'international',
+    durationDays: days,
+    durationNights: nights || Math.max(days - 1, 0),
+    startingPrice: price,
+    currency: str(row, ['currency_code', 'currency'], 'INR'),
+    imageUrl: image || img('plane'),
+    galleryImages: [],
+    badges: undefined,
+    themes,
+    overview: stripHtml(str(row, ['website_description', 'short_description', 'description', 'overview', 'meta_description'])),
+    highlights: [],
+    dayItinerary: [],
+    inclusions: [],
+    exclusions: [],
+    policies: { payment: [], cancellation: [], notes: [] }
+  };
+}
+
+let themeCache: Record<string, string> | null = null;
+async function themeNames(): Promise<Record<string, string>> {
+  if (themeCache) return themeCache;
+  try {
+    const r = await crmGet<CrmList>({ endpoint: 'select', table: 'travel_themes', limit: 100 });
+    themeCache = Object.fromEntries((r.data || []).map((t) => [str(t, ['id']), str(t, ['name', 'title', 'theme_name'])]));
+  } catch {
+    themeCache = {};
+  }
+  return themeCache;
+}
+
+/** All website-visible packages (CRM: Itineraries with "Live on Website"). */
+export async function fetchCrmPackages(): Promise<CrmPackage[]> {
+  const themes = await themeNames();
+  const all: CrmPackage[] = [];
+  for (let page = 1; page <= 10; page++) {
+    const r = await crmGet<CrmList>({ endpoint: 'packages', limit: 50, page });
+    const rows = r.data || [];
+    all.push(...rows.map((row) => mapPackageSummary(row, themes)));
+    if (rows.length < 50 || (r.total && all.length >= r.total)) break;
+  }
+  return all;
+}
+
+/** Full package: days, day services, hotel options, terms and group slots. */
+export async function fetchCrmPackageDetail(summary: CrmPackage): Promise<CrmPackage> {
+  const r = await crmGet<Row>({ endpoint: 'package', id: summary.crmId });
+  const data = (r.data as Row) || r;
+  const pkgRow = (pick(data, ['package', 'itinerary']) as Row) || data;
+  const days = (pick(data, ['days', 'package_days', 'itinerary_days']) as Row[]) || [];
+  const services = (pick(data, ['services', 'package_services', 'itinerary_services']) as Row[]) || [];
+  const options = (pick(data, ['package_options', 'options', 'hotel_types', 'itinerary_hotel_types']) as Row[]) || [];
+  const terms = (pick(data, ['terms', 'package_terms', 'itinerary_terms']) as Row[]) || [];
+
+  let slots: Row[] = [];
+  try {
+    const s = await crmGet<CrmList>({ endpoint: 'select', table: 'git_slots', itinerary_id: summary.crmId, limit: 50 });
+    slots = s.data || [];
+  } catch {
+    /* not a group package */
+  }
+
+  const base = mapPackageSummary(pkgRow, await themeNames());
+  const servicesForDay = (day: Row, index: number) =>
+    services.filter((sv) => {
+      const dayId = str(sv, ['day_id', 'itinerary_day_id']);
+      return dayId ? dayId === str(day, ['id']) : num(sv, ['day_number', 'day_no', 'day']) === index + 1;
+    });
+
+  const dayItinerary: ItineraryDay[] = days.map((d, i) => {
+    const sv = servicesForDay(d, i);
+    const hotels = sv.filter((x) => /hotel/i.test(str(x, ['service_type', 'type', 'category'])));
+    const others = sv.filter((x) => !/hotel/i.test(str(x, ['service_type', 'type', 'category'])));
+    return {
+      dayNumber: num(d, ['day_number', 'day_no', 'day'], i + 1),
+      title: str(d, ['title', 'day_title', 'heading', 'name'], `Day ${i + 1}`),
+      location: str(d, ['destination', 'city', 'location', 'destination_name'], base.destinationName),
+      description: stripHtml(str(d, ['description', 'day_description', 'details', 'content'])),
+      activities: others.map((x) => str(x, ['title', 'service_name', 'name'])).filter(Boolean),
+      hotelRecommendation: hotels.map((x) => str(x, ['title', 'service_name', 'hotel_name', 'name'])).filter(Boolean).join(', ') || undefined
+    };
+  });
+
+  const termOf = (re: RegExp) =>
+    terms.filter((t) => re.test(str(t, ['title', 'term_title', 'type', 'name']))).flatMap((t) => toLines(pick(t, ['content', 'description', 'details', 'items'])));
+
+  const optionPrices = options.map((o) => num(o, ['per_adult', 'adult_price', 'public_price', 'price', 'package_cost', 'total'])).filter((n) => n > 0);
+
+  const gitSlots: GITSlot[] = slots
+    .filter((s) => num(s, ['status'], 1) === 1)
+    .map((s) => {
+      const fmt = (iso: string) => new Date(iso + 'T00:00:00').toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+      const start = str(s, ['start_date']);
+      const end = str(s, ['end_date']);
+      const prices = [
+        { key: 'twin_adult', label: 'Adult (Twin Sharing)', amount: num(s, ['double_price']) },
+        { key: 'single_adult', label: 'Adult (Single Occupancy)', amount: num(s, ['single_price']) },
+        { key: 'triple_adult', label: 'Adult (Triple Sharing)', amount: num(s, ['triple_price']) },
+        { key: 'child_with_bed', label: 'Child (With Bed)', amount: num(s, ['cwb_price']) },
+        { key: 'child_no_bed', label: 'Child (No Bed)', amount: num(s, ['cnb_price']) }
+      ].filter((p) => p.amount > 0);
+      return {
+        id: `crm-slot-${str(s, ['id'])}`,
+        startDate: start,
+        endDate: end,
+        startLabel: start ? fmt(start) : '',
+        endLabel: end ? fmt(end) : '',
+        totalSeats: num(s, ['group_pax', 'total_seats'], 0),
+        remainingSeats: num(s, ['remaining_seats'], 0),
+        currency: str(s, ['currency_code'], 'INR'),
+        prices
+      };
+    })
+    .filter((s) => s.startDate && s.prices.length > 0);
+
+  const hotelsByOption = options
+    .map((o) => {
+      const name = str(o, ['name', 'option_name', 'hotel_type', 'title']);
+      const price = num(o, ['per_adult', 'adult_price', 'public_price', 'price']);
+      return name ? `${name}${price ? ` – from ₹${price.toLocaleString('en-IN')} per adult` : ''}` : '';
+    })
+    .filter(Boolean);
+
+  return {
+    ...summary,
+    ...base,
+    crmId: summary.crmId,
+    id: summary.id,
+    slug: summary.slug,
+    startingPrice: summary.startingPrice || (optionPrices.length ? Math.min(...optionPrices) : 0),
+    imageUrl: base.imageUrl !== img('plane') ? base.imageUrl : summary.imageUrl,
+    overview: base.overview || summary.overview,
+    highlights: hotelsByOption,
+    dayItinerary,
+    inclusions: termOf(/inclu/i),
+    exclusions: termOf(/exclu/i),
+    policies: { payment: termOf(/payment/i), cancellation: termOf(/cancel|refund/i), notes: termOf(/note|important|terms/i) },
+    gitSlots,
+    detailLoaded: true
+  };
+}
+
+/** Clean CRM-authored HTML before rendering: drop scripts, embeds, inline handlers and javascript: links. */
+export function sanitizeHtml(html: string): string {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  doc.querySelectorAll('script,style,iframe,object,embed,form,link,meta').forEach((el) => el.remove());
+  doc.querySelectorAll('*').forEach((el) => {
+    [...el.attributes].forEach((a) => {
+      if (/^on/i.test(a.name) || (/^(href|src)$/i.test(a.name) && /^\s*javascript:/i.test(a.value))) el.removeAttribute(a.name);
+    });
+  });
+  return doc.body.innerHTML;
+}
+
+/* ───────────── blogs ───────────── */
+
+export interface CrmBlog {
+  slug: string;
+  title: string;
+  excerpt: string;
+  image: string;
+  date: string;
+  html: string;
+}
+
+export async function fetchCrmBlogs(): Promise<CrmBlog[]> {
+  const r = await crmGet<CrmList>({ endpoint: 'select', table: 'website_content', item_type: 'blog', limit: 50 });
+  return (r.data || [])
+    .filter((b) => num(b, ['status'], 1) === 1)
+    .map((b) => {
+      const html = str(b, ['content', 'description', 'body']);
+      return {
+        slug: slugify(str(b, ['slug'], str(b, ['title']))),
+        title: str(b, ['title', 'name']),
+        excerpt: str(b, ['short_description', 'subtitle', 'meta_description']) || stripHtml(html).slice(0, 160),
+        image: str(b, ['image_url', 'image', 'banner_image', 'thumbnail_url'], img('planning')),
+        date: str(b, ['publish_date', 'published_at', 'created_at']).slice(0, 10),
+        html
+      };
+    });
+}
+
+/* ───────────── enquiries ───────────── */
+
+export interface CrmLead {
+  name: string;
+  mobile: string;
+  email?: string;
+  destination?: string;
+  travel_date?: string;
+  nights?: number;
+  adults?: number;
+  children?: number;
+  budget?: string;
+  message?: string;
+  website?: string; // honeypot
+}
+
+export async function createCrmLead(lead: CrmLead): Promise<void> {
+  const res = await fetch(`${PROXY}?endpoint=lead.create`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(lead)
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok || json.status === 'error') {
+    console.error('CRM lead.create failed:', res.status, json.message);
+    throw new Error(
+      res.status === 429 || res.status === 422
+        ? json.message
+        : "We couldn't send your enquiry right now. Please message us on WhatsApp or call — we'll respond right away."
+    );
+  }
+}

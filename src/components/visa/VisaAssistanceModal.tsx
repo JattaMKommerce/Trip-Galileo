@@ -46,7 +46,7 @@ export const VisaAssistanceModal: React.FC<VisaAssistanceModalProps> = ({
           <div className="section-eyebrow" style={{ marginBottom: '10px' }}>
             <span>Hassle-Free Visa Processing</span>
           </div>
-          <h2 style={{ fontSize: '1.6rem', color: '#FFFFFF', marginBottom: '6px' }}>
+          <h2 style={{ fontSize: '1.6rem', color: 'var(--text-dark)', marginBottom: '6px' }}>
             International Visa Assistance & Documentation
           </h2>
           <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)' }}>
@@ -98,7 +98,7 @@ export const VisaAssistanceModal: React.FC<VisaAssistanceModalProps> = ({
             marginBottom: '24px'
           }}>
             <div style={{
-              background: 'rgba(255, 255, 255, 0.04)',
+              background: '#F8FAFC',
               border: '1px solid var(--border-glass)',
               borderRadius: 'var(--radius-md)',
               padding: '16px'
@@ -110,7 +110,7 @@ export const VisaAssistanceModal: React.FC<VisaAssistanceModalProps> = ({
             </div>
 
             <div style={{
-              background: 'rgba(255, 255, 255, 0.04)',
+              background: '#F8FAFC',
               border: '1px solid var(--border-glass)',
               borderRadius: 'var(--radius-md)',
               padding: '16px'
@@ -123,7 +123,7 @@ export const VisaAssistanceModal: React.FC<VisaAssistanceModalProps> = ({
             </div>
 
             <div style={{
-              background: 'rgba(255, 255, 255, 0.04)',
+              background: '#F8FAFC',
               border: '1px solid var(--border-glass)',
               borderRadius: 'var(--radius-md)',
               padding: '16px'
@@ -141,13 +141,13 @@ export const VisaAssistanceModal: React.FC<VisaAssistanceModalProps> = ({
 
           {/* Mandatory Documents Checklist */}
           <div style={{
-            background: 'rgba(255, 255, 255, 0.03)',
+            background: '#F8FAFC',
             border: '1px solid var(--border-glass)',
             borderRadius: 'var(--radius-lg)',
             padding: '24px',
             marginBottom: '24px'
           }}>
-            <h4 style={{ fontSize: '1.05rem', color: '#FFFFFF', display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px' }}>
+            <h4 style={{ fontSize: '1.05rem', color: 'var(--text-dark)', display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px' }}>
               <FileText size={18} style={{ color: 'var(--accent)' }} />
               <span>Mandatory Documents Required</span>
             </h4>
@@ -173,7 +173,7 @@ export const VisaAssistanceModal: React.FC<VisaAssistanceModalProps> = ({
           }}>
             <ShieldAlert size={20} style={{ color: 'var(--accent)', flexShrink: 0, marginTop: '2px' }} />
             <div style={{ fontSize: '0.85rem', color: 'var(--text-sub)', lineHeight: '1.5' }}>
-              <strong style={{ color: '#FFFFFF', display: 'block', marginBottom: '4px' }}>Important Embassy Guideline:</strong>
+              <strong style={{ color: 'var(--text-dark)', display: 'block', marginBottom: '4px' }}>Important Embassy Guideline:</strong>
               {activeGuide.eligibilityNotes.join(' ')}
             </div>
           </div>
@@ -192,7 +192,7 @@ export const VisaAssistanceModal: React.FC<VisaAssistanceModalProps> = ({
         }}>
           <div>
             <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', display: 'block' }}>Dedicated Visa Desk</span>
-            <span style={{ fontWeight: 700, color: '#FFFFFF', fontSize: '0.92rem' }}>{tenant.contactPhone}</span>
+            <span style={{ fontWeight: 700, color: 'var(--text-dark)', fontSize: '0.92rem' }}>{tenant.contactPhone}</span>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>

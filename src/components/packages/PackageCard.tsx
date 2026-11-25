@@ -29,7 +29,7 @@ export const PackageCard: React.FC<PackageCardProps> = ({
       pkg.title,
       `${pkg.durationDays}D / ${pkg.durationNights}N`,
       undefined,
-      formatPrice(pkg.startingPrice, pkg.currency)
+      pkg.startingPrice > 0 ? formatPrice(pkg.startingPrice, pkg.currency) : undefined
     )
   );
 
@@ -200,7 +200,7 @@ export const PackageCard: React.FC<PackageCardProps> = ({
           </p>
 
           {/* Day-by-Day Mini Route Snapshot */}
-          <div style={{
+          {pkg.dayItinerary.length > 0 && <div style={{
             background: '#F8FAFC',
             border: '1px solid #E2E8F0',
             borderRadius: 'var(--radius-md)',
@@ -240,7 +240,7 @@ export const PackageCard: React.FC<PackageCardProps> = ({
                 </span>
               )}
             </div>
-          </div>
+          </div>}
 
           {/* Quick Inclusions Bar */}
           <div style={{
@@ -283,19 +283,21 @@ export const PackageCard: React.FC<PackageCardProps> = ({
           }}>
             <div>
               <span style={{ fontSize: '0.72rem', color: '#64748B', display: 'block' }}>
-                All Inclusive Starting At
+                {pkg.startingPrice > 0 ? 'All Inclusive Starting At' : 'Best price'}
               </span>
               <span style={{
-                fontSize: '1.45rem',
+                fontSize: pkg.startingPrice > 0 ? '1.45rem' : '1.15rem',
                 fontWeight: 800,
                 color: '#0F172A',
                 letterSpacing: '-0.02em'
               }}>
-                {formatPrice(pkg.startingPrice, pkg.currency)}
+                {pkg.startingPrice > 0 ? formatPrice(pkg.startingPrice, pkg.currency) : 'On request'}
               </span>
-              <span style={{ fontSize: '0.72rem', color: '#64748B', marginLeft: '4px' }}>
-                / person
-              </span>
+              {pkg.startingPrice > 0 && (
+                <span style={{ fontSize: '0.72rem', color: '#64748B', marginLeft: '4px' }}>
+                  / person
+                </span>
+              )}
             </div>
 
             {/* Quick WhatsApp Quote */}

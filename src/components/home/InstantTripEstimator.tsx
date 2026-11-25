@@ -247,7 +247,7 @@ export const InstantTripEstimator: React.FC<InstantTripEstimatorProps> = ({
       </div>
 
       {/* Action Buttons */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+      <div className="estimator-actions" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
         <a
           href={whatsappUrl}
           target="_blank"

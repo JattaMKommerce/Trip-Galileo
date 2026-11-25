@@ -47,7 +47,7 @@ export const WhyChooseUs: React.FC<WhyChooseUsProps> = ({ tenant }) => {
 
         <div style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(260px, 100%), 1fr))',
           gap: '24px'
         }}>
           {pillars.map((pillar, index) => (

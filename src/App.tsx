@@ -1,46 +1,83 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { TenantSwitcherBar } from './components/saas/TenantSwitcherBar';
 import { AgencyPortalModal } from './components/saas/AgencyPortalModal';
 import { Navbar } from './components/layout/Navbar';
-import { HeroBanner } from './components/home/HeroBanner';
-import { SearchWidget } from './components/home/SearchWidget';
-import { InstantTripEstimator } from './components/home/InstantTripEstimator';
-import { PackageCard } from './components/packages/PackageCard';
-import { PackageDetailModal } from './components/packages/PackageDetailModal';
-import { VisaAssistanceModal } from './components/visa/VisaAssistanceModal';
 import { LeadEnquiryModal } from './components/forms/LeadEnquiryModal';
-import { DestinationShowcase } from './components/home/DestinationShowcase';
-import { WhyChooseUs } from './components/home/WhyChooseUs';
-import { Testimonials } from './components/home/Testimonials';
-import { FaqAccordion } from './components/home/FaqAccordion';
 import { Footer } from './components/layout/Footer';
 import { FloatingWhatsApp } from './components/common/FloatingWhatsApp';
-import { LiveTransitBookingEngine } from './components/booking/LiveTransitBookingEngine';
 
 import { DEMO_TENANTS } from './data/tenants';
-import { DESTINATIONS } from './data/destinations';
-import { HOLIDAY_PACKAGES } from './data/packages';
-import { HolidayPackage, VisaCountryGuide, GITSlot, TenantConfig } from './types/travel';
-import { Sparkles } from 'lucide-react';
+import { destinationsWithPackages, findDestination, setCatalog } from './data/catalog';
+import { CRM_ENABLED, fetchCrmPackages } from './services/crm';
+import { TenantConfig, Destination } from './types/travel';
+import { SiteContext, LeadModalOptions } from './context/SiteContext';
+import { useRoute, matchPath, navigate } from './router';
+import { clientAuth, Client } from './services/clientAuth';
+import { SignInModal } from './components/auth/SignInModal';
+import { AccountPage } from './pages/AccountPage';
+
+import { HomePage } from './pages/HomePage';
+import { PackagesListPage } from './pages/PackagesListPage';
+import { PackageDetailPage } from './pages/PackageDetailPage';
+import { GroupToursPage } from './pages/GroupToursPage';
+import { VisaPage } from './pages/VisaPage';
+import { MicePage, AboutPage, ContactPage, BlogListPage, BlogPostPage, LegalPage } from './pages/InfoPages';
+import { NotFoundPage } from './pages/NotFoundPage';
+
+// Old tripgalileo.com URLs → new ones, so existing Google links and shared links keep working.
+const LEGACY_REDIRECTS: Record<string, string> = {
+  '/visa-assistance': '/visa',
+  '/corporate-mice-travel': '/corporate-mice',
+  '/contact-us': '/contact',
+  '/about-us': '/about',
+  '/terms-and-conditions': '/terms',
+  '/privacy-policy': '/privacy',
+  '/refund-policy': '/refund',
+  '/client-account': '/account/profile',
+  '/client-package-bookings': '/account',
+  '/client-flight-bookings': '/account',
+  '/client-hotel-bookings': '/account',
+  '/domestic/ladak': '/domestic/ladak',
+  '/international/sinagpore': '/international/singapore',
+  '/international/b-li': '/international/bali',
+  '/international/bangkok': '/international/thailand',
+  '/international/pattaya': '/international/thailand',
+  '/international/phuket': '/international/thailand',
+  '/international/abu-dhabi': '/international/dubai',
+  '/international/colombo': '/international/srilanka',
+  '/international/bentota': '/international/srilanka',
+  '/international/kandy': '/international/srilanka',
+  '/international/kathmandu': '/international/nepal',
+  '/international/pokhara': '/international/nepal',
+  '/international/tbilisi': '/international/batumi',
+  '/international/kuala-lumpur': '/international/malaysia',
+  '/international/langkawi': '/international/malaysia',
+  '/international/seoul': '/international/seoul',
+  '/international/busan': '/international/seoul',
+  '/international/hanoi': '/international/vietnam',
+  '/international/da-nang': '/international/vietnam',
+  '/international/halong': '/international/vietnam',
+  '/international/phu-quoc': '/international/vietnam',
+  '/international/ho-chi-minh-city': '/international/vietnam',
+  '/domestic/srinagar': '/domestic/kashmir',
+  '/domestic/gulmarg': '/domestic/kashmir',
+  '/domestic/pahalgam': '/domestic/kashmir',
+  '/domestic/sonmargh': '/domestic/kashmir',
+  '/domestic/jammu': '/domestic/kashmir',
+  '/domestic/katra': '/domestic/kashmir',
+  '/domestic/leh': '/domestic/ladak',
+  '/domestic/shimla': '/domestic/manali',
+  '/domestic/alleppey': '/domestic/munnar'
+};
 
 export const App: React.FC = () => {
   const [currentTenant, setCurrentTenant] = useState<TenantConfig>(DEMO_TENANTS[0]);
-  
-  // Search & Filters State
-  const [activeFilter, setActiveFilter] = useState<'all' | 'domestic' | 'international'>('all');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedBudget, setSelectedBudget] = useState(100000);
-  const [selectedDuration, setSelectedDuration] = useState('all');
+  const route = useRoute();
 
-  // Modals State
-  const [detailModalPackage, setDetailModalPackage] = useState<HolidayPackage | null>(null);
-  const [isVisaModalOpen, setIsVisaModalOpen] = useState(false);
-  const [isLeadModalOpen, setIsLeadModalOpen] = useState(false);
+  const [leadOptions, setLeadOptions] = useState<LeadModalOptions | null>(null);
   const [isAgencyPortalOpen, setIsAgencyPortalOpen] = useState(false);
-  const [leadModalPackage, setLeadModalPackage] = useState<HolidayPackage | null>(null);
-  const [leadModalSlotInfo, setLeadModalSlotInfo] = useState<{ slot: GITSlot; totalAmount: number; summaryText: string } | null>(null);
 
-  // Dynamic Theme Token Injection based on selected Tenant
+  // Dynamic theme tokens per tenant
   useEffect(() => {
     const root = document.documentElement;
     root.style.setProperty('--accent', currentTenant.brandColors.accent);
@@ -49,331 +86,186 @@ export const App: React.FC = () => {
     root.style.setProperty('--primary-light', currentTenant.brandColors.primaryLight);
   }, [currentTenant]);
 
-  // Filtered Packages Computation
-  const filteredPackages = useMemo(() => {
-    return HOLIDAY_PACKAGES.filter((pkg) => {
-      // Region filter
-      if (activeFilter !== 'all' && pkg.region !== activeFilter) {
-        return false;
-      }
+  // Legacy URL redirects
+  useEffect(() => {
+    const target = LEGACY_REDIRECTS[route.path];
+    if (target && target !== route.path) navigate(target, { replace: true });
+  }, [route.path]);
 
-      // Budget filter
-      if (pkg.startingPrice > selectedBudget) {
-        return false;
-      }
-
-      // Duration filter
-      if (selectedDuration === 'short' && (pkg.durationDays < 3 || pkg.durationDays > 5)) {
-        return false;
-      }
-      if (selectedDuration === 'medium' && (pkg.durationDays < 6 || pkg.durationDays > 7)) {
-        return false;
-      }
-      if (selectedDuration === 'long' && pkg.durationDays < 8) {
-        return false;
-      }
-
-      // Search query (checks title, destination, badges, overview)
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase().trim();
-        const matchesTitle = pkg.title.toLowerCase().includes(q);
-        const matchesDest = pkg.destinationName.toLowerCase().includes(q);
-        const matchesOverview = pkg.overview.toLowerCase().includes(q);
-        const matchesBadges = pkg.badges?.some((b) => b.toLowerCase().includes(q));
-        if (!matchesTitle && !matchesDest && !matchesOverview && !matchesBadges) {
-          return false;
+  // Packages: live from the CRM when VITE_CRM_ENABLED=1, otherwise the built-in catalogue.
+  const [catalogStatus, setCatalogStatus] = useState<'local' | 'loading' | 'crm' | 'error'>(CRM_ENABLED ? 'loading' : 'local');
+  const [catalogVersion, setCatalogVersion] = useState(0);
+  useEffect(() => {
+    if (!CRM_ENABLED) return;
+    let cancelled = false;
+    fetchCrmPackages()
+      .then((list) => {
+        if (cancelled) return;
+        if (list.length > 0) {
+          setCatalog(list);
+          setCatalogStatus('crm');
+        } else {
+          setCatalogStatus('error');
         }
-      }
+        setCatalogVersion((v) => v + 1);
+      })
+      .catch((err) => {
+        console.error('CRM packages could not be loaded, showing built-in catalogue:', err);
+        if (!cancelled) setCatalogStatus('error');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
-      return true;
+  // Customer login (client portal)
+  const [client, setClient] = useState<Client | null>(null);
+  const [clientReady, setClientReady] = useState(false);
+  const [signIn, setSignIn] = useState<{ onDone?: (c: Client) => void } | null>(null);
+  useEffect(() => {
+    clientAuth.session().then((r) => {
+      if (r.status === 'success' && r.authenticated && r.client) setClient(r.client);
+      setClientReady(true);
     });
-  }, [activeFilter, selectedBudget, selectedDuration, searchQuery]);
+  }, []);
+  const openSignIn = useCallback((onDone?: (c: Client) => void) => setSignIn({ onDone }), []);
+  const signOut = useCallback(async () => {
+    await clientAuth.logout();
+    setClient(null);
+  }, []);
 
-  const handleResetFilters = () => {
-    setActiveFilter('all');
-    setSearchQuery('');
-    setSelectedBudget(100000);
-    setSelectedDuration('all');
+  const openLead = useCallback((opts: LeadModalOptions = {}) => setLeadOptions(opts), []);
+  const siteValue = useMemo(
+    () => ({
+      tenant: currentTenant,
+      openLead,
+      openAgencyPortal: () => setIsAgencyPortalOpen(true),
+      catalogStatus,
+      client,
+      clientReady,
+      setClient,
+      openSignIn,
+      signOut
+    }),
+    [currentTenant, openLead, catalogStatus, client, clientReady, openSignIn, signOut]
+  );
+
+  // Footer destination lists = destinations that actually have packages.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const footerDestinations: Destination[] = useMemo(
+    () =>
+      (['domestic', 'international'] as const).flatMap((region) =>
+        destinationsWithPackages(region).map((d) => ({
+          id: d.slug,
+          name: d.name,
+          slug: d.slug,
+          region,
+          category: d.place,
+          packageCount: d.count,
+          imageUrl: d.image
+        }))
+      ),
+    // recompute when the CRM catalogue arrives
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [catalogVersion]
+  );
+
+  const goToDestination = (slug: string) => {
+    const d = findDestination(slug);
+    navigate(d ? `/${d.region}/${slug}` : '/packages');
   };
 
-  const handleSelectDestination = (slug: string) => {
-    const matchedDest = DESTINATIONS.find((d) => d.slug === slug);
-    if (matchedDest) {
-      setSearchQuery(matchedDest.name.split(' ')[0]);
-      if (matchedDest.region) {
-        setActiveFilter(matchedDest.region);
-      }
-      const el = document.getElementById('packages-section');
-      el?.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
+  const showTenantDemo = import.meta.env.DEV || route.query.get('demo') === '1';
 
-  const handleSelectMood = (moodQuery: string) => {
-    setSearchQuery(moodQuery);
-    const el = document.getElementById('packages-section');
-    el?.scrollIntoView({ behavior: 'smooth' });
-  };
+  const activeFilter = route.path.startsWith('/domestic') ? 'domestic' : route.path.startsWith('/international') ? 'international' : 'all';
 
-  const handleOpenLeadModalForPackage = (
-    pkg: HolidayPackage,
-    slotInfo?: { slot: GITSlot; totalAmount: number; summaryText: string }
-  ) => {
-    setDetailModalPackage(null);
-    setLeadModalPackage(pkg);
-    setLeadModalSlotInfo(slotInfo || null);
-    setIsLeadModalOpen(true);
-  };
-
-  const handleOpenVisaModalEnquiry = (guide: VisaCountryGuide) => {
-    setIsVisaModalOpen(false);
-    setLeadModalPackage(null);
-    setLeadModalSlotInfo(null);
-    setSearchQuery(`${guide.country} Visa`);
-    setIsLeadModalOpen(true);
-  };
-
-  const handleRequestEstimateQuote = (details: {
-    destination: string;
-    style: string;
-    hotelTier: string;
-    travellers: number;
-    estimatedTotal: number;
-  }) => {
-    setLeadModalPackage(null);
-    setLeadModalSlotInfo(null);
-    setSearchQuery(details.destination.split(' ')[0]);
-    setIsLeadModalOpen(true);
-  };
+  const page = (() => {
+    const p = route.path;
+    let m: Record<string, string> | null;
+    if (p === '/') return <HomePage />;
+    if (p === '/packages') return <PackagesListPage query={route.query} />;
+    if (p === '/domestic') return <PackagesListPage region="domestic" query={route.query} />;
+    if (p === '/international') return <PackagesListPage region="international" query={route.query} />;
+    if ((m = matchPath('/domestic/:slug', p))) return <PackagesListPage region="domestic" destinationSlug={m.slug} query={route.query} />;
+    if ((m = matchPath('/international/:slug', p))) return <PackagesListPage region="international" destinationSlug={m.slug} query={route.query} />;
+    if ((m = matchPath('/package/:slug', p))) return <PackageDetailPage slug={m.slug} />;
+    if (p === '/group-tours') return <GroupToursPage />;
+    if (p === '/visa') return <VisaPage />;
+    if ((m = matchPath('/visa/:slug', p))) return <VisaPage slug={m.slug} />;
+    if (p === '/corporate-mice') return <MicePage />;
+    if (p === '/account') return <AccountPage tab="bookings" />;
+    if (p === '/account/profile') return <AccountPage tab="profile" />;
+    if (p === '/about') return <AboutPage />;
+    if (p === '/contact') return <ContactPage />;
+    if (p === '/blog') return <BlogListPage />;
+    if ((m = matchPath('/blog/:slug', p))) return <BlogPostPage slug={m.slug} />;
+    if (p === '/terms' || p === '/privacy' || p === '/refund') return <LegalPage kind={p.slice(1) as 'terms' | 'privacy' | 'refund'} />;
+    if (LEGACY_REDIRECTS[p]) return null;
+    return <NotFoundPage />;
+  })();
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      
-      {/* 1. Vita Travel Glassmorphism Header (Screenshot 1 & 3) */}
-      <Navbar
-        tenant={currentTenant}
-        destinations={DESTINATIONS}
-        onSelectDestination={handleSelectDestination}
-        onOpenVisaModal={() => setIsVisaModalOpen(true)}
-        onOpenLeadModal={() => {
-          setLeadModalPackage(null);
-          setLeadModalSlotInfo(null);
-          setIsLeadModalOpen(true);
-        }}
-        onOpenAgencyPortal={() => setIsAgencyPortalOpen(true)}
-        activeFilter={activeFilter}
-        setActiveFilter={setActiveFilter}
-      />
-
-      {/* 2. Vita Travel Fullscreen Clean Hero with Screensaver Zoom (Screenshot 1) */}
-      <HeroBanner
-        tenant={currentTenant}
-        onExplorePackages={() => {
-          const el = document.getElementById('packages-section');
-          el?.scrollIntoView({ behavior: 'smooth' });
-        }}
-        onOpenVisaModal={() => setIsVisaModalOpen(true)}
-        onOpenLeadModal={() => {
-          setLeadModalPackage(null);
-          setLeadModalSlotInfo(null);
-          setIsLeadModalOpen(true);
-        }}
-        onSelectMood={handleSelectMood}
-        onRequestEstimateQuote={handleRequestEstimateQuote}
-      />
-
-      {/* 2.5 Real-Time Transit Booking Engine (Flights, Trains, Buses - Domestic & International) */}
-      <LiveTransitBookingEngine
-        onOpenLeadModal={() => {
-          setLeadModalPackage(null);
-          setLeadModalSlotInfo(null);
-          setIsLeadModalOpen(true);
-        }}
-      />
-
-      {/* 3. Clean White Background Content System ("white background i want") */}
-      <div className="site-content-white">
-
-        {/* 3.1 Search & Filter Widget */}
-        <SearchWidget
-          searchQuery={searchQuery}
-          setSearchQuery={setSearchQuery}
+    <SiteContext.Provider value={siteValue}>
+      <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+        <Navbar
+          tenant={currentTenant}
+          destinations={footerDestinations}
+          onSelectDestination={goToDestination}
+          onOpenVisaModal={() => navigate('/visa')}
+          onOpenLeadModal={() => openLead()}
+          onOpenAgencyPortal={() => setIsAgencyPortalOpen(true)}
           activeFilter={activeFilter}
-          setActiveFilter={setActiveFilter}
-          selectedBudget={selectedBudget}
-          setSelectedBudget={setSelectedBudget}
-          selectedDuration={selectedDuration}
-          setSelectedDuration={setSelectedDuration}
-          totalResultsCount={filteredPackages.length}
-          onResetFilters={handleResetFilters}
+          setActiveFilter={() => undefined}
         />
 
-        {/* 3.2 Handcrafted Packages Grid on Clean White Background */}
-        <main id="packages-section" className="section-wrapper" style={{ paddingTop: '70px' }}>
-          <div className="container">
-            <div className="section-header">
-              <div className="section-eyebrow">
-                <Sparkles size={14} />
-                <span>Handcrafted Itineraries</span>
-              </div>
-              <h2 className="section-title">
-                {activeFilter === 'domestic'
-                  ? 'Explore Incredible India'
-                  : activeFilter === 'international'
-                  ? 'Worldwide Holiday Collections'
-                  : 'Featured Holiday Experiences'}
-              </h2>
-              <p className="section-subtitle">
-                Detailed day-by-day itineraries, vetted 4-star and 5-star hotels, verified inclusions, and flexible departure slots.
-              </p>
-            </div>
+        <main key={`${route.path}#${catalogVersion}`} className="page-root">{page}</main>
 
-            {filteredPackages.length > 0 ? (
-              <div style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
-                gap: '28px'
-              }}>
-                {filteredPackages.map((pkg) => (
-                  <PackageCard
-                    key={pkg.id}
-                    pkg={pkg}
-                    tenant={currentTenant}
-                    onViewDetails={(selected) => setDetailModalPackage(selected)}
-                    onQuickEnquire={(selected) => handleOpenLeadModalForPackage(selected)}
-                  />
-                ))}
-              </div>
-            ) : (
-              /* Empty State */
-              <div style={{
-                textAlign: 'center',
-                padding: '60px 20px',
-                background: '#F8FAFC',
-                borderRadius: 'var(--radius-xl)',
-                border: '1px solid #E2E8F0',
-                maxWidth: '600px',
-                margin: '0 auto'
-              }}>
-                <h3 style={{ fontSize: '1.4rem', color: '#0F172A', marginBottom: '8px' }}>
-                  No Matching Packages Found
-                </h3>
-                <p style={{ fontSize: '0.92rem', color: '#64748B', marginBottom: '24px' }}>
-                  We couldn't find packages matching your exact filters. Try broadening your budget or clearing keywords.
-                </p>
-                <button
-                  type="button"
-                  onClick={handleResetFilters}
-                  className="btn btn-primary"
-                >
-                  Reset All Filters
-                </button>
-              </div>
-            )}
-          </div>
-        </main>
-
-        {/* 3.3 Destination Showcase Grid */}
-        <DestinationShowcase
-          destinations={DESTINATIONS}
-          onSelectDestination={handleSelectDestination}
+        <Footer
+          tenant={currentTenant}
+          destinations={footerDestinations}
+          onSelectDestination={goToDestination}
+          onOpenVisaModal={() => navigate('/visa')}
+          onOpenLeadModal={() => openLead()}
         />
 
-        {/* 3.4 Interactive Trip Cost Estimator on White Background */}
-        <section className="section-wrapper">
-          <div className="container" style={{ maxWidth: '820px' }}>
-            <div className="section-header" style={{ marginBottom: '32px' }}>
-              <div className="section-eyebrow">
-                <Sparkles size={14} />
-                <span>Instant Cost Calibration</span>
-              </div>
-              <h2 className="section-title">
-                Plan Your Journey with Live Rates
-              </h2>
-              <p className="section-subtitle">
-                Calculate an estimated price for your party and get an itemized proposal delivered to WhatsApp in seconds.
-              </p>
-            </div>
-            <InstantTripEstimator
-              tenant={currentTenant}
-              onRequestQuote={handleRequestEstimateQuote}
-            />
-          </div>
-        </section>
+        {/* Multi-agency demo switcher: visible on the dev server or with ?demo=1, hidden for real visitors. */}
+        {showTenantDemo && (
+          <TenantSwitcherBar
+            currentTenant={currentTenant}
+            onSelectTenant={(t) => setCurrentTenant(t)}
+            onOpenAgencyPortal={() => setIsAgencyPortalOpen(true)}
+          />
+        )}
 
-        {/* 3.5 Value Pillars (Why Choose Us) */}
-        <WhyChooseUs tenant={currentTenant} />
+        <FloatingWhatsApp tenant={currentTenant} />
 
-        {/* 3.6 Verified Testimonials */}
-        <Testimonials />
+        {leadOptions && (
+          <LeadEnquiryModal
+            tenant={currentTenant}
+            initialPackage={leadOptions.pkg || null}
+            initialSlotInfo={leadOptions.slotInfo || null}
+            initialDestination={leadOptions.destination}
+            initialTravelDate={leadOptions.travelDate}
+            initialAdults={leadOptions.adults}
+            initialChildren={leadOptions.children}
+            initialNotes={leadOptions.notes}
+            onClose={() => setLeadOptions(null)}
+          />
+        )}
 
-        {/* 3.7 FAQ Accordion */}
-        <FaqAccordion />
+        {signIn && (
+          <SignInModal
+            onClose={() => setSignIn(null)}
+            onSuccess={(c) => {
+              setClient(c);
+              setSignIn(null);
+              signIn.onDone?.(c);
+            }}
+          />
+        )}
 
+        {isAgencyPortalOpen && <AgencyPortalModal tenant={currentTenant} onClose={() => setIsAgencyPortalOpen(false)} />}
       </div>
-
-      {/* 4. Luxury Dark Footer (Anchoring the base) */}
-      <Footer
-        tenant={currentTenant}
-        destinations={DESTINATIONS}
-        onSelectDestination={handleSelectDestination}
-        onOpenVisaModal={() => setIsVisaModalOpen(true)}
-        onOpenLeadModal={() => {
-          setLeadModalPackage(null);
-          setLeadModalSlotInfo(null);
-          setIsLeadModalOpen(true);
-        }}
-      />
-
-      {/* 5. Floating SaaS Multi-Tenant Live Switcher Widget (bottom-left) */}
-      <TenantSwitcherBar
-        currentTenant={currentTenant}
-        onSelectTenant={(t) => setCurrentTenant(t)}
-        onOpenAgencyPortal={() => setIsAgencyPortalOpen(true)}
-      />
-
-      {/* 6. Floating WhatsApp Button (bottom-right) */}
-      <FloatingWhatsApp tenant={currentTenant} />
-
-      {/* MODAL 1: Package Detail Modal */}
-      {detailModalPackage && (
-        <PackageDetailModal
-          pkg={detailModalPackage}
-          tenant={currentTenant}
-          onClose={() => setDetailModalPackage(null)}
-          onOpenEnquiry={(pkg, slotInfo) => handleOpenLeadModalForPackage(pkg, slotInfo)}
-        />
-      )}
-
-      {/* MODAL 2: Visa Assistance Modal */}
-      {isVisaModalOpen && (
-        <VisaAssistanceModal
-          tenant={currentTenant}
-          onClose={() => setIsVisaModalOpen(false)}
-          onEnquireVisa={handleOpenVisaModalEnquiry}
-        />
-      )}
-
-      {/* MODAL 3: Lead & Inquiry Form Modal */}
-      {isLeadModalOpen && (
-        <LeadEnquiryModal
-          tenant={currentTenant}
-          initialPackage={leadModalPackage}
-          initialSlotInfo={leadModalSlotInfo}
-          onClose={() => {
-            setIsLeadModalOpen(false);
-            setLeadModalPackage(null);
-            setLeadModalSlotInfo(null);
-          }}
-        />
-      )}
-
-      {/* MODAL 4: Agency B2B CRM Portal Preview */}
-      {isAgencyPortalOpen && (
-        <AgencyPortalModal
-          tenant={currentTenant}
-          onClose={() => setIsAgencyPortalOpen(false)}
-        />
-      )}
-    </div>
+    </SiteContext.Provider>
   );
 };

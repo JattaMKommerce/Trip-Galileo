@@ -1,6 +1,7 @@
 import React from 'react';
 import { Compass, Phone, Mail, MapPin, ArrowUp, ShieldCheck, HeartHandshake, Award } from 'lucide-react';
 import { TenantConfig, Destination } from '../../types/travel';
+import { Link, navigate } from '../../router';
 
 interface FooterProps {
   tenant: TenantConfig;
@@ -15,7 +16,7 @@ export const Footer: React.FC<FooterProps> = ({
   destinations,
   onSelectDestination,
   onOpenVisaModal,
-  onOpenLeadModal
+  onOpenLeadModal: _onOpenLeadModal
 }) => {
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -36,7 +37,7 @@ export const Footer: React.FC<FooterProps> = ({
         {/* Trust Badges Bar */}
         <div style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(240px, 100%), 1fr))',
           gap: '24px',
           paddingBottom: '48px',
           borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
@@ -109,7 +110,7 @@ export const Footer: React.FC<FooterProps> = ({
         {/* Multi-Column Links */}
         <div style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(220px, 100%), 1fr))',
           gap: '40px',
           marginBottom: '50px'
         }}>
@@ -215,7 +216,7 @@ export const Footer: React.FC<FooterProps> = ({
               </button>
               <button
                 type="button"
-                onClick={onOpenLeadModal}
+                onClick={() => navigate('/corporate-mice')}
                 style={{
                   color: 'var(--text-sub)',
                   fontSize: '0.88rem',
@@ -242,10 +243,13 @@ export const Footer: React.FC<FooterProps> = ({
           <div>
             {tenant.agencyName} Copyright © {new Date().getFullYear()} All Rights Reserved. Built on TripGalileo SaaS Platform.
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '18px' }}>
-            <span>Terms & Conditions</span>
-            <span>Privacy Policy</span>
-            <span>Refund Policy</span>
+          <div className="footer-legal" style={{ display: 'flex', alignItems: 'center', gap: '10px 18px', flexWrap: 'wrap' }}>
+            <Link to="/about" className="footer-legal-link">About</Link>
+            <Link to="/blog" className="footer-legal-link">Travel Guides</Link>
+            <Link to="/contact" className="footer-legal-link">Contact</Link>
+            <Link to="/terms" className="footer-legal-link">Terms & Conditions</Link>
+            <Link to="/privacy" className="footer-legal-link">Privacy Policy</Link>
+            <Link to="/refund" className="footer-legal-link">Refund Policy</Link>
             <button
               type="button"
               id="footer-back-to-top-btn"

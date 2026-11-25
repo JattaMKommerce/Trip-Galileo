@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { 
-  Plane, Train, Bus, Calendar, Users, ArrowLeftRight, Clock, 
-  ShieldCheck, CheckCircle2, RefreshCw, Zap, X, Search,
+  Plane, Train, Bus, Calendar, ArrowLeftRight,
+  ShieldCheck, CheckCircle2, X, Search,
   Check, ArrowRight, Printer, ChevronRight, HelpCircle
 } from 'lucide-react';
+import { searchAirports, AirportLocation } from '../../data/airportsData';
 
 export type TransitMode = 'flight' | 'train' | 'bus';
 export type TransitScope = 'domestic' | 'international';
@@ -28,8 +29,7 @@ export interface TransitItem {
   stops: string;
   availableSeats: number;
   totalSeats: number;
-  availabilityStatus: 'Available' | 'Fast Filling' | 'RAC' | 'Waitlist';
-  confirmationChance?: string;
+  availabilityStatus: 'Available' | 'Fast Filling';
   basePrice: number;
   taxes: number;
   badge?: string;
@@ -38,654 +38,42 @@ export interface TransitItem {
   refundable: boolean;
 }
 
-export interface LocationOption {
+export interface TransitStation {
   code: string;
   city: string;
-  label: string;
+  name: string;
   sub: string;
-  country?: string;
+  aliases: string[];
 }
 
-// Hub lists for Dropdowns
-const DOMESTIC_AIRPORTS: LocationOption[] = [
-  { code: 'HBX', city: 'Hubli', label: 'HBX - Hubli', sub: 'Hubli Airport (Karnataka)' },
-  { code: 'DEL', city: 'New Delhi', label: 'DEL - New Delhi', sub: 'Indira Gandhi Intl (T1/T2/T3)' },
-  { code: 'BOM', city: 'Mumbai', label: 'BOM - Mumbai', sub: 'Chhatrapati Shivaji Maharaj Intl' },
-  { code: 'BLR', city: 'Bengaluru', label: 'BLR - Bengaluru', sub: 'Kempegowda Intl Airport' },
-  { code: 'GOX', city: 'Goa (Mopa)', label: 'GOX - Goa Mopa', sub: 'Manohar International Airport' },
-  { code: 'GOI', city: 'Goa (Dabolim)', label: 'GOI - Goa Dabolim', sub: 'Dabolim Airport' },
-  { code: 'SXR', city: 'Srinagar', label: 'SXR - Srinagar', sub: 'Sheikh ul-Alam Intl (Kashmir)' },
-  { code: 'HYD', city: 'Hyderabad', label: 'HYD - Hyderabad', sub: 'Rajiv Gandhi International' },
-  { code: 'CCU', city: 'Kolkata', label: 'CCU - Kolkata', sub: 'Netaji Subhas Chandra Bose Intl' },
-  { code: 'MAA', city: 'Chennai', label: 'MAA - Chennai', sub: 'Chennai International Airport' },
-  { code: 'AMD', city: 'Ahmedabad', label: 'AMD - Ahmedabad', sub: 'Sardar Vallabhbhai Patel Intl' },
-  { code: 'COK', city: 'Kochi', label: 'COK - Kochi', sub: 'Cochin International Airport' },
-  { code: 'IXC', city: 'Chandigarh', label: 'IXC - Chandigarh', sub: 'Shaheed Bhagat Singh Intl' },
-  { code: 'JAI', city: 'Jaipur', label: 'JAI - Jaipur', sub: 'Jaipur International Airport' },
-  { code: 'VNS', city: 'Varanasi', label: 'VNS - Varanasi', sub: 'Lal Bahadur Shastri Intl' },
-  { code: 'IXL', city: 'Leh', label: 'IXL - Leh Ladakh', sub: 'Kushok Bakula Rimpochee' },
-  { code: 'IXZ', city: 'Port Blair', label: 'IXZ - Port Blair', sub: 'Veer Savarkar Intl (Andaman)' },
-  { code: 'GAU', city: 'Guwahati', label: 'GAU - Guwahati', sub: 'Lokpriya Gopinath Bordoloi' }
+const TRAIN_STATIONS: TransitStation[] = [
+  { code: 'UBL', city: 'Hubli', name: 'SSS Hubballi Junction', sub: 'Karnataka Central Hub', aliases: ['hubli', 'hubballi', 'ubl', 'dharwad'] },
+  { code: 'SBC', city: 'Bengaluru', name: 'KSR Bengaluru City', sub: 'Bangalore Central', aliases: ['bangalore', 'banglore', 'bengaluru', 'sbc', 'ban'] },
+  { code: 'PUNE', city: 'Pune', name: 'Pune Junction', sub: 'Maharashtra Division', aliases: ['pune', 'pun', 'poona', 'maharashtra'] },
+  { code: 'NDLS', city: 'New Delhi', name: 'New Delhi Railway Station', sub: 'Northern Railway', aliases: ['delhi', 'new delhi', 'ndls', 'del'] },
+  { code: 'CSMT', city: 'Mumbai', name: 'Chhatrapati Shivaji Maharaj Terminus', sub: 'Central Railway', aliases: ['mumbai', 'bombay', 'csmt', 'bom'] },
+  { code: 'BSB', city: 'Varanasi', name: 'Varanasi Junction (Cantt)', sub: 'Uttar Pradesh', aliases: ['varanasi', 'kashi', 'banaras', 'bsb', 'vns'] },
+  { code: 'HWH', city: 'Kolkata', name: 'Howrah Junction', sub: 'Eastern Railway', aliases: ['kolkata', 'howrah', 'hwh', 'calcutta'] },
+  { code: 'MAS', city: 'Chennai', name: 'MGR Chennai Central', sub: 'Southern Railway', aliases: ['chennai', 'madras', 'mas', 'maa'] },
+  { code: 'SVDK', city: 'Katra', name: 'Shri Mata Vaishno Devi Katra', sub: 'Northern Railway', aliases: ['katra', 'vaishno devi', 'svdk', 'jammu'] },
+  { code: 'ADI', city: 'Ahmedabad', name: 'Ahmedabad Junction (Kalupur)', sub: 'Western Railway', aliases: ['ahmedabad', 'adi', 'gujarat'] },
+  { code: 'JP', city: 'Jaipur', name: 'Jaipur Junction', sub: 'North Western Railway', aliases: ['jaipur', 'jp', 'rajasthan'] },
+  { code: 'MAQ', city: 'Mangalore', name: 'Mangaluru Central', sub: 'Southern Railway', aliases: ['mangalore', 'mangaluru', 'maq'] },
+  { code: 'MYS', city: 'Mysore', name: 'Mysuru Junction', sub: 'South Western Railway', aliases: ['mysore', 'mysuru', 'mys'] },
+  { code: 'BGM', city: 'Belgaum', name: 'Belagavi Railway Station', sub: 'South Western Railway', aliases: ['belgaum', 'belagavi', 'bgm'] }
 ];
 
-const INTERNATIONAL_AIRPORTS: LocationOption[] = [
-  { code: 'DXB', city: 'Dubai', label: 'DXB - Dubai', sub: 'Dubai International (UAE)' },
-  { code: 'LHR', city: 'London', label: 'LHR - London', sub: 'Heathrow Airport (United Kingdom)' },
-  { code: 'SIN', city: 'Singapore', label: 'SIN - Singapore', sub: 'Singapore Changi Airport' },
-  { code: 'BKK', city: 'Bangkok', label: 'BKK - Bangkok', sub: 'Suvarnabhumi Airport (Thailand)' },
-  { code: 'DPS', city: 'Bali', label: 'DPS - Bali Denpasar', sub: 'Ngurah Rai International (Indonesia)' },
-  { code: 'CDG', city: 'Paris', label: 'CDG - Paris', sub: 'Charles de Gaulle (France)' },
-  { code: 'JFK', city: 'New York', label: 'JFK - New York', sub: 'John F. Kennedy Intl (USA)' },
-  { code: 'KUL', city: 'Kuala Lumpur', label: 'KUL - Kuala Lumpur', sub: 'KLIA (Malaysia)' },
-  { code: 'DOH', city: 'Doha', label: 'DOH - Doha', sub: 'Hamad International (Qatar)' },
-  { code: 'MLE', city: 'Maldives', label: 'MLE - Malé', sub: 'Velana International (Maldives)' },
-  { code: 'ZRH', city: 'Zurich', label: 'ZRH - Zurich', sub: 'Zurich Airport (Switzerland)' },
-  { code: 'NRT', city: 'Tokyo', label: 'NRT - Tokyo Narita', sub: 'Narita International (Japan)' }
-];
-
-const TRAIN_STATIONS: LocationOption[] = [
-  { code: 'NDLS', city: 'New Delhi', label: 'NDLS - New Delhi', sub: 'New Delhi Railway Station' },
-  { code: 'CSMT', city: 'Mumbai', label: 'CSMT - Mumbai', sub: 'Chhatrapati Shivaji Maharaj Terminus' },
-  { code: 'UBL', city: 'Hubli', label: 'UBL - Hubballi', sub: 'SSS Hubballi Junction (Karnataka)' },
-  { code: 'BSB', city: 'Varanasi', label: 'BSB - Varanasi', sub: 'Varanasi Cantt Junction' },
-  { code: 'SBC', city: 'Bengaluru', label: 'SBC - KSR Bengaluru', sub: 'Bangalore City Railway Station' },
-  { code: 'HWH', city: 'Kolkata', label: 'HWH - Howrah', sub: 'Howrah Junction Railway Station' },
-  { code: 'MAS', city: 'Chennai', label: 'MAS - Chennai Central', sub: 'Puratchi Thalaivar Dr. MGR Central' },
-  { code: 'SVDK', city: 'Katra', label: 'SVDK - Vaishno Devi', sub: 'Shri Mata Vaishno Devi Katra' },
-  { code: 'ADI', city: 'Ahmedabad', label: 'ADI - Ahmedabad', sub: 'Ahmedabad Junction (Kalupur)' },
-  { code: 'JP', city: 'Jaipur', label: 'JP - Jaipur', sub: 'Jaipur Junction Railway Station' }
-];
-
-const BUS_HUBS: LocationOption[] = [
-  { code: 'DEL-ISBT', city: 'New Delhi', label: 'DEL - Kashmere Gate', sub: 'Inter State Bus Terminal (ISBT)' },
-  { code: 'DEL-MJT', city: 'New Delhi', label: 'DEL - Majnu Ka Tila', sub: 'Himachal & Punjab Volvo Boarding' },
-  { code: 'BOM-BOR', city: 'Mumbai', label: 'BOM - Borivali / Dadar', sub: 'Western Express Highway Stand' },
-  { code: 'BLR-MAJ', city: 'Bengaluru', label: 'BLR - Majestic / Madiwala', sub: 'KSRTC Central Bus Stand' },
-  { code: 'HBX-OLD', city: 'Hubli', label: 'HBX - Hubli Old Stand', sub: 'Hubballi City Bus Stand' },
-  { code: 'GOA-PAN', city: 'Goa', label: 'GOA - Panjim / Mapusa', sub: 'Kadamba Bus Terminal' },
-  { code: 'MAN-PVT', city: 'Manali', label: 'MAN - Manali Private Stand', sub: 'Mall Road Volvo Stand' },
-  { code: 'SHI-ISBT', city: 'Shimla', label: 'SHI - Shimla ISBT', sub: 'Tutikandi Volvo Terminal' },
-  { code: 'RSH-NAT', city: 'Rishikesh', label: 'RSH - Rishikesh Natraj', sub: 'Natraj Chowk / Tapovan Stand' }
-];
-
-const MOCK_TRANSIT_DATA: TransitItem[] = [
-  // --- DOMESTIC FLIGHTS ---
-  {
-    id: 'df-hbx-1',
-    mode: 'flight',
-    scope: 'domestic',
-    operator: 'Star Air & IndiGo',
-    operatorCode: 'S5',
-    vehicleNumber: 'S5-114',
-    logoText: 'S5',
-    logoBg: '#1E3A8A',
-    origin: 'HBX - Hubli',
-    originCode: 'HBX',
-    destination: 'BOM - Mumbai',
-    destinationCode: 'BOM',
-    departureTime: '09:20',
-    arrivalTime: '10:35',
-    duration: '1h 15m',
-    stops: 'Non-stop',
-    availableSeats: 6,
-    totalSeats: 50,
-    availabilityStatus: 'Fast Filling',
-    basePrice: 3850,
-    taxes: 420,
-    badge: 'Popular Hubli Direct Flight',
-    classType: 'Economy Saver',
-    amenities: ['7kg Cabin', '15kg Check-in', 'Leather Seating', 'Free Water & Snack'],
-    refundable: true
-  },
-  {
-    id: 'df-hbx-2',
-    mode: 'flight',
-    scope: 'domestic',
-    operator: 'IndiGo Airlines',
-    operatorCode: '6E',
-    vehicleNumber: '6E-7922',
-    logoText: '6E',
-    logoBg: '#001B94',
-    origin: 'HBX - Hubli',
-    originCode: 'HBX',
-    destination: 'BLR - Bengaluru',
-    destinationCode: 'BLR',
-    departureTime: '13:40',
-    arrivalTime: '14:45',
-    duration: '1h 05m',
-    stops: 'Non-stop',
-    availableSeats: 11,
-    totalSeats: 78,
-    availabilityStatus: 'Available',
-    basePrice: 2890,
-    taxes: 350,
-    badge: 'Fast ATR Turbo-prop Service',
-    classType: 'Economy Saver',
-    amenities: ['7kg Cabin', '15kg Check-in', 'On-time Guarantee'],
-    refundable: true
-  },
-  {
-    id: 'df-1',
-    mode: 'flight',
-    scope: 'domestic',
-    operator: 'IndiGo Airlines',
-    operatorCode: '6E',
-    vehicleNumber: '6E-2051',
-    logoText: '6E',
-    logoBg: '#001B94',
-    origin: 'DEL - New Delhi',
-    originCode: 'DEL',
-    destination: 'BOM - Mumbai',
-    destinationCode: 'BOM',
-    departureTime: '06:15',
-    arrivalTime: '08:30',
-    duration: '2h 15m',
-    stops: 'Non-stop',
-    availableSeats: 4,
-    totalSeats: 186,
-    availabilityStatus: 'Fast Filling',
-    basePrice: 4299,
-    taxes: 549,
-    badge: 'Fastest Morning Flight',
-    classType: 'Economy Saver',
-    amenities: ['7kg Cabin', '15kg Check-in', 'USB Charging', 'On-time Guarantee'],
-    refundable: true
-  },
-  {
-    id: 'df-2',
-    mode: 'flight',
-    scope: 'domestic',
-    operator: 'Air India',
-    operatorCode: 'AI',
-    vehicleNumber: 'AI-805',
-    logoText: 'AI',
-    logoBg: '#D91C24',
-    origin: 'DEL - New Delhi',
-    originCode: 'DEL',
-    destination: 'BOM - Mumbai',
-    destinationCode: 'BOM',
-    departureTime: '08:00',
-    arrivalTime: '10:20',
-    duration: '2h 20m',
-    stops: 'Non-stop',
-    availableSeats: 19,
-    totalSeats: 180,
-    availabilityStatus: 'Available',
-    basePrice: 4890,
-    taxes: 580,
-    badge: 'Complimentary Hot Meal',
-    classType: 'Economy Flex',
-    amenities: ['Hot Meal Included', '25kg Check-in', '7kg Cabin', 'Extra Legroom'],
-    refundable: true
-  },
-  {
-    id: 'df-3',
-    mode: 'flight',
-    scope: 'domestic',
-    operator: 'Vistara',
-    operatorCode: 'UK',
-    vehicleNumber: 'UK-995',
-    logoText: 'UK',
-    logoBg: '#511E39',
-    origin: 'DEL - New Delhi',
-    originCode: 'DEL',
-    destination: 'GOX - Goa Mopa',
-    destinationCode: 'GOX',
-    departureTime: '11:30',
-    arrivalTime: '14:05',
-    duration: '2h 35m',
-    stops: 'Non-stop',
-    availableSeats: 6,
-    totalSeats: 164,
-    availabilityStatus: 'Fast Filling',
-    basePrice: 5450,
-    taxes: 620,
-    badge: 'Premium Cabin Stays',
-    classType: 'Premium Economy',
-    amenities: ['Gourmet Meal', 'Priority Baggage', '20kg Check-in', 'Reclining Comfort'],
-    refundable: true
-  },
-  {
-    id: 'df-4',
-    mode: 'flight',
-    scope: 'domestic',
-    operator: 'IndiGo Airlines',
-    operatorCode: '6E',
-    vehicleNumber: '6E-5032',
-    logoText: '6E',
-    logoBg: '#001B94',
-    origin: 'DEL - New Delhi',
-    originCode: 'DEL',
-    destination: 'SXR - Srinagar',
-    destinationCode: 'SXR',
-    departureTime: '09:05',
-    arrivalTime: '10:35',
-    duration: '1h 30m',
-    stops: 'Non-stop',
-    availableSeats: 3,
-    totalSeats: 180,
-    availabilityStatus: 'Fast Filling',
-    basePrice: 6200,
-    taxes: 680,
-    badge: 'Scenic Himalayas Approach',
-    classType: 'Economy Standard',
-    amenities: ['7kg Cabin', '15kg Check-in', 'Window Seat Option'],
-    refundable: true
-  },
-  {
-    id: 'df-5',
-    mode: 'flight',
-    scope: 'domestic',
-    operator: 'Akasa Air',
-    operatorCode: 'QP',
-    vehicleNumber: 'QP-1311',
-    logoText: 'QP',
-    logoBg: '#F97316',
-    origin: 'BOM - Mumbai',
-    originCode: 'BOM',
-    destination: 'BLR - Bengaluru',
-    destinationCode: 'BLR',
-    departureTime: '15:20',
-    arrivalTime: '17:05',
-    duration: '1h 45m',
-    stops: 'Non-stop',
-    availableSeats: 22,
-    totalSeats: 189,
-    availabilityStatus: 'Available',
-    basePrice: 3499,
-    taxes: 490,
-    badge: 'Modern Boeing 737-MAX8',
-    classType: 'Economy Saver',
-    amenities: ['Cafe Akasa Pre-book', 'USB Type-C', '15kg Check-in'],
-    refundable: false
-  },
-  {
-    id: 'df-6',
-    mode: 'flight',
-    scope: 'domestic',
-    operator: 'Air India',
-    operatorCode: 'AI',
-    vehicleNumber: 'AI-512',
-    logoText: 'AI',
-    logoBg: '#D91C24',
-    origin: 'BLR - Bengaluru',
-    originCode: 'BLR',
-    destination: 'DEL - New Delhi',
-    destinationCode: 'DEL',
-    departureTime: '18:10',
-    arrivalTime: '20:55',
-    duration: '2h 45m',
-    stops: 'Non-stop',
-    availableSeats: 14,
-    totalSeats: 180,
-    availabilityStatus: 'Available',
-    basePrice: 4950,
-    taxes: 560,
-    badge: 'Evening Executive Express',
-    classType: 'Economy Standard',
-    amenities: ['Complimentary Meal', '25kg Check-in', 'Free Entertainment'],
-    refundable: true
-  },
-  {
-    id: 'df-7',
-    mode: 'flight',
-    scope: 'domestic',
-    operator: 'IndiGo Airlines',
-    operatorCode: '6E',
-    vehicleNumber: '6E-409',
-    logoText: '6E',
-    logoBg: '#001B94',
-    origin: 'BOM - Mumbai',
-    originCode: 'BOM',
-    destination: 'CCU - Kolkata',
-    destinationCode: 'CCU',
-    departureTime: '07:45',
-    arrivalTime: '10:25',
-    duration: '2h 40m',
-    stops: 'Non-stop',
-    availableSeats: 8,
-    totalSeats: 180,
-    availabilityStatus: 'Available',
-    basePrice: 5120,
-    taxes: 590,
-    badge: 'Direct Metro Link',
-    classType: 'Economy Standard',
-    amenities: ['7kg Cabin', '15kg Check-in'],
-    refundable: true
-  },
-
-  // --- INTERNATIONAL FLIGHTS ---
-  {
-    id: 'int-1',
-    mode: 'flight',
-    scope: 'international',
-    operator: 'Emirates',
-    operatorCode: 'EK',
-    vehicleNumber: 'EK-513',
-    logoText: 'EK',
-    logoBg: '#D71921',
-    origin: 'DEL - New Delhi',
-    originCode: 'DEL',
-    destination: 'DXB - Dubai',
-    destinationCode: 'DXB',
-    departureTime: '04:10',
-    arrivalTime: '06:45',
-    duration: '4h 05m',
-    stops: 'Non-stop',
-    availableSeats: 9,
-    totalSeats: 354,
-    availabilityStatus: 'Available',
-    basePrice: 19850,
-    taxes: 2840,
-    badge: 'World-Class In-flight ice TV',
-    classType: 'Economy Prime',
-    amenities: ['30kg Check-in', 'Multi-course Meal', 'Wi-Fi Onboard', 'Free Rebook'],
-    refundable: true
-  },
-  {
-    id: 'int-2',
-    mode: 'flight',
-    scope: 'international',
-    operator: 'Singapore Airlines',
-    operatorCode: 'SQ',
-    vehicleNumber: 'SQ-403',
-    logoText: 'SQ',
-    logoBg: '#0A2540',
-    origin: 'DEL - New Delhi',
-    originCode: 'DEL',
-    destination: 'SIN - Singapore',
-    destinationCode: 'SIN',
-    departureTime: '09:55',
-    arrivalTime: '18:15',
-    duration: '5h 50m',
-    stops: 'Non-stop',
-    availableSeats: 5,
-    totalSeats: 303,
-    availabilityStatus: 'Fast Filling',
-    basePrice: 22400,
-    taxes: 3100,
-    badge: '5-Star Airline Experience',
-    classType: 'Economy Standard',
-    amenities: ['KrisWorld 1,800+ Movies', 'Singapore Sling', '30kg Checked Bag'],
-    refundable: true
-  },
-  {
-    id: 'int-3',
-    mode: 'flight',
-    scope: 'international',
-    operator: 'British Airways',
-    operatorCode: 'BA',
-    vehicleNumber: 'BA-138',
-    logoText: 'BA',
-    logoBg: '#075AAA',
-    origin: 'BOM - Mumbai',
-    originCode: 'BOM',
-    destination: 'LHR - London',
-    destinationCode: 'LHR',
-    departureTime: '02:30',
-    arrivalTime: '07:35',
-    duration: '9h 35m',
-    stops: 'Non-stop',
-    availableSeats: 8,
-    totalSeats: 272,
-    availabilityStatus: 'Available',
-    basePrice: 46500,
-    taxes: 6200,
-    badge: 'Direct Boeing 787 Dreamliner',
-    classType: 'World Traveller Plus',
-    amenities: ['2x 23kg Luggage', 'British Gourmet Dinners', 'Quiet Twin-Engine'],
-    refundable: true
-  },
-  {
-    id: 'int-4',
-    mode: 'flight',
-    scope: 'international',
-    operator: 'Thai Airways',
-    operatorCode: 'TG',
-    vehicleNumber: 'TG-316',
-    logoText: 'TG',
-    logoBg: '#592D86',
-    origin: 'DEL - New Delhi',
-    originCode: 'DEL',
-    destination: 'BKK - Bangkok',
-    destinationCode: 'BKK',
-    departureTime: '23:30',
-    arrivalTime: '05:25',
-    duration: '4h 25m',
-    stops: 'Non-stop',
-    availableSeats: 12,
-    totalSeats: 298,
-    availabilityStatus: 'Available',
-    basePrice: 17200,
-    taxes: 2450,
-    badge: 'Smooth as Silk Hospitality',
-    classType: 'Economy Flex',
-    amenities: ['Authentic Thai Curry', '30kg Baggage', 'Complimentary Wine'],
-    refundable: true
-  },
-  {
-    id: 'int-5',
-    mode: 'flight',
-    scope: 'international',
-    operator: 'Air France',
-    operatorCode: 'AF',
-    vehicleNumber: 'AF-225',
-    logoText: 'AF',
-    logoBg: '#002157',
-    origin: 'DEL - New Delhi',
-    originCode: 'DEL',
-    destination: 'CDG - Paris',
-    destinationCode: 'CDG',
-    departureTime: '01:05',
-    arrivalTime: '06:40',
-    duration: '9h 05m',
-    stops: 'Non-stop',
-    availableSeats: 6,
-    totalSeats: 280,
-    availabilityStatus: 'Fast Filling',
-    basePrice: 48900,
-    taxes: 6800,
-    badge: 'French Culinary Experience',
-    classType: 'Economy Standard',
-    amenities: ['Champagne in Economy', '23kg Checked Bag', 'USB Power'],
-    refundable: true
-  },
-  {
-    id: 'int-6',
-    mode: 'flight',
-    scope: 'international',
-    operator: 'Garuda Indonesia',
-    operatorCode: 'GA',
-    vehicleNumber: 'GA-882',
-    logoText: 'GA',
-    logoBg: '#05627E',
-    origin: 'DEL - New Delhi',
-    originCode: 'DEL',
-    destination: 'DPS - Bali Denpasar',
-    destinationCode: 'DPS',
-    departureTime: '08:15',
-    arrivalTime: '18:40',
-    duration: '8h 55m',
-    stops: '1 Stop (CGK)',
-    availableSeats: 9,
-    totalSeats: 260,
-    availabilityStatus: 'Available',
-    basePrice: 24800,
-    taxes: 3400,
-    badge: 'Island Paradise Connection',
-    classType: 'Economy Standard',
-    amenities: ['Warm Meal', '30kg Luggage', 'Comfort Kit'],
-    refundable: true
-  },
-
-  // --- TRAINS (IRCTC LIVE) ---
-  {
-    id: 'tr-1',
-    mode: 'train',
-    scope: 'domestic',
-    operator: 'Indian Railways (IRCTC)',
-    operatorCode: 'IRCTC',
-    vehicleNumber: '22436 Vande Bharat',
-    logoText: 'VB',
-    logoBg: '#0E7490',
-    origin: 'NDLS - New Delhi',
-    originCode: 'NDLS',
-    destination: 'BSB - Varanasi',
-    destinationCode: 'BSB',
-    departureTime: '06:00',
-    arrivalTime: '14:00',
-    duration: '8h 00m',
-    stops: '4 Stops (CNB, PRYJ)',
-    availableSeats: 32,
-    totalSeats: 1128,
-    availabilityStatus: 'Available',
-    confirmationChance: '99% Instant Seat Confirmation',
-    basePrice: 1750,
-    taxes: 120,
-    badge: 'Semi High Speed 160 km/h',
-    classType: 'AC Chair Car (CC)',
-    amenities: ['Hot Breakfast & Lunch', 'Rotating Seats', '180° Panoramic Windows', 'Bio-Vacuum Toilets'],
-    refundable: true
-  },
-  {
-    id: 'tr-2',
-    mode: 'train',
-    scope: 'domestic',
-    operator: 'Indian Railways (IRCTC)',
-    operatorCode: 'IRCTC',
-    vehicleNumber: '12952 Mumbai Rajdhani',
-    logoText: 'RAJ',
-    logoBg: '#991B1B',
-    origin: 'NDLS - New Delhi',
-    originCode: 'NDLS',
-    destination: 'CSMT - Mumbai',
-    destinationCode: 'CSMT',
-    departureTime: '16:55',
-    arrivalTime: '08:35',
-    duration: '15h 40m',
-    stops: '6 Stops',
-    availableSeats: 7,
-    totalSeats: 820,
-    availabilityStatus: 'Fast Filling',
-    confirmationChance: 'Instant Berthing',
-    basePrice: 2890,
-    taxes: 180,
-    badge: 'Flagship Premium Overnight',
-    classType: 'AC 2-Tier (2A)',
-    amenities: ['Bedrolls & Fresh Linen', 'Soup & Dinner Included', 'Curtains for Privacy'],
-    refundable: true
-  },
-  {
-    id: 'tr-3',
-    mode: 'train',
-    scope: 'domestic',
-    operator: 'Indian Railways (IRCTC)',
-    operatorCode: 'IRCTC',
-    vehicleNumber: '12079 Jan Shatabdi',
-    logoText: 'JS',
-    logoBg: '#0E7490',
-    origin: 'UBL - Hubballi',
-    originCode: 'UBL',
-    destination: 'SBC - KSR Bengaluru',
-    destinationCode: 'SBC',
-    departureTime: '05:00',
-    arrivalTime: '12:30',
-    duration: '7h 30m',
-    stops: '9 Stops',
-    availableSeats: 48,
-    totalSeats: 720,
-    availabilityStatus: 'Available',
-    confirmationChance: '100% Guaranteed',
-    basePrice: 510,
-    taxes: 45,
-    badge: 'Direct Karnataka Corridor',
-    classType: 'AC Chair Car (CC)',
-    amenities: ['Reserved Seating', 'Catering Available', 'Large Windows'],
-    refundable: true
-  },
-
-  // --- BUSES (VOLVO AC) ---
-  {
-    id: 'bs-1',
-    mode: 'bus',
-    scope: 'domestic',
-    operator: 'IntrCity SmartBus',
-    operatorCode: 'INTR',
-    vehicleNumber: 'HR-38-AF-8900',
-    logoText: 'IC',
-    logoBg: '#047857',
-    origin: 'DEL - Kashmere Gate',
-    originCode: 'DEL',
-    destination: 'MAN - Manali Private Stand',
-    destinationCode: 'MAN',
-    departureTime: '19:30',
-    arrivalTime: '08:45',
-    duration: '13h 15m',
-    stops: '2 Dinner Halts (Murthal, Mandi)',
-    availableSeats: 4,
-    totalSeats: 32,
-    availabilityStatus: 'Fast Filling',
-    basePrice: 1450,
-    taxes: 95,
-    badge: 'Volvo 9600 Multi-Axle Luxury Sleeper',
-    classType: 'Upper & Lower Sanitised Pod',
-    amenities: ['Private Single Pod', 'Individual 14" Android TV', 'Fresh Fleece Blanket', 'Live Bus GPS Tracking'],
-    refundable: true
-  },
-  {
-    id: 'bs-2',
-    mode: 'bus',
-    scope: 'domestic',
-    operator: 'Zingbus Electric Lounge',
-    operatorCode: 'ZING',
-    vehicleNumber: 'DL-01-EQ-4421',
-    logoText: 'ZB',
-    logoBg: '#2563EB',
-    origin: 'DEL - Majnu Ka Tila',
-    originCode: 'DEL',
-    destination: 'RSH - Rishikesh Natraj',
-    destinationCode: 'RSH',
-    departureTime: '06:00',
-    arrivalTime: '11:45',
-    duration: '5h 45m',
-    stops: '1 Breakfast Break',
-    availableSeats: 16,
-    totalSeats: 44,
-    availabilityStatus: 'Available',
-    basePrice: 650,
-    taxes: 50,
-    badge: 'Quiet Pure EV Coach',
-    classType: 'Semi-Sleeper AC 2+2',
-    amenities: ['Zero Emissions', 'Free Water Bottle', '220V Charging', 'Female Friendly Verified Crew'],
-    refundable: true
-  },
-  {
-    id: 'bs-3',
-    mode: 'bus',
-    scope: 'domestic',
-    operator: 'VRL Travels Luxury Multi-Axle',
-    operatorCode: 'VRL',
-    vehicleNumber: 'KA-25-AA-5566',
-    logoText: 'VRL',
-    logoBg: '#B45309',
-    origin: 'HBX - Hubli Old Stand',
-    originCode: 'HBX',
-    destination: 'BLR - Majestic / Madiwala',
-    destinationCode: 'BLR',
-    departureTime: '22:30',
-    arrivalTime: '05:45',
-    duration: '7h 15m',
-    stops: '1 Refreshment Stop',
-    availableSeats: 8,
-    totalSeats: 36,
-    availabilityStatus: 'Available',
-    basePrice: 850,
-    taxes: 60,
-    badge: 'Karnataka Pioneer Coach',
-    classType: 'I-Shift Volvo Multi-Axle Sleeper',
-    amenities: ['Individual Air Vent', 'Clean Bedding', 'Emergency Alert System'],
-    refundable: true
-  }
+const BUS_STOPS: TransitStation[] = [
+  { code: 'HBX', city: 'Hubli', name: 'Hubli Old Bus Stand', sub: 'NWKRTC & Private Stand', aliases: ['hubli', 'hubballi', 'hbx'] },
+  { code: 'BLR', city: 'Bengaluru', name: 'Majestic / Madiwala Stand', sub: 'KSRTC Central', aliases: ['bangalore', 'banglore', 'bengaluru', 'blr', 'ban'] },
+  { code: 'PUN', city: 'Pune', name: 'Swargate / Wakad', sub: 'Pune Highway Stand', aliases: ['pune', 'poona', 'pun'] },
+  { code: 'BOM', city: 'Mumbai', name: 'Borivali / Dadar', sub: 'Western Express Stand', aliases: ['mumbai', 'bombay', 'bom'] },
+  { code: 'DEL', city: 'New Delhi', name: 'Kashmere Gate ISBT', sub: 'Inter State Bus Terminal', aliases: ['delhi', 'new delhi', 'del', 'isbt'] },
+  { code: 'DEL-M', city: 'New Delhi', name: 'Majnu Ka Tila', sub: 'Himachal Volvo Boarding', aliases: ['delhi', 'majnu ka tila', 'manali volvo'] },
+  { code: 'GOA', city: 'Goa', name: 'Panjim / Mapusa Stand', sub: 'Kadamba Bus Terminal', aliases: ['goa', 'panjim', 'mapusa'] },
+  { code: 'MAN', city: 'Manali', name: 'Manali Private Volvo Stand', sub: 'Mall Road Stand', aliases: ['manali', 'kullu', 'himachal'] },
+  { code: 'SHI', city: 'Shimla', name: 'Shimla ISBT (Tutikandi)', sub: 'New Bus Stand', aliases: ['shimla', 'himachal'] },
+  { code: 'RSH', city: 'Rishikesh', name: 'Natraj Chowk / Tapovan', sub: 'Uttarakhand Stand', aliases: ['rishikesh', 'haridwar', 'uttarakhand'] }
 ];
 
 interface LiveTransitBookingEngineProps {
@@ -699,7 +87,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
   const [activeScope, setActiveScope] = useState<TransitScope>('domestic');
   const [tripType, setTripType] = useState<TripType>('oneway');
   
-  // Search state matching Screenshot 2
+  // Search values matching Screenshot 2
   const [fromCode, setFromCode] = useState('HBX - Hubli');
   const [toCode, setToCode] = useState('BOM - Mumbai');
   const [departureDate, setDepartureDate] = useState(() => {
@@ -715,14 +103,14 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
   const [travellersCount, setTravellersCount] = useState(1);
   const [selectedClass, setSelectedClass] = useState('Economy');
 
-  // Dropdown Open States
+  // Dropdown States
   const [isFromDropdownOpen, setIsFromDropdownOpen] = useState(false);
   const [isToDropdownOpen, setIsToDropdownOpen] = useState(false);
   const [isDepartureDropdownOpen, setIsDepartureDropdownOpen] = useState(false);
   const [isReturnDropdownOpen, setIsReturnDropdownOpen] = useState(false);
   const [isTravellerDropdownOpen, setIsTravellerDropdownOpen] = useState(false);
 
-  // Search filter inside dropdowns
+  // Search queries for dropdowns
   const [fromSearchQuery, setFromSearchQuery] = useState('');
   const [toSearchQuery, setToSearchQuery] = useState('');
 
@@ -742,11 +130,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
   const [passengerEmail, setPassengerEmail] = useState('aarav.sharma@traveler.com');
   const [passengerPhone, setPassengerPhone] = useState('+91 98765 43210');
 
-  // Live heartbeats
-  const [lastRefreshedSec, setLastRefreshedSec] = useState(3);
-  const [liveTickerIndex, setLiveTickerIndex] = useState(0);
-
-  // Popular routes tab toggle for easy browsing
+  // Popular routes tab toggle
   const [popularTab, setPopularTab] = useState<'domestic' | 'international'>('domestic');
 
   // Refs for click outside
@@ -771,61 +155,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const liveTickerItems = useMemo(() => [
-    '🟢 GDS Live Feed Active: Real-time seat inventory synced across 450+ carriers & IRCTC',
-    '⚡ Alert: 2 seats just booked on Hubli → Mumbai (Only 6 seats remaining)',
-    '🚆 Vande Bharat 22436 to Varanasi confirmation probability updated to 99%',
-    '✈️ Emirates EK-513 Dubai: ₹1,400 seasonal fare discount unlocked for this week',
-    '🚌 IntrCity Manali Luxury Sleeper: New sanitised single pods opened for Friday departures'
-  ], []);
-
-  // Heartbeat ticker
-  useEffect(() => {
-    const secTimer = setInterval(() => {
-      setLastRefreshedSec((prev) => (prev >= 15 ? 1 : prev + 1));
-    }, 1000);
-
-    const tickerTimer = setInterval(() => {
-      setLiveTickerIndex((prev) => (prev + 1) % liveTickerItems.length);
-    }, 4500);
-
-    return () => {
-      clearInterval(secTimer);
-      clearInterval(tickerTimer);
-    };
-  }, [liveTickerItems.length]);
-
-  // Adjust default choices when mode or scope changes
-  useEffect(() => {
-    if (activeMode === 'flight') {
-      if (activeScope === 'domestic') {
-        setFromCode('HBX - Hubli');
-        setToCode('BOM - Mumbai');
-        setSelectedClass('Economy');
-      } else {
-        setFromCode('DEL - New Delhi');
-        setToCode('DXB - Dubai');
-        setSelectedClass('Economy');
-      }
-    } else if (activeMode === 'train') {
-      setFromCode('UBL - Hubballi');
-      setToCode('SBC - KSR Bengaluru');
-      setSelectedClass('AC Chair Car (CC)');
-    } else {
-      setFromCode('DEL - Kashmere Gate');
-      setToCode('MAN - Manali Private Stand');
-      setSelectedClass('AC Sleeper');
-    }
-  }, [activeMode, activeScope]);
-
-  // Swap From / To
-  const handleSwap = () => {
-    const temp = fromCode;
-    setFromCode(toCode);
-    setToCode(temp);
-  };
-
-  // Format date helper: "Sun, 25 Oct"
+  // Format date helper: "Tue, 27 Oct"
   const formatDisplayDate = (dateStr: string) => {
     if (!dateStr) return '';
     try {
@@ -842,77 +172,103 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
     return dateStr;
   };
 
-  // Get active location lists for dropdowns
-  const availableLocations = useMemo(() => {
+  // Swap From / To
+  const handleSwap = () => {
+    const temp = fromCode;
+    setFromCode(toCode);
+    setToCode(temp);
+  };
+
+  // Filtered Airports/Stations for From
+  const filteredFromAirports = useMemo(() => {
     if (activeMode === 'flight') {
-      return activeScope === 'domestic' ? DOMESTIC_AIRPORTS : INTERNATIONAL_AIRPORTS;
+      return searchAirports(fromSearchQuery);
     }
-    if (activeMode === 'train') return TRAIN_STATIONS;
-    return BUS_HUBS;
-  }, [activeMode, activeScope]);
-
-  // Filtered dropdown lists
-  const filteredFromLocations = useMemo(() => {
-    if (!fromSearchQuery.trim()) return availableLocations;
+    if (activeMode === 'train') {
+      if (!fromSearchQuery.trim()) return TRAIN_STATIONS;
+      const q = fromSearchQuery.toLowerCase();
+      return TRAIN_STATIONS.filter(s => s.city.toLowerCase().includes(q) || s.name.toLowerCase().includes(q) || s.code.toLowerCase().includes(q) || s.aliases.some(a => a.includes(q)));
+    }
+    // bus
+    if (!fromSearchQuery.trim()) return BUS_STOPS;
     const q = fromSearchQuery.toLowerCase();
-    return availableLocations.filter(loc => 
-      loc.label.toLowerCase().includes(q) || 
-      loc.sub.toLowerCase().includes(q) || 
-      loc.code.toLowerCase().includes(q)
-    );
-  }, [availableLocations, fromSearchQuery]);
+    return BUS_STOPS.filter(s => s.city.toLowerCase().includes(q) || s.name.toLowerCase().includes(q) || s.aliases.some(a => a.includes(q)));
+  }, [activeMode, fromSearchQuery]);
 
-  const filteredToLocations = useMemo(() => {
-    if (!toSearchQuery.trim()) return availableLocations;
+  // Filtered Airports/Stations for To
+  const filteredToAirports = useMemo(() => {
+    if (activeMode === 'flight') {
+      return searchAirports(toSearchQuery);
+    }
+    if (activeMode === 'train') {
+      if (!toSearchQuery.trim()) return TRAIN_STATIONS;
+      const q = toSearchQuery.toLowerCase();
+      return TRAIN_STATIONS.filter(s => s.city.toLowerCase().includes(q) || s.name.toLowerCase().includes(q) || s.code.toLowerCase().includes(q) || s.aliases.some(a => a.includes(q)));
+    }
+    // bus
+    if (!toSearchQuery.trim()) return BUS_STOPS;
     const q = toSearchQuery.toLowerCase();
-    return availableLocations.filter(loc => 
-      loc.label.toLowerCase().includes(q) || 
-      loc.sub.toLowerCase().includes(q) || 
-      loc.code.toLowerCase().includes(q)
-    );
-  }, [availableLocations, toSearchQuery]);
+    return BUS_STOPS.filter(s => s.city.toLowerCase().includes(q) || s.name.toLowerCase().includes(q) || s.aliases.some(a => a.includes(q)));
+  }, [activeMode, toSearchQuery]);
 
   // Popular routes list
   const popularDomesticRoutes = useMemo(() => [
     { from: 'HBX - Hubli', to: 'BOM - Mumbai', label: 'HBX ⇄ BOM (Hubli - Mumbai)' },
     { from: 'DEL - New Delhi', to: 'BOM - Mumbai', label: 'DEL ⇄ BOM' },
-    { from: 'DEL - New Delhi', to: 'GOX - Goa Mopa', label: 'DEL ⇄ Goa' },
-    { from: 'BOM - Mumbai', to: 'BLR - Bengaluru', label: 'BOM ⇄ BLR' },
+    { from: 'DEL - New Delhi', to: 'GOX - Goa (Mopa)', label: 'DEL ⇄ Goa' },
+    { from: 'BOM - Mumbai', to: 'BLR - Bengaluru (Bangalore)', label: 'BOM ⇄ BLR' },
     { from: 'DEL - New Delhi', to: 'SXR - Srinagar', label: 'DEL ⇄ Kashmir' },
-    { from: 'BLR - Bengaluru', to: 'DEL - New Delhi', label: 'BLR ⇄ DEL' },
+    { from: 'BLR - Bengaluru (Bangalore)', to: 'DEL - New Delhi', label: 'BLR ⇄ DEL' },
     { from: 'BOM - Mumbai', to: 'CCU - Kolkata', label: 'BOM ⇄ CCU' },
-    { from: 'HBX - Hubli', to: 'BLR - Bengaluru', label: 'HBX ⇄ BLR' }
+    { from: 'HBX - Hubli', to: 'BLR - Bengaluru (Bangalore)', label: 'HBX ⇄ BLR' },
+    { from: 'PNQ - Pune', to: 'DEL - New Delhi', label: 'PNQ ⇄ DEL' },
+    { from: 'BLR - Bengaluru (Bangalore)', to: 'GOX - Goa (Mopa)', label: 'BLR ⇄ Goa' }
   ], []);
 
   const popularInternationalRoutes = useMemo(() => [
     { from: 'DEL - New Delhi', to: 'DXB - Dubai', label: 'Delhi ⇄ Dubai' },
     { from: 'BOM - Mumbai', to: 'LHR - London', label: 'Mumbai ⇄ London' },
     { from: 'DEL - New Delhi', to: 'SIN - Singapore', label: 'Delhi ⇄ Singapore' },
-    { from: 'DEL - New Delhi', to: 'BKK - Bangkok', label: 'Delhi ⇄ Bangkok' },
+    { from: 'DEL - New Delhi', to: 'BKK - Bangkok (Thailand)', label: 'Delhi ⇄ Thailand (Bangkok)' },
     { from: 'DEL - New Delhi', to: 'CDG - Paris', label: 'Delhi ⇄ Paris' },
-    { from: 'DEL - New Delhi', to: 'DPS - Bali Denpasar', label: 'Delhi ⇄ Bali' },
-    { from: 'BOM - Mumbai', to: 'JFK - New York', label: 'Mumbai ⇄ New York' },
-    { from: 'DEL - New Delhi', to: 'KUL - Kuala Lumpur', label: 'Delhi ⇄ Malaysia' }
+    { from: 'DEL - New Delhi', to: 'DPS - Bali (Denpasar)', label: 'Delhi ⇄ Bali' },
+    { from: 'BOM - Mumbai', to: 'JFK - New York (JFK)', label: 'Mumbai ⇄ New York' },
+    { from: 'DEL - New Delhi', to: 'KUL - Kuala Lumpur', label: 'Delhi ⇄ Malaysia' },
+    { from: 'BLR - Bengaluru (Bangalore)', to: 'BKK - Bangkok (Thailand)', label: 'Bangalore ⇄ Thailand' },
+    { from: 'BOM - Mumbai', to: 'DXB - Dubai', label: 'Mumbai ⇄ Dubai' }
   ], []);
 
-  // Filtered Results for the Modal
-  const modalResults = useMemo(() => {
-    return MOCK_TRANSIT_DATA.filter((item) => {
-      if (item.mode !== activeMode) return false;
-      if (item.scope !== activeScope) return false;
+  // Handle Airport Selection
+  const handleSelectAirport = (airport: AirportLocation, isFrom: boolean) => {
+    const formatted = `${airport.code} - ${airport.city}`;
+    if (isFrom) {
+      setFromCode(formatted);
+      setIsFromDropdownOpen(false);
+      setFromSearchQuery('');
+    } else {
+      setToCode(formatted);
+      setIsToDropdownOpen(false);
+      setToSearchQuery('');
+    }
 
-      // Extract IATA / short codes for matching
-      const fromIata = fromCode.split(' - ')[0].trim().toLowerCase();
-      const toIata = toCode.split(' - ')[0].trim().toLowerCase();
+    if (airport.country !== 'India') {
+      setActiveScope('international');
+    }
+  };
 
-      const originMatch = item.origin.toLowerCase().includes(fromIata) || item.originCode.toLowerCase() === fromIata;
-      const destMatch = item.destination.toLowerCase().includes(toIata) || item.destinationCode.toLowerCase() === toIata;
-
-      // If user selected explicit pair, prefer exact matches, else show all within scope
-      if (originMatch && destMatch) return true;
-      return true; // show all matching mode and scope
-    });
-  }, [activeMode, activeScope, fromCode, toCode]);
+  // Handle Station Selection (Train/Bus)
+  const handleSelectStation = (station: TransitStation, isFrom: boolean) => {
+    const formatted = `${station.code} - ${station.city}`;
+    if (isFrom) {
+      setFromCode(formatted);
+      setIsFromDropdownOpen(false);
+      setFromSearchQuery('');
+    } else {
+      setToCode(formatted);
+      setIsToDropdownOpen(false);
+      setToSearchQuery('');
+    }
+  };
 
   // Click on a popular route chip
   const handleSelectPopularRoute = (from: string, to: string, scope: TransitScope) => {
@@ -923,7 +279,305 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
     setIsResultsModalOpen(true);
   };
 
-  // Open booking screen for a chosen option
+  // Generate realistic flight/transit options dynamically for any selected city pair
+  const generatedResults: TransitItem[] = useMemo(() => {
+    const fromCity = fromCode.split(' - ')[1] || fromCode;
+    const toCity = toCode.split(' - ')[1] || toCode;
+    const fromIata = fromCode.split(' - ')[0] || 'DEP';
+    const toIata = toCode.split(' - ')[0] || 'ARR';
+
+    if (activeMode === 'flight') {
+      const isIntl = activeScope === 'international' || toCity.includes('Thailand') || toCity.includes('Dubai') || toCity.includes('London') || toCity.includes('Paris') || toCity.includes('Singapore') || toCity.includes('Bali') || toCity.includes('New York');
+
+      if (isIntl) {
+        return [
+          {
+            id: 'gen-fl-1',
+            mode: 'flight',
+            scope: 'international',
+            operator: toCity.includes('Thailand') ? 'Thai Airways' : toCity.includes('Dubai') ? 'Emirates' : toCity.includes('Singapore') ? 'Singapore Airlines' : 'Air India International',
+            operatorCode: toCity.includes('Thailand') ? 'TG' : toCity.includes('Dubai') ? 'EK' : 'AI',
+            vehicleNumber: toCity.includes('Thailand') ? 'TG-316' : toCity.includes('Dubai') ? 'EK-513' : 'AI-102',
+            logoText: toCity.includes('Thailand') ? 'TG' : toCity.includes('Dubai') ? 'EK' : 'AI',
+            logoBg: toCity.includes('Thailand') ? '#592D86' : toCity.includes('Dubai') ? '#D71921' : '#D91C24',
+            origin: fromCity,
+            originCode: fromIata,
+            destination: toCity,
+            destinationCode: toIata,
+            departureTime: '06:15',
+            arrivalTime: '11:45',
+            duration: '4h 30m',
+            stops: 'Non-stop Direct',
+            availableSeats: 5,
+            totalSeats: 298,
+            availabilityStatus: 'Fast Filling',
+            basePrice: 16800,
+            taxes: 2450,
+            badge: 'Fastest Direct Departure',
+            classType: selectedClass || 'Economy Saver',
+            amenities: ['30kg Baggage', 'Complimentary Meal', 'In-flight TV & Wi-Fi'],
+            refundable: true
+          },
+          {
+            id: 'gen-fl-2',
+            mode: 'flight',
+            scope: 'international',
+            operator: 'IndiGo International',
+            operatorCode: '6E',
+            vehicleNumber: '6E-1082',
+            logoText: '6E',
+            logoBg: '#001B94',
+            origin: fromCity,
+            originCode: fromIata,
+            destination: toCity,
+            destinationCode: toIata,
+            departureTime: '10:30',
+            arrivalTime: '16:15',
+            duration: '4h 45m',
+            stops: 'Non-stop Direct',
+            availableSeats: 12,
+            totalSeats: 186,
+            availabilityStatus: 'Available',
+            basePrice: 14200,
+            taxes: 2100,
+            badge: 'Best Value Fare',
+            classType: selectedClass || 'Economy Flex',
+            amenities: ['20kg Checked Bag', '7kg Cabin', 'USB Charging Port'],
+            refundable: true
+          },
+          {
+            id: 'gen-fl-3',
+            mode: 'flight',
+            scope: 'international',
+            operator: 'Singapore Airlines / Partner',
+            operatorCode: 'SQ',
+            vehicleNumber: 'SQ-403',
+            logoText: 'SQ',
+            logoBg: '#0A2540',
+            origin: fromCity,
+            originCode: fromIata,
+            destination: toCity,
+            destinationCode: toIata,
+            departureTime: '19:20',
+            arrivalTime: '01:50',
+            duration: '5h 30m',
+            stops: 'Non-stop Direct',
+            availableSeats: 7,
+            totalSeats: 300,
+            availabilityStatus: 'Fast Filling',
+            basePrice: 21900,
+            taxes: 2850,
+            badge: '5-Star Full Service Airline',
+            classType: selectedClass || 'Premium Economy',
+            amenities: ['2x 23kg Luggage', 'Gourmet Dining', 'Complimentary Drinks'],
+            refundable: true
+          }
+        ];
+      }
+
+      // Domestic flights
+      return [
+        {
+          id: 'dom-fl-1',
+          mode: 'flight',
+          scope: 'domestic',
+          operator: fromIata === 'HBX' ? 'Star Air & IndiGo' : 'IndiGo Airlines',
+          operatorCode: '6E',
+          vehicleNumber: fromIata === 'HBX' ? 'S5-114' : '6E-2051',
+          logoText: fromIata === 'HBX' ? 'S5' : '6E',
+          logoBg: fromIata === 'HBX' ? '#1E3A8A' : '#001B94',
+          origin: fromCity,
+          originCode: fromIata,
+          destination: toCity,
+          destinationCode: toIata,
+          departureTime: '06:30',
+          arrivalTime: '08:45',
+          duration: '1h 45m',
+          stops: 'Non-stop',
+          availableSeats: 4,
+          totalSeats: 180,
+          availabilityStatus: 'Fast Filling',
+          basePrice: 4290,
+          taxes: 520,
+          badge: 'Early Morning Express',
+          classType: selectedClass || 'Economy Saver',
+          amenities: ['15kg Check-in', '7kg Cabin', 'On-time Guarantee'],
+          refundable: true
+        },
+        {
+          id: 'dom-fl-2',
+          mode: 'flight',
+          scope: 'domestic',
+          operator: 'Air India',
+          operatorCode: 'AI',
+          vehicleNumber: 'AI-805',
+          logoText: 'AI',
+          logoBg: '#D91C24',
+          origin: fromCity,
+          originCode: fromIata,
+          destination: toCity,
+          destinationCode: toIata,
+          departureTime: '11:15',
+          arrivalTime: '13:30',
+          duration: '2h 15m',
+          stops: 'Non-stop',
+          availableSeats: 14,
+          totalSeats: 180,
+          availabilityStatus: 'Available',
+          basePrice: 4890,
+          taxes: 580,
+          badge: 'Complimentary Hot Meal',
+          classType: selectedClass || 'Economy Flex',
+          amenities: ['Free Hot Meal', '25kg Check-in', '7kg Cabin'],
+          refundable: true
+        },
+        {
+          id: 'dom-fl-3',
+          mode: 'flight',
+          scope: 'domestic',
+          operator: 'Vistara',
+          operatorCode: 'UK',
+          vehicleNumber: 'UK-995',
+          logoText: 'UK',
+          logoBg: '#511E39',
+          origin: fromCity,
+          originCode: fromIata,
+          destination: toCity,
+          destinationCode: toIata,
+          departureTime: '16:40',
+          arrivalTime: '19:00',
+          duration: '2h 20m',
+          stops: 'Non-stop',
+          availableSeats: 6,
+          totalSeats: 164,
+          availabilityStatus: 'Fast Filling',
+          basePrice: 5350,
+          taxes: 620,
+          badge: 'Premium Comfort Cabin',
+          classType: selectedClass || 'Premium Economy',
+          amenities: ['Starbucks Coffee', 'Gourmet Dining', '20kg Baggage'],
+          refundable: true
+        }
+      ];
+    } else if (activeMode === 'train') {
+      return [
+        {
+          id: 'tr-1',
+          mode: 'train',
+          scope: 'domestic',
+          operator: 'Indian Railways (IRCTC)',
+          operatorCode: 'IRCTC',
+          vehicleNumber: '22436 Vande Bharat Express',
+          logoText: 'VB',
+          logoBg: '#0E7490',
+          origin: fromCity,
+          originCode: fromIata,
+          destination: toCity,
+          destinationCode: toIata,
+          departureTime: '06:00',
+          arrivalTime: '14:00',
+          duration: '8h 00m',
+          stops: 'Direct Semi-High Speed',
+          availableSeats: 32,
+          totalSeats: 1128,
+          availabilityStatus: 'Available',
+          basePrice: 1750,
+          taxes: 120,
+          badge: '160 km/h Superfast AC',
+          classType: selectedClass || 'AC Chair Car (CC)',
+          amenities: ['Breakfast & Lunch Included', 'Rotating Seats', 'Large Windows'],
+          refundable: true
+        },
+        {
+          id: 'tr-2',
+          mode: 'train',
+          scope: 'domestic',
+          operator: 'Indian Railways (IRCTC)',
+          operatorCode: 'IRCTC',
+          vehicleNumber: '12952 Rajdhani Superfast',
+          logoText: 'RAJ',
+          logoBg: '#991B1B',
+          origin: fromCity,
+          originCode: fromIata,
+          destination: toCity,
+          destinationCode: toIata,
+          departureTime: '16:55',
+          arrivalTime: '08:35',
+          duration: '15h 40m',
+          stops: 'Overnight Express',
+          availableSeats: 7,
+          totalSeats: 820,
+          availabilityStatus: 'Fast Filling',
+          basePrice: 2890,
+          taxes: 180,
+          badge: 'Premium Overnight Sleeper',
+          classType: selectedClass || 'AC 2-Tier (2A)',
+          amenities: ['Fresh Bedding Linen', 'Dinner & Soup', 'Curtains for Privacy'],
+          refundable: true
+        }
+      ];
+    } else {
+      // bus
+      return [
+        {
+          id: 'bs-1',
+          mode: 'bus',
+          scope: 'domestic',
+          operator: 'IntrCity / VRL Luxury Volvo',
+          operatorCode: 'VRL',
+          vehicleNumber: 'KA-25-AA-5566',
+          logoText: 'VRL',
+          logoBg: '#047857',
+          origin: fromCity,
+          originCode: fromIata,
+          destination: toCity,
+          destinationCode: toIata,
+          departureTime: '20:30',
+          arrivalTime: '06:45',
+          duration: '10h 15m',
+          stops: '1 Dinner Break',
+          availableSeats: 6,
+          totalSeats: 32,
+          availabilityStatus: 'Fast Filling',
+          basePrice: 1250,
+          taxes: 80,
+          badge: 'Multi-Axle Volvo 9600 Luxury Sleeper',
+          classType: selectedClass || 'AC Sleeper Pod',
+          amenities: ['Private Single Pod', 'Android TV', 'Sanitised Blanket', 'Live Bus GPS'],
+          refundable: true
+        },
+        {
+          id: 'bs-2',
+          mode: 'bus',
+          scope: 'domestic',
+          operator: 'Zingbus Electric Coach',
+          operatorCode: 'ZING',
+          vehicleNumber: 'DL-01-EQ-4421',
+          logoText: 'ZB',
+          logoBg: '#2563EB',
+          origin: fromCity,
+          originCode: fromIata,
+          destination: toCity,
+          destinationCode: toIata,
+          departureTime: '22:00',
+          arrivalTime: '07:15',
+          duration: '9h 15m',
+          stops: 'Direct Express',
+          availableSeats: 14,
+          totalSeats: 40,
+          availabilityStatus: 'Available',
+          basePrice: 950,
+          taxes: 65,
+          badge: 'Silent AC Semi-Sleeper',
+          classType: selectedClass || 'Semi-Sleeper AC',
+          amenities: ['220V Charging', 'Bottle of Water', 'Verified Crew'],
+          refundable: true
+        }
+      ];
+    }
+  }, [activeMode, activeScope, fromCode, toCode, selectedClass]);
+
+  // Open booking screen
   const handleOpenBooking = (item: TransitItem) => {
     setSelectedItemForBooking(item);
   };
@@ -952,83 +606,33 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
       id="live-transit-engine" 
       style={{
         position: 'relative',
-        zIndex: 25,
-        marginTop: '-35px',
-        marginBottom: '40px',
-        fontFamily: 'var(--font-ios)'
+        zIndex: 50,
+        paddingTop: '32px',
+        paddingBottom: '24px',
+        fontFamily: 'var(--font-ios)',
+        overflow: 'visible'
       }}
     >
-      <div className="container" style={{ maxWidth: '1240px', padding: '0 20px' }}>
+      <div className="container" style={{ maxWidth: '1240px', padding: '0 20px', position: 'relative', overflow: 'visible' }}>
         
-        {/* Main Floating Glass Surface */}
+        {/* Main Clean Floating Surface */}
         <div style={{
           background: '#FFFFFF',
           borderRadius: '24px',
-          boxShadow: '0 20px 60px rgba(0, 0, 0, 0.08), 0 4px 18px rgba(0, 0, 0, 0.03)',
-          border: '1px solid rgba(226, 232, 240, 0.85)',
-          overflow: 'hidden',
+          boxShadow: '0 16px 48px rgba(0, 0, 0, 0.06), 0 2px 10px rgba(0, 0, 0, 0.02)',
+          border: '1px solid rgba(226, 232, 240, 0.9)',
+          overflow: 'visible',
+          position: 'relative',
+          zIndex: 30,
           transition: 'all 0.3s ease'
         }}>
 
-          {/* 1. TOP LIVE STATUS BAR: Frosted Glassmorphism ("make that blue thing glass morphism") */}
-          <div style={{
-            background: 'rgba(255, 255, 255, 0.72)',
-            backdropFilter: 'blur(24px) saturate(180%)',
-            WebkitBackdropFilter: 'blur(24px) saturate(180%)',
-            borderBottom: '1px solid rgba(226, 232, 240, 0.85)',
-            padding: '12px 24px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: '12px',
-            color: '#1E293B'
-          }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <span style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                background: 'rgba(16, 185, 129, 0.12)',
-                border: '1px solid rgba(16, 185, 129, 0.35)',
-                color: '#059669',
-                fontSize: '0.74rem',
-                fontWeight: 600,
-                padding: '3px 10px',
-                borderRadius: '9999px',
-                letterSpacing: '0.04em',
-                textTransform: 'uppercase'
-              }}>
-                <span style={{
-                  width: '7px',
-                  height: '7px',
-                  borderRadius: '50%',
-                  background: '#10B981',
-                  boxShadow: '0 0 8px #10B981',
-                  display: 'inline-block'
-                }} />
-                Real-Time Booking
-              </span>
-              <span style={{ fontSize: '0.84rem', color: '#475569', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <Zap size={14} style={{ color: '#F59E0B' }} />
-                <span>{liveTickerItems[liveTickerIndex]}</span>
-              </span>
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: '14px', fontSize: '0.78rem', color: '#64748B' }}>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                <RefreshCw size={12} style={{ color: '#0284C7' }} />
-                <span>Sync {lastRefreshedSec}s ago</span>
-              </span>
-              <span style={{ color: '#CBD5E1' }}>|</span>
-              <span style={{ color: '#0D2E37', fontWeight: 600 }}>Live Seat Confirmation</span>
-            </div>
-          </div>
-
-          {/* 2. MODE & SCOPE TABS */}
-          <div style={{
+          {/* 1. MODE TABS & SCOPE (Directly at top without any "Real Time Booking" technical text) */}
+          <div className="tbe-top" style={{
             padding: '18px 24px 14px 24px',
             borderBottom: '1px solid #F1F5F9',
+            borderTopLeftRadius: '24px',
+            borderTopRightRadius: '24px',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -1037,7 +641,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
           }}>
             
             {/* Mode Tabs: Flights, Trains, Buses */}
-            <div style={{
+            <div className="tbe-modes" style={{
               display: 'flex',
               alignItems: 'center',
               background: '#F1F5F9',
@@ -1135,7 +739,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
             </div>
 
             {/* Scope: Domestic vs International */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <div className="tbe-scope" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
               <div style={{
                 display: 'flex',
                 alignItems: 'center',
@@ -1184,7 +788,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
               </div>
 
               {/* Trip Type: One Way / Round Trip */}
-              <div style={{ display: 'flex', gap: '6px' }}>
+              <div className="tbe-trip" style={{ display: 'flex', gap: '6px' }}>
                 <button
                   type="button"
                   onClick={() => setTripType('oneway')}
@@ -1222,10 +826,10 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
 
           </div>
 
-          {/* 3. SCREENSHOT 2 EXACT MATCH: UNIFIED CONTINUOUS SEARCH BAR WITH VERTICAL DIVIDERS */}
-          <div style={{ padding: '20px 24px' }}>
+          {/* 2. UNIFIED CONTINUOUS SEARCH BAR (Screenshot 2 Match) */}
+          <div style={{ padding: '20px 24px', position: 'relative', zIndex: 40, overflow: 'visible' }}>
             
-            <div style={{
+            <div className="tbe-search" style={{
               display: 'flex',
               alignItems: 'stretch',
               background: '#F8FAFC',
@@ -1233,11 +837,12 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
               borderRadius: '16px',
               boxShadow: '0 4px 18px rgba(0, 0, 0, 0.04)',
               position: 'relative',
-              flexWrap: 'wrap'
+              flexWrap: 'wrap',
+              overflow: 'visible'
             }}>
 
               {/* Segment 1: From */}
-              <div 
+              <div className="tbe-seg" 
                 ref={fromRef}
                 onClick={() => {
                   setIsFromDropdownOpen(!isFromDropdownOpen);
@@ -1259,6 +864,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                   background: isFromDropdownOpen ? '#FFFFFF' : 'transparent',
                   borderTopLeftRadius: '15px',
                   borderBottomLeftRadius: '15px',
+                  zIndex: isFromDropdownOpen ? 120 : 1,
                   transition: 'background 0.15s ease'
                 }}
               >
@@ -1269,80 +875,144 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                   {fromCode}
                 </span>
 
-                {/* Dropdown for From */}
+                {/* Dropdown for From with Universal City & Airport Search */}
                 {isFromDropdownOpen && (
                   <div 
                     onClick={(e) => e.stopPropagation()}
                     style={{
                       position: 'absolute',
-                      top: 'calc(100% + 6px)',
+                      top: 'calc(100% + 8px)',
                       left: 0,
-                      width: '320px',
+                      width: '420px',
+                      maxWidth: 'min(420px, calc(100vw - 48px))',
                       background: '#FFFFFF',
-                      borderRadius: '16px',
-                      boxShadow: '0 16px 40px rgba(0, 0, 0, 0.15)',
-                      border: '1px solid #E2E8F0',
-                      zIndex: 100,
-                      padding: '12px',
+                      borderRadius: '18px',
+                      boxShadow: '0 24px 60px rgba(0, 0, 0, 0.2), 0 4px 16px rgba(0, 0, 0, 0.08)',
+                      border: '1px solid #CBD5E1',
+                      zIndex: 1500,
+                      padding: '14px',
                       animation: 'fadeIn 0.15s ease'
                     }}
                   >
-                    <div style={{ position: 'relative', marginBottom: '8px' }}>
-                      <Search size={14} style={{ position: 'absolute', left: '10px', top: '10px', color: '#94A3B8' }} />
+                    <div style={{ position: 'relative', marginBottom: '10px' }}>
+                      <Search size={15} style={{ position: 'absolute', left: '12px', top: '11px', color: '#94A3B8' }} />
                       <input
                         type="text"
                         autoFocus
                         value={fromSearchQuery}
                         onChange={(e) => setFromSearchQuery(e.target.value)}
-                        placeholder="Search city or airport code..."
+                        placeholder="Search city, airport or country (e.g. Bangalore, Pune, Thailand)..."
                         style={{
                           width: '100%',
-                          padding: '8px 12px 8px 32px',
-                          border: '1px solid #CBD5E1',
-                          borderRadius: '8px',
-                          fontSize: '0.84rem',
+                          padding: '9px 34px 9px 36px',
+                          border: '1.5px solid #CBD5E1',
+                          borderRadius: '10px',
+                          fontSize: '0.86rem',
                           outline: 'none',
                           fontFamily: 'var(--font-ios)'
                         }}
                       />
-                    </div>
-                    <div style={{ maxHeight: '240px', overflowY: 'auto' }}>
-                      {filteredFromLocations.map((loc) => (
-                        <div
-                          key={loc.code}
-                          onClick={() => {
-                            setFromCode(loc.label);
-                            setIsFromDropdownOpen(false);
-                            setFromSearchQuery('');
-                          }}
+                      {fromSearchQuery && (
+                        <button
+                          type="button"
+                          onClick={() => setFromSearchQuery('')}
                           style={{
-                            padding: '8px 10px',
-                            borderRadius: '8px',
+                            position: 'absolute',
+                            right: '10px',
+                            top: '10px',
+                            background: 'none',
+                            border: 'none',
+                            color: '#94A3B8',
                             cursor: 'pointer',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                            transition: 'background 0.15s ease'
+                            padding: '2px'
                           }}
-                          onMouseEnter={(e) => { e.currentTarget.style.background = '#F1F5F9'; }}
-                          onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
                         >
-                          <div>
-                            <div style={{ fontSize: '0.88rem', fontWeight: 600, color: '#0F172A' }}>{loc.label}</div>
-                            <div style={{ fontSize: '0.72rem', color: '#64748B' }}>{loc.sub}</div>
+                          <X size={14} />
+                        </button>
+                      )}
+                    </div>
+
+                    <div style={{ maxHeight: '280px', overflowY: 'auto' }}>
+                      {activeMode === 'flight' ? (
+                        (filteredFromAirports as AirportLocation[]).length > 0 ? (
+                          (filteredFromAirports as AirportLocation[]).map((airport) => (
+                            <div
+                              key={airport.code}
+                              onClick={() => handleSelectAirport(airport, true)}
+                              style={{
+                                padding: '9px 12px',
+                                borderRadius: '10px',
+                                cursor: 'pointer',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'space-between',
+                                transition: 'background 0.15s ease',
+                                marginBottom: '2px'
+                              }}
+                              onMouseEnter={(e) => { e.currentTarget.style.background = '#F1F5F9'; }}
+                              onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
+                            >
+                              <div style={{ maxWidth: '280px' }}>
+                                <div style={{ fontSize: '0.92rem', fontWeight: 600, color: '#0F172A' }}>
+                                  {airport.city}
+                                </div>
+                                <div style={{ fontSize: '0.74rem', color: '#64748B', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                  {airport.airportName} • {airport.country}
+                                </div>
+                              </div>
+                              <span style={{
+                                fontSize: '0.76rem',
+                                fontWeight: 700,
+                                color: '#0284C7',
+                                background: '#E0F2FE',
+                                padding: '3px 8px',
+                                borderRadius: '6px'
+                              }}>
+                                {airport.code}
+                              </span>
+                            </div>
+                          ))
+                        ) : (
+                          <div style={{ padding: '20px', textAlign: 'center', color: '#64748B', fontSize: '0.84rem' }}>
+                            No airports found for "{fromSearchQuery}". Try typing city or country name.
                           </div>
-                          <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#0284C7', background: '#E0F2FE', padding: '2px 6px', borderRadius: '4px' }}>
-                            {loc.code}
-                          </span>
-                        </div>
-                      ))}
+                        )
+                      ) : (
+                        (filteredFromAirports as TransitStation[]).map((st) => (
+                          <div
+                            key={st.code}
+                            onClick={() => handleSelectStation(st, true)}
+                            style={{
+                              padding: '9px 12px',
+                              borderRadius: '10px',
+                              cursor: 'pointer',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'space-between',
+                              transition: 'background 0.15s ease'
+                            }}
+                            onMouseEnter={(e) => { e.currentTarget.style.background = '#F1F5F9'; }}
+                            onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
+                          >
+                            <div>
+                              <div style={{ fontSize: '0.92rem', fontWeight: 600, color: '#0F172A' }}>
+                                {st.city} - {st.name}
+                              </div>
+                              <div style={{ fontSize: '0.74rem', color: '#64748B' }}>{st.sub}</div>
+                            </div>
+                            <span style={{ fontSize: '0.76rem', fontWeight: 700, color: '#0284C7', background: '#E0F2FE', padding: '3px 8px', borderRadius: '6px' }}>
+                              {st.code}
+                            </span>
+                          </div>
+                        ))
+                      )}
                     </div>
                   </div>
                 )}
               </div>
 
               {/* Floating Circular Swap Button ⇄ on the divider */}
-              <div style={{
+              <div className="tbe-swap" style={{
                 position: 'relative',
                 width: '0px',
                 display: 'flex',
@@ -1386,7 +1056,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
               </div>
 
               {/* Segment 2: To */}
-              <div 
+              <div className="tbe-seg" 
                 ref={toRef}
                 onClick={() => {
                   setIsToDropdownOpen(!isToDropdownOpen);
@@ -1406,6 +1076,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                   flexDirection: 'column',
                   justifyContent: 'center',
                   background: isToDropdownOpen ? '#FFFFFF' : 'transparent',
+                  zIndex: isToDropdownOpen ? 120 : 1,
                   transition: 'background 0.15s ease'
                 }}
               >
@@ -1416,80 +1087,144 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                   {toCode}
                 </span>
 
-                {/* Dropdown for To */}
+                {/* Dropdown for To with Universal City & Airport Search */}
                 {isToDropdownOpen && (
                   <div 
                     onClick={(e) => e.stopPropagation()}
                     style={{
                       position: 'absolute',
-                      top: 'calc(100% + 6px)',
+                      top: 'calc(100% + 8px)',
                       left: 0,
-                      width: '320px',
+                      width: '420px',
+                      maxWidth: 'min(420px, calc(100vw - 48px))',
                       background: '#FFFFFF',
-                      borderRadius: '16px',
-                      boxShadow: '0 16px 40px rgba(0, 0, 0, 0.15)',
-                      border: '1px solid #E2E8F0',
-                      zIndex: 100,
-                      padding: '12px',
+                      borderRadius: '18px',
+                      boxShadow: '0 24px 60px rgba(0, 0, 0, 0.2), 0 4px 16px rgba(0, 0, 0, 0.08)',
+                      border: '1px solid #CBD5E1',
+                      zIndex: 1500,
+                      padding: '14px',
                       animation: 'fadeIn 0.15s ease'
                     }}
                   >
-                    <div style={{ position: 'relative', marginBottom: '8px' }}>
-                      <Search size={14} style={{ position: 'absolute', left: '10px', top: '10px', color: '#94A3B8' }} />
+                    <div style={{ position: 'relative', marginBottom: '10px' }}>
+                      <Search size={15} style={{ position: 'absolute', left: '12px', top: '11px', color: '#94A3B8' }} />
                       <input
                         type="text"
                         autoFocus
                         value={toSearchQuery}
                         onChange={(e) => setToSearchQuery(e.target.value)}
-                        placeholder="Search destination..."
+                        placeholder="Search destination city, country (e.g. Thailand, London, Dubai)..."
                         style={{
                           width: '100%',
-                          padding: '8px 12px 8px 32px',
-                          border: '1px solid #CBD5E1',
-                          borderRadius: '8px',
-                          fontSize: '0.84rem',
+                          padding: '9px 34px 9px 36px',
+                          border: '1.5px solid #CBD5E1',
+                          borderRadius: '10px',
+                          fontSize: '0.86rem',
                           outline: 'none',
                           fontFamily: 'var(--font-ios)'
                         }}
                       />
-                    </div>
-                    <div style={{ maxHeight: '240px', overflowY: 'auto' }}>
-                      {filteredToLocations.map((loc) => (
-                        <div
-                          key={loc.code}
-                          onClick={() => {
-                            setToCode(loc.label);
-                            setIsToDropdownOpen(false);
-                            setToSearchQuery('');
-                          }}
+                      {toSearchQuery && (
+                        <button
+                          type="button"
+                          onClick={() => setToSearchQuery('')}
                           style={{
-                            padding: '8px 10px',
-                            borderRadius: '8px',
+                            position: 'absolute',
+                            right: '10px',
+                            top: '10px',
+                            background: 'none',
+                            border: 'none',
+                            color: '#94A3B8',
                             cursor: 'pointer',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                            transition: 'background 0.15s ease'
+                            padding: '2px'
                           }}
-                          onMouseEnter={(e) => { e.currentTarget.style.background = '#F1F5F9'; }}
-                          onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
                         >
-                          <div>
-                            <div style={{ fontSize: '0.88rem', fontWeight: 600, color: '#0F172A' }}>{loc.label}</div>
-                            <div style={{ fontSize: '0.72rem', color: '#64748B' }}>{loc.sub}</div>
+                          <X size={14} />
+                        </button>
+                      )}
+                    </div>
+
+                    <div style={{ maxHeight: '280px', overflowY: 'auto' }}>
+                      {activeMode === 'flight' ? (
+                        (filteredToAirports as AirportLocation[]).length > 0 ? (
+                          (filteredToAirports as AirportLocation[]).map((airport) => (
+                            <div
+                              key={airport.code}
+                              onClick={() => handleSelectAirport(airport, false)}
+                              style={{
+                                padding: '9px 12px',
+                                borderRadius: '10px',
+                                cursor: 'pointer',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'space-between',
+                                transition: 'background 0.15s ease',
+                                marginBottom: '2px'
+                              }}
+                              onMouseEnter={(e) => { e.currentTarget.style.background = '#F1F5F9'; }}
+                              onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
+                            >
+                              <div style={{ maxWidth: '280px' }}>
+                                <div style={{ fontSize: '0.92rem', fontWeight: 600, color: '#0F172A' }}>
+                                  {airport.city}
+                                </div>
+                                <div style={{ fontSize: '0.74rem', color: '#64748B', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                  {airport.airportName} • {airport.country}
+                                </div>
+                              </div>
+                              <span style={{
+                                fontSize: '0.76rem',
+                                fontWeight: 700,
+                                color: '#059669',
+                                background: '#D1FAE5',
+                                padding: '3px 8px',
+                                borderRadius: '6px'
+                              }}>
+                                {airport.code}
+                              </span>
+                            </div>
+                          ))
+                        ) : (
+                          <div style={{ padding: '20px', textAlign: 'center', color: '#64748B', fontSize: '0.84rem' }}>
+                            No destinations found for "{toSearchQuery}". Try another city.
                           </div>
-                          <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#059669', background: '#D1FAE5', padding: '2px 6px', borderRadius: '4px' }}>
-                            {loc.code}
-                          </span>
-                        </div>
-                      ))}
+                        )
+                      ) : (
+                        (filteredToAirports as TransitStation[]).map((st) => (
+                          <div
+                            key={st.code}
+                            onClick={() => handleSelectStation(st, false)}
+                            style={{
+                              padding: '9px 12px',
+                              borderRadius: '10px',
+                              cursor: 'pointer',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'space-between',
+                              transition: 'background 0.15s ease'
+                            }}
+                            onMouseEnter={(e) => { e.currentTarget.style.background = '#F1F5F9'; }}
+                            onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
+                          >
+                            <div>
+                              <div style={{ fontSize: '0.92rem', fontWeight: 600, color: '#0F172A' }}>
+                                {st.city} - {st.name}
+                              </div>
+                              <div style={{ fontSize: '0.74rem', color: '#64748B' }}>{st.sub}</div>
+                            </div>
+                            <span style={{ fontSize: '0.76rem', fontWeight: 700, color: '#059669', background: '#D1FAE5', padding: '3px 8px', borderRadius: '6px' }}>
+                              {st.code}
+                            </span>
+                          </div>
+                        ))
+                      )}
                     </div>
                   </div>
                 )}
               </div>
 
               {/* Segment 3: Departure */}
-              <div 
+              <div className="tbe-seg" 
                 ref={depRef}
                 onClick={() => {
                   setIsDepartureDropdownOpen(!isDepartureDropdownOpen);
@@ -1509,6 +1244,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                   flexDirection: 'column',
                   justifyContent: 'center',
                   background: isDepartureDropdownOpen ? '#FFFFFF' : 'transparent',
+                  zIndex: isDepartureDropdownOpen ? 120 : 1,
                   transition: 'background 0.15s ease'
                 }}
               >
@@ -1525,15 +1261,16 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                     onClick={(e) => e.stopPropagation()}
                     style={{
                       position: 'absolute',
-                      top: 'calc(100% + 6px)',
+                      top: 'calc(100% + 8px)',
                       left: 0,
-                      width: '260px',
+                      width: '280px',
+                      maxWidth: 'min(280px, calc(100vw - 48px))',
                       background: '#FFFFFF',
                       borderRadius: '16px',
-                      boxShadow: '0 16px 40px rgba(0, 0, 0, 0.15)',
-                      border: '1px solid #E2E8F0',
-                      zIndex: 100,
-                      padding: '14px',
+                      boxShadow: '0 24px 60px rgba(0, 0, 0, 0.2), 0 4px 16px rgba(0, 0, 0, 0.08)',
+                      border: '1px solid #CBD5E1',
+                      zIndex: 1500,
+                      padding: '16px',
                       animation: 'fadeIn 0.15s ease'
                     }}
                   >
@@ -1605,7 +1342,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
               </div>
 
               {/* Segment 4: Return */}
-              <div 
+              <div className="tbe-seg" 
                 ref={retRef}
                 onClick={() => {
                   if (tripType !== 'roundtrip') {
@@ -1628,6 +1365,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                   flexDirection: 'column',
                   justifyContent: 'center',
                   background: isReturnDropdownOpen ? '#FFFFFF' : 'transparent',
+                  zIndex: isReturnDropdownOpen ? 120 : 1,
                   transition: 'background 0.15s ease'
                 }}
               >
@@ -1648,15 +1386,16 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                     onClick={(e) => e.stopPropagation()}
                     style={{
                       position: 'absolute',
-                      top: 'calc(100% + 6px)',
+                      top: 'calc(100% + 8px)',
                       left: 0,
-                      width: '260px',
+                      width: '280px',
+                      maxWidth: 'min(280px, calc(100vw - 48px))',
                       background: '#FFFFFF',
                       borderRadius: '16px',
-                      boxShadow: '0 16px 40px rgba(0, 0, 0, 0.15)',
-                      border: '1px solid #E2E8F0',
-                      zIndex: 100,
-                      padding: '14px',
+                      boxShadow: '0 24px 60px rgba(0, 0, 0, 0.2), 0 4px 16px rgba(0, 0, 0, 0.08)',
+                      border: '1px solid #CBD5E1',
+                      zIndex: 1500,
+                      padding: '16px',
                       animation: 'fadeIn 0.15s ease'
                     }}
                   >
@@ -1731,7 +1470,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
               </div>
 
               {/* Segment 5: Travellers & Class */}
-              <div 
+              <div className="tbe-seg" 
                 ref={travRef}
                 onClick={() => {
                   setIsTravellerDropdownOpen(!isTravellerDropdownOpen);
@@ -1750,6 +1489,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                   flexDirection: 'column',
                   justifyContent: 'center',
                   background: isTravellerDropdownOpen ? '#FFFFFF' : 'transparent',
+                  zIndex: isTravellerDropdownOpen ? 120 : 1,
                   transition: 'background 0.15s ease'
                 }}
               >
@@ -1766,15 +1506,16 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                     onClick={(e) => e.stopPropagation()}
                     style={{
                       position: 'absolute',
-                      top: 'calc(100% + 6px)',
+                      top: 'calc(100% + 8px)',
                       right: 0,
-                      width: '280px',
+                      width: '320px',
+                      maxWidth: 'min(320px, calc(100vw - 48px))',
                       background: '#FFFFFF',
-                      borderRadius: '16px',
-                      boxShadow: '0 16px 40px rgba(0, 0, 0, 0.15)',
-                      border: '1px solid #E2E8F0',
-                      zIndex: 100,
-                      padding: '16px',
+                      borderRadius: '18px',
+                      boxShadow: '0 24px 60px rgba(0, 0, 0, 0.2), 0 4px 16px rgba(0, 0, 0, 0.08)',
+                      border: '1px solid #CBD5E1',
+                      zIndex: 1500,
+                      padding: '18px',
                       animation: 'fadeIn 0.15s ease'
                     }}
                   >
@@ -1881,8 +1622,8 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                 )}
               </div>
 
-              {/* Segment 6: EXACT ORANGE SEARCH BUTTON (From Screenshot 2) */}
-              <button
+              {/* Segment 6: EXACT ORANGE SEARCH BUTTON (Screenshot 2 Match) */}
+              <button className="tbe-search-btn"
                 type="button"
                 id="btn-transit-live-search"
                 onClick={() => setIsResultsModalOpen(true)}
@@ -1920,7 +1661,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
 
             </div>
 
-            {/* 4. POPULAR FLIGHT ROUTES: Domestic & International ("also add popular flight routes, for international and domestic both") */}
+            {/* 3. POPULAR FLIGHT ROUTES: Domestic & International ("also add popular flight routes, for international and domestic both") */}
             <div style={{
               marginTop: '16px',
               paddingTop: '12px',
@@ -1973,7 +1714,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                 </div>
 
                 <span style={{ fontSize: '0.74rem', color: '#94A3B8' }}>
-                  Click any route to check instant live seats
+                  Click any route to check instant options
                 </span>
               </div>
 
@@ -2018,7 +1759,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
       </div>
 
       {/* =========================================================================
-          5. LIVE BOOKING MODAL & ENGINE ("make that flight booking inside")
+          4. LIVE BOOKING MODAL & ENGINE ("make that flight booking inside")
          ========================================================================= */}
       {isResultsModalOpen && (
         <div style={{
@@ -2069,7 +1810,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                     borderRadius: '6px',
                     textTransform: 'uppercase'
                   }}>
-                    {activeMode.toUpperCase()} LIVE FEED
+                    {activeMode.toUpperCase()} OPTIONS
                   </span>
                   <span style={{ fontSize: '0.74rem', color: '#64748B' }}>
                     {formatDisplayDate(departureDate)} • {travellersCount} {travellersCount === 1 ? 'Traveller' : 'Travellers'} • {selectedClass}
@@ -2090,7 +1831,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                   borderRadius: '9999px',
                   border: '1px solid rgba(16, 185, 129, 0.25)'
                 }}>
-                  {modalResults.length} Real-Time Options Found
+                  {generatedResults.length} Available Options
                 </span>
                 <button
                   type="button"
@@ -2117,7 +1858,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
               </div>
             </div>
 
-            {/* Modal Body: Scrollable Results or Booking/Ticket Flow */}
+            {/* Modal Body: Scrollable Results or Checkout */}
             <div style={{ flex: 1, overflowY: 'auto', padding: '20px 24px' }}>
               
               {/* IF TICKET IS CONFIRMED */}
@@ -2152,7 +1893,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                     {bookingConfirmedDetails.item.operator}
                   </h2>
                   <p style={{ fontSize: '0.86rem', color: '#64748B', margin: 0 }}>
-                    Confirmed booking reference generated from live GDS reservation system.
+                    Confirmed ticket reference generated for your journey.
                   </p>
 
                   {/* Digital Ticket Pass */}
@@ -2277,7 +2018,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                         ₹{((selectedItemForBooking.basePrice + selectedItemForBooking.taxes) * travellersCount).toLocaleString('en-IN')}
                       </div>
                       <div style={{ fontSize: '0.72rem', color: '#059669', fontWeight: 600 }}>
-                        Live Fare Locked
+                        Fare Locked
                       </div>
                     </div>
                   </div>
@@ -2364,7 +2105,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                       <span>₹{(selectedItemForBooking.basePrice * travellersCount).toLocaleString('en-IN')}</span>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px', color: '#475569' }}>
-                      <span>Taxes & Airport/Railway Fees</span>
+                      <span>Taxes & Fees</span>
                       <span>₹{(selectedItemForBooking.taxes * travellersCount).toLocaleString('en-IN')}</span>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, fontSize: '0.94rem', color: '#0F172A', borderTop: '1px solid #CBD5E1', paddingTop: '8px' }}>
@@ -2413,185 +2154,160 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
               ) : (
                 /* LIST OF AVAILABLE FLIGHTS / TRAINS / BUSES INSIDE MODAL */
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                  {modalResults.length > 0 ? (
-                    modalResults.map((item) => (
-                      <div
-                        key={item.id}
-                        style={{
-                          background: '#FFFFFF',
-                          border: '1px solid #E2E8F0',
-                          borderRadius: '16px',
-                          padding: '18px 20px',
-                          boxShadow: '0 2px 10px rgba(0,0,0,0.03)',
+                  {generatedResults.map((item) => (
+                    <div
+                      key={item.id}
+                      style={{
+                        background: '#FFFFFF',
+                        border: '1px solid #E2E8F0',
+                        borderRadius: '16px',
+                        padding: '18px 20px',
+                        boxShadow: '0 2px 10px rgba(0,0,0,0.03)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        flexWrap: 'wrap',
+                        gap: '16px',
+                        transition: 'all 0.15s ease'
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.borderColor = '#0D2E37';
+                        e.currentTarget.style.boxShadow = '0 6px 18px rgba(0,0,0,0.06)';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.borderColor = '#E2E8F0';
+                        e.currentTarget.style.boxShadow = '0 2px 10px rgba(0,0,0,0.03)';
+                      }}
+                    >
+                      {/* Operator / Airline Logo */}
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '14px', minWidth: '170px' }}>
+                        <div style={{
+                          width: '42px',
+                          height: '42px',
+                          borderRadius: '10px',
+                          background: item.logoBg,
+                          color: '#FFFFFF',
                           display: 'flex',
                           alignItems: 'center',
-                          justifyContent: 'space-between',
-                          flexWrap: 'wrap',
-                          gap: '16px',
-                          transition: 'all 0.15s ease'
-                        }}
-                        onMouseEnter={(e) => {
-                          e.currentTarget.style.borderColor = '#0D2E37';
-                          e.currentTarget.style.boxShadow = '0 6px 18px rgba(0,0,0,0.06)';
-                        }}
-                        onMouseLeave={(e) => {
-                          e.currentTarget.style.borderColor = '#E2E8F0';
-                          e.currentTarget.style.boxShadow = '0 2px 10px rgba(0,0,0,0.03)';
-                        }}
-                      >
-                        {/* Operator / Airline Logo */}
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '14px', minWidth: '170px' }}>
-                          <div style={{
-                            width: '42px',
-                            height: '42px',
-                            borderRadius: '10px',
-                            background: item.logoBg,
-                            color: '#FFFFFF',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            fontWeight: 800,
-                            fontSize: '0.94rem'
-                          }}>
-                            {item.logoText}
-                          </div>
-                          <div>
-                            <div style={{ fontSize: '0.94rem', fontWeight: 700, color: '#0F172A' }}>
-                              {item.operator}
-                            </div>
-                            <div style={{ fontSize: '0.74rem', color: '#64748B' }}>
-                              {item.vehicleNumber} • {item.classType}
-                            </div>
-                            {item.badge && (
-                              <span style={{
-                                fontSize: '0.68rem',
-                                color: '#D97706',
-                                background: '#FEF3C7',
-                                padding: '1px 6px',
-                                borderRadius: '4px',
-                                fontWeight: 600,
-                                display: 'inline-block',
-                                marginTop: '2px'
-                              }}>
-                                {item.badge}
-                              </span>
-                            )}
-                          </div>
+                          justifyContent: 'center',
+                          fontWeight: 800,
+                          fontSize: '0.94rem'
+                        }}>
+                          {item.logoText}
                         </div>
-
-                        {/* Timings & Duration */}
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '18px', textAlign: 'center' }}>
-                          <div>
-                            <div style={{ fontSize: '1.14rem', fontWeight: 800, color: '#0F172A' }}>
-                              {item.departureTime}
-                            </div>
-                            <div style={{ fontSize: '0.74rem', color: '#64748B' }}>
-                              {item.originCode}
-                            </div>
+                        <div>
+                          <div style={{ fontSize: '0.94rem', fontWeight: 700, color: '#0F172A' }}>
+                            {item.operator}
                           </div>
-
-                          <div style={{ minWidth: '80px' }}>
-                            <span style={{ fontSize: '0.72rem', color: '#64748B' }}>{item.duration}</span>
-                            <div style={{ height: '2px', background: '#E2E8F0', position: 'relative', margin: '4px 0' }}>
-                              <div style={{
-                                width: '6px',
-                                height: '6px',
-                                borderRadius: '50%',
-                                background: '#0284C7',
-                                position: 'absolute',
-                                left: '50%',
-                                top: '-2px',
-                                transform: 'translateX(-50%)'
-                              }} />
-                            </div>
-                            <span style={{ fontSize: '0.68rem', color: '#059669', fontWeight: 600 }}>{item.stops}</span>
+                          <div style={{ fontSize: '0.74rem', color: '#64748B' }}>
+                            {item.vehicleNumber} • {item.classType}
                           </div>
-
-                          <div>
-                            <div style={{ fontSize: '1.14rem', fontWeight: 800, color: '#0F172A' }}>
-                              {item.arrivalTime}
-                            </div>
-                            <div style={{ fontSize: '0.74rem', color: '#64748B' }}>
-                              {item.destinationCode}
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Live Seat Status */}
-                        <div style={{ textAlign: 'center', minWidth: '120px' }}>
-                          <span style={{
-                            fontSize: '0.74rem',
-                            fontWeight: 700,
-                            padding: '3px 8px',
-                            borderRadius: '6px',
-                            background: item.availabilityStatus === 'Fast Filling' ? '#FEE2E2' : '#DCFCE7',
-                            color: item.availabilityStatus === 'Fast Filling' ? '#DC2626' : '#15803D'
-                          }}>
-                            {item.availableSeats} Seats Left
-                          </span>
-                          <div style={{ fontSize: '0.7rem', color: '#64748B', marginTop: '4px' }}>
-                            {item.refundable ? 'Fully Refundable' : 'Standard'}
-                          </div>
-                        </div>
-
-                        {/* Fare & Book CTA */}
-                        <div style={{ textAlign: 'right', minWidth: '130px' }}>
-                          <div style={{ fontSize: '1.24rem', fontWeight: 800, color: '#0D2E37' }}>
-                            ₹{item.basePrice.toLocaleString('en-IN')}
-                          </div>
-                          <div style={{ fontSize: '0.7rem', color: '#64748B', marginBottom: '6px' }}>
-                            + ₹{item.taxes} taxes
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => handleOpenBooking(item)}
-                            style={{
-                              background: '#0D2E37',
-                              color: '#FFFFFF',
-                              border: 'none',
-                              padding: '7px 16px',
-                              borderRadius: '8px',
-                              fontSize: '0.84rem',
+                          {item.badge && (
+                            <span style={{
+                              fontSize: '0.68rem',
+                              color: '#D97706',
+                              background: '#FEF3C7',
+                              padding: '1px 6px',
+                              borderRadius: '4px',
                               fontWeight: 600,
-                              cursor: 'pointer',
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '5px',
-                              transition: 'all 0.15s ease'
-                            }}
-                            onMouseEnter={(e) => { e.currentTarget.style.background = '#164E63'; }}
-                            onMouseLeave={(e) => { e.currentTarget.style.background = '#0D2E37'; }}
-                          >
-                            <span>Book Now</span>
-                            <ArrowRight size={13} />
-                          </button>
+                              display: 'inline-block',
+                              marginTop: '2px'
+                            }}>
+                              {item.badge}
+                            </span>
+                          )}
                         </div>
                       </div>
-                    ))
-                  ) : (
-                    <div style={{ textAlign: 'center', padding: '40px 20px', color: '#64748B' }}>
-                      <p style={{ fontSize: '0.94rem', margin: 0 }}>No direct carriers found for this specific date.</p>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setFromCode('DEL - New Delhi');
-                          setToCode('BOM - Mumbai');
-                        }}
-                        style={{
-                          marginTop: '10px',
-                          background: '#0D2E37',
-                          color: '#FFFFFF',
-                          border: 'none',
-                          padding: '6px 14px',
-                          borderRadius: '8px',
-                          fontSize: '0.82rem',
-                          cursor: 'pointer'
-                        }}
-                      >
-                        Reset to Popular Hubs
-                      </button>
+
+                      {/* Timings & Duration */}
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '18px', textAlign: 'center' }}>
+                        <div>
+                          <div style={{ fontSize: '1.14rem', fontWeight: 800, color: '#0F172A' }}>
+                            {item.departureTime}
+                          </div>
+                          <div style={{ fontSize: '0.74rem', color: '#64748B' }}>
+                            {item.originCode}
+                          </div>
+                        </div>
+
+                        <div style={{ minWidth: '80px' }}>
+                          <span style={{ fontSize: '0.72rem', color: '#64748B' }}>{item.duration}</span>
+                          <div style={{ height: '2px', background: '#E2E8F0', position: 'relative', margin: '4px 0' }}>
+                            <div style={{
+                              width: '6px',
+                              height: '6px',
+                              borderRadius: '50%',
+                              background: '#0284C7',
+                              position: 'absolute',
+                              left: '50%',
+                              top: '-2px',
+                              transform: 'translateX(-50%)'
+                            }} />
+                          </div>
+                          <span style={{ fontSize: '0.68rem', color: '#059669', fontWeight: 600 }}>{item.stops}</span>
+                        </div>
+
+                        <div>
+                          <div style={{ fontSize: '1.14rem', fontWeight: 800, color: '#0F172A' }}>
+                            {item.arrivalTime}
+                          </div>
+                          <div style={{ fontSize: '0.74rem', color: '#64748B' }}>
+                            {item.destinationCode}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Live Seat Status */}
+                      <div style={{ textAlign: 'center', minWidth: '120px' }}>
+                        <span style={{
+                          fontSize: '0.74rem',
+                          fontWeight: 700,
+                          padding: '3px 8px',
+                          borderRadius: '6px',
+                          background: item.availabilityStatus === 'Fast Filling' ? '#FEE2E2' : '#DCFCE7',
+                          color: item.availabilityStatus === 'Fast Filling' ? '#DC2626' : '#15803D'
+                        }}>
+                          {item.availableSeats} Seats Left
+                        </span>
+                        <div style={{ fontSize: '0.7rem', color: '#64748B', marginTop: '4px' }}>
+                          {item.refundable ? 'Fully Refundable' : 'Standard'}
+                        </div>
+                      </div>
+
+                      {/* Fare & Book CTA */}
+                      <div style={{ textAlign: 'right', minWidth: '130px' }}>
+                        <div style={{ fontSize: '1.24rem', fontWeight: 800, color: '#0D2E37' }}>
+                          ₹{item.basePrice.toLocaleString('en-IN')}
+                        </div>
+                        <div style={{ fontSize: '0.7rem', color: '#64748B', marginBottom: '6px' }}>
+                          + ₹{item.taxes} taxes
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleOpenBooking(item)}
+                          style={{
+                            background: '#0D2E37',
+                            color: '#FFFFFF',
+                            border: 'none',
+                            padding: '7px 16px',
+                            borderRadius: '8px',
+                            fontSize: '0.84rem',
+                            fontWeight: 600,
+                            cursor: 'pointer',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '5px',
+                            transition: 'all 0.15s ease'
+                          }}
+                          onMouseEnter={(e) => { e.currentTarget.style.background = '#164E63'; }}
+                          onMouseLeave={(e) => { e.currentTarget.style.background = '#0D2E37'; }}
+                        >
+                          <span>Book Now</span>
+                          <ArrowRight size={13} />
+                        </button>
+                      </div>
                     </div>
-                  )}
+                  ))}
                 </div>
               )}
 
@@ -2613,15 +2329,11 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
               <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
                   <ShieldCheck size={14} style={{ color: '#059669' }} />
-                  <span>100% Verified GDS & IRCTC Booking</span>
+                  <span>100% Verified Fares</span>
                 </span>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
                   <CheckCircle2 size={14} style={{ color: '#0284C7' }} />
-                  <span>Instant PNR Generation</span>
-                </span>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                  <Clock size={14} style={{ color: '#EA580C' }} />
-                  <span>Free Flight Status SMS</span>
+                  <span>Instant PNR Issuance</span>
                 </span>
               </div>
 
@@ -2645,7 +2357,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                   }}
                 >
                   <HelpCircle size={13} />
-                  <span>Need Group Fares / Charter Assist?</span>
+                  <span>Need Custom Group Fare or Charter?</span>
                 </button>
               )}
             </div>

@@ -87,6 +87,11 @@ export interface HolidayPackage {
     notes: string[];
   };
   gitSlots?: GITSlot[];
+  /** Theme keys (see THEMES in data/catalog.ts): honeymoon, family, adventure, beach, hills, spiritual, luxury */
+  themes?: string[];
+  /** Navbar destination slugs this package belongs to (e.g. ['kashmir'], ['singapore','malaysia']) */
+  destinationSlugs?: string[];
+  highlights?: string[];
 }
 
 export interface LeadFormData {

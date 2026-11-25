@@ -1,9 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { 
   ChevronDown, FileText, Building2, ShieldCheck, 
-  Sparkles, X, Menu 
+  Sparkles, X, Menu, UserRound, LogOut, Briefcase 
 } from 'lucide-react';
 import { TenantConfig, Destination } from '../../types/travel';
+import { DOMESTIC_DESTINATIONS, INTERNATIONAL_DESTINATIONS } from '../../data/navDestinations';
+import { Link, navigate } from '../../router';
+import { useSite } from '../../context/SiteContext';
+import { clientDisplayName } from '../../services/clientAuth';
 
 interface NavbarProps {
   tenant: TenantConfig;
@@ -16,113 +20,31 @@ interface NavbarProps {
   setActiveFilter: (filter: 'all' | 'domestic' | 'international') => void;
 }
 
-interface DomesticDestinationItem {
-  id: string;
-  state: string;
-  name: string;
-  slug: string;
-}
-
-const DOMESTIC_DESTINATIONS: DomesticDestinationItem[] = [
-  { id: 'andaman', state: 'Andaman & Nicobar', name: 'Havelock Island', slug: 'andaman' },
-  { id: 'andhra', state: 'Andhra Pradesh', name: 'Araku & Vizag', slug: 'andhra' },
-  { id: 'arunachal', state: 'Arunachal Pradesh', name: 'Tawang', slug: 'arunachal' },
-  { id: 'assam', state: 'Assam', name: 'Kaziranga', slug: 'assam' },
-  { id: 'bihar', state: 'Bihar', name: 'Bodh Gaya', slug: 'bihar' },
-  { id: 'chandigarh', state: 'Chandigarh', name: 'Rock Garden', slug: 'chandigarh' },
-  { id: 'chhattisgarh', state: 'Chhattisgarh', name: 'Chitrakote Falls', slug: 'chhattisgarh' },
-  { id: 'dadra-daman', state: 'Dadra & Daman', name: 'Diu Island', slug: 'daman-diu' },
-  { id: 'delhi', state: 'Delhi NCR', name: 'New Delhi', slug: 'delhi' },
-  { id: 'goa', state: 'Goa', name: 'Calangute & Panaji', slug: 'goa' },
-  { id: 'gujarat', state: 'Gujarat', name: 'Rann of Kutch', slug: 'gujarat' },
-  { id: 'haryana', state: 'Haryana', name: 'Kurukshetra', slug: 'haryana' },
-  { id: 'himachal', state: 'Himachal Pradesh', name: 'Manali', slug: 'manali' },
-  { id: 'jammu-kashmir', state: 'Jammu & Kashmir', name: 'Srinagar & Gulmarg', slug: 'kashmir' },
-  { id: 'jharkhand', state: 'Jharkhand', name: 'Netarhat', slug: 'jharkhand' },
-  { id: 'karnataka', state: 'Karnataka', name: 'Coorg', slug: 'karnataka' },
-  { id: 'kerala', state: 'Kerala', name: 'Munnar', slug: 'munnar' },
-  { id: 'ladakh', state: 'Ladakh', name: 'Leh & Pangong', slug: 'ladak' },
-  { id: 'lakshadweep', state: 'Lakshadweep', name: 'Agatti Island', slug: 'lakshadweep' },
-  { id: 'madhya-pradesh', state: 'Madhya Pradesh', name: 'Khajuraho', slug: 'madhyapradesh' },
-  { id: 'maharashtra', state: 'Maharashtra', name: 'Mahabaleshwar', slug: 'maharashtra' },
-  { id: 'manipur', state: 'Manipur', name: 'Loktak Lake', slug: 'manipur' },
-  { id: 'meghalaya', state: 'Meghalaya', name: 'Shillong', slug: 'meghalaya' },
-  { id: 'mizoram', state: 'Mizoram', name: 'Aizawl', slug: 'mizoram' },
-  { id: 'nagaland', state: 'Nagaland', name: 'Dzukou Valley', slug: 'nagaland' },
-  { id: 'odisha', state: 'Odisha', name: 'Puri', slug: 'odisha' },
-  { id: 'puducherry', state: 'Puducherry', name: 'French Quarter', slug: 'puducherry' },
-  { id: 'punjab', state: 'Punjab', name: 'Amritsar', slug: 'punjab' },
-  { id: 'rajasthan', state: 'Rajasthan', name: 'Jaipur', slug: 'rajasthan' },
-  { id: 'sikkim', state: 'Sikkim', name: 'Gangtok', slug: 'sikkim' },
-  { id: 'tamil-nadu', state: 'Tamil Nadu', name: 'Ooty', slug: 'tamilnadu' },
-  { id: 'telangana', state: 'Telangana', name: 'Hyderabad', slug: 'telangana' },
-  { id: 'tripura', state: 'Tripura', name: 'Unakoti', slug: 'tripura' },
-  { id: 'uttar-pradesh', state: 'Uttar Pradesh', name: 'Varanasi', slug: 'uttarpradesh' },
-  { id: 'uttarakhand', state: 'Uttarakhand', name: 'Rishikesh', slug: 'uttarakhand' },
-  { id: 'west-bengal', state: 'West Bengal', name: 'Darjeeling', slug: 'westbengal' }
-];
-
-interface InternationalDestinationItem {
-  id: string;
-  country: string;
-  name: string;
-  slug: string;
-}
-
-const INTERNATIONAL_DESTINATIONS: InternationalDestinationItem[] = [
-  { id: 'australia', country: 'Australia', name: 'Sydney & Melbourne', slug: 'australia' },
-  { id: 'austria', country: 'Austria', name: 'Vienna & Salzburg', slug: 'austria' },
-  { id: 'azerbaijan', country: 'Azerbaijan', name: 'Baku & Caspian', slug: 'azerbaijan' },
-  { id: 'bhutan', country: 'Bhutan', name: 'Paro & Thimphu', slug: 'bhutan' },
-  { id: 'egypt', country: 'Egypt', name: 'Cairo & Nile', slug: 'egypt' },
-  { id: 'france', country: 'France', name: 'Paris & Riviera', slug: 'france' },
-  { id: 'georgia', country: 'Georgia', name: 'Tbilisi & Batumi', slug: 'batumi' },
-  { id: 'germany', country: 'Germany', name: 'Munich & Bavaria', slug: 'germany' },
-  { id: 'greece', country: 'Greece', name: 'Santorini & Athens', slug: 'greece' },
-  { id: 'hong-kong', country: 'Hong Kong', name: 'Victoria Peak', slug: 'hongkong' },
-  { id: 'indonesia', country: 'Indonesia', name: 'Bali & Ubud', slug: 'bali' },
-  { id: 'italy', country: 'Italy', name: 'Rome & Venice', slug: 'italy' },
-  { id: 'japan', country: 'Japan', name: 'Tokyo & Kyoto', slug: 'japan' },
-  { id: 'kenya', country: 'Kenya', name: 'Masai Mara Safari', slug: 'kenya' },
-  { id: 'malaysia', country: 'Malaysia', name: 'Kuala Lumpur', slug: 'malaysia' },
-  { id: 'maldives', country: 'Maldives', name: 'Overwater Villas', slug: 'maldives' },
-  { id: 'mauritius', country: 'Mauritius', name: 'Belle Mare & Coast', slug: 'mauritius' },
-  { id: 'nepal', country: 'Nepal', name: 'Kathmandu & Pokhara', slug: 'nepal' },
-  { id: 'netherlands', country: 'Netherlands', name: 'Amsterdam & Canals', slug: 'netherlands' },
-  { id: 'new-zealand', country: 'New Zealand', name: 'Queenstown', slug: 'newzealand' },
-  { id: 'oman', country: 'Oman', name: 'Muscat & Wahiba', slug: 'oman' },
-  { id: 'philippines', country: 'Philippines', name: 'Boracay & Palawan', slug: 'philippines' },
-  { id: 'saudi-arabia', country: 'Saudi Arabia', name: 'Riyadh & AlUla', slug: 'saudi' },
-  { id: 'seychelles', country: 'Seychelles', name: 'Mahe Island', slug: 'seychelles' },
-  { id: 'singapore', country: 'Singapore', name: 'Marina Bay & Sentosa', slug: 'singapore' },
-  { id: 'south-africa', country: 'South Africa', name: 'Cape Town & Kruger', slug: 'southafrica' },
-  { id: 'south-korea', country: 'South Korea', name: 'Seoul & Busan', slug: 'seoul' },
-  { id: 'spain', country: 'Spain', name: 'Barcelona & Madrid', slug: 'spain' },
-  { id: 'sri-lanka', country: 'Sri Lanka', name: 'Colombo & Bentota', slug: 'srilanka' },
-  { id: 'switzerland', country: 'Switzerland', name: 'Zurich & Interlaken', slug: 'switzerland' },
-  { id: 'thailand', country: 'Thailand', name: 'Bangkok & Phuket', slug: 'thailand' },
-  { id: 'turkey', country: 'Turkey', name: 'Istanbul & Cappadocia', slug: 'turkey' },
-  { id: 'uae', country: 'UAE', name: 'Dubai & Abu Dhabi', slug: 'dubai' },
-  { id: 'united-kingdom', country: 'United Kingdom', name: 'London & Edinburgh', slug: 'uk' },
-  { id: 'united-states', country: 'United States', name: 'New York & California', slug: 'usa' },
-  { id: 'vietnam', country: 'Vietnam', name: 'Da Nang & Halong', slug: 'vietnam' }
-];
-
 export const Navbar: React.FC<NavbarProps> = ({
   tenant,
   destinations: _destinations,
-  onSelectDestination,
+  onSelectDestination: _onSelectDestination,
   onOpenVisaModal,
   onOpenLeadModal,
   onOpenAgencyPortal,
   activeFilter,
   setActiveFilter
 }) => {
-  const [isScrolled, setIsScrolled] = useState(false);
+  const [scrollTheme, setScrollTheme] = useState<'transparent' | 'hero' | 'white'>('transparent');
   const [domesticOpen, setDomesticOpen] = useState(false);
   const [intlOpen, setIntlOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const { client, openSignIn, signOut } = useSite();
+  const firstName = clientDisplayName(client).split(' ')[0];
+
+  useEffect(() => {
+    if (!accountOpen) return;
+    const close = () => setAccountOpen(false);
+    window.addEventListener('click', close);
+    return () => window.removeEventListener('click', close);
+  }, [accountOpen]);
 
   const domesticTimeoutRef = useRef<any>(null);
   const intlTimeoutRef = useRef<any>(null);
@@ -130,7 +52,17 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 25);
+      const hero = document.getElementById('home');
+      const heroBottom = hero ? hero.offsetHeight - 72 : window.innerHeight - 72;
+      const scrollY = window.scrollY;
+
+      if (scrollY <= 20) {
+        setScrollTheme('transparent');
+      } else if (scrollY < heroBottom) {
+        setScrollTheme('hero');
+      } else {
+        setScrollTheme('white');
+      }
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
@@ -138,33 +70,35 @@ export const Navbar: React.FC<NavbarProps> = ({
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const scrollToPackages = () => {
-    const el = document.getElementById('packages-section');
-    el?.scrollIntoView({ behavior: 'smooth' });
-  };
+  const isWhiteNav = scrollTheme === 'white';
+  const navTextColor = isWhiteNav ? '#1E293B' : '#FFFFFF';
+  const navChevronColor = isWhiteNav ? '#64748B' : 'rgba(255, 255, 255, 0.75)';
+  const brandTextColor = isWhiteNav ? '#0D2E37' : '#FFFFFF';
+  const logoSvgFill = isWhiteNav ? '#0D2E37' : 'white';
+
 
   return (
-    <header className={`vita-header ${isScrolled ? 'is-scrolled' : ''}`}>
+    <header className={`vita-header ${scrollTheme === 'hero' ? 'is-scrolled-hero' : scrollTheme === 'white' ? 'is-scrolled-white' : ''}`}>
       <div className="vita-header-container">
         
         {/* Brand Logo */}
-        <a href="#home" className="vita-brand-box" id="nav-brand-logo">
+        <Link to="/" className="vita-brand-box" id="nav-brand-logo">
           <svg width="22" height="22" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M20 17.205L13.6095 13.6996C12.4133 12.9782 11.6823 11.6852 11.6823 10.2906L11.6823 9.70778C11.6823 8.31409 12.4124 7.02172 13.6074 6.30002C15.3397 5.25382 20 2.82159 20 2.82159L20 7.68382L16.3212 9.34147C16.0543 9.46172 15.8827 9.72688 15.8827 10.0191C15.8828 10.3084 16.051 10.5714 16.314 10.6933L20 12.4016L20 17.205Z" fill="white"/>
-            <path d="M0 17.205L6.39049 13.6996C7.5867 12.9782 8.31769 11.6852 8.31769 10.2906L8.31769 9.70778C8.31769 8.31409 7.5876 7.02172 6.3926 6.30002C4.66027 5.25382 0 2.82159 0 2.82159L0 7.68382L3.67879 9.34147C3.94569 9.46172 4.11726 9.72688 4.11726 10.0191C4.11724 10.3084 3.94899 10.5714 3.68602 10.6933L0 12.4016L0 17.205Z" fill="white"/>
-            <path d="M17.1936 0L13.6802 6.37594C12.9571 7.56942 11.6612 8.29875 10.2634 8.29876H9.67924C8.28237 8.29875 6.98705 7.57032 6.26371 6.37805C5.21512 4.64966 2.77734 0 2.77734 0H7.65067L9.31209 3.67042C9.43262 3.9367 9.69839 4.10788 9.99123 4.10788C10.2812 4.10787 10.5448 3.94 10.667 3.67763L12.3792 0H17.1936Z" fill="white"/>
-            <path d="M2.75172 20L6.26513 13.6241C6.98819 12.4306 8.28413 11.7012 9.68189 11.7012L10.2661 11.7012C11.6629 11.7012 12.9583 12.4297 13.6816 13.622C14.7302 15.3503 17.168 20 17.168 20L12.2946 20L10.6332 16.3296C10.5127 16.0633 10.2469 15.8921 9.95408 15.8921C9.66412 15.8921 9.4005 16.06 9.27835 16.3224L7.56607 20L2.75172 20Z" fill="white"/>
+            <path d="M20 17.205L13.6095 13.6996C12.4133 12.9782 11.6823 11.6852 11.6823 10.2906L11.6823 9.70778C11.6823 8.31409 12.4124 7.02172 13.6074 6.30002C15.3397 5.25382 20 2.82159 20 2.82159L20 7.68382L16.3212 9.34147C16.0543 9.46172 15.8827 9.72688 15.8827 10.0191C15.8828 10.3084 16.051 10.5714 16.314 10.6933L20 12.4016L20 17.205Z" fill={logoSvgFill}/>
+            <path d="M0 17.205L6.39049 13.6996C7.5867 12.9782 8.31769 11.6852 8.31769 10.2906L8.31769 9.70778C8.31769 8.31409 7.5876 7.02172 6.3926 6.30002C4.66027 5.25382 0 2.82159 0 2.82159L0 7.68382L3.67879 9.34147C3.94569 9.46172 4.11726 9.72688 4.11726 10.0191C4.11724 10.3084 3.94899 10.5714 3.68602 10.6933L0 12.4016L0 17.205Z" fill={logoSvgFill}/>
+            <path d="M17.1936 0L13.6802 6.37594C12.9571 7.56942 11.6612 8.29875 10.2634 8.29876H9.67924C8.28237 8.29875 6.98705 7.57032 6.26371 6.37805C5.21512 4.64966 2.77734 0 2.77734 0H7.65067L9.31209 3.67042C9.43262 3.9367 9.69839 4.10788 9.99123 4.10788C10.2812 4.10787 10.5448 3.94 10.667 3.67763L12.3792 0H17.1936Z" fill={logoSvgFill}/>
+            <path d="M2.75172 20L6.26513 13.6241C6.98819 12.4306 8.28413 11.7012 9.68189 11.7012L10.2661 11.7012C11.6629 11.7012 12.9583 12.4297 13.6816 13.622C14.7302 15.3503 17.168 20 17.168 20L12.2946 20L10.6332 16.3296C10.5127 16.0633 10.2469 15.8921 9.95408 15.8921C9.66412 15.8921 9.4005 16.06 9.27835 16.3224L7.56607 20L2.75172 20Z" fill={logoSvgFill}/>
           </svg>
           <span style={{
             fontSize: '1.24rem',
             fontWeight: 600,
             letterSpacing: '-0.02em',
-            color: '#FFFFFF',
+            color: brandTextColor,
             fontFamily: 'var(--font-ios)'
           }}>
             {tenant.agencyName}
           </span>
-        </a>
+        </Link>
 
         {/* Navigation Links */}
         <ul className="vita-nav-links">
@@ -188,11 +122,12 @@ export const Navbar: React.FC<NavbarProps> = ({
               id="nav-link-domestic"
               onClick={() => {
                 setActiveFilter('domestic');
-                scrollToPackages();
+                navigate('/domestic');
+                setDomesticOpen(false);
               }}
               className="vita-nav-link"
               style={{
-                color: activeFilter === 'domestic' ? '#B48429' : '#FFFFFF',
+                color: activeFilter === 'domestic' ? '#B48429' : navTextColor,
                 fontWeight: 500,
                 fontFamily: 'var(--font-ios)',
                 letterSpacing: '-0.012em',
@@ -204,7 +139,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <ChevronDown size={14} style={{
                 transform: domesticOpen ? 'rotate(180deg)' : 'none',
                 transition: 'transform 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
-                color: activeFilter === 'domestic' ? '#B48429' : 'rgba(255, 255, 255, 0.75)'
+                color: activeFilter === 'domestic' ? '#B48429' : navChevronColor
               }} />
             </button>
 
@@ -247,8 +182,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       id={`nav-dest-${dest.slug}`}
                       onClick={() => {
                         setActiveFilter('domestic');
-                        onSelectDestination(dest.slug);
-                        scrollToPackages();
+                        navigate(`/domestic/${dest.slug}`);
                         setDomesticOpen(false);
                       }}
                       style={{
@@ -313,11 +247,12 @@ export const Navbar: React.FC<NavbarProps> = ({
               id="nav-link-international"
               onClick={() => {
                 setActiveFilter('international');
-                scrollToPackages();
+                navigate('/international');
+                setIntlOpen(false);
               }}
               className="vita-nav-link"
               style={{
-                color: activeFilter === 'international' ? '#B48429' : '#FFFFFF',
+                color: activeFilter === 'international' ? '#B48429' : navTextColor,
                 fontWeight: 500,
                 fontFamily: 'var(--font-ios)',
                 letterSpacing: '-0.012em',
@@ -329,7 +264,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <ChevronDown size={14} style={{
                 transform: intlOpen ? 'rotate(180deg)' : 'none',
                 transition: 'transform 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
-                color: activeFilter === 'international' ? '#B48429' : 'rgba(255, 255, 255, 0.75)'
+                color: activeFilter === 'international' ? '#B48429' : navChevronColor
               }} />
             </button>
 
@@ -372,8 +307,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       id={`nav-dest-${dest.slug}`}
                       onClick={() => {
                         setActiveFilter('international');
-                        onSelectDestination(dest.slug);
-                        scrollToPackages();
+                        navigate(`/international/${dest.slug}`);
                         setIntlOpen(false);
                       }}
                       style={{
@@ -424,13 +358,10 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               id="nav-link-group-tours"
-              onClick={() => {
-                setActiveFilter('all');
-                scrollToPackages();
-              }}
+              onClick={() => navigate('/group-tours')}
               className="vita-nav-link"
               style={{
-                color: '#FFFFFF',
+                color: navTextColor,
                 fontWeight: 500,
                 fontFamily: 'var(--font-ios)',
                 letterSpacing: '-0.012em',
@@ -460,7 +391,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               id="nav-link-services"
               className="vita-nav-link"
               style={{
-                color: '#FFFFFF',
+                color: navTextColor,
                 fontWeight: 500,
                 fontFamily: 'var(--font-ios)',
                 letterSpacing: '-0.012em',
@@ -471,7 +402,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <ChevronDown size={14} style={{
                 transform: servicesOpen ? 'rotate(180deg)' : 'none',
                 transition: 'transform 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
-                color: 'rgba(255, 255, 255, 0.75)'
+                color: navChevronColor
               }} />
             </button>
 
@@ -535,7 +466,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   <button
                     type="button"
                     onClick={() => {
-                      onOpenLeadModal();
+                      navigate('/corporate-mice');
                       setServicesOpen(false);
                     }}
                     style={{
@@ -625,7 +556,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               onClick={onOpenVisaModal}
               className="vita-nav-link"
               style={{
-                color: '#FFFFFF',
+                color: navTextColor,
                 fontWeight: 500,
                 fontFamily: 'var(--font-ios)',
                 letterSpacing: '-0.012em',
@@ -640,11 +571,43 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         {/* Right CTA Button: "Explore" */}
         <div className="vita-explore-box">
+          {client ? (
+            <div className="nav-account" onClick={(e) => e.stopPropagation()}>
+              <button
+                type="button"
+                id="nav-btn-account"
+                className={`vita-explore-btn nav-account-btn ${isWhiteNav ? 'is-white' : ''}`}
+                onClick={() => setAccountOpen(!accountOpen)}
+                aria-expanded={accountOpen}
+              >
+                <span className="nav-avatar">{firstName.charAt(0).toUpperCase()}</span>
+                <span>{firstName}</span>
+                <ChevronDown size={14} />
+              </button>
+              {accountOpen && (
+                <div className="nav-account-menu">
+                  <button type="button" onClick={() => { setAccountOpen(false); navigate('/account'); }}><Briefcase size={15} /> My bookings</button>
+                  <button type="button" onClick={() => { setAccountOpen(false); navigate('/account/profile'); }}><UserRound size={15} /> Profile</button>
+                  <button type="button" onClick={async () => { setAccountOpen(false); await signOut(); }}><LogOut size={15} /> Sign out</button>
+                </div>
+              )}
+            </div>
+          ) : (
+            <button
+              type="button"
+              id="nav-btn-signin"
+              onClick={() => openSignIn()}
+              className={`vita-explore-btn nav-signin-btn ${isWhiteNav ? 'is-white' : ''}`}
+            >
+              <UserRound size={15} />
+              <span>Sign in</span>
+            </button>
+          )}
           <button
             type="button"
             id="nav-btn-explore"
-            onClick={scrollToPackages}
-            className="vita-explore-btn"
+            onClick={() => navigate('/packages')}
+            className={`vita-explore-btn ${isWhiteNav ? 'is-white' : ''}`}
           >
             Explore
           </button>
@@ -686,8 +649,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             type="button"
             onClick={() => {
-              setActiveFilter('domestic');
-              scrollToPackages();
+              navigate('/domestic');
               setMobileMenuOpen(false);
             }}
             style={{ textAlign: 'left', color: '#0F172A', fontSize: '1.05rem', fontWeight: 500, padding: '8px 0' }}
@@ -697,8 +659,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             type="button"
             onClick={() => {
-              setActiveFilter('international');
-              scrollToPackages();
+              navigate('/international');
               setMobileMenuOpen(false);
             }}
             style={{ textAlign: 'left', color: '#0F172A', fontSize: '1.05rem', fontWeight: 500, padding: '8px 0' }}
@@ -708,7 +669,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             type="button"
             onClick={() => {
-              scrollToPackages();
+              navigate('/group-tours');
               setMobileMenuOpen(false);
             }}
             style={{ textAlign: 'left', color: '#0F172A', fontSize: '1.05rem', fontWeight: 500, padding: '8px 0' }}
@@ -728,6 +689,17 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             type="button"
             onClick={() => {
+              setMobileMenuOpen(false);
+              if (client) navigate('/account');
+              else openSignIn();
+            }}
+            style={{ textAlign: 'left', color: '#0F172A', fontSize: '1.05rem', fontWeight: 500, padding: '8px 0' }}
+          >
+            👤 {client ? `My account (${firstName})` : 'Sign in'}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
               onOpenAgencyPortal();
               setMobileMenuOpen(false);
             }}
@@ -738,7 +710,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             type="button"
             onClick={() => {
-              scrollToPackages();
+              navigate('/packages');
               setMobileMenuOpen(false);
             }}
             className="btn btn-primary"

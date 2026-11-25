@@ -48,11 +48,11 @@ export const GitSlotCalculator: React.FC<GitSlotCalculatorProps> = ({ slots, onB
 
   return (
     <div style={{
-      background: 'rgba(30, 62, 98, 0.25)',
-      border: '1px solid rgba(255, 159, 28, 0.3)',
+      background: '#FFFFFF',
+      border: '1px solid var(--border-light)',
       borderRadius: 'var(--radius-lg)',
       padding: '24px',
-      marginTop: '24px'
+      marginTop: '8px'
     }}>
       <div style={{
         display: 'flex',
@@ -76,7 +76,7 @@ export const GitSlotCalculator: React.FC<GitSlotCalculatorProps> = ({ slots, onB
             <Calendar size={20} />
           </div>
           <div>
-            <h4 style={{ fontSize: '1.05rem', color: '#FFFFFF', marginBottom: '2px' }}>
+            <h4 style={{ fontSize: '1.05rem', color: 'var(--text-dark)', marginBottom: '2px' }}>
               Fixed Departure / Group Slots
             </h4>
             <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
@@ -87,9 +87,6 @@ export const GitSlotCalculator: React.FC<GitSlotCalculatorProps> = ({ slots, onB
 
         {activeSlot && (
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span className="badge badge-accent">
-              Slot ID: {activeSlot.id}
-            </span>
             <span className="badge badge-success">
               {activeSlot.remainingSeats} Seats Available
             </span>
@@ -110,7 +107,7 @@ export const GitSlotCalculator: React.FC<GitSlotCalculatorProps> = ({ slots, onB
             setQuantities({});
           }}
           className="form-control"
-          style={{ background: '#0B192C' }}
+          style={{ background: '#FFFFFF' }}
         >
           {slots.map((slot) => (
             <option key={slot.id} value={slot.id}>
@@ -133,13 +130,13 @@ export const GitSlotCalculator: React.FC<GitSlotCalculatorProps> = ({ slots, onB
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   padding: '12px 16px',
-                  background: 'rgba(255, 255, 255, 0.04)',
+                  background: '#F1F5F9',
                   border: '1px solid var(--border-glass)',
                   borderRadius: 'var(--radius-md)'
                 }}
               >
                 <div>
-                  <strong style={{ color: '#FFFFFF', fontSize: '0.92rem', display: 'block' }}>
+                  <strong style={{ color: 'var(--text-dark)', fontSize: '0.92rem', display: 'block' }}>
                     {p.label}
                   </strong>
                   <span style={{ color: 'var(--accent)', fontSize: '0.88rem', fontWeight: 700 }}>
@@ -157,8 +154,8 @@ export const GitSlotCalculator: React.FC<GitSlotCalculatorProps> = ({ slots, onB
                       width: '32px',
                       height: '32px',
                       borderRadius: '8px',
-                      background: qty > 0 ? 'rgba(255, 255, 255, 0.12)' : 'rgba(255, 255, 255, 0.04)',
-                      color: qty > 0 ? '#FFFFFF' : 'var(--text-muted)',
+                      background: qty > 0 ? '#FEF3C7' : '#F1F5F9',
+                      color: qty > 0 ? 'var(--text-dark)' : 'var(--text-muted)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -207,7 +204,7 @@ export const GitSlotCalculator: React.FC<GitSlotCalculatorProps> = ({ slots, onB
       {/* Live Total and Submission Row */}
       <div style={{
         paddingTop: '16px',
-        borderTop: '1px solid rgba(255, 255, 255, 0.1)',
+        borderTop: '1px solid var(--border-light)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
@@ -222,7 +219,7 @@ export const GitSlotCalculator: React.FC<GitSlotCalculatorProps> = ({ slots, onB
             fontFamily: 'var(--font-heading)',
             fontSize: '1.6rem',
             fontWeight: 800,
-            color: totalAmount > 0 ? 'var(--accent)' : '#FFFFFF'
+            color: 'var(--text-dark)'
           }}>
             {formatPrice(totalAmount, activeSlot?.currency || 'INR')}
           </div>
@@ -244,7 +241,7 @@ export const GitSlotCalculator: React.FC<GitSlotCalculatorProps> = ({ slots, onB
           }}
         >
           <Users size={16} />
-          <span>Enquire with This Slot</span>
+          <span>Reserve these seats</span>
           <ArrowRight size={16} />
         </button>
       </div>
