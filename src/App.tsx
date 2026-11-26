@@ -23,6 +23,7 @@ import { GroupToursPage } from './pages/GroupToursPage';
 import { VisaPage } from './pages/VisaPage';
 import { MicePage, AboutPage, ContactPage, BlogListPage, BlogPostPage, LegalPage } from './pages/InfoPages';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { CrmPage } from './pages/CrmPage';
 
 // Old tripgalileo.com URLs → new ones, so existing Google links and shared links keep working.
 const LEGACY_REDIRECTS: Record<string, string> = {
@@ -203,6 +204,10 @@ export const App: React.FC = () => {
     if (LEGACY_REDIRECTS[p]) return null;
     return <NotFoundPage />;
   })();
+
+  if (route.path === '/crm' || route.path.startsWith('/crm/')) {
+    return <CrmPage />;
+  }
 
   return (
     <SiteContext.Provider value={siteValue}>

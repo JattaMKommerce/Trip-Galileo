@@ -71,6 +71,11 @@ export default defineConfig(({ mode }) => {
       port: 5173,
       host: true,
       proxy: {
+        // Local Node.js + SQLite CRM backend
+        '/api/local-crm': {
+          target: `http://127.0.0.1:${env.CRM_SERVER_PORT || '3001'}`,
+          changeOrigin: true
+        },
         // Customer login (client portal) → the existing tripgalileo.com login backend, cookies kept on localhost.
         '/api/client-auth.php': {
           target: env.CLIENT_AUTH_ORIGIN || 'https://tripgalileo.com',
