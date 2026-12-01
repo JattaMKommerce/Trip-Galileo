@@ -14,16 +14,28 @@
  *   hannah-knowledge.json what she knows; edit this file to train her
  *   /api/hannah.php       AI answers for questions her knowledge doesn't cover (Groq; key stays on the server)
  *
- * Events for the React site: 'tg:hannah-lead' (detail = lead), 'tg:hannah-demo' (detail = lead),
- * 'tg:hannah-navigate' (detail = { to }).
+ * Events for the host site: '<prefix>hannah-lead' (detail = lead), '<prefix>hannah-demo' (detail = lead),
+ * '<prefix>hannah-navigate' (detail = { to }); prefix 'tg:' by default.
+ *
+ * Configurable for any website: set window.HANNAH_CONFIG before this script, e.g.
+ *   { brandName, logoUrl, brandSub, contactEmail, storageKey, eventPrefix, openAttr, sections: {1:'id',…},
+ *     base, apiUrl }      (defaults below are TripGalileo's)
  * URL flags: ?welcome, ?skipwelcome, ?hannahlocal (no AI/cloud voice), ?hannahmute, ?hannahsim.
  */
 (function () {
   'use strict';
 
-  var BASE = '/hannah/';
+  var USER = window.HANNAH_CONFIG || {};
+  var BASE = USER.base || '/hannah/';
   var V = '1';
   var CONFIG = {
+    brandName: 'TripGalileo',
+    brandSub: 'Powered by Jatta M Kommerce',
+    contactEmail: 'ops.tripgalileo@gmail.com',
+    eventPrefix: 'tg:',
+    openAttr: 'data-tg-hannah',
+    // tour steps / "phase" actions → element ids on the host page
+    sections: { 1: 'video', 2: 'product', 3: 'ai', 4: 'how', 5: 'app', 6: 'marketplace' },
     storageKey: 'tg-hannah-entered',
     knowledgeUrl: BASE + 'hannah-knowledge.json?v=' + V,
     plateUrl: BASE + 'video/poster.jpg?v=' + V,   // her still picture if the videos can't play
@@ -39,19 +51,21 @@
     apiUrl: /[?&]hannahlocal\b/.test(location.search) ? null : '/api/hannah.php',
     silentRestarts: 3          // hands-free listening stops after this many silent turns
   };
+  Object.keys(USER).forEach(function (k) { if (USER[k] !== undefined) CONFIG[k] = USER[k]; });
+  var BRAND = CONFIG.brandName;
 
   // used only if hannah-knowledge.json cannot be loaded
   var FALLBACK_KB = {
     assistant: { name: 'Hannah', role: 'Virtual Receptionist' },
-    company: { contactEmail: 'ops.tripgalileo@gmail.com' },
-    greeting: { first: 'Hello and welcome to TripGalileo! I’m Hannah, your virtual receptionist. How can I help you today?',
-      placeholder: 'Ask me about TripGalileo, or book a demo...' },
+    company: { contactEmail: CONFIG.contactEmail },
+    greeting: { first: 'Hello and welcome to ' + BRAND + '! I’m Hannah, your virtual receptionist. How can I help you today?',
+      placeholder: 'Ask me about ' + BRAND + ', or book a demo...' },
     topics: [], navigation: [], smallTalk: [], roles: {}, domainWords: [],
     replies: {
-      offTopic: ['I’m sorry, I can’t look that up right now. You can explore the website, or email ops.tripgalileo@gmail.com and the team will help.'],
-      unknownNexora: ['I’m sorry, I can’t look that up right now. Please email ops.tripgalileo@gmail.com and the team will help.'],
+      offTopic: ['I’m sorry, I can’t look that up right now. You can explore the website, or email ' + CONFIG.contactEmail + ' and the team will help.'],
+      unknownNexora: ['I’m sorry, I can’t look that up right now. Please email ' + CONFIG.contactEmail + ' and the team will help.'],
       notUnderstood: ['I’m sorry, I didn’t catch that. Could you say it another way?'],
-      confused: ['No problem. You can explore the website, or email ops.tripgalileo@gmail.com.'],
+      confused: ['No problem. You can explore the website, or email ' + CONFIG.contactEmail + '.'],
       navigate: { enter: 'Of course. Taking you into the website now.' }
     }
   };
@@ -99,7 +113,7 @@
     spark: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5c.4 3.1 1.9 5.2 5.5 6.5-3.6 1.3-5.1 3.4-5.5 6.5-.4-3.1-1.9-5.2-5.5-6.5 3.6-1.3 5.1-3.4 5.5-6.5Z" fill="currentColor"/></svg>',
     sound: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19V5Z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
   };
-  var LOGO = '<img class="hn__logoImg" src="/images/brand/tripgalileo-logo.png" alt="TripGalileo">';
+  var LOGO = CONFIG.logoUrl ? '<img class="hn__logoImg" src="' + CONFIG.logoUrl + '" alt="' + BRAND + '">' : '<span class="hn__brandName">' + BRAND + '</span>';
   var WAVES = '<svg class="hn__waves" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true">' +
     '<defs><linearGradient id="hnw1" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ffb15c" stop-opacity=".55"/><stop offset="1" stop-color="#ffd9e3" stop-opacity="0"/></linearGradient>' +
     '<linearGradient id="hnw2" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb15c" stop-opacity=".42"/><stop offset="1" stop-color="#ffe4d1" stop-opacity="0"/></linearGradient></defs>' +
@@ -128,28 +142,28 @@
     ]);
     var expand = h('button', { type: 'button', class: 'hn__icon hn__expand', 'aria-label': 'Full screen', title: 'Full screen', html: ICON.expand });
     var callMic = h('button', { type: 'button', class: 'hn__round hn__callMic', 'aria-pressed': 'false', 'aria-label': 'Talk to Hannah with your microphone', title: 'Talk with your voice', html: ICON.mic });
-    var end = h('button', { type: 'button', class: 'hn__round hn__end', 'aria-label': returning ? 'End conversation and go back to TripGalileo' : 'End conversation and enter TripGalileo', title: 'End conversation', html: ICON.end });
+    var end = h('button', { type: 'button', class: 'hn__round hn__end', 'aria-label': returning ? 'End conversation and go back to ' + BRAND : 'End conversation and enter ' + BRAND, title: 'End conversation', html: ICON.end });
     var more = h('button', { type: 'button', class: 'hn__icon hn__more', 'aria-label': 'More options', title: 'More options', 'aria-haspopup': 'true', 'aria-expanded': 'false', html: ICON.more });
     var menu = h('div', { class: 'hn__menu', role: 'menu', hidden: true }, [
       h('button', { type: 'button', role: 'menuitem', 'data-do': 'mute', text: 'Mute Hannah’s voice' }),
       h('button', { type: 'button', role: 'menuitem', 'data-do': 'restart', text: 'Start again' }),
-      h('button', { type: 'button', role: 'menuitem', 'data-do': 'enter', text: returning ? 'Back to TripGalileo' : 'Enter TripGalileo' })
+      h('button', { type: 'button', role: 'menuitem', 'data-do': 'enter', text: returning ? 'Back to ' + BRAND : 'Enter ' + BRAND })
     ]);
     var tap = h('button', { type: 'button', class: 'hn__tap', hidden: true, html: ICON.sound + '<span>Tap to hear Hannah</span>' });
-    var call = h('section', { class: 'hn__call', 'aria-label': 'Hannah, TripGalileo’s virtual receptionist' }, [
+    var call = h('section', { class: 'hn__call', 'aria-label': 'Hannah, ' + BRAND + '’s virtual receptionist' }, [
       video, tag, expand, tap, h('div', { class: 'hn__callBtns' }, [callMic, end]), more, menu
     ]);
 
     var log = h('section', { class: 'hn__log', 'aria-label': 'Conversation', 'aria-live': 'polite', 'aria-relevant': 'additions' });
 
     var input = h('input', { type: 'text', class: 'hn__input', id: 'hn-input', autocomplete: 'off', enterkeyhint: 'send',
-      'aria-label': 'Message Hannah', maxlength: '400', placeholder: 'Ask me about TripGalileo, or book a demo...' });
+      'aria-label': 'Message Hannah', maxlength: '400', placeholder: 'Ask me about ' + BRAND + ', or book a demo...' });
     var askMic = h('button', { type: 'button', class: 'hn__askMic', 'aria-pressed': 'false', 'aria-label': 'Speak instead of typing', title: 'Speak', html: ICON.mic });
     var send = h('button', { type: 'submit', class: 'hn__send', 'aria-label': 'Send', title: 'Send', html: ICON.send });
     var form = h('form', { class: 'hn__ask', autocomplete: 'off' }, [askMic, input, send]);
     var note = h('p', { class: 'hn__note', role: 'status', hidden: true });
 
-    var skip = h('button', { type: 'button', class: 'hn__skip', html: '<span>' + (returning ? 'Back to TripGalileo' : 'Skip Introduction') + '</span>' + ICON.arrow });
+    var skip = h('button', { type: 'button', class: 'hn__skip', html: '<span>' + (returning ? 'Back to ' + BRAND : 'Skip Introduction') + '</span>' + ICON.arrow });
 
     // the guided tour's small window: what she is saying, and Next / End tour
     var pipCap = h('p', { class: 'hn__pipCap' });
@@ -159,12 +173,12 @@
 
     var root = h('div', {
       id: 'hannah', class: 'hn', role: 'dialog', 'aria-modal': 'true',
-      'aria-label': 'Hannah, TripGalileo’s virtual receptionist', tabindex: '-1', 'data-lenis-prevent': true
+      'aria-label': 'Hannah, ' + BRAND + '’s virtual receptionist', tabindex: '-1', 'data-lenis-prevent': true
     }, [
       h('div', { class: 'hn__bg', html: WAVES }),
       h('div', { class: 'hn__inner' }, [
         h('header', { class: 'hn__bar' }, [
-          h('div', { class: 'hn__brand', html: LOGO + '<span class="hn__brandText"><span class="hn__brandSub">Powered by Jatta M Kommerce</span></span>' }),
+          h('div', { class: 'hn__brand', html: LOGO + '<span class="hn__brandText"><span class="hn__brandSub">' + (CONFIG.brandSub || '') + '</span></span>' }),
           skip
         ]),
         h('main', { class: 'hn__main' }, [call, pipBar, log, form, note])
@@ -638,7 +652,7 @@
       if (self.voice && self.voice.listener) self.voice.listener.lang = SPEECH[code] || 'en-IN';
       var ph = (p && p.placeholder) || (self.kb.greeting || {}).placeholder;
       if (ph) self.ui.input.placeholder = ph;
-      try { sessionStorage.setItem('tg-hannah-lang', code); } catch (e) { /* private mode */ }
+      try { sessionStorage.setItem(CONFIG.storageKey + '-lang', code); } catch (e) { /* private mode */ }
       return true;
     });
   };
@@ -830,24 +844,24 @@
   }
 
   // tour steps / "phase" actions → sections of the business page
-  var SECTIONS = { 1: 'video', 2: 'product', 3: 'ai', 4: 'how', 5: 'app', 6: 'marketplace' };
+  var SECTIONS = CONFIG.sections || {};
 
   // Hannah acts on a request
   function act(action, lead) {
     if (!action) return;
     if (action.type === 'phase') leave(action.phase || 0);
-    else if (action.type === 'panel') { leave(0); setTimeout(function () { emit('tg:hannah-demo', lead || savedLead() || {}); }, 450); }
-    else if (action.type === 'page') { leave(0); setTimeout(function () { emit('tg:hannah-navigate', { to: action.to || '/explore' }); }, 300); }
+    else if (action.type === 'panel') { leave(0); setTimeout(function () { emit(CONFIG.eventPrefix + 'hannah-demo', lead || savedLead() || {}); }, 450); }
+    else if (action.type === 'page') { leave(0); setTimeout(function () { emit(CONFIG.eventPrefix + 'hannah-navigate', { to: action.to || '/explore' }); }, 300); }
     else if (action.type === 'enter') leave(0);
   }
 
   /* The visitor's details (lead): kept in this tab and sent to the site, which saves it in the CRM */
 
-  var LEAD_KEY = 'tg-hannah-lead';
+  var LEAD_KEY = CONFIG.storageKey + '-lead';
   function saveLead(d) {
     d = Object.assign({}, d, { at: new Date().toISOString(), page: location.href });
     try { sessionStorage.setItem(LEAD_KEY, JSON.stringify(d)); } catch (e) { /* private mode */ }
-    emit('tg:hannah-lead', d);
+    emit(CONFIG.eventPrefix + 'hannah-lead', d);
   }
   function savedLead() {
     try { return JSON.parse(sessionStorage.getItem(LEAD_KEY) || 'null'); } catch (e) { return null; }
@@ -924,9 +938,9 @@
     else if (closing.mode !== 'return' && !closing.pip) window.scrollTo(0, 0);
   }
 
-  // any element with data-tg-hannah opens her again
+  // any element with the open attribute (data-tg-hannah by default) opens her again
   document.addEventListener('click', function (e) {
-    var b = e.target && e.target.closest && e.target.closest('[data-tg-hannah]');
+    var b = e.target && e.target.closest && e.target.closest('[' + CONFIG.openAttr + ']');
     if (!b) return;
     e.preventDefault();
     open('return');
