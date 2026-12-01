@@ -21,6 +21,7 @@ import { EnquiryPage } from './pages/EnquiryPage';
 import { HomePage } from './pages/HomePage';
 import { BusinessLanding } from './pages/BusinessLanding';
 import { SignupNudge } from './components/explore/SignupNudge';
+import { submitLead } from './services/leads';
 import { PackagesListPage } from './pages/PackagesListPage';
 import { PackageDetailPage } from './pages/PackageDetailPage';
 import { GroupToursPage } from './pages/GroupToursPage';
@@ -137,6 +138,40 @@ export const App: React.FC = () => {
     root.style.setProperty('--primary', currentTenant.brandColors.primary);
     root.style.setProperty('--primary-light', currentTenant.brandColors.primaryLight);
   }, [currentTenant]);
+
+  // Hannah (public/hannah, plain JS) talks to the React site through window events.
+  useEffect(() => {
+    const sent = new Set<string>();
+    const onLead = (e: Event) => {
+      const d = ((e as CustomEvent).detail || {}) as Record<string, string>;
+      const key = `${d.phone || ''}|${d.email || ''}`;
+      if (!d.phone || sent.has(key)) return;
+      sent.add(key);
+      const roles: Record<string, string> = { developer: 'Travel business', buyer: 'Traveller', explorer: 'Exploring' };
+      submitLead(
+        {
+          source: 'demo-request',
+          name: d.name || 'Website visitor',
+          mobile: d.phone,
+          email: d.email || undefined,
+          company: d.company || undefined,
+          destination: 'Demo request – TripGalileo platform',
+          notes: ['DEMO REQUEST via Hannah (virtual receptionist)', d.role && `Visitor: ${roles[d.role] || d.role}`, d.purpose && `What brought them: ${d.purpose}`].filter(Boolean).join(' | ')
+        },
+        currentTenant.subdomain
+      ).catch(() => undefined);
+    };
+    const onNavigate = (e: Event) => {
+      const to = String(((e as CustomEvent).detail || {}).to || '');
+      if (/^\/[a-z0-9\-/]*$/i.test(to)) navigate(to);
+    };
+    window.addEventListener('tg:hannah-lead', onLead);
+    window.addEventListener('tg:hannah-navigate', onNavigate);
+    return () => {
+      window.removeEventListener('tg:hannah-lead', onLead);
+      window.removeEventListener('tg:hannah-navigate', onNavigate);
+    };
+  }, [currentTenant.subdomain]);
 
   // Legacy URL redirects
   useEffect(() => {

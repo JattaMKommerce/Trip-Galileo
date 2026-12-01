@@ -23,3 +23,7 @@ server/data/
 *.njsproj
 *.sln
 *.sw?
+
+# Hannah voice cache (local dev)
+.tripgalileo-hannah-cache/
+public/api/.hannah-cache/

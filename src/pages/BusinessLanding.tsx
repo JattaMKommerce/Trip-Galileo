@@ -13,7 +13,7 @@ import { useInView, CountUp } from '../components/voyage/motion';
 import { niceTitle } from '../components/voyage/travelMeta';
 import { ShiningLogo } from '../components/layout/ShiningLogo';
 import { ProductDemo } from '../components/biz/ProductDemo';
-import { BookDemo } from '../components/biz/BookDemo';
+import { BookDemo, DemoPrefill } from '../components/biz/BookDemo';
 import { StepsLine } from '../components/biz/Explainers';
 import { IntroVideo } from '../components/biz/IntroVideo';
 import { WordRotator, useParallax, Tilt, HeroStickers, SkyRoute, JourneyScroll, JourneyList, AiPlayground } from '../components/biz/Playful';
@@ -54,6 +54,12 @@ export const BusinessLanding: React.FC = () => {
   usePageTitle('TripGalileo for Business | Travel marketplace, CRM & AI for travel companies', 'List holiday packages on the TripGalileo marketplace and run your travel business with our CRM, AI itineraries and staff app.');
 
   const [demo, setDemo] = useState(false);
+  const [demoPrefill, setDemoPrefill] = useState<DemoPrefill | null>(null);
+  useEffect(() => {
+    const on = (e: Event) => { setDemoPrefill(((e as CustomEvent).detail || null) as DemoPrefill | null); setDemo(true); };
+    window.addEventListener('tg:hannah-demo', on);
+    return () => window.removeEventListener('tg:hannah-demo', on);
+  }, []);
   const [menu, setMenu] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [partners, setPartners] = useState(0);
@@ -130,6 +136,10 @@ export const BusinessLanding: React.FC = () => {
               <button type="button" className="bz-btn is-primary is-lg" onClick={getStarted}>Get started <ArrowRight size={18} /></button>
               <button type="button" className="bz-btn is-glass is-lg" onClick={() => setDemo(true)}><CalendarCheck size={18} /> Book a demo</button>
             </div>
+            <button type="button" className="bz-hannah" data-tg-hannah>
+              <img src="/hannah/img/hannah-avatar.jpg" alt="" />
+              <span><b>Talk to Hannah</b><small>Our virtual receptionist</small></span>
+            </button>
             <ul className="bz-ticks">
               <li><Check size={15} /> AI built in</li>
               <li><Check size={15} /> WhatsApp-ready</li>
@@ -281,7 +291,7 @@ export const BusinessLanding: React.FC = () => {
         </div>
       </section>
 
-      <BookDemo open={demo} onClose={() => setDemo(false)} />
+      <BookDemo open={demo} onClose={() => setDemo(false)} prefill={demoPrefill} />
     </div>
   );
 };

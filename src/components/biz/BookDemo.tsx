@@ -9,11 +9,18 @@ const TEAM = ['Just me', '2 – 5', '6 – 20', '20+'];
 const WANTS = ['List packages on the marketplace', 'Travel CRM', 'AI itineraries', 'Staff app'];
 
 /** "Book a demo" form. The request goes into the CRM as a lead (source: demo-request). */
-export const BookDemo: React.FC<{ open: boolean; onClose: () => void }> = ({ open, onClose }) => {
+export interface DemoPrefill { name?: string; phone?: string; email?: string; company?: string }
+
+export const BookDemo: React.FC<{ open: boolean; onClose: () => void; prefill?: DemoPrefill | null }> = ({ open, onClose, prefill }) => {
   const { tenant } = useSite();
   const [f, setF] = useState({ name: '', company: '', mobile: '', email: '', city: '', business: '', team: '', wants: [] as string[] });
   const [err, setErr] = useState('');
   const [state, setState] = useState<'idle' | 'sending' | 'done'>('idle');
+
+  useEffect(() => {
+    if (!open || !prefill) return;
+    setF((x) => ({ ...x, name: x.name || prefill.name || '', mobile: x.mobile || prefill.phone || '', email: x.email || prefill.email || '', company: x.company || prefill.company || '' }));
+  }, [open, prefill]);
 
   useEffect(() => {
     if (!open) return;

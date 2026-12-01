@@ -192,6 +192,12 @@ export default defineConfig(({ mode }) => {
           cookieDomainRewrite: '',
           configure: (proxy) => proxy.on('proxyRes', stripSecureCookie)
         },
+        // Hannah (AI + voice): public/api/hannah.php run by PHP's built-in server
+        //   GROQ_API_KEY=gsk_... php -S 127.0.0.1:8096 -t public
+        '/api/hannah.php': {
+          target: `http://127.0.0.1:${env.HANNAH_PHP_PORT || '8096'}`,
+          changeOrigin: false
+        },
         // Local Node.js + SQLite CRM backend
         '/api/local-crm': {
           target: `http://127.0.0.1:${env.CRM_SERVER_PORT || '3001'}`,
