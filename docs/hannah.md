@@ -53,3 +53,10 @@ to start, app, marketplace), opens the marketplace for travellers, and takes dem
 
 **Local development:** `GROQ_API_KEY=gsk_... php -S 127.0.0.1:8096 -t public` alongside `npm run dev`
 (Vite passes `/api/hannah.php` to it).
+
+## Deploying the website
+
+Every push to `main` on GitHub (JattaMKommerce/Trip-Galileo) builds the site and uploads it to
+Hostinger (`.github/workflows/deploy.yml`). It only adds/replaces the new site's files in
+`public_html`; `/crm` and the old PHP files are never deleted. The CRM API key lives in
+`domains/tripgalileo.com/crm-config.php` (outside `public_html`).
