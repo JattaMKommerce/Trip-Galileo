@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { TenantConfig } from '../../types/travel';
+import { CrmBanner } from '../../services/siteContent';
+import { navigate } from '../../router';
 
 interface HeroBannerProps {
   tenant: TenantConfig;
@@ -7,6 +9,8 @@ interface HeroBannerProps {
   onOpenVisaModal: () => void;
   onOpenLeadModal: () => void;
   onSelectMood?: (mood: string) => void;
+  /** Banners from CRM → Website Settings → Website Banners; shown before the built-in slides. */
+  banners?: CrmBanner[];
   onRequestEstimateQuote?: (details: {
     destination: string;
     style: string;
@@ -17,10 +21,11 @@ interface HeroBannerProps {
 }
 
 export const HeroBanner: React.FC<HeroBannerProps> = ({
-  onExplorePackages
+  onExplorePackages,
+  banners = []
 }) => {
   // All 9 User-Uploaded High-Res Slides - All standardized to 1024x576 (16:9 Widescreen)
-  const slides = [
+  const builtInSlides: Array<{ id: number | string; image: string; title: string; subtitle: string; buttonText: string; url?: string }> = [
     {
       id: 1,
       image: '/images/hero/slide-1-mountains.jpg',
@@ -34,13 +39,6 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
       title: 'Escape',
       subtitle: 'Untouched coastal hideaways, private islands, and azure ocean sanctuaries.',
       buttonText: 'Explore Islands'
-    },
-    {
-      id: 3,
-      image: '/images/hero/slide-3-wildlife.jpg',
-      title: 'Wild',
-      subtitle: 'Raw majesty of the golden savannas, curated safaris, and wilderness luxury.',
-      buttonText: 'Explore Safaris'
     },
     {
       id: 4,
@@ -85,6 +83,17 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
       buttonText: 'Explore Dubai'
     }
   ];
+
+  const slides = [
+    ...banners.map((b) => ({ id: `crm-${b.id}`, image: b.image, title: b.title, subtitle: b.subtitle, buttonText: b.buttonText, url: b.url })),
+    ...builtInSlides
+  ];
+  const openSlide = (url?: string) => {
+    const u = (url || '').trim();
+    if (!u) return onExplorePackages();
+    if (/^https?:\/\//i.test(u) && !u.includes(window.location.host)) window.open(u, '_blank', 'noopener');
+    else navigate(u.replace(/^https?:\/\/[^/]+/i, '') || '/');
+  };
 
   const [currentSlide, setCurrentSlide] = useState(0);
   const [prevSlide, setPrevSlide] = useState(0);
@@ -169,7 +178,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
       {/* 3. Hero Centerpiece (Clear Fullscreen & Clean - Vita Travel Screenshot 1) */}
       <div className="vita-hero-content">
         {/* Massive Sans-serif Title ("Travel") */}
-        <h1 className="vita-hero-title">
+        <h1 className={`vita-hero-title ${slides[currentSlide].title.length > 12 ? 'is-long' : ''}`}>
           {slides[currentSlide].title}
         </h1>
 
@@ -183,7 +192,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
           <button
             type="button"
             id="hero-explore-retreats-btn"
-            onClick={onExplorePackages}
+            onClick={() => openSlide(slides[currentSlide].url)}
             className="btn-vita-pill"
           >
             <span>{slides[currentSlide].buttonText}</span>

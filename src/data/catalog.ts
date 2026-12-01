@@ -7,8 +7,8 @@ import { img, ImageKey, destinationImage } from './images';
 /** Theme / trip-style taxonomy used for filters and the "Shop by theme" section. */
 export const THEMES: Array<{ key: string; label: string; blurb: string; image: ImageKey }> = [
   { key: 'honeymoon', label: 'Honeymoon', blurb: 'Private villas & sunsets', image: 'honeymoon' },
-  { key: 'family', label: 'Family', blurb: 'Easy pace, kid-friendly', image: 'family' },
-  { key: 'adventure', label: 'Adventure', blurb: 'Passes, treks & rafting', image: 'trek' },
+  { key: 'family', label: 'Family', blurb: 'Easy pace, kid-friendly', image: 'maldives' },
+  { key: 'adventure', label: 'Adventure', blurb: 'Passes, treks & rafting', image: 'himalaya' },
   { key: 'beach', label: 'Beaches', blurb: 'Islands & coastlines', image: 'maldives2' },
   { key: 'hills', label: 'Hill Stations', blurb: 'Snow, tea & mountain air', image: 'manali' },
   { key: 'spiritual', label: 'Pilgrimage', blurb: 'Temples, ghats & aartis', image: 'varanasi' },

@@ -1,464 +1,626 @@
-import React, { useState } from 'react';
-import { 
-  X, Layers, TrendingUp, Users, DollarSign, 
-  FileText, MessageSquare, CheckCircle, Clock 
-} from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { X, Plus, Package, Briefcase, LogOut, Landmark, FileCheck2, Edit3, Eye, EyeOff } from 'lucide-react';
 import { TenantConfig } from '../../types/travel';
 import { formatPrice } from '../../utils/currency';
+import { partnerApi, PartnerAgency, PartnerPackage, PartnerBooking, PartnerStats } from '../../services/crm';
 
 interface AgencyPortalModalProps {
   tenant: TenantConfig;
   onClose: () => void;
 }
 
-export const AgencyPortalModal: React.FC<AgencyPortalModalProps> = ({
-  tenant,
-  onClose
-}) => {
-  const [activeTab, setActiveTab] = useState<'pipeline' | 'analytics' | 'settings'>('pipeline');
+const TOKEN_KEY = 'tg_partner_token';
+const BOOKING_STAGES = ['open', 'contacted', 'quoted', 'confirmed', 'completed', 'cancelled'] as const;
 
-  const demoLeads = [
-    {
-      id: 'LD-1092',
-      customer: 'Dr. Sameer Kapoor',
-      destination: 'Thailand (Bangkok & Phuket)',
-      dates: '15 Nov - 21 Nov 2026',
-      pax: '2 Adults, 1 Child',
-      budget: 84999,
-      stage: 'new',
-      agent: 'Aishwarya S.',
-      source: 'Website Widget'
-    },
-    {
-      id: 'LD-1088',
-      customer: 'Pooja Hegde',
-      destination: 'Kashmir Luxury Houseboat & Gulmarg',
-      dates: '20 Nov - 25 Nov 2026',
-      pax: '4 Adults',
-      budget: 110000,
-      stage: 'contacted',
-      agent: 'Aishwarya S.',
-      source: 'WhatsApp Inbound'
-    },
-    {
-      id: 'LD-1076',
-      customer: 'Vikramaditya Rao',
-      destination: 'Vietnam & Halong Cruise',
-      dates: '05 Dec - 13 Dec 2026',
-      pax: '2 Adults',
-      budget: 115000,
-      stage: 'quoted',
-      agent: 'Aishwarya S.',
-      source: 'Trip Estimator'
-    },
-    {
-      id: 'LD-1054',
-      customer: 'Meenakshi Sundaram',
-      destination: 'Dubai Burj & Desert Safari',
-      dates: '10 Dec - 15 Dec 2026',
-      pax: '3 Adults',
-      budget: 142000,
-      stage: 'won',
-      agent: 'Aishwarya S.',
-      source: 'Referral'
+export const AgencyPortalModal: React.FC<AgencyPortalModalProps> = ({ tenant, onClose }) => {
+  const [authMode, setAuthMode] = useState<'login' | 'signup'>('login');
+  const [token, setToken] = useState<string>(() => (typeof window !== 'undefined' ? window.localStorage.getItem(TOKEN_KEY) || '' : ''));
+  const [agency, setAgency] = useState<PartnerAgency | null>(null);
+  const [packages, setPackages] = useState<PartnerPackage[]>([]);
+  const [bookings, setBookings] = useState<PartnerBooking[]>([]);
+  const [stats, setStats] = useState<PartnerStats | null>(null);
+  const [partnerTab, setPartnerTab] = useState<'overview' | 'packages' | 'bookings' | 'payouts' | 'profile'>('overview');
+
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ kind: 'error' | 'success'; text: string } | null>(null);
+
+  const [authForm, setAuthForm] = useState({
+    agency_name: '',
+    owner_name: '',
+    email: '',
+    mobile: '',
+    city: '',
+    gst_number: '',
+    password: ''
+  });
+
+  const [pkgForm, setPkgForm] = useState({
+    title: '',
+    destination: '',
+    nights: 4,
+    price: 24999,
+    region: 'domestic' as 'domestic' | 'international',
+    banner_image: '',
+    description: ''
+  });
+
+  const [editingPkg, setEditingPkg] = useState<PartnerPackage | null>(null);
+
+  const [profileForm, setProfileForm] = useState({
+    owner_name: '',
+    city: '',
+    support_phone: '',
+    bio: '',
+    gst_number: '',
+    pan_number: '',
+    bank_account_name: '',
+    bank_account_number: '',
+    bank_ifsc: '',
+    upi_id: '',
+    accept_terms: false
+  });
+
+  const syncProfileForm = (ag: PartnerAgency) => {
+    setProfileForm({
+      owner_name: ag.owner_name || '',
+      city: ag.city || '',
+      support_phone: ag.support_phone || '',
+      bio: ag.bio || '',
+      gst_number: ag.gst_number || '',
+      pan_number: ag.pan_number || '',
+      bank_account_name: ag.bank_account_name || '',
+      bank_account_number: ag.bank_account_number || '',
+      bank_ifsc: ag.bank_ifsc || '',
+      upi_id: ag.upi_id || '',
+      accept_terms: Boolean(ag.terms_accepted_at)
+    });
+  };
+
+  const loadDashboard = async (tok: string) => {
+    if (!tok) return;
+    setBusy(true);
+    try {
+      const res = await partnerApi.dashboard(tok);
+      setAgency(res.agency);
+      syncProfileForm(res.agency);
+      setPackages(res.packages || []);
+      setBookings(res.bookings || []);
+      setStats(res.stats || null);
+    } catch (e) {
+      setToken('');
+      if (typeof window !== 'undefined') window.localStorage.removeItem(TOKEN_KEY);
+      setMsg({ kind: 'error', text: (e as Error).message });
+    } finally {
+      setBusy(false);
     }
-  ];
+  };
+
+  useEffect(() => {
+    if (token) loadDashboard(token);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token]);
+
+  const handleAuth = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setMsg(null);
+    try {
+      const res =
+        authMode === 'signup'
+          ? await partnerApi.signup(authForm)
+          : await partnerApi.login(authForm.email, authForm.password);
+      if (typeof window !== 'undefined') window.localStorage.setItem(TOKEN_KEY, res.token);
+      setToken(res.token);
+      setAgency(res.agency);
+      syncProfileForm(res.agency);
+      setMsg({ kind: 'success', text: res.message || 'Welcome to TripGalileo Partner Portal!' });
+    } catch (err) {
+      setMsg({ kind: 'error', text: (err as Error).message });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handlePublishPackage = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!token) return;
+    setBusy(true);
+    setMsg(null);
+    try {
+      const res = await partnerApi.createPackage(token, pkgForm);
+      setMsg({ kind: 'success', text: res.message || 'Package published!' });
+      setPkgForm({ title: '', destination: '', nights: 4, price: 24999, region: 'domestic', banner_image: '', description: '' });
+      await loadDashboard(token);
+      setPartnerTab('packages');
+    } catch (err) {
+      setMsg({ kind: 'error', text: (err as Error).message });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleSaveEditPackage = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!token || !editingPkg) return;
+    setBusy(true);
+    setMsg(null);
+    try {
+      await partnerApi.updatePackage(token, {
+        package_id: editingPkg.id,
+        title: editingPkg.title,
+        nights: Number(editingPkg.nights),
+        price: Number(editingPkg.total_amount),
+        description: editingPkg.description || '',
+        banner_image: editingPkg.banner_image || ''
+      });
+      setEditingPkg(null);
+      setMsg({ kind: 'success', text: 'Package updated.' });
+      await loadDashboard(token);
+    } catch (err) {
+      setMsg({ kind: 'error', text: (err as Error).message });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleTogglePackage = async (p: PartnerPackage) => {
+    if (!token) return;
+    setBusy(true);
+    setMsg(null);
+    try {
+      const nextShow = !(Number(p.website_show ?? 1) === 1);
+      const res = await partnerApi.togglePackage(token, p.id, nextShow);
+      setMsg({ kind: 'success', text: res.message });
+      await loadDashboard(token);
+    } catch (err) {
+      setMsg({ kind: 'error', text: (err as Error).message });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleBookingStage = async (bookingId: number, status: string, amount?: number) => {
+    if (!token) return;
+    setBusy(true);
+    setMsg(null);
+    try {
+      await partnerApi.updateBooking(token, { booking_id: bookingId, status, ...(amount !== undefined ? { amount } : {}) });
+      await loadDashboard(token);
+      setMsg({ kind: 'success', text: 'Booking updated.' });
+    } catch (err) {
+      setMsg({ kind: 'error', text: (err as Error).message });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleSaveProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!token) return;
+    if (!profileForm.accept_terms) {
+      setMsg({ kind: 'error', text: 'Please accept the Partner Seller Terms & Conditions to save KYC & Payout details.' });
+      return;
+    }
+    setBusy(true);
+    setMsg(null);
+    try {
+      const res = await partnerApi.updateProfile(token, profileForm);
+      setAgency(res.agency);
+      syncProfileForm(res.agency);
+      setMsg({ kind: 'success', text: res.message || 'Profile & KYC updated.' });
+    } catch (err) {
+      setMsg({ kind: 'error', text: (err as Error).message });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const logoutPartner = () => {
+    if (typeof window !== 'undefined') window.localStorage.removeItem(TOKEN_KEY);
+    setToken('');
+    setAgency(null);
+    setPackages([]);
+    setBookings([]);
+    setStats(null);
+  };
 
   return (
     <div className="modal-backdrop" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="modal-dialog" style={{ maxWidth: '1080px' }}>
-        <button
-          type="button"
-          onClick={onClose}
-          className="modal-close-btn"
-          aria-label="Close Agency Portal"
-        >
+      <div className="modal-dialog" style={{ maxWidth: '1080px', overflow: 'hidden' }}>
+        <button type="button" onClick={onClose} className="modal-close-btn" aria-label="Close Partner Portal">
           <X size={20} />
         </button>
 
-        {/* Modal Header */}
-        <div style={{
-          padding: '24px 28px',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
-          background: 'rgba(7, 15, 27, 0.8)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: '16px'
-        }}>
+        {/* Header */}
+        <div style={{ padding: '18px 24px', background: '#0D2229', color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-              <span className="badge badge-accent">
-                <Layers size={11} style={{ marginRight: '4px' }} />
-                Agency Workspace
-              </span>
-              <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                Tenant Domain: <strong>{tenant.subdomain}.tripgalileo.com</strong>
-              </span>
+            <div style={{ fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#5EEAD4', marginBottom: 4 }}>
+              {tenant.agencyName} Marketplace SaaS
             </div>
-            <h2 style={{ fontSize: '1.6rem', color: '#FFFFFF' }}>
-              {tenant.agencyName} CRM & Operations Portal
+            <h2 style={{ margin: 0, fontSize: '1.3rem', color: '#FFFFFF' }}>
+              Partner Agency Seller Central
             </h2>
           </div>
 
-          <div style={{ display: 'flex', gap: '8px' }}>
-            <button
-              type="button"
-              onClick={() => setActiveTab('pipeline')}
-              style={{
-                padding: '8px 16px',
-                borderRadius: 'var(--radius-sm)',
-                fontWeight: 600,
-                fontSize: '0.85rem',
-                background: activeTab === 'pipeline' ? 'var(--accent)' : 'rgba(255, 255, 255, 0.06)',
-                color: activeTab === 'pipeline' ? '#070F1B' : '#FFFFFF',
-                border: 'none',
-                cursor: 'pointer'
-              }}
-            >
-              Lead Pipeline
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('analytics')}
-              style={{
-                padding: '8px 16px',
-                borderRadius: 'var(--radius-sm)',
-                fontWeight: 600,
-                fontSize: '0.85rem',
-                background: activeTab === 'analytics' ? 'var(--accent)' : 'rgba(255, 255, 255, 0.06)',
-                color: activeTab === 'analytics' ? '#070F1B' : '#FFFFFF',
-                border: 'none',
-                cursor: 'pointer'
-              }}
-            >
-              Revenue Analytics
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('settings')}
-              style={{
-                padding: '8px 16px',
-                borderRadius: 'var(--radius-sm)',
-                fontWeight: 600,
-                fontSize: '0.85rem',
-                background: activeTab === 'settings' ? 'var(--accent)' : 'rgba(255, 255, 255, 0.06)',
-                color: activeTab === 'settings' ? '#070F1B' : '#FFFFFF',
-                border: 'none',
-                cursor: 'pointer'
-              }}
-            >
-              Branding & White-Label
-            </button>
-          </div>
         </div>
 
-        {/* Modal Body */}
-        <div style={{ padding: '28px', maxHeight: '65vh', overflowY: 'auto' }}>
-          
-          {/* Quick Stats Grid */}
-          <div style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-            gap: '16px',
-            marginBottom: '28px'
-          }}>
-            <div style={{
-              background: 'rgba(255, 255, 255, 0.04)',
-              border: '1px solid var(--border-glass)',
-              borderRadius: 'var(--radius-md)',
-              padding: '16px'
-            }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', color: 'var(--text-muted)', fontSize: '0.8rem', marginBottom: '6px' }}>
-                <span>Active Pipeline Value</span>
-                <DollarSign size={16} style={{ color: 'var(--accent)' }} />
-              </div>
-              <div style={{ fontSize: '1.45rem', fontWeight: 800, color: 'var(--accent)' }}>
-                {formatPrice(1420000, 'INR')}
-              </div>
-              <span style={{ fontSize: '0.72rem', color: '#34D399' }}>+18.4% from last month</span>
+        <div style={{ padding: '22px 24px', maxHeight: '78vh', overflowY: 'auto', background: '#FFFFFF' }}>
+          {msg && (
+            <div className={msg.kind === 'error' ? 'form-error' : 'form-success'} style={{ marginBottom: 14 }}>
+              {msg.text}
             </div>
+          )}
 
-            <div style={{
-              background: 'rgba(255, 255, 255, 0.04)',
-              border: '1px solid var(--border-glass)',
-              borderRadius: 'var(--radius-md)',
-              padding: '16px'
-            }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', color: 'var(--text-muted)', fontSize: '0.8rem', marginBottom: '6px' }}>
-                <span>Inquiries This Month</span>
-                <Users size={16} style={{ color: '#38BDF8' }} />
-              </div>
-              <div style={{ fontSize: '1.45rem', fontWeight: 800, color: '#FFFFFF' }}>
-                84 Leads
-              </div>
-              <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>28% from WhatsApp CTA</span>
-            </div>
+          {(
+            !token || !agency ? (
+              <div style={{ maxWidth: 540, margin: '0 auto' }}>
+                <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
+                  <button type="button" className={`btn btn-sm ${authMode === 'login' ? 'btn-primary' : 'btn-outline'}`} onClick={() => setAuthMode('login')}>
+                    Partner Sign In
+                  </button>
+                  <button type="button" className={`btn btn-sm ${authMode === 'signup' ? 'btn-primary' : 'btn-outline'}`} onClick={() => setAuthMode('signup')}>
+                    Register Travel Agency
+                  </button>
+                </div>
 
-            <div style={{
-              background: 'rgba(255, 255, 255, 0.04)',
-              border: '1px solid var(--border-glass)',
-              borderRadius: 'var(--radius-md)',
-              padding: '16px'
-            }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', color: 'var(--text-muted)', fontSize: '0.8rem', marginBottom: '6px' }}>
-                <span>Confirmed Bookings</span>
-                <CheckCircle size={16} style={{ color: '#34D399' }} />
-              </div>
-              <div style={{ fontSize: '1.45rem', fontWeight: 800, color: '#34D399' }}>
-                23 Trips
-              </div>
-              <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Avg. Margin: ₹12,400 / trip</span>
-            </div>
-
-            <div style={{
-              background: 'rgba(255, 255, 255, 0.04)',
-              border: '1px solid var(--border-glass)',
-              borderRadius: 'var(--radius-md)',
-              padding: '16px'
-            }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', color: 'var(--text-muted)', fontSize: '0.8rem', marginBottom: '6px' }}>
-                <span>Lead Conversion Rate</span>
-                <TrendingUp size={16} style={{ color: '#F472B6' }} />
-              </div>
-              <div style={{ fontSize: '1.45rem', fontWeight: 800, color: '#FFFFFF' }}>
-                27.3%
-              </div>
-              <span style={{ fontSize: '0.72rem', color: '#34D399' }}>Industry Benchmark: 18%</span>
-            </div>
-          </div>
-
-          {/* TAB 1: Kanban Pipeline */}
-          {activeTab === 'pipeline' && (
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
-                <h4 style={{ fontSize: '1.1rem', color: '#FFFFFF' }}>
-                  Live Inquiry & Quotation Kanban Board
-                </h4>
-                <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                  Drag-and-drop workflow with automated WhatsApp follow-ups
-                </span>
-              </div>
-
-              <div style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-                gap: '14px'
-              }}>
-                {['new', 'contacted', 'quoted', 'won'].map((stageKey) => {
-                  const stageLabels: Record<string, { label: string; color: string }> = {
-                    new: { label: '🔥 New Inquiries', color: 'var(--accent)' },
-                    contacted: { label: '📞 In Discussion', color: '#38BDF8' },
-                    quoted: { label: '📄 Quotation Sent', color: '#F59E0B' },
-                    won: { label: '🎉 Booking Won', color: '#34D399' }
-                  };
-                  const stageInfo = stageLabels[stageKey];
-                  const stageLeads = demoLeads.filter((l) => l.stage === stageKey);
-
-                  return (
-                    <div
-                      key={stageKey}
-                      style={{
-                        background: 'rgba(255, 255, 255, 0.02)',
-                        border: '1px solid var(--border-glass)',
-                        borderRadius: 'var(--radius-md)',
-                        padding: '14px',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: '12px',
-                        minHeight: '260px'
-                      }}
-                    >
-                      <div style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        paddingBottom: '8px',
-                        borderBottom: '1px solid rgba(255, 255, 255, 0.06)'
-                      }}>
-                        <strong style={{ fontSize: '0.85rem', color: stageInfo.color }}>
-                          {stageInfo.label}
-                        </strong>
-                        <span className="badge badge-accent" style={{ fontSize: '0.7rem' }}>
-                          {stageLeads.length}
-                        </span>
+                <form onSubmit={handleAuth}>
+                  {authMode === 'signup' && (
+                    <div className="form-grid-2">
+                      <div className="form-group">
+                        <label className="form-label">Agency / Company Name *</label>
+                        <input className="form-control" required value={authForm.agency_name} onChange={(e) => setAuthForm({ ...authForm, agency_name: e.target.value })} placeholder="e.g. Himalayan Trails Pvt Ltd" />
                       </div>
+                      <div className="form-group">
+                        <label className="form-label">Owner / Contact Name *</label>
+                        <input className="form-control" required value={authForm.owner_name} onChange={(e) => setAuthForm({ ...authForm, owner_name: e.target.value })} placeholder="Your full name" />
+                      </div>
+                    </div>
+                  )}
 
-                      {stageLeads.map((lead) => (
-                        <div
-                          key={lead.id}
-                          style={{
-                            background: 'rgba(255, 255, 255, 0.05)',
-                            border: '1px solid var(--border-glass)',
-                            borderRadius: 'var(--radius-sm)',
-                            padding: '12px',
-                            display: 'flex',
-                            flexDirection: 'column',
-                            gap: '6px'
-                          }}
-                        >
-                          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem' }}>
-                            <span style={{ color: 'var(--text-muted)' }}>{lead.id}</span>
-                            <span style={{ color: 'var(--accent)', fontWeight: 700 }}>
-                              {formatPrice(lead.budget, 'INR')}
-                            </span>
+                  <div className="form-grid-2">
+                    <div className="form-group">
+                      <label className="form-label">Business Email *</label>
+                      <input type="email" className="form-control" required value={authForm.email} onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })} placeholder="agency@example.com" />
+                    </div>
+                    {authMode === 'signup' ? (
+                      <div className="form-group">
+                        <label className="form-label">Mobile / WhatsApp *</label>
+                        <input type="tel" className="form-control" required value={authForm.mobile} onChange={(e) => setAuthForm({ ...authForm, mobile: e.target.value })} placeholder="9876543210" />
+                      </div>
+                    ) : (
+                      <div className="form-group">
+                        <label className="form-label">Password *</label>
+                        <input type="password" className="form-control" required value={authForm.password} onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })} placeholder="••••••••" />
+                      </div>
+                    )}
+                  </div>
+
+                  {authMode === 'signup' && (
+                    <>
+                      <div className="form-grid-2">
+                        <div className="form-group">
+                          <label className="form-label">City</label>
+                          <input className="form-control" value={authForm.city} onChange={(e) => setAuthForm({ ...authForm, city: e.target.value })} placeholder="e.g. Bangalore" />
+                        </div>
+                        <div className="form-group">
+                          <label className="form-label">GST Number (Optional)</label>
+                          <input className="form-control" value={authForm.gst_number} onChange={(e) => setAuthForm({ ...authForm, gst_number: e.target.value })} placeholder="29ABCDE1234F1Z5" />
+                        </div>
+                      </div>
+                      <div className="form-group">
+                        <label className="form-label">Password (min 6 chars) *</label>
+                        <input type="password" className="form-control" required minLength={6} value={authForm.password} onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })} placeholder="Create a password" />
+                      </div>
+                    </>
+                  )}
+
+                  <button type="submit" className="btn btn-primary" disabled={busy} style={{ width: '100%' }}>
+                    {busy ? 'Please wait…' : authMode === 'signup' ? 'Create Partner Account' : 'Sign In to Seller Central'}
+                  </button>
+                </form>
+              </div>
+            ) : (
+              <div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 16, paddingBottom: 12, borderBottom: '1px solid #E2E8F0' }}>
+                  <div>
+                    <strong style={{ fontSize: '1.08rem', color: '#0F172A' }}>{agency.agency_name}</strong>
+                    <div style={{ fontSize: '0.8rem', color: '#64748B' }}>
+                      Account: <b style={{ color: agency.status === 'approved' ? '#15803D' : '#C2410C', textTransform: 'capitalize' }}>{agency.status}</b> · KYC: <b style={{ textTransform: 'capitalize' }}>{agency.kyc_status || 'unverified'}</b> · Platform Fee: <b>{agency.commission_percent}%</b>
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                    <button type="button" className={`btn btn-sm ${partnerTab === 'overview' ? 'btn-primary' : 'btn-outline'}`} onClick={() => setPartnerTab('overview')}>
+                      <Plus size={14} /> Post Package
+                    </button>
+                    <button type="button" className={`btn btn-sm ${partnerTab === 'packages' ? 'btn-primary' : 'btn-outline'}`} onClick={() => setPartnerTab('packages')}>
+                      <Package size={14} /> Packages ({packages.length})
+                    </button>
+                    <button type="button" className={`btn btn-sm ${partnerTab === 'bookings' ? 'btn-primary' : 'btn-outline'}`} onClick={() => setPartnerTab('bookings')}>
+                      <Briefcase size={14} /> Bookings ({bookings.length})
+                    </button>
+                    <button type="button" className={`btn btn-sm ${partnerTab === 'payouts' ? 'btn-primary' : 'btn-outline'}`} onClick={() => setPartnerTab('payouts')}>
+                      <Landmark size={14} /> Payouts &amp; Bank
+                    </button>
+                    <button type="button" className={`btn btn-sm ${partnerTab === 'profile' ? 'btn-primary' : 'btn-outline'}`} onClick={() => setPartnerTab('profile')}>
+                      <FileCheck2 size={14} /> Profile &amp; KYC
+                    </button>
+                    <button type="button" className="btn btn-outline btn-sm" onClick={logoutPartner}>
+                      <LogOut size={14} /> Sign Out
+                    </button>
+                  </div>
+                </div>
+
+                {stats && (
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 10, marginBottom: 18 }}>
+                    <div style={{ padding: 12, borderRadius: 10, background: '#F8FAFC', border: '1px solid #E2E8F0' }}>
+                      <div style={{ fontSize: '0.74rem', color: '#64748B', fontWeight: 600 }}>Published Packages</div>
+                      <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#0F172A' }}>{stats.total_packages}</div>
+                    </div>
+                    <div style={{ padding: 12, borderRadius: 10, background: '#F8FAFC', border: '1px solid #E2E8F0' }}>
+                      <div style={{ fontSize: '0.74rem', color: '#64748B', fontWeight: 600 }}>Total Bookings</div>
+                      <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#0F172A' }}>{stats.total_bookings}</div>
+                    </div>
+                    <div style={{ padding: 12, borderRadius: 10, background: '#FFFBEB', border: '1px solid #FDE68A' }}>
+                      <div style={{ fontSize: '0.74rem', color: '#92400E', fontWeight: 600 }}>Platform Fee ({agency.commission_percent}%)</div>
+                      <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#B45309' }}>{formatPrice(stats.platform_fee_total)}</div>
+                    </div>
+                    <div style={{ padding: 12, borderRadius: 10, background: '#F0FDF4', border: '1px solid #BBF7D0' }}>
+                      <div style={{ fontSize: '0.74rem', color: '#166534', fontWeight: 600 }}>Net Earnings</div>
+                      <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#15803D' }}>{formatPrice(stats.net_earnings)}</div>
+                    </div>
+                    <div style={{ padding: 12, borderRadius: 10, background: '#EFF6FF', border: '1px solid #BFDBFE' }}>
+                      <div style={{ fontSize: '0.74rem', color: '#1E40AF', fontWeight: 600 }}>Pending Payout</div>
+                      <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#1D4ED8' }}>{formatPrice(stats.pending_payout ?? stats.net_earnings)}</div>
+                    </div>
+                  </div>
+                )}
+
+                {partnerTab === 'overview' && (
+                  <form onSubmit={handlePublishPackage} style={{ background: '#F8FAFC', padding: 18, borderRadius: 12, border: '1px solid #E2E8F0' }}>
+                    <h4 style={{ margin: '0 0 12px', color: '#0F172A' }}>Publish a New Holiday Package</h4>
+                    <div className="form-grid-2">
+                      <div className="form-group">
+                        <label className="form-label">Package Title *</label>
+                        <input className="form-control" required value={pkgForm.title} onChange={(e) => setPkgForm({ ...pkgForm, title: e.target.value })} placeholder="e.g. Magical Kashmir 5D/4N" />
+                      </div>
+                      <div className="form-group">
+                        <label className="form-label">Destination(s) *</label>
+                        <input className="form-control" required value={pkgForm.destination} onChange={(e) => setPkgForm({ ...pkgForm, destination: e.target.value })} placeholder="e.g. Srinagar, Gulmarg" />
+                      </div>
+                    </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
+                      <div className="form-group">
+                        <label className="form-label">Nights *</label>
+                        <input type="number" min={1} max={30} className="form-control" required value={pkgForm.nights} onChange={(e) => setPkgForm({ ...pkgForm, nights: Number(e.target.value) })} />
+                      </div>
+                      <div className="form-group">
+                        <label className="form-label">Price per Person (INR) *</label>
+                        <input type="number" min={500} className="form-control" required value={pkgForm.price} onChange={(e) => setPkgForm({ ...pkgForm, price: Number(e.target.value) })} />
+                      </div>
+                      <div className="form-group">
+                        <label className="form-label">Region</label>
+                        <select className="form-control" value={pkgForm.region} onChange={(e) => setPkgForm({ ...pkgForm, region: e.target.value as 'domestic' | 'international' })}>
+                          <option value="domestic">Domestic (India)</option>
+                          <option value="international">International</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div className="form-group">
+                      <label className="form-label">Cover Image URL (Optional)</label>
+                      <input className="form-control" value={pkgForm.banner_image} onChange={(e) => setPkgForm({ ...pkgForm, banner_image: e.target.value })} placeholder="https://..." />
+                    </div>
+                    <div className="form-group">
+                      <label className="form-label">Package Overview &amp; Inclusions</label>
+                      <textarea className="form-control" rows={2} value={pkgForm.description} onChange={(e) => setPkgForm({ ...pkgForm, description: e.target.value })} placeholder="Highlights, hotels, transfers, sightseeing..." />
+                    </div>
+                    <button type="submit" className="btn btn-primary" disabled={busy}>
+                      {busy ? 'Publishing…' : 'Publish Package Live'}
+                    </button>
+                  </form>
+                )}
+
+                {partnerTab === 'packages' && (
+                  <div>
+                    {editingPkg && (
+                      <form onSubmit={handleSaveEditPackage} style={{ background: '#F0FDF4', padding: 14, borderRadius: 10, border: '1px solid #BBF7D0', marginBottom: 14 }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
+                          <strong>Edit Package</strong>
+                          <button type="button" className="link-btn" onClick={() => setEditingPkg(null)}>Cancel</button>
+                        </div>
+                        <div className="form-grid-2">
+                          <div className="form-group">
+                            <label className="form-label">Title</label>
+                            <input className="form-control" required value={editingPkg.title} onChange={(e) => setEditingPkg({ ...editingPkg, title: e.target.value })} />
                           </div>
-
-                          <div style={{ fontWeight: 700, color: '#FFFFFF', fontSize: '0.9rem' }}>
-                            {lead.customer}
-                          </div>
-
-                          <div style={{ fontSize: '0.78rem', color: 'var(--text-sub)' }}>
-                            {lead.destination}
-                          </div>
-
-                          <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                            <Clock size={11} />
-                            <span>{lead.dates} • {lead.pax}</span>
-                          </div>
-
-                          <div style={{
-                            display: 'flex',
-                            gap: '6px',
-                            marginTop: '8px',
-                            paddingTop: '8px',
-                            borderTop: '1px solid rgba(255, 255, 255, 0.06)'
-                          }}>
-                            <button
-                              type="button"
-                              style={{
-                                flex: 1,
-                                padding: '4px 8px',
-                                background: 'rgba(37, 211, 102, 0.15)',
-                                color: '#34D399',
-                                border: '1px solid rgba(37, 211, 102, 0.3)',
-                                borderRadius: '4px',
-                                fontSize: '0.72rem',
-                                fontWeight: 600,
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                gap: '4px',
-                                cursor: 'pointer'
-                              }}
-                            >
-                              <MessageSquare size={11} /> WhatsApp
-                            </button>
-                            <button
-                              type="button"
-                              style={{
-                                flex: 1,
-                                padding: '4px 8px',
-                                background: 'rgba(255, 255, 255, 0.08)',
-                                color: '#FFFFFF',
-                                border: '1px solid var(--border-glass)',
-                                borderRadius: '4px',
-                                fontSize: '0.72rem',
-                                fontWeight: 600,
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                gap: '4px',
-                                cursor: 'pointer'
-                              }}
-                            >
-                              <FileText size={11} /> PDF Quote
-                            </button>
+                          <div className="form-group">
+                            <label className="form-label">Price (INR)</label>
+                            <input type="number" className="form-control" required value={editingPkg.total_amount} onChange={(e) => setEditingPkg({ ...editingPkg, total_amount: Number(e.target.value) })} />
                           </div>
                         </div>
-                      ))}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {/* TAB 2: Revenue Analytics */}
-          {activeTab === 'analytics' && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-              <div style={{ background: 'rgba(255, 255, 255, 0.03)', padding: '24px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-glass)' }}>
-                <h4 style={{ fontSize: '1.05rem', color: '#FFFFFF', marginBottom: '14px' }}>
-                  Top Performing Holiday Destinations
-                </h4>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                  {[
-                    { dest: 'Thailand (Bangkok & Phuket)', share: '38%', bookings: 32, revenue: '₹14,50,000' },
-                    { dest: 'Kashmir Valley & Gulmarg', share: '26%', bookings: 24, revenue: '₹9,80,000' },
-                    { dest: 'Dubai & Desert Safari', share: '20%', bookings: 16, revenue: '₹8,20,000' },
-                    { dest: 'Vietnam Discovery', share: '16%', bookings: 12, revenue: '₹7,10,000' }
-                  ].map((row, i) => (
-                    <div key={i} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', background: 'rgba(255, 255, 255, 0.02)', borderRadius: 'var(--radius-sm)' }}>
-                      <div>
-                        <strong style={{ color: '#FFFFFF', fontSize: '0.9rem' }}>{row.dest}</strong>
-                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{row.bookings} Confirmed Bookings</div>
+                        <div className="form-grid-2">
+                          <div className="form-group">
+                            <label className="form-label">Nights</label>
+                            <input type="number" min={1} className="form-control" required value={editingPkg.nights} onChange={(e) => setEditingPkg({ ...editingPkg, nights: Number(e.target.value) })} />
+                          </div>
+                          <div className="form-group">
+                            <label className="form-label">Cover Image URL</label>
+                            <input className="form-control" value={editingPkg.banner_image || ''} onChange={(e) => setEditingPkg({ ...editingPkg, banner_image: e.target.value })} />
+                          </div>
+                        </div>
+                        <button type="submit" className="btn btn-primary btn-sm" disabled={busy}>Save Package</button>
+                      </form>
+                    )}
+                    {packages.length === 0 ? (
+                      <p style={{ color: '#64748B' }}>No packages published yet. Use "Post Package" to list your first trip.</p>
+                    ) : (
+                      <div style={{ display: 'grid', gap: 10 }}>
+                        {packages.map((p) => {
+                          const isLive = Number(p.website_show ?? 1) === 1;
+                          const review = p.marketplace_status || 'approved';
+                          return (
+                            <div key={p.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, padding: 12, border: '1px solid #E2E8F0', borderRadius: 10 }}>
+                              <div>
+                                <strong>{p.title}</strong>{' '}
+                                {review === 'pending' ? (
+                                  <span className="status-badge is-pending">Waiting for TripGalileo approval</span>
+                                ) : review === 'rejected' ? (
+                                  <span className="status-badge is-cancelled">Not approved — edit and resubmit</span>
+                                ) : (
+                                  <span className={`status-badge ${isLive ? 'is-confirmed' : 'is-pending'}`}>{isLive ? 'Live' : 'Paused'}</span>
+                                )}
+                                <div style={{ fontSize: '0.82rem', color: '#64748B' }}>{p.nights}N / {p.days}D · {p.website_itinerary_type}</div>
+                              </div>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                <strong>{formatPrice(Number(p.total_amount || 0))}</strong>
+                                <button type="button" className="btn btn-outline btn-sm" onClick={() => setEditingPkg(p)}>
+                                  <Edit3 size={13} /> Edit
+                                </button>
+                                <button type="button" className="btn btn-outline btn-sm" disabled={busy} onClick={() => handleTogglePackage(p)}>
+                                  {isLive ? <><EyeOff size={13} /> Pause</> : <><Eye size={13} /> Publish</>}
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })}
                       </div>
-                      <div style={{ textAlign: 'right' }}>
-                        <span style={{ color: 'var(--accent)', fontWeight: 700, fontSize: '0.95rem' }}>{row.revenue}</span>
-                        <div style={{ fontSize: '0.72rem', color: '#34D399' }}>{row.share} Volume</div>
+                    )}
+                  </div>
+                )}
+
+                {partnerTab === 'bookings' && (
+                  bookings.length === 0 ? (
+                    <p style={{ color: '#64748B' }}>No customer bookings yet for your packages.</p>
+                  ) : (
+                    <div style={{ overflowX: 'auto' }}>
+                      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.84rem' }}>
+                        <thead>
+                          <tr style={{ borderBottom: '1px solid #E2E8F0', textAlign: 'left', color: '#64748B' }}>
+                            <th style={{ padding: '8px' }}>Booking / Customer</th>
+                            <th style={{ padding: '8px' }}>Route</th>
+                            <th style={{ padding: '8px' }}>Stage</th>
+                            <th style={{ padding: '8px' }}>Gross</th>
+                            <th style={{ padding: '8px' }}>Fee</th>
+                            <th style={{ padding: '8px' }}>Net Payout</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {bookings.map((b) => (
+                            <tr key={b.id} style={{ borderBottom: '1px solid #F1F5F9' }}>
+                              <td style={{ padding: '8px' }}>
+                                <strong>{b.opportunity_name}</strong>
+                                <div style={{ fontSize: '0.75rem', color: '#64748B' }}>
+                                  {b.opportunity_code || `#${b.id}`} · {b.client_first_name || 'Guest'} {b.client_mobile ? `(${b.client_mobile})` : ''}
+                                </div>
+                              </td>
+                              <td style={{ padding: '8px' }}>{[b.from_destination, b.to_destination || b.destination].filter(Boolean).join(' → ')}</td>
+                              <td style={{ padding: '8px' }}>
+                                <select className="form-control" style={{ padding: '4px 8px', fontSize: '0.8rem' }} value={b.status || 'open'} onChange={(e) => handleBookingStage(b.id, e.target.value)}>
+                                  {BOOKING_STAGES.map((st) => <option key={st} value={st}>{st}</option>)}
+                                </select>
+                              </td>
+                              <td style={{ padding: '8px' }}>{formatPrice(Number(b.amount || 0))}</td>
+                              <td style={{ padding: '8px', color: '#B45309' }}>-{formatPrice(Number(b.platform_fee || 0))}</td>
+                              <td style={{ padding: '8px', color: '#15803D', fontWeight: 700 }}>
+                                {formatPrice(Number(b.agency_payout || 0))}
+                                <div style={{ fontSize: '0.72rem', color: b.payout_status === 'settled' ? '#15803D' : '#64748B' }}>
+                                  {b.payout_status === 'settled' ? `Settled (${b.payout_ref || 'Paid'})` : 'Pending payout'}
+                                </div>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )
+                )}
+
+                {partnerTab === 'payouts' && (
+                  <div>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 16 }}>
+                      <div style={{ padding: 14, borderRadius: 10, background: '#EFF6FF', border: '1px solid #BFDBFE' }}>
+                        <div style={{ fontSize: '0.8rem', color: '#1E40AF', fontWeight: 600 }}>Pending Settlement</div>
+                        <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#1D4ED8' }}>{formatPrice(stats?.pending_payout ?? 0)}</div>
+                      </div>
+                      <div style={{ padding: 14, borderRadius: 10, background: '#F0FDF4', border: '1px solid #BBF7D0' }}>
+                        <div style={{ fontSize: '0.8rem', color: '#166534', fontWeight: 600 }}>Settled Payouts</div>
+                        <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#15803D' }}>{formatPrice(stats?.settled_payout ?? 0)}</div>
                       </div>
                     </div>
-                  ))}
-                </div>
+                    <form onSubmit={handleSaveProfile} style={{ background: '#F8FAFC', padding: 16, borderRadius: 12, border: '1px solid #E2E8F0' }}>
+                      <h4 style={{ margin: '0 0 12px' }}>Payout Bank / UPI Details</h4>
+                      <div className="form-grid-2">
+                        <div className="form-group">
+                          <label className="form-label">Account Holder Name</label>
+                          <input className="form-control" value={profileForm.bank_account_name} onChange={(e) => setProfileForm({ ...profileForm, bank_account_name: e.target.value })} placeholder="Beneficiary name" />
+                        </div>
+                        <div className="form-group">
+                          <label className="form-label">Bank Account Number</label>
+                          <input className="form-control" value={profileForm.bank_account_number} onChange={(e) => setProfileForm({ ...profileForm, bank_account_number: e.target.value })} placeholder="Account number" />
+                        </div>
+                      </div>
+                      <div className="form-grid-2">
+                        <div className="form-group">
+                          <label className="form-label">IFSC Code</label>
+                          <input className="form-control" value={profileForm.bank_ifsc} onChange={(e) => setProfileForm({ ...profileForm, bank_ifsc: e.target.value })} placeholder="HDFC0001234" />
+                        </div>
+                        <div className="form-group">
+                          <label className="form-label">UPI ID</label>
+                          <input className="form-control" value={profileForm.upi_id} onChange={(e) => setProfileForm({ ...profileForm, upi_id: e.target.value })} placeholder="agency@okhdfcbank" />
+                        </div>
+                      </div>
+                      <label className="check-row" style={{ marginBottom: 12 }}>
+                        <input type="checkbox" checked={profileForm.accept_terms} onChange={(e) => setProfileForm({ ...profileForm, accept_terms: e.target.checked })} />
+                        <span>I agree to the TripGalileo Partner Seller Terms, Cancellation &amp; {agency.commission_percent}% Platform Fee policy.</span>
+                      </label>
+                      <button type="submit" className="btn btn-primary btn-sm" disabled={busy}>Save Bank &amp; Payout Details</button>
+                    </form>
+                  </div>
+                )}
+
+                {partnerTab === 'profile' && (
+                  <form onSubmit={handleSaveProfile} style={{ background: '#F8FAFC', padding: 16, borderRadius: 12, border: '1px solid #E2E8F0' }}>
+                    <h4 style={{ margin: '0 0 12px' }}>Agency Profile &amp; KYC Verification</h4>
+                    <div className="form-grid-2">
+                      <div className="form-group">
+                        <label className="form-label">Owner / Contact Name</label>
+                        <input className="form-control" value={profileForm.owner_name} onChange={(e) => setProfileForm({ ...profileForm, owner_name: e.target.value })} />
+                      </div>
+                      <div className="form-group">
+                        <label className="form-label">City</label>
+                        <input className="form-control" value={profileForm.city} onChange={(e) => setProfileForm({ ...profileForm, city: e.target.value })} />
+                      </div>
+                    </div>
+                    <div className="form-grid-2">
+                      <div className="form-group">
+                        <label className="form-label">Support Phone / WhatsApp</label>
+                        <input className="form-control" value={profileForm.support_phone} onChange={(e) => setProfileForm({ ...profileForm, support_phone: e.target.value })} placeholder="+91 98765 43210" />
+                      </div>
+                      <div className="form-group">
+                        <label className="form-label">GST Number</label>
+                        <input className="form-control" value={profileForm.gst_number} onChange={(e) => setProfileForm({ ...profileForm, gst_number: e.target.value })} placeholder="29ABCDE1234F1Z5" />
+                      </div>
+                    </div>
+                    <div className="form-grid-2">
+                      <div className="form-group">
+                        <label className="form-label">PAN Number</label>
+                        <input className="form-control" value={profileForm.pan_number} onChange={(e) => setProfileForm({ ...profileForm, pan_number: e.target.value })} placeholder="ABCDE1234F" />
+                      </div>
+                      <div className="form-group">
+                        <label className="form-label">Agency Bio</label>
+                        <input className="form-control" value={profileForm.bio} onChange={(e) => setProfileForm({ ...profileForm, bio: e.target.value })} placeholder="Specializing in Kashmir & Ladakh tours" />
+                      </div>
+                    </div>
+                    <label className="check-row" style={{ marginBottom: 12 }}>
+                      <input type="checkbox" checked={profileForm.accept_terms} onChange={(e) => setProfileForm({ ...profileForm, accept_terms: e.target.checked })} />
+                      <span>I accept the TripGalileo Partner Terms &amp; Conditions ({agency.terms_accepted_at ? `Accepted on ${agency.terms_accepted_at}` : 'Required'}).</span>
+                    </label>
+                    <button type="submit" className="btn btn-primary btn-sm" disabled={busy}>Save Profile &amp; Submit KYC</button>
+                  </form>
+                )}
               </div>
-            </div>
+            )
           )}
-
-          {/* TAB 3: White-Label Settings */}
-          {activeTab === 'settings' && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-              <div style={{ background: 'rgba(255, 255, 255, 0.03)', padding: '24px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-glass)' }}>
-                <h4 style={{ fontSize: '1.05rem', color: '#FFFFFF', marginBottom: '16px' }}>
-                  Agency White-Label & Domain Configuration
-                </h4>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-                  <div>
-                    <label className="form-label">Agency Brand Name</label>
-                    <input type="text" readOnly value={tenant.agencyName} className="form-control" />
-                  </div>
-                  <div>
-                    <label className="form-label">Subdomain Slug</label>
-                    <input type="text" readOnly value={`${tenant.subdomain}.tripgalileo.com`} className="form-control" />
-                  </div>
-                  <div>
-                    <label className="form-label">Official WhatsApp Helpline</label>
-                    <input type="text" readOnly value={tenant.whatsappNumber} className="form-control" />
-                  </div>
-                  <div>
-                    <label className="form-label">Primary Brand Color</label>
-                    <input type="text" readOnly value={tenant.brandColors.accent} className="form-control" />
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
         </div>
-
-        {/* Modal Footer */}
-        <div style={{
-          borderTop: '1px solid rgba(255, 255, 255, 0.08)',
-          background: 'rgba(7, 15, 27, 0.95)',
-          padding: '16px 28px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: '12px'
-        }}>
-          <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-            TripGalileo SaaS v2.0 • Agency Workspace Demo Mode
-          </span>
-          <button
-            type="button"
-            onClick={onClose}
-            className="btn btn-primary btn-sm"
-          >
-            <span>Return to Live Storefront</span>
-          </button>
-        </div>
-
       </div>
     </div>
   );

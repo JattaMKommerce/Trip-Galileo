@@ -1,5 +1,6 @@
 /**
  * Verified Unsplash photo IDs (each checked to load and to show the right place).
+ * Place photos only: friends, family, trek, conference, balloons and azerbaijan show people — keep them off the homepage.
  * Replace with your own photos later by swapping the ID or returning a local /images/... path.
  */
 const IDS = {
@@ -29,8 +30,8 @@ const IDS = {
   georgia: '1565008576549-57569a49371d',
   azerbaijan: '1596306499317-8490232098fa',
   egypt: '1503177119275-0aa32b3a9368',
-  japan: '1540959733332-eab4deabeeaf',
-  korea: '1538485399081-7191377e8241',
+  japan: '1490806843957-31f4c9a91c65',
+  korea: '1538669715315-155098f0fb1d',
   busan: '1578037571214-25e07ed4a487',
   hongkong: '1536599018102-9f803c140fc1',
   srilanka: '1566296314736-6eaac1ca0cb9',
@@ -39,16 +40,16 @@ const IDS = {
   bhutan: '1578556881786-851d4b79cb73',
   australia: '1506973035872-a4ec16b8e8d9',
   newzealand: '1507699622108-4be3abd695ad',
-  usa: '1496442226666-8d4d0e62e6e9',
+  usa: '1485738422979-f5c462d49f74',
   southafrica: '1580060839134-75a5edca2e99',
   kenya: '1516426122078-c23e76319801',
   oman: '1578895101408-1a36b834405b',
   saudi: '1586724237569-f3d0c1dee8c6',
   cruise: '1548574505-5e239809ee19',
 
-  kashmir: '1598091383021-15ddea10925d',
-  ladakh: '1581793745862-99fde7fa73d2',
-  manali: '1626621341517-bbf3d9990a23',
+  kashmir: '1595815771614-ade9d652a65d',
+  ladakh: '1464822759023-fed622ff2c3b',
+  manali: '1593181629936-11c609b8db9b',
   shimla: '1597074866923-dc0589150358',
   kerala: '1602216056096-3b40cc0c9944',
   keralaHouseboat: '1593693397690-362cb9666fc2',
@@ -56,9 +57,9 @@ const IDS = {
   goa2: '1587922546307-776227941871',
   andaman: '1586500036706-41963de24d8b',
   agra: '1564507592333-c60657eea523',
-  jaipur: '1477587458883-47145ed94245',
+  jaipur: '1603262110263-fb0112e7cc33',
   rajasthan: '1599661046827-dacff0c0f09a',
-  varanasi: '1561359313-0639aad49ca6',
+  varanasi: '1571536802807-30451e3955d8',
   amritsar: '1514222134-b57cbb8ce073',
   karnataka: '1590766940554-634a7ed41450',
   delhi: '1592639296346-560c37a0f711',

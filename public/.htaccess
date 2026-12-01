@@ -1,9 +1,38 @@
-# Single-page app: serve index.html for every route that is not a real file (cPanel / Apache).
+# New TripGalileo website (single-page app) on cPanel / Apache.
+# Open the new homepage (index.html) before the old site's index.php.
+DirectoryIndex index.html index.php
+Options -Indexes
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/plain text/html text/xml text/css application/xml application/javascript application/json image/svg+xml
+</IfModule>
+
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
+
+  # Always use https
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # Short link to the owner portal
+  RewriteRule ^owner/?$ /crm/owner [R=302,L]
+
+  # Real files and folders (crm/, ajax/, api/, images/ …) are served as they are.
   RewriteRule ^index\.html$ - [L]
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
+  # Every other address is a page of the new website.
   RewriteRule . /index.html [L]
+</IfModule>
+
+# Let browsers cache built files (their names change on every build) but always re-check index.html.
+<IfModule mod_headers.c>
+  <FilesMatch "\.(js|css|woff2?|svg|png|jpe?g|webp)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+  <FilesMatch "^index\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
 </IfModule>

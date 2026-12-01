@@ -30,11 +30,12 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
   destinationOptions,
   idPrefix = 'enq'
 }) => {
-  const { tenant } = useSite();
+  const { tenant, client } = useSite();
   const [form, setForm] = useState({
-    name: '',
-    mobile: '',
-    email: '',
+    name: client ? String(client.display_name || client.name || '') : '',
+    mobile: String(client?.mobile || ''),
+    email: String(client?.email || ''),
+    fromDestination: '',
     destination: defaults.destination || '',
     travelDate: defaults.travelDate || '',
     adults: defaults.adults ?? 2,
@@ -56,6 +57,7 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
     name: form.name,
     mobile: form.mobile,
     email: has('email') ? form.email : undefined,
+    fromDestination: has('destination') ? form.fromDestination : undefined,
     destination: has('destination') ? form.destination : defaults.destination,
     travelDate: has('date') ? form.travelDate : defaults.travelDate,
     adults: has('travellers') ? form.adults : undefined,
@@ -129,6 +131,13 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
               <input id={`${idPrefix}-email`} type="email" className="form-control" value={form.email} onChange={set('email')} placeholder="name@example.com" autoComplete="email" />
             </div>
           )}
+        </div>
+      )}
+
+      {has('destination') && (
+        <div className="form-group">
+          <label className="form-label" htmlFor={`${idPrefix}-from-dest`}>Travelling from (City)</label>
+          <input id={`${idPrefix}-from-dest`} className="form-control" value={form.fromDestination} onChange={set('fromDestination')} placeholder="e.g. Delhi, Mumbai" />
         </div>
       )}
 

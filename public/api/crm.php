@@ -20,7 +20,14 @@ header('Cache-Control: no-store');
 const CACHE_SECONDS = 300;
 const LEADS_PER_IP_PER_HOUR = 8;
 
-$READ_ENDPOINTS = ['packages', 'package', 'website.settings', 'meta'];
+$READ_ENDPOINTS = ['packages', 'package', 'website.settings', 'meta', 'agency.list'];
+// Partner-agency marketplace: forwarded as POST; the CRM checks the signed agency token itself.
+// Approving agencies/packages and payouts is NOT exposed here — admins do it inside the CRM.
+$AGENCY_POST_ENDPOINTS = [
+    'agency.signup', 'agency.login', 'agency.dashboard', 'agency.package.create', 'agency.package.update',
+    'agency.package.toggle', 'agency.booking.update', 'agency.profile.update'
+];
+const AGENCY_AUTH_PER_IP_PER_HOUR = 20;
 $READ_TABLES = [
     'website_content', 'website_destinations', 'website_themes', 'travel_themes', 'custom_destinations',
     'packages', 'package_days', 'package_services', 'package_options', 'package_terms', 'git_slots', 'package_slots'
@@ -71,6 +78,34 @@ function crm_request(string $method, array $query, ?array $body = null): array {
 
 $endpoint = $_GET['endpoint'] ?? '';
 
+/** Simple per-IP, per-bucket hourly limit stored in the temp dir. */
+function rate_limit(string $bucket, int $max) {
+    $ip = $_SERVER['REMOTE_ADDR'] ?? 'x';
+    $rl = sys_get_temp_dir() . '/tg_rl_' . $bucket . '_' . md5($ip);
+    $hits = array_filter(is_file($rl) ? (array)json_decode(file_get_contents($rl), true) : [], fn($t) => $t > time() - 3600);
+    if (count($hits) >= $max) fail(429, 'Too many attempts. Please try again later.');
+    $hits[] = time();
+    file_put_contents($rl, json_encode(array_values($hits)));
+}
+
+/* ---------------- Partner agencies ---------------- */
+if (in_array($endpoint, $AGENCY_POST_ENDPOINTS, true)) {
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') fail(405, 'POST required');
+    $raw = file_get_contents('php://input', false, null, 0, 200000);
+    $in = json_decode($raw ?: '{}', true);
+    if (!is_array($in)) fail(400, 'Invalid JSON');
+    if ($endpoint === 'agency.signup' || $endpoint === 'agency.login') rate_limit('agency', AGENCY_AUTH_PER_IP_PER_HOUR);
+    // Never let the browser say which agency it is: only a signed CRM token (payload.hmac) is accepted.
+    unset($in['agency_id']);
+    if ($endpoint !== 'agency.signup' && $endpoint !== 'agency.login') {
+        if (!preg_match('/^[A-Za-z0-9_-]{10,}\.[a-f0-9]{64}$/', (string)($in['token'] ?? ''))) fail(401, 'Your partner session has expired. Please sign in again.');
+    }
+    [$code, $res] = crm_request('POST', ['endpoint' => $endpoint], $in);
+    http_response_code($code);
+    echo $res;
+    exit;
+}
+
 /* ---------------- Enquiries ---------------- */
 if ($endpoint === 'lead.create') {
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') fail(405, 'POST required');
@@ -90,7 +125,10 @@ if ($endpoint === 'lead.create') {
     $hits[] = time();
     file_put_contents($rl, json_encode(array_values($hits)));
 
-    $allowed = ['name', 'mobile', 'email', 'destination', 'travel_date', 'nights', 'adults', 'children', 'budget', 'message'];
+    $allowed = [
+        'name', 'mobile', 'email', 'from_destination', 'destination', 'travel_date', 'nights', 'adults', 'children', 'budget', 'message',
+        'source', 'package_id', 'package_slug', 'package_title', 'page', 'utm_source', 'utm_medium', 'utm_campaign', 'gclid', 'fbclid'
+    ];
     $body = [];
     foreach ($allowed as $k) if (isset($in[$k]) && $in[$k] !== '') $body[$k] = is_string($in[$k]) ? mb_substr(trim($in[$k]), 0, 2000) : $in[$k];
     $body['name'] = $name;

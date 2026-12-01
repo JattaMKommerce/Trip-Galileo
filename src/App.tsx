@@ -1,10 +1,12 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, lazy, Suspense } from 'react';
 import { TenantSwitcherBar } from './components/saas/TenantSwitcherBar';
-import { AgencyPortalModal } from './components/saas/AgencyPortalModal';
 import { Navbar } from './components/layout/Navbar';
 import { LeadEnquiryModal } from './components/forms/LeadEnquiryModal';
 import { Footer } from './components/layout/Footer';
 import { FloatingWhatsApp } from './components/common/FloatingWhatsApp';
+import { TripBoardDock } from './components/voyage/TripBoardDock';
+import { CrmPopup } from './components/voyage/CrmPopup';
+import { useSiteContent } from './services/siteContent';
 
 import { DEMO_TENANTS } from './data/tenants';
 import { destinationsWithPackages, findDestination, setCatalog } from './data/catalog';
@@ -14,16 +16,53 @@ import { SiteContext, LeadModalOptions } from './context/SiteContext';
 import { useRoute, matchPath, navigate } from './router';
 import { clientAuth, Client } from './services/clientAuth';
 import { SignInModal } from './components/auth/SignInModal';
-import { AccountPage } from './pages/AccountPage';
 
+import { EnquiryPage } from './pages/EnquiryPage';
 import { HomePage } from './pages/HomePage';
+import { BusinessLanding } from './pages/BusinessLanding';
+import { SignupNudge } from './components/explore/SignupNudge';
 import { PackagesListPage } from './pages/PackagesListPage';
 import { PackageDetailPage } from './pages/PackageDetailPage';
 import { GroupToursPage } from './pages/GroupToursPage';
 import { VisaPage } from './pages/VisaPage';
 import { MicePage, AboutPage, ContactPage, BlogListPage, BlogPostPage, LegalPage } from './pages/InfoPages';
 import { NotFoundPage } from './pages/NotFoundPage';
-import { CrmPage } from './pages/CrmPage';
+
+// Loaded on demand so first-time visitors download less.
+const AgencyPortalModal = lazy(() => import('./components/saas/AgencyPortalModal').then((m) => ({ default: m.AgencyPortalModal })));
+const AccountPage = lazy(() => import('./pages/AccountPage').then((m) => ({ default: m.AccountPage })));
+
+const HOSTED_CRM_BASE = (import.meta.env.VITE_CRM_PORTAL_URL as string | undefined)?.replace(/\/+$/, '') || 'https://tripgalileo.com/crm';
+
+function buildHostedCrmUrl(path: string, search: string): string {
+  const sub = path.replace(/^\/crm\/?/, '');
+  return `${HOSTED_CRM_BASE}/${sub}${search || ''}`;
+}
+
+const HostedCrmRedirect: React.FC<{ path: string }> = ({ path }) => {
+  const targetUrl = buildHostedCrmUrl(path, typeof window !== 'undefined' ? window.location.search : '');
+
+  useEffect(() => {
+    window.location.replace(targetUrl);
+  }, [targetUrl]);
+
+  return (
+    <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', background: '#073B4C', color: '#FFFFFF', padding: '24px', textAlign: 'center' }}>
+      <div style={{ maxWidth: '420px', background: '#FFFFFF', color: '#0F172A', borderRadius: '14px', padding: '28px', boxShadow: '0 20px 45px rgba(0,0,0,0.3)' }}>
+        <h1 style={{ fontSize: '1.2rem', fontWeight: 800, margin: '0 0 8px' }}>Redirecting to TripGalileo CRM…</h1>
+        <p style={{ fontSize: '0.88rem', color: '#64748B', margin: '0 0 18px' }}>
+          Opening the hosted TripGalileo CRM portal.
+        </p>
+        <a
+          href={targetUrl}
+          style={{ display: 'inline-block', padding: '10px 18px', borderRadius: '8px', background: '#0284C7', color: '#FFFFFF', fontWeight: 700, textDecoration: 'none', fontSize: '0.88rem' }}
+        >
+          Open TripGalileo CRM →
+        </a>
+      </div>
+    </div>
+  );
+};
 
 // Old tripgalileo.com URLs → new ones, so existing Google links and shared links keep working.
 const LEGACY_REDIRECTS: Record<string, string> = {
@@ -73,6 +112,18 @@ const LEGACY_REDIRECTS: Record<string, string> = {
 
 export const App: React.FC = () => {
   const [currentTenant, setCurrentTenant] = useState<TenantConfig>(DEMO_TENANTS[0]);
+  const siteContent = useSiteContent();
+  // Contact details come from CRM → Website Settings → Contact Settings (main brand only; demo tenants keep their own).
+  const siteTenant = useMemo<TenantConfig>(() => {
+    const c = siteContent.settings;
+    if (currentTenant.id !== DEMO_TENANTS[0].id || !Object.keys(c).length) return currentTenant;
+    return {
+      ...currentTenant,
+      contactPhone: c.contact_phone || c.support_phone || currentTenant.contactPhone,
+      contactEmail: c.contact_email || c.support_email || currentTenant.contactEmail,
+      officeAddress: c.contact_address || currentTenant.officeAddress
+    };
+  }, [currentTenant, siteContent.settings]);
   const route = useRoute();
 
   const [leadOptions, setLeadOptions] = useState<LeadModalOptions | null>(null);
@@ -123,6 +174,7 @@ export const App: React.FC = () => {
   const [client, setClient] = useState<Client | null>(null);
   const [clientReady, setClientReady] = useState(false);
   const [signIn, setSignIn] = useState<{ onDone?: (c: Client) => void } | null>(null);
+  const [authToast, setAuthToast] = useState<string | null>(null);
   useEffect(() => {
     clientAuth.session().then((r) => {
       if (r.status === 'success' && r.authenticated && r.client) setClient(r.client);
@@ -133,12 +185,24 @@ export const App: React.FC = () => {
   const signOut = useCallback(async () => {
     await clientAuth.logout();
     setClient(null);
+    if (window.location.pathname.startsWith('/account')) navigate('/');
+    setAuthToast('You signed out of TripGalileo.');
+    setTimeout(() => setAuthToast(null), 4000);
   }, []);
 
-  const openLead = useCallback((opts: LeadModalOptions = {}) => setLeadOptions(opts), []);
+  const openLead = useCallback(
+    (opts: LeadModalOptions = {}) => {
+      if (!client) {
+        setSignIn({ onDone: () => setLeadOptions(opts) });
+        return;
+      }
+      setLeadOptions(opts);
+    },
+    [client]
+  );
   const siteValue = useMemo(
     () => ({
-      tenant: currentTenant,
+      tenant: siteTenant,
       openLead,
       openAgencyPortal: () => setIsAgencyPortalOpen(true),
       catalogStatus,
@@ -148,7 +212,7 @@ export const App: React.FC = () => {
       openSignIn,
       signOut
     }),
-    [currentTenant, openLead, catalogStatus, client, clientReady, openSignIn, signOut]
+    [siteTenant, openLead, catalogStatus, client, clientReady, openSignIn, signOut]
   );
 
   // Footer destination lists = destinations that actually have packages.
@@ -183,7 +247,8 @@ export const App: React.FC = () => {
   const page = (() => {
     const p = route.path;
     let m: Record<string, string> | null;
-    if (p === '/') return <HomePage />;
+    if (p === '/') return <BusinessLanding />;
+    if (p === '/explore' || p === '/marketplace') return <HomePage />;
     if (p === '/packages') return <PackagesListPage query={route.query} />;
     if (p === '/domestic') return <PackagesListPage region="domestic" query={route.query} />;
     if (p === '/international') return <PackagesListPage region="international" query={route.query} />;
@@ -194,10 +259,11 @@ export const App: React.FC = () => {
     if (p === '/visa') return <VisaPage />;
     if ((m = matchPath('/visa/:slug', p))) return <VisaPage slug={m.slug} />;
     if (p === '/corporate-mice') return <MicePage />;
-    if (p === '/account') return <AccountPage tab="bookings" />;
-    if (p === '/account/profile') return <AccountPage tab="profile" />;
+    if (p === '/account') return <Suspense fallback={null}><AccountPage tab="bookings" /></Suspense>;
+    if (p === '/account/profile') return <Suspense fallback={null}><AccountPage tab="profile" /></Suspense>;
     if (p === '/about') return <AboutPage />;
     if (p === '/contact') return <ContactPage />;
+    if (p === '/enquiry' || p === '/plan-my-trip') return <EnquiryPage />;
     if (p === '/blog') return <BlogListPage />;
     if ((m = matchPath('/blog/:slug', p))) return <BlogPostPage slug={m.slug} />;
     if (p === '/terms' || p === '/privacy' || p === '/refund') return <LegalPage kind={p.slice(1) as 'terms' | 'privacy' | 'refund'} />;
@@ -206,31 +272,31 @@ export const App: React.FC = () => {
   })();
 
   if (route.path === '/crm' || route.path.startsWith('/crm/')) {
-    return <CrmPage />;
+    return <HostedCrmRedirect path={route.path} />;
   }
 
   return (
     <SiteContext.Provider value={siteValue}>
       <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-        <Navbar
-          tenant={currentTenant}
+        {route.path !== '/' && <Navbar
+          tenant={siteTenant}
           destinations={footerDestinations}
           onSelectDestination={goToDestination}
           onOpenVisaModal={() => navigate('/visa')}
-          onOpenLeadModal={() => openLead()}
+          onOpenLeadModal={() => navigate('/enquiry')}
           onOpenAgencyPortal={() => setIsAgencyPortalOpen(true)}
           activeFilter={activeFilter}
           setActiveFilter={() => undefined}
-        />
+        />}
 
         <main key={`${route.path}#${catalogVersion}`} className="page-root">{page}</main>
 
         <Footer
-          tenant={currentTenant}
+          tenant={siteTenant}
           destinations={footerDestinations}
           onSelectDestination={goToDestination}
           onOpenVisaModal={() => navigate('/visa')}
-          onOpenLeadModal={() => openLead()}
+          onOpenLeadModal={() => navigate('/enquiry')}
         />
 
         {/* Multi-agency demo switcher: visible on the dev server or with ?demo=1, hidden for real visitors. */}
@@ -242,11 +308,14 @@ export const App: React.FC = () => {
           />
         )}
 
-        <FloatingWhatsApp tenant={currentTenant} />
+        <FloatingWhatsApp tenant={siteTenant} />
+        <TripBoardDock />
+        <SignupNudge />
+        {route.path === '/explore' && <CrmPopup settings={siteContent.settings} />}
 
         {leadOptions && (
           <LeadEnquiryModal
-            tenant={currentTenant}
+            tenant={siteTenant}
             initialPackage={leadOptions.pkg || null}
             initialSlotInfo={leadOptions.slotInfo || null}
             initialDestination={leadOptions.destination}
@@ -261,15 +330,32 @@ export const App: React.FC = () => {
         {signIn && (
           <SignInModal
             onClose={() => setSignIn(null)}
+            onPartnerSuccess={() => {
+              setSignIn(null);
+              setIsAgencyPortalOpen(true);
+            }}
             onSuccess={(c) => {
               setClient(c);
               setSignIn(null);
-              signIn.onDone?.(c);
+              const needsDetails = !(
+                String(c.date_of_birth || '').trim() &&
+                String(c.city || c.address || '').trim() &&
+                String(c.mobile || '').trim() &&
+                String(c.email || '').trim()
+              );
+              if (signIn.onDone) signIn.onDone(c);
+              else if (needsDetails) navigate('/account/profile?complete=1');
+              else if (window.location.pathname.startsWith('/account')) navigate('/packages');
             }}
           />
         )}
+        {authToast && (
+          <div role="status" style={{ position: 'fixed', bottom: 24, left: '50%', transform: 'translateX(-50%)', background: '#0f172a', color: '#fff', padding: '10px 18px', borderRadius: 10, fontSize: 14, fontWeight: 600, zIndex: 2000, boxShadow: '0 8px 24px rgba(15,23,42,0.25)' }}>
+            {authToast}
+          </div>
+        )}
 
-        {isAgencyPortalOpen && <AgencyPortalModal tenant={currentTenant} onClose={() => setIsAgencyPortalOpen(false)} />}
+        {isAgencyPortalOpen && <Suspense fallback={null}><AgencyPortalModal tenant={siteTenant} onClose={() => setIsAgencyPortalOpen(false)} /></Suspense>}
       </div>
     </SiteContext.Provider>
   );

@@ -1,0 +1,54 @@
+/* ==========================================================================
+   Slim footer (all pages) + shining logo
+   ========================================================================== */
+.ft { background: #fff; border-top: 1px solid rgba(11, 19, 36, 0.08); color: #5A6476; font-size: 0.9rem; margin-top: auto; }
+.ft a, .ft button { color: inherit; font: inherit; transition: color 0.2s; }
+.ft a:hover, .ft button:hover { color: #0B1324; }
+.ft-top { display: flex; align-items: center; justify-content: space-between; gap: 16px 36px; flex-wrap: wrap; padding: 22px 0 18px; }
+.ft-links { display: flex; gap: 6px 22px; flex-wrap: wrap; font-weight: 550; }
+.ft-contact { display: flex; align-items: center; gap: 8px 18px; flex-wrap: wrap; color: #5A6476; }
+.ft-contact > a { display: inline-flex; align-items: center; gap: 6px; }
+.ft-contact svg { color: #C9973F; }
+.ft-icons { display: inline-flex; gap: 6px; }
+.ft-icons a { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; border: 1px solid rgba(11, 19, 36, 0.12); }
+.ft-icons a:hover { border-color: #C9973F; }
+.ft-bottom { display: flex; align-items: center; gap: 10px 22px; flex-wrap: wrap; padding: 14px 0 18px; border-top: 1px solid rgba(11, 19, 36, 0.06); font-size: 0.8rem; color: #8A94A6; }
+.ft-bottom nav { display: flex; gap: 16px; }
+.ft-powered { margin-left: auto; }
+.ft-bottom .ft-contact { font-size: 0.84rem; }
+.ft-bottom .ft-icons a { width: 28px; height: 28px; }
+.ft-powered b { color: #0B1324; font-weight: 650; }
+.ft-up { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; border: 1px solid rgba(11, 19, 36, 0.12); }
+
+/* Logo with a never-ending light sweep, clipped to the logo pixels */
+.shine-logo { position: relative; display: inline-block; line-height: 0; flex: none; }
+.shine-logo img { height: 100%; width: auto; display: block; }
+/* a brighter copy of the logo, shown only through a moving diagonal window */
+.shine-logo .shine-logo-glint {
+  position: absolute; inset: 0; filter: brightness(2.1) saturate(1.25);
+  -webkit-mask-image: linear-gradient(105deg, transparent 38%, #000 50%, transparent 62%);
+  mask-image: linear-gradient(105deg, transparent 38%, #000 50%, transparent 62%);
+  -webkit-mask-size: 300% 100%; mask-size: 300% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  animation: logoShine 3.2s ease-in-out infinite;
+}
+@keyframes logoShine { 0% { -webkit-mask-position: 100% 0; mask-position: 100% 0; } 60%, 100% { -webkit-mask-position: 0% 0; mask-position: 0% 0; } }
+
+@media (max-width: 760px) {
+  .ft-top { flex-direction: column; align-items: flex-start; gap: 16px; }
+  .ft-links { gap: 8px 18px; }
+  .ft-bottom { gap: 8px 16px; }
+  .ft-bottom .ft-contact { width: 100%; order: -1; }
+  .ft-powered { margin-left: 0; }
+  .ft-up { margin-left: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .shine-logo .shine-logo-glint { animation-duration: 8s; } }
+
+/* Logo in the top bars */
+.nav-logo.shine-logo { display: inline-block; flex: none; align-self: center; }
+.vita-brand-box.nav-logo { padding-right: 0; margin-right: 24px; gap: 0; }
+@media (max-width: 640px) {
+  .nav-logo.shine-logo { height: 32px !important; }
+  .nav-logo.shine-logo img { height: 32px; }
+}
+/* keep the logo's small tagline readable over hero photos */
+.vita-header:not(.is-scrolled-white) .nav-logo img:first-child { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45)); }

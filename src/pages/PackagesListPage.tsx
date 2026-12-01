@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Search, SlidersHorizontal, X, MapPin, Sparkles } from 'lucide-react';
+import { Search, SlidersHorizontal, X, Sparkles } from 'lucide-react';
 import { PageHero } from '../components/site/PageHero';
 import { PackageGrid, SectionHeader } from '../components/site/ui';
 import { EnquiryForm } from '../components/site/EnquiryForm';
-import { Link, usePageTitle } from '../router';
+import { Link, navigate, usePageTitle } from '../router';
 import { useSite } from '../context/SiteContext';
 import { ALL_PACKAGES, THEMES, findDestination, packagesForDestination, upcomingSlots } from '../data/catalog';
 import { DOMESTIC_DESTINATIONS, INTERNATIONAL_DESTINATIONS } from '../data/navDestinations';
@@ -138,7 +138,15 @@ export const PackagesListPage: React.FC<Props> = ({ region: routeRegion, destina
     ...(destination ? [{ label: destination.name }] : [])
   ];
 
-  const allDestList = region === 'domestic' ? DOMESTIC_DESTINATIONS.map((d) => ({ slug: d.slug, name: d.state })) : region === 'international' ? INTERNATIONAL_DESTINATIONS.map((d) => ({ slug: d.slug, name: d.country })) : [];
+  const allDestList =
+    region === 'domestic'
+      ? DOMESTIC_DESTINATIONS.map((d) => ({ slug: d.slug, name: d.state, region: 'domestic' as const }))
+      : region === 'international'
+      ? INTERNATIONAL_DESTINATIONS.map((d) => ({ slug: d.slug, name: d.country, region: 'international' as const }))
+      : [
+          ...DOMESTIC_DESTINATIONS.map((d) => ({ slug: d.slug, name: `${d.state} (India)`, region: 'domestic' as const })),
+          ...INTERNATIONAL_DESTINATIONS.map((d) => ({ slug: d.slug, name: d.country, region: 'international' as const }))
+        ];
 
   const filterPanel = (
     <aside className={`filter-panel ${filtersOpen ? 'is-open' : ''}`} aria-label="Filters">
@@ -164,6 +172,31 @@ export const PackagesListPage: React.FC<Props> = ({ region: routeRegion, destina
               <input type="radio" name="region" checked={regionFilter === k} onChange={() => setRegionFilter(k)} /> {l}
             </label>
           ))}
+        </div>
+      )}
+
+      {allDestList.length > 0 && (
+        <div className="filter-block">
+          <label className="filter-label" htmlFor="pkg-dest">Destination</label>
+          <select
+            id="pkg-dest"
+            className="form-control"
+            value={destinationSlug || ''}
+            onChange={(e) => {
+              const picked = allDestList.find((d) => d.slug === e.target.value);
+              navigate(picked ? `/${picked.region}/${picked.slug}` : region ? `/${region}` : '/packages');
+            }}
+          >
+            <option value="">All {region === 'domestic' ? 'India' : region === 'international' ? 'International' : ''} destinations</option>
+            {allDestList.map((d) => {
+              const n = packagesForDestination(d.slug).length;
+              return (
+                <option key={d.slug} value={d.slug}>
+                  {d.name}{n > 0 ? ` (${n})` : ''}
+                </option>
+              );
+            })}
+          </select>
         </div>
       )}
 
@@ -211,22 +244,6 @@ export const PackagesListPage: React.FC<Props> = ({ region: routeRegion, destina
       <PageHero title={title} subtitle={subtitle} image={heroImage} crumbs={crumbs} eyebrow={destination ? destination.place : undefined} />
 
       <div className="site-content-white">
-        {/* Destination quick links on region pages */}
-        {region && !destination && (
-          <div className="container dest-chip-strip">
-            <span><MapPin size={14} /> Jump to:</span>
-            {[...allDestList].sort((a, b) => packagesForDestination(b.slug).length - packagesForDestination(a.slug).length).map((d) => {
-              const n = packagesForDestination(d.slug).length;
-              return (
-                <Link key={d.slug} to={`/${region}/${d.slug}`} className={`dest-chip ${n ? 'has-pkg' : ''}`}>
-                  {d.name}
-                  {n > 0 && <em>{n}</em>}
-                </Link>
-              );
-            })}
-          </div>
-        )}
-
         <section className="section-wrapper listing-section">
           <div className="container">
             {base.length === 0 && destination ? (

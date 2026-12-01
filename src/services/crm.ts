@@ -43,6 +43,26 @@ const str = (row: Row | undefined, keys: string[], fallback = '') => {
   const v = pick(row, keys);
   return v === undefined ? fallback : String(v).trim();
 };
+
+/** Hosts that no longer serve our images (old vendor CRM) — treat their URLs as missing. */
+const DEAD_IMAGE_HOSTS = /(^|\.)travbizz\.(com|online|in)$/i;
+
+export function resolveCrmImage(raw: string, fallback: string): string {
+  const v = (raw || '').trim();
+  if (!v) return fallback;
+  try {
+    if (/^https?:\/\//i.test(v) && DEAD_IMAGE_HOSTS.test(new URL(v).hostname)) return fallback;
+  } catch {
+    return fallback;
+  }
+  if (/^https?:\/\/(?:127\.0\.0\.1|localhost):8080\/crm\//i.test(v)) {
+    return v.replace(/^https?:\/\/(?:127\.0\.0\.1|localhost):8080\/crm\//i, 'https://tripgalileo.com/crm/');
+  }
+  if (/^https?:\/\//i.test(v) || v.startsWith('/')) return v;
+  const m = v.match(/_(20\d{2})(\d{2})\d{2,}/);
+  if (m) return `https://tripgalileo.com/crm/uploads/media/${m[1]}/${m[2]}/${v}`;
+  return fallback;
+}
 const num = (row: Row | undefined, keys: string[], fallback = 0) => {
   const v = Number(pick(row, keys));
   return Number.isFinite(v) && v > 0 ? v : fallback;
@@ -73,7 +93,16 @@ function toLines(value: unknown): string[] {
 function splitDestinations(value: unknown): string[] {
   if (!value) return [];
   if (Array.isArray(value)) return value.map((v) => (typeof v === 'object' && v ? str(v as Row, ['name', 'title', 'destination']) : String(v))).filter(Boolean);
-  return String(value).split(/[,|/]/).map((s) => s.trim()).filter(Boolean);
+  const s = String(value).trim();
+  if (s.startsWith('[')) {
+    try {
+      const parsed = JSON.parse(s);
+      if (Array.isArray(parsed)) return splitDestinations(parsed);
+    } catch {
+      /* fall through to delimiter split */
+    }
+  }
+  return s.split(/[,|/]/).map((x) => x.trim()).filter(Boolean);
 }
 
 export function slugify(s: string): string {
@@ -86,17 +115,17 @@ const DEST_ALIASES: Record<string, string> = {
   leh: 'ladak', ladak: 'ladak', ladakh: 'ladak', manali: 'manali', shimla: 'manali', munnar: 'munnar', alleppey: 'munnar', kerala: 'munnar',
   sikkim: 'sikkim', gangtok: 'sikkim', darjeeling: 'westbengal', meghalaya: 'meghalaya', shillong: 'meghalaya', assam: 'assam', 'arunachal pradesh': 'arunachal',
   goa: 'goa', andaman: 'andaman', jaipur: 'rajasthan', udaipur: 'rajasthan', rajasthan: 'rajasthan', varanasi: 'uttarpradesh', agra: 'uttarpradesh', delhi: 'delhi',
-  'himachal pradesh': 'manali',
+  'himachal pradesh': 'manali', 'leh ladakh': 'ladak', 'leh-ladakh': 'ladak',
   dubai: 'dubai', 'abu dhabi': 'dubai', bangkok: 'thailand', pattaya: 'thailand', phuket: 'thailand', thailand: 'thailand', krabi: 'thailand',
   bali: 'bali', 'bāli': 'bali', singapore: 'singapore', sinagpore: 'singapore', malaysia: 'malaysia', 'kuala lumpur': 'malaysia', langkawi: 'malaysia',
   maldives: 'maldives', mauritius: 'mauritius', colombo: 'srilanka', kandy: 'srilanka', bentota: 'srilanka', srilanka: 'srilanka', 'sri lanka': 'srilanka',
   kathmandu: 'nepal', pokhara: 'nepal', nepal: 'nepal', bhutan: 'bhutan', tbilisi: 'batumi', batumi: 'batumi', georgia: 'batumi',
   seoul: 'seoul', busan: 'seoul', hanoi: 'vietnam', 'da nang': 'vietnam', halong: 'vietnam', 'ho chi minh city': 'vietnam', 'phu quoc': 'vietnam', vietnam: 'vietnam',
   hongkong: 'hongkong', 'hong kong': 'hongkong', macau: 'hongkong', shenzhen: 'hongkong', switzerland: 'switzerland', france: 'france', italy: 'italy',
-  germany: 'germany', belgium: 'switzerland', turkey: 'turkey', istanbul: 'turkey', japan: 'japan', egypt: 'egypt'
+  germany: 'germany', belgium: 'switzerland', paris: 'france', turkey: 'turkey', istanbul: 'turkey', japan: 'japan', egypt: 'egypt'
 };
 
-function destinationSlugsFor(names: string[]): string[] {
+export function destinationSlugsFor(names: string[]): string[] {
   const out = names.map((n) => DEST_ALIASES[n.toLowerCase()] || slugify(n)).filter(Boolean);
   return [...new Set(out)];
 }
@@ -123,7 +152,7 @@ function mapPackageSummary(row: Row, themeNames: Record<string, string>): CrmPac
   const themeName = themeNames[str(row, ['website_theme_id', 'theme_id'])] || str(row, ['theme', 'theme_name', 'website_theme']);
   const themes = THEME_KEYS.filter(([re]) => re.test(`${themeName} ${title}`)).map(([, k]) => k);
   const image = str(row, ['banner_image', 'cover_image', 'image_url', 'image', 'thumbnail_url', 'featured_image']);
-  const price = num(row, ['website_price', 'starting_price', 'price', 'per_adult_price', 'adult_price', 'package_price', 'total_price', 'public_price']);
+  const price = num(row, ['website_price', 'starting_price', 'price', 'per_adult_price', 'adult_price', 'package_price', 'total_price', 'public_price', 'total_amount']);
   const slugRaw = str(row, ['slug', 'website_slug', 'seo_slug', 'url_slug']);
 
   return {
@@ -139,11 +168,13 @@ function mapPackageSummary(row: Row, themeNames: Record<string, string>): CrmPac
     durationNights: nights || Math.max(days - 1, 0),
     startingPrice: price,
     currency: str(row, ['currency_code', 'currency'], 'INR'),
-    imageUrl: image || img('plane'),
+    imageUrl: resolveCrmImage(image, img('plane')),
     galleryImages: [],
     badges: undefined,
     themes,
     overview: stripHtml(str(row, ['website_description', 'short_description', 'description', 'overview', 'meta_description'])),
+    agencyId: num(row, ['agency_id'], 0),
+    agencyName: str(row, ['agency_name']),
     highlights: [],
     dayItinerary: [],
     inclusions: [],
@@ -156,8 +187,9 @@ let themeCache: Record<string, string> | null = null;
 async function themeNames(): Promise<Record<string, string>> {
   if (themeCache) return themeCache;
   try {
-    const r = await crmGet<CrmList>({ endpoint: 'select', table: 'travel_themes', limit: 100 });
-    themeCache = Object.fromEntries((r.data || []).map((t) => [str(t, ['id']), str(t, ['name', 'title', 'theme_name'])]));
+    const r = await crmGet<CrmList>({ endpoint: 'select', table: 'website_themes', limit: 100 });
+    const rows = r.data || [];
+    themeCache = Object.fromEntries(rows.map((t) => [str(t, ['id']), str(t, ['title', 'name', 'theme_name'])]));
   } catch {
     themeCache = {};
   }
@@ -196,11 +228,13 @@ export async function fetchCrmPackageDetail(summary: CrmPackage): Promise<CrmPac
   }
 
   const base = mapPackageSummary(pkgRow, await themeNames());
-  const servicesForDay = (day: Row, index: number) =>
-    services.filter((sv) => {
+  const servicesForDay = (day: Row, index: number) => {
+    if (Array.isArray(day.services) && day.services.length > 0) return day.services as Row[];
+    return services.filter((sv) => {
       const dayId = str(sv, ['day_id', 'itinerary_day_id']);
       return dayId ? dayId === str(day, ['id']) : num(sv, ['day_number', 'day_no', 'day']) === index + 1;
     });
+  };
 
   const dayItinerary: ItineraryDay[] = days.map((d, i) => {
     const sv = servicesForDay(d, i);
@@ -211,8 +245,8 @@ export async function fetchCrmPackageDetail(summary: CrmPackage): Promise<CrmPac
       title: str(d, ['title', 'day_title', 'heading', 'name'], `Day ${i + 1}`),
       location: str(d, ['destination', 'city', 'location', 'destination_name'], base.destinationName),
       description: stripHtml(str(d, ['description', 'day_description', 'details', 'content'])),
-      activities: others.map((x) => str(x, ['title', 'service_name', 'name'])).filter(Boolean),
-      hotelRecommendation: hotels.map((x) => str(x, ['title', 'service_name', 'hotel_name', 'name'])).filter(Boolean).join(', ') || undefined
+      activities: others.map((x) => str(x, ['item_title', 'title', 'service_name', 'name'])).filter(Boolean),
+      hotelRecommendation: hotels.map((x) => str(x, ['item_title', 'title', 'hotel_name', 'service_name', 'name'])).filter(Boolean).join(', ') || undefined
     };
   });
 
@@ -250,8 +284,8 @@ export async function fetchCrmPackageDetail(summary: CrmPackage): Promise<CrmPac
 
   const hotelsByOption = options
     .map((o) => {
-      const name = str(o, ['name', 'option_name', 'hotel_type', 'title']);
-      const price = num(o, ['per_adult', 'adult_price', 'public_price', 'price']);
+      const name = str(o, ['name', 'option_name', 'hotel_type', 'type_name', 'title']);
+      const price = num(o, ['per_adult', 'adult_price', 'public_price', 'price', 'package_cost']);
       return name ? `${name}${price ? ` – from ₹${price.toLocaleString('en-IN')} per adult` : ''}` : '';
     })
     .filter(Boolean);
@@ -308,7 +342,7 @@ export async function fetchCrmBlogs(): Promise<CrmBlog[]> {
         slug: slugify(str(b, ['slug'], str(b, ['title']))),
         title: str(b, ['title', 'name']),
         excerpt: str(b, ['short_description', 'subtitle', 'meta_description']) || stripHtml(html).slice(0, 160),
-        image: str(b, ['image_url', 'image', 'banner_image', 'thumbnail_url'], img('planning')),
+        image: resolveCrmImage(str(b, ['image_url', 'image', 'banner_image', 'thumbnail_url']), img('planning')),
         date: str(b, ['publish_date', 'published_at', 'created_at']).slice(0, 10),
         html
       };
@@ -321,6 +355,7 @@ export interface CrmLead {
   name: string;
   mobile: string;
   email?: string;
+  from_destination?: string;
   destination?: string;
   travel_date?: string;
   nights?: number;
@@ -328,6 +363,16 @@ export interface CrmLead {
   children?: number;
   budget?: string;
   message?: string;
+  source?: string;
+  package_id?: string;
+  package_slug?: string;
+  package_title?: string;
+  page?: string;
+  utm_source?: string;
+  utm_medium?: string;
+  utm_campaign?: string;
+  gclid?: string;
+  fbclid?: string;
   website?: string; // honeypot
 }
 
@@ -347,3 +392,112 @@ export async function createCrmLead(lead: CrmLead): Promise<void> {
     );
   }
 }
+
+/* ───────────── multi-vendor partner agency marketplace ───────────── */
+
+export interface PartnerAgency {
+  id: number;
+  agency_name: string;
+  slug: string;
+  owner_name: string;
+  email: string;
+  mobile: string;
+  city: string;
+  gst_number: string;
+  pan_number?: string;
+  support_phone?: string;
+  bio?: string;
+  bank_account_name?: string;
+  bank_account_number?: string;
+  bank_ifsc?: string;
+  upi_id?: string;
+  kyc_status?: string;
+  terms_accepted_at?: string;
+  commission_percent: number;
+  platform_fee_flat: number;
+  status: 'pending' | 'approved' | 'suspended';
+  created_at: string;
+  package_count?: number;
+  booking_count?: number;
+  platform_fee_total?: number;
+}
+
+export interface PartnerPackage {
+  id: number;
+  title: string;
+  nights: number;
+  days: number;
+  destinations: string;
+  description?: string;
+  banner_image?: string;
+  total_amount: number;
+  currency_code: string;
+  website_itinerary_type: string;
+  website_show?: number;
+  /** pending | approved | rejected — partner packages need admin approval before they go live */
+  marketplace_status?: string;
+  created_at: string;
+}
+
+export interface PartnerBooking {
+  id: number;
+  opportunity_code: string;
+  opportunity_name: string;
+  from_destination: string;
+  to_destination: string;
+  destination: string;
+  start_date: string;
+  adults: number;
+  children: number;
+  amount: number;
+  platform_fee: number;
+  agency_payout: number;
+  payout_status?: string;
+  payout_ref?: string;
+  status: string;
+  client_first_name: string;
+  client_mobile: string;
+  created_at: string;
+}
+
+export interface PartnerStats {
+  total_packages: number;
+  total_bookings: number;
+  gross_revenue: number;
+  platform_fee_total: number;
+  net_earnings: number;
+  pending_payout?: number;
+  settled_payout?: number;
+}
+
+async function agencyPost<T = Record<string, unknown>>(endpoint: string, body: Record<string, unknown>): Promise<T> {
+  const res = await fetch(`${PROXY}?endpoint=${encodeURIComponent(endpoint)}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify(body)
+  });
+  const json = await res.json().catch(() => ({ status: 'error', message: 'Invalid response' }));
+  if (!res.ok || json.status === 'error') throw new Error(json.message || `Error ${res.status}`);
+  return json as T;
+}
+
+export const partnerApi = {
+  signup: (p: { agency_name: string; owner_name: string; email: string; mobile: string; city?: string; gst_number?: string; password: string }) =>
+    agencyPost<{ agency: PartnerAgency; token: string; message: string }>('agency.signup', p),
+  login: (email: string, password: string) =>
+    agencyPost<{ agency: PartnerAgency; token: string; message: string }>('agency.login', { email, password }),
+  dashboard: (token: string) =>
+    agencyPost<{ agency: PartnerAgency; packages: PartnerPackage[]; bookings: PartnerBooking[]; stats: PartnerStats }>('agency.dashboard', { token }),
+  createPackage: (token: string, p: { title: string; destination: string; nights: number; price: number; region: 'domestic' | 'international'; description?: string; banner_image?: string }) =>
+    agencyPost<{ package_id: number; message: string }>('agency.package.create', { token, ...p }),
+  updatePackage: (token: string, p: { package_id: number; title: string; nights: number; price: number; description?: string; banner_image?: string }) =>
+    agencyPost<{ message: string }>('agency.package.update', { token, ...p }),
+  togglePackage: (token: string, package_id: number, website_show: boolean) =>
+    agencyPost<{ message: string }>('agency.package.toggle', { token, package_id, website_show }),
+  updateBooking: (token: string, p: { booking_id: number; status?: string; amount?: number }) =>
+    agencyPost<{ message: string }>('agency.booking.update', { token, ...p }),
+  updateProfile: (token: string, p: Record<string, unknown>) =>
+    agencyPost<{ agency: PartnerAgency; message: string }>('agency.profile.update', { token, ...p }),
+  listAgencies: () => crmGet<{ agencies: PartnerAgency[] }>({ endpoint: 'agency.list' })
+  // Approving agencies, packages and payouts is done in CRM → Settings → Partner Agencies (admins only).
+};

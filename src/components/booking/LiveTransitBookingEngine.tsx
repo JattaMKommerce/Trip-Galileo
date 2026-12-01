@@ -1,10 +1,13 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { 
+import {
   Plane, Train, Bus, Calendar, ArrowLeftRight,
   ShieldCheck, CheckCircle2, X, Search,
   Check, ArrowRight, Printer, ChevronRight, HelpCircle
 } from 'lucide-react';
 import { searchAirports, AirportLocation } from '../../data/airportsData';
+import { useSite } from '../../context/SiteContext';
+import { clientDisplayName } from '../../services/clientAuth';
+import { submitLead } from '../../services/leads';
 
 export type TransitMode = 'flight' | 'train' | 'bus';
 export type TransitScope = 'domestic' | 'international';
@@ -86,7 +89,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
   const [activeMode, setActiveMode] = useState<TransitMode>('flight');
   const [activeScope, setActiveScope] = useState<TransitScope>('domestic');
   const [tripType, setTripType] = useState<TripType>('oneway');
-  
+
   // Search values matching Screenshot 2
   const [fromCode, setFromCode] = useState('HBX - Hubli');
   const [toCode, setToCode] = useState('BOM - Mumbai');
@@ -125,10 +128,19 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
     totalAmount: number;
   } | null>(null);
 
+  const { tenant, client, openSignIn } = useSite();
+
   // Passenger form inputs
-  const [passengerName, setPassengerName] = useState('Aarav Sharma');
-  const [passengerEmail, setPassengerEmail] = useState('aarav.sharma@traveler.com');
-  const [passengerPhone, setPassengerPhone] = useState('+91 98765 43210');
+  const [passengerName, setPassengerName] = useState(() => (client ? clientDisplayName(client) : ''));
+  const [passengerEmail, setPassengerEmail] = useState(() => String(client?.email || ''));
+  const [passengerPhone, setPassengerPhone] = useState(() => String(client?.mobile || ''));
+
+  useEffect(() => {
+    if (!client) return;
+    setPassengerName((prev) => prev || clientDisplayName(client));
+    setPassengerEmail((prev) => prev || String(client.email || ''));
+    setPassengerPhone((prev) => prev || String(client.mobile || ''));
+  }, [client?.id]);
 
   // Popular routes tab toggle
   const [popularTab, setPopularTab] = useState<'domestic' | 'international'>('domestic');
@@ -579,6 +591,10 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
 
   // Open booking screen
   const handleOpenBooking = (item: TransitItem) => {
+    if (!client) {
+      openSignIn(() => setSelectedItemForBooking(item));
+      return;
+    }
     setSelectedItemForBooking(item);
   };
 
@@ -591,19 +607,42 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
     const randomPnr = `${prefix}-${Math.floor(100000 + Math.random() * 900000)}`;
     const randomSeat = selectedItemForBooking.mode === 'flight' ? `${Math.floor(12 + Math.random() * 18)}A` : selectedItemForBooking.mode === 'train' ? `B2-${Math.floor(1 + Math.random() * 64)}` : `U${Math.floor(1 + Math.random() * 15)}`;
     const total = (selectedItemForBooking.basePrice + selectedItemForBooking.taxes) * travellersCount;
+    const modeLabel = selectedItemForBooking.mode === 'train' ? 'Railway' : selectedItemForBooking.mode === 'bus' ? 'Bus' : 'Flight';
+    const finalName = passengerName.trim() || (client ? clientDisplayName(client) : 'Website Traveller');
+    const finalPhone = passengerPhone.trim() || String(client?.mobile || '');
+    const finalEmail = passengerEmail.trim() || String(client?.email || '');
+
+    if (finalPhone) {
+      submitLead(
+        {
+          source: 'transit',
+          name: finalName,
+          mobile: finalPhone,
+          email: finalEmail || undefined,
+          fromDestination: selectedItemForBooking.origin || fromCode,
+          destination: selectedItemForBooking.destination || toCode,
+          packageTitle: `${modeLabel}: ${selectedItemForBooking.operator} (${selectedItemForBooking.vehicleNumber}) — ${selectedItemForBooking.origin || fromCode} to ${selectedItemForBooking.destination || toCode}`,
+          travelDate: departureDate,
+          adults: travellersCount,
+          estimatedAmount: total,
+          notes: `${modeLabel} Booking (${randomPnr}) — ${selectedItemForBooking.operator} ${selectedItemForBooking.vehicleNumber} | ${selectedItemForBooking.departureTime} → ${selectedItemForBooking.arrivalTime} | Seat: ${randomSeat}`
+        },
+        tenant.subdomain
+      ).catch(() => undefined);
+    }
 
     setBookingConfirmedDetails({
       pnr: randomPnr,
       item: selectedItemForBooking,
-      passengerName: passengerName || 'Aarav Sharma',
+      passengerName: finalName,
       seatNumber: randomSeat,
       totalAmount: total
     });
   };
 
   return (
-    <section 
-      id="live-transit-engine" 
+    <section
+      id="live-transit-engine"
       style={{
         position: 'relative',
         zIndex: 50,
@@ -614,7 +653,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
       }}
     >
       <div className="container" style={{ maxWidth: '1240px', padding: '0 20px', position: 'relative', overflow: 'visible' }}>
-        
+
         {/* Main Clean Floating Surface */}
         <div style={{
           background: '#FFFFFF',
@@ -639,7 +678,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
             flexWrap: 'wrap',
             gap: '14px'
           }}>
-            
+
             {/* Mode Tabs: Flights, Trains, Buses */}
             <div className="tbe-modes" style={{
               display: 'flex',
@@ -828,7 +867,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
 
           {/* 2. UNIFIED CONTINUOUS SEARCH BAR (Screenshot 2 Match) */}
           <div style={{ padding: '20px 24px', position: 'relative', zIndex: 40, overflow: 'visible' }}>
-            
+
             <div className="tbe-search" style={{
               display: 'flex',
               alignItems: 'stretch',
@@ -842,7 +881,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
             }}>
 
               {/* Segment 1: From */}
-              <div className="tbe-seg" 
+              <div className="tbe-seg"
                 ref={fromRef}
                 onClick={() => {
                   setIsFromDropdownOpen(!isFromDropdownOpen);
@@ -877,7 +916,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
 
                 {/* Dropdown for From with Universal City & Airport Search */}
                 {isFromDropdownOpen && (
-                  <div 
+                  <div
                     onClick={(e) => e.stopPropagation()}
                     style={{
                       position: 'absolute',
@@ -1056,7 +1095,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
               </div>
 
               {/* Segment 2: To */}
-              <div className="tbe-seg" 
+              <div className="tbe-seg"
                 ref={toRef}
                 onClick={() => {
                   setIsToDropdownOpen(!isToDropdownOpen);
@@ -1089,7 +1128,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
 
                 {/* Dropdown for To with Universal City & Airport Search */}
                 {isToDropdownOpen && (
-                  <div 
+                  <div
                     onClick={(e) => e.stopPropagation()}
                     style={{
                       position: 'absolute',
@@ -1224,7 +1263,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
               </div>
 
               {/* Segment 3: Departure */}
-              <div className="tbe-seg" 
+              <div className="tbe-seg"
                 ref={depRef}
                 onClick={() => {
                   setIsDepartureDropdownOpen(!isDepartureDropdownOpen);
@@ -1257,7 +1296,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
 
                 {/* Dropdown for Departure */}
                 {isDepartureDropdownOpen && (
-                  <div 
+                  <div
                     onClick={(e) => e.stopPropagation()}
                     style={{
                       position: 'absolute',
@@ -1342,7 +1381,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
               </div>
 
               {/* Segment 4: Return */}
-              <div className="tbe-seg" 
+              <div className="tbe-seg"
                 ref={retRef}
                 onClick={() => {
                   if (tripType !== 'roundtrip') {
@@ -1372,17 +1411,17 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                 <span style={{ fontSize: '0.74rem', color: '#64748B', fontWeight: 500, marginBottom: '3px' }}>
                   Return
                 </span>
-                <span style={{ 
-                  fontSize: tripType === 'roundtrip' ? '1rem' : '0.92rem', 
-                  fontWeight: tripType === 'roundtrip' ? 600 : 500, 
-                  color: tripType === 'roundtrip' ? '#0F172A' : '#94A3B8' 
+                <span style={{
+                  fontSize: tripType === 'roundtrip' ? '1rem' : '0.92rem',
+                  fontWeight: tripType === 'roundtrip' ? 600 : 500,
+                  color: tripType === 'roundtrip' ? '#0F172A' : '#94A3B8'
                 }}>
                   {tripType === 'roundtrip' ? formatDisplayDate(returnDate) : '+ Add Return'}
                 </span>
 
                 {/* Dropdown for Return */}
                 {isReturnDropdownOpen && (
-                  <div 
+                  <div
                     onClick={(e) => e.stopPropagation()}
                     style={{
                       position: 'absolute',
@@ -1470,7 +1509,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
               </div>
 
               {/* Segment 5: Travellers & Class */}
-              <div className="tbe-seg" 
+              <div className="tbe-seg"
                 ref={travRef}
                 onClick={() => {
                   setIsTravellerDropdownOpen(!isTravellerDropdownOpen);
@@ -1502,7 +1541,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
 
                 {/* Dropdown for Travellers & Class */}
                 {isTravellerDropdownOpen && (
-                  <div 
+                  <div
                     onClick={(e) => e.stopPropagation()}
                     style={{
                       position: 'absolute',
@@ -1572,11 +1611,11 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                         CABIN CLASS
                       </span>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                        {(activeMode === 'flight' 
-                          ? ['Economy', 'Premium Economy', 'Business Class'] 
+                        {(activeMode === 'flight'
+                          ? ['Economy', 'Premium Economy', 'Business Class']
                           : activeMode === 'train'
-                          ? ['AC Chair Car (CC)', 'Executive EC', 'AC 2-Tier (2A)', 'AC 3-Tier (3A)']
-                          : ['AC Sleeper', 'Volvo Semi-Sleeper', 'Single Private Pod']
+                            ? ['AC Chair Car (CC)', 'Executive EC', 'AC 2-Tier (2A)', 'AC 3-Tier (3A)']
+                            : ['AC Sleeper', 'Volvo Semi-Sleeper', 'Single Private Pod']
                         ).map((cls) => (
                           <button
                             key={cls}
@@ -1787,7 +1826,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
             border: '1px solid #E2E8F0',
             animation: 'fadeIn 0.2s ease'
           }}>
-            
+
             {/* Modal Header */}
             <div style={{
               padding: '18px 24px',
@@ -1860,7 +1899,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
 
             {/* Modal Body: Scrollable Results or Checkout */}
             <div style={{ flex: 1, overflowY: 'auto', padding: '20px 24px' }}>
-              
+
               {/* IF TICKET IS CONFIRMED */}
               {bookingConfirmedDetails ? (
                 <div style={{ textAlign: 'center', padding: '16px 0' }}>
@@ -1993,7 +2032,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
               ) : selectedItemForBooking ? (
                 /* PASSENGER CHECKOUT FORM */
                 <form onSubmit={handleConfirmReservation} style={{ padding: '8px 0' }}>
-                  
+
                   <div style={{
                     background: '#F8FAFC',
                     border: '1px solid #E2E8F0',

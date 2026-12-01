@@ -11,7 +11,8 @@ import { useSite } from '../context/SiteContext';
 import { img } from '../data/images';
 import { useBlogs } from '../data/useBlogs';
 import { sanitizeHtml } from '../services/crm';
-import { ALL_PACKAGES, packagesForDestination } from '../data/catalog';
+import { ALL_PACKAGES, packagesForDestination, destinationsWithPackages } from '../data/catalog';
+import { useSiteContent } from '../services/siteContent';
 import { PackageGrid } from '../components/site/ui';
 import { generateWhatsAppLink } from '../utils/whatsapp';
 import { NotFoundPage } from './NotFoundPage';
@@ -92,6 +93,8 @@ export const MicePage: React.FC = () => {
 export const AboutPage: React.FC = () => {
   const { tenant } = useSite();
   usePageTitle(`About Us | ${tenant.agencyName}`);
+  const crmAbout = useSiteContent().pages['about-us'];
+  const destCount = destinationsWithPackages('domestic').length + destinationsWithPackages('international').length;
   const domestic = ALL_PACKAGES.filter((p) => p.region === 'domestic').length;
   const intl = ALL_PACKAGES.length - domestic;
   return (
@@ -107,6 +110,10 @@ export const AboutPage: React.FC = () => {
           <div className="container about-grid">
             <div>
               <SectionHeader align="left" eyebrow="Who we are" title="A travel team that plans every trip like it's our own" />
+              {crmAbout?.html ? (
+                <div className="article-html detail-lead" dangerouslySetInnerHTML={{ __html: crmAbout.html }} />
+              ) : (
+              <>
               <p className="detail-lead">
                 {tenant.agencyName} is a Bangalore-based travel company planning holidays across India and abroad — from weekend
                 getaways and family vacations to honeymoons, group departures and corporate trips.
@@ -115,10 +122,12 @@ export const AboutPage: React.FC = () => {
                 Every itinerary is built by our own destination experts, with hotels we know, drivers we trust and a trip manager
                 you can reach on WhatsApp throughout your journey.
               </p>
+              </>
+              )}
               <div className="fact-grid" style={{ marginTop: 28 }}>
                 <div><Compass size={18} /><span>India packages</span><strong>{domestic}</strong></div>
                 <div><Plane size={18} /><span>International</span><strong>{intl}</strong></div>
-                <div><MapPin size={18} /><span>Destinations</span><strong>72</strong></div>
+                <div><MapPin size={18} /><span>Destinations</span><strong>{destCount}</strong></div>
                 <div><CalendarDays size={18} /><span>Support</span><strong>7 days a week</strong></div>
               </div>
             </div>
@@ -148,6 +157,7 @@ export const AboutPage: React.FC = () => {
 export const ContactPage: React.FC = () => {
   const { tenant } = useSite();
   usePageTitle(`Contact Us | ${tenant.agencyName}`);
+  const { faqs } = useSiteContent();
   const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(tenant.officeAddress)}`;
   return (
     <>
@@ -180,6 +190,19 @@ export const ContactPage: React.FC = () => {
             <EnquiryForm source="contact" idPrefix="contact" title="Send us a message" fields={['email', 'destination', 'date', 'travellers', 'notes']} submitLabel="Send Message" />
           </div>
         </section>
+        {faqs.length > 0 && (
+          <section className="section-wrapper">
+            <div className="container faq-simple">
+              <h2 className="vy-title">Frequently asked questions</h2>
+              {faqs.map((f) => (
+                <details key={f.q}>
+                  <summary>{f.q}</summary>
+                  <p>{f.a}</p>
+                </details>
+              ))}
+            </div>
+          </section>
+        )}
       </div>
     </>
   );
@@ -311,13 +334,14 @@ const LEGAL: Record<string, { title: string; sections: Array<[string, string[]]>
 export const LegalPage: React.FC<{ kind: 'terms' | 'privacy' | 'refund' }> = ({ kind }) => {
   const { tenant } = useSite();
   const doc = LEGAL[kind];
+  const crmPage = useSiteContent().pages[{ terms: 'terms-and-conditions', privacy: 'privacy-policy', refund: 'refund-policy' }[kind]];
   usePageTitle(`${doc.title} | ${tenant.agencyName}`);
   return (
     <>
       <PageHero title={doc.title} image={img('plane', 1800)} crumbs={[{ label: 'Home', to: '/' }, { label: doc.title }]} />
       <div className="site-content-white">
         <article className="container article">
-          {doc.sections.map(([h, ps]) => (
+          {crmPage?.html ? <div className="article-html" dangerouslySetInnerHTML={{ __html: crmPage.html }} /> : doc.sections.map(([h, ps]) => (
             <section key={h}>
               <h2>{h}</h2>
               <ul>{ps.map((p) => <li key={p}>{p}</li>)}</ul>

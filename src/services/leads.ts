@@ -17,13 +17,15 @@ export type LeadSource =
   | 'contact'
   | 'trip-planner'
   | 'transit'
-  | 'general';
+  | 'general'
+  | 'demo-request';
 
 export interface Lead {
   source: LeadSource;
   name: string;
   mobile: string;
   email?: string;
+  fromDestination?: string;
   destination?: string;
   travelDate?: string;
   adults?: number;
@@ -90,7 +92,7 @@ export async function submitLead(lead: Lead, tenant?: string): Promise<StoredLea
   }
 
   if (CRM_ENABLED) {
-    // Creates Client + Query in the CRM; the CRM sends its own WhatsApp auto-reply.
+    // Single source of truth: send directly to the PHP CRM via /api/crm.php (no duplicate SQLite write).
     const details = [
       `Source: website – ${lead.source}`,
       lead.packageTitle ? `Package: ${lead.packageTitle}` : '',
@@ -106,11 +108,22 @@ export async function submitLead(lead: Lead, tenant?: string): Promise<StoredLea
       name: lead.name.trim(),
       mobile: lead.mobile.trim(),
       email: lead.email?.trim() || undefined,
+      from_destination: lead.fromDestination?.trim() || undefined,
       destination: lead.destination || lead.packageTitle || undefined,
       travel_date: lead.travelDate || undefined,
       adults: lead.adults,
       children: lead.children,
       budget: lead.extra?.budget ? String(lead.extra.budget) : undefined,
+      source: lead.source,
+      package_id: lead.packageSlug?.startsWith('crm-') ? lead.packageSlug.slice(4) : undefined,
+      package_slug: lead.packageSlug || undefined,
+      package_title: lead.packageTitle || undefined,
+      page: stored.page,
+      utm_source: stored.utm?.utm_source,
+      utm_medium: stored.utm?.utm_medium,
+      utm_campaign: stored.utm?.utm_campaign,
+      gclid: stored.utm?.gclid,
+      fbclid: stored.utm?.fbclid,
       message: details.join('\n')
     });
     return stored;
@@ -125,7 +138,27 @@ export async function submitLead(lead: Lead, tenant?: string): Promise<StoredLea
     });
     if (!res.ok) throw new Error('Could not send your enquiry. Please try WhatsApp or call us.');
   } else {
-    await new Promise((r) => setTimeout(r, 500));
+    // Offline/local-only fallback when CRM_ENABLED is off
+    await fetch('/api/local-crm/leads', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: lead.name.trim(),
+        mobile: lead.mobile.trim(),
+        email: lead.email?.trim() || '',
+        destination: lead.destination || lead.packageTitle || '',
+        package_title: lead.packageTitle || '',
+        package_slug: lead.packageSlug || '',
+        travel_date: lead.travelDate || '',
+        adults: lead.adults ?? 2,
+        children: lead.children ?? 0,
+        budget: lead.estimatedAmount || (lead.extra?.budget ? Number(String(lead.extra.budget).replace(/\D/g, '')) : 0),
+        source: lead.source,
+        page: stored.page,
+        utm: stored.utm,
+        notes: lead.notes || ''
+      })
+    }).catch(() => undefined);
   }
   return stored;
 }

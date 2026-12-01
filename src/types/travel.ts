@@ -92,6 +92,8 @@ export interface HolidayPackage {
   /** Navbar destination slugs this package belongs to (e.g. ['kashmir'], ['singapore','malaysia']) */
   destinationSlugs?: string[];
   highlights?: string[];
+  agencyId?: number;
+  agencyName?: string;
 }
 
 export interface LeadFormData {

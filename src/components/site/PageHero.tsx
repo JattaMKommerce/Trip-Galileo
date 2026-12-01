@@ -11,20 +11,18 @@ interface PageHeroProps {
   title: string;
   subtitle?: string;
   eyebrow?: string;
-  image: string;
+  image?: string;
   crumbs?: Crumb[];
   children?: React.ReactNode;
   tall?: boolean;
 }
 
 /**
- * Dark photo banner used at the top of every inner page.
+ * Clean deep-teal header used at the top of inner pages (no cover photo; only HomePage uses a cover photo).
  * It carries id="home" so the existing Navbar keeps its transparent → glass → white scroll behaviour.
  */
-export const PageHero: React.FC<PageHeroProps> = ({ title, subtitle, eyebrow, image, crumbs, children, tall }) => (
-  <section id="home" className={`page-hero ${tall ? 'is-tall' : ''}`}>
-    <img src={image} alt="" className="page-hero-bg ken-burns-active" />
-    <div className="page-hero-overlay" />
+export const PageHero: React.FC<PageHeroProps> = ({ title, subtitle, eyebrow, crumbs, children }) => (
+  <section className="page-hero">
     <div className="container page-hero-inner">
       {crumbs && crumbs.length > 0 && (
         <nav aria-label="Breadcrumb" className="breadcrumbs">
