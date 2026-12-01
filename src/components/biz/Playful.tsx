@@ -98,16 +98,17 @@ export const SkyRoute: React.FC = () => (
 
 /* ───────── Scroll-driven journey: a plane flies through the six product stops ───────── */
 const STOPS = [
-  { icon: Store, t: 'Marketplace', d: 'Travellers discover your packages on TripGalileo.', c: '#FF9F1C' },
-  { icon: Inbox, t: 'CRM', d: 'Every enquiry lands in one pipeline and reaches the right person.', c: '#F2612E' },
-  { icon: Sparkles, t: 'AI', d: 'A day-by-day itinerary with hotels, drafted in seconds.', c: '#E8457A' },
+  { icon: Store, t: 'Marketplace', d: 'Travellers discover your packages on TripGalileo.', c: '#5D5699' },
+  { icon: Inbox, t: 'CRM', d: 'Every enquiry lands in one pipeline and reaches the right person.', c: '#5D5699' },
+  { icon: Sparkles, t: 'AI', d: 'A day-by-day itinerary with hotels, drafted in seconds.', c: '#5D5699' },
   { icon: MessageCircle, t: 'Quote', d: 'Shared on WhatsApp. Your customer approves it online.', c: '#12A26B' },
-  { icon: Wallet, t: 'Payments', d: 'Instalments, reminders and receipts in one place.', c: '#3B82F6' },
-  { icon: BarChart3, t: 'Dashboard', d: 'See leads, bookings and collections at a glance.', c: '#7C3AED' }
+  { icon: Wallet, t: 'Payments', d: 'Instalments, reminders and receipts in one place.', c: '#5D5699' },
+  { icon: BarChart3, t: 'Dashboard', d: 'See leads, bookings and collections at a glance.', c: '#5D5699' }
 ];
 const ROUTE_D = 'M 40 230 C 160 60, 300 60, 380 160 S 560 300, 660 180 S 860 40, 960 140 S 1120 280, 1200 120';
 
-export const JourneyScroll: React.FC = () => {
+/** `head` is drawn inside the pinned frame, so the title and the route are seen together. */
+export const JourneyScroll: React.FC<{ head?: React.ReactNode }> = ({ head }) => {
   const outer = useRef<HTMLDivElement>(null);
   const pathRef = useRef<SVGPathElement>(null);
   const [p, setP] = useState(0);
@@ -153,6 +154,7 @@ export const JourneyScroll: React.FC = () => {
   return (
     <div ref={outer} className="js" style={{ ['--stops' as string]: STOPS.length } as React.CSSProperties}>
       <div className="js-sticky">
+        {head}
         <svg className="js-svg" viewBox="0 0 1240 300" aria-hidden>
           <path d={ROUTE_D} className="js-base" />
           <path ref={pathRef} d={ROUTE_D} className="js-draw" pathLength={1} style={{ strokeDashoffset: 1 - p }} />

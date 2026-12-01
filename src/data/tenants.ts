@@ -12,11 +12,11 @@ export const DEMO_TENANTS: TenantConfig[] = [
     whatsappNumber: '+918884700008',
     officeAddress: 'REGUS, Unit No 2201A, 22nd Floor, World Trade Center Brigade Gateway Campus, Malleswaram (W), Bangalore – 560055',
     brandColors: {
-      primary: '#0B192C',
-      primaryLight: '#1E3E62',
-      accent: '#FF9F1C',
-      accentHover: '#FFAE3D',
-      background: '#070F1B'
+      primary: '#2B2840',
+      primaryLight: '#3E3A5C',
+      accent: '#5D5699',
+      accentHover: '#4C4685',
+      background: '#252238'
     },
     socialLinks: {
       facebook: 'https://facebook.com',
@@ -36,11 +36,11 @@ export const DEMO_TENANTS: TenantConfig[] = [
     whatsappNumber: '+919988776655',
     officeAddress: 'Level 4, Maker Maxity, Bandra Kurla Complex, Mumbai – 400051',
     brandColors: {
-      primary: '#062C22',
+      primary: '#26243A',
       primaryLight: '#0E493A',
       accent: '#10B981',
       accentHover: '#34D399',
-      background: '#031712'
+      background: '#242137'
     },
     socialLinks: {
       instagram: 'https://instagram.com'
@@ -57,11 +57,11 @@ export const DEMO_TENANTS: TenantConfig[] = [
     whatsappNumber: '+919123456789',
     officeAddress: 'Signature Towers, South City 1, Sector 30, Gurugram – 122001',
     brandColors: {
-      primary: '#1A0B2E',
-      primaryLight: '#321657',
-      accent: '#F43F5E',
-      accentHover: '#FB7185',
-      background: '#0D0517'
+      primary: '#27243B',
+      primaryLight: '#2C2845',
+      accent: '#5D5699',
+      accentHover: '#A097D5',
+      background: '#242237'
     },
     socialLinks: {
       instagram: 'https://instagram.com'

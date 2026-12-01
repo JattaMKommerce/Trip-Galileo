@@ -25,7 +25,7 @@ export const SignupNudge: React.FC = () => {
   const { path } = useRoute();
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState<'visit' | 'wishlist'>('visit');
-  const allowed = clientReady && !client && path !== '/' && !path.startsWith('/account') && !path.startsWith('/crm') && path !== '/enquiry';
+  const allowed = clientReady && !client && path !== '/' && !path.startsWith('/interactive-demo') && !path.startsWith('/account') && !path.startsWith('/crm') && path !== '/enquiry';
 
   const show = useCallback((why: 'visit' | 'wishlist') => {
     if (!allowed) return;

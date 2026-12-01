@@ -7,11 +7,11 @@
 :root {
   --glass-bg: rgba(255, 255, 255, 0.74);
   --glass-bg-hover: rgba(255, 255, 255, 0.96);
-  --glass-border: rgba(11, 19, 36, 0.11);
-  --glass-text: #0B1324;
-  --glass-accent: #F2612E;
-  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 8px 22px -12px rgba(11, 19, 36, 0.28);
-  --glass-shadow-hover: inset 0 1px 0 #fff, 0 14px 30px -14px rgba(242, 97, 46, 0.45);
+  --glass-border: rgba(38, 35, 58, 0.11);
+  --glass-text: #26233A;
+  --glass-accent: #5D5699;
+  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 8px 22px -12px rgba(38, 35, 58, 0.28);
+  --glass-shadow-hover: inset 0 1px 0 #fff, 0 14px 30px -14px rgba(93, 86, 153, 0.45);
 }
 
 .bz-btn.is-primary, .bz-btn.is-glass,
@@ -41,7 +41,7 @@
 .pcard-enquire:hover,
 .pd-play:hover {
   background: var(--glass-bg-hover) !important;
-  border-color: rgba(242, 97, 46, 0.4) !important;
+  border-color: rgba(93, 86, 153, 0.4) !important;
   box-shadow: var(--glass-shadow-hover) !important;
   color: var(--glass-text) !important;
 }
@@ -49,7 +49,7 @@
 /* main actions: orange icon + a hint of warm glow */
 .bz-btn.is-primary svg, .hs-btn:not(.is-ghost):not(.is-wa):not(.is-light) svg, .vy-btn.is-ink svg,
 .tc-enquire svg, .bd-submit svg, .btn-primary svg { color: var(--glass-accent); }
-.bz-btn.is-primary { border-color: rgba(242, 97, 46, 0.28) !important; }
+.bz-btn.is-primary { border-color: rgba(93, 86, 153, 0.28) !important; }
 
 /* the small play button inside the demo player */
 .pd-play { width: 32px; height: 32px; }
@@ -65,15 +65,15 @@
 .eq-months button.is-on {
   background: #fff !important;
   color: var(--glass-text) !important;
-  border: 1px solid rgba(242, 97, 46, 0.55) !important;
-  box-shadow: 0 0 0 3px rgba(242, 97, 46, 0.12), 0 6px 16px -10px rgba(242, 97, 46, 0.5) !important;
+  border: 1px solid rgba(93, 86, 153, 0.55) !important;
+  box-shadow: 0 0 0 3px rgba(93, 86, 153, 0.12), 0 6px 16px -10px rgba(93, 86, 153, 0.5) !important;
 }
 .xp-chip.is-on svg { color: var(--glass-accent); }
 .xp-chip.is-on em { color: var(--glass-accent) !important; }
 .eq-months button.is-on b { color: var(--glass-accent) !important; }
-.eq-months button.is-on small { color: #98A2B3 !important; }
+.eq-months button.is-on small { color: #A09DAE !important; }
 .hs-seg button { border: 1px solid transparent; }
-.pg-chips button.is-on img { box-shadow: 0 0 0 2px rgba(242, 97, 46, 0.5); }
+.pg-chips button.is-on img { box-shadow: 0 0 0 2px rgba(93, 86, 153, 0.5); }
 
 /* enquiry page: current step marker */
-.eq-progress li.is-on button span { background: #fff !important; color: var(--glass-accent) !important; box-shadow: 0 0 0 1px rgba(242, 97, 46, 0.55), 0 0 0 4px rgba(242, 97, 46, 0.12); }
+.eq-progress li.is-on button span { background: #fff !important; color: var(--glass-accent) !important; box-shadow: 0 0 0 1px rgba(93, 86, 153, 0.55), 0 0 0 4px rgba(93, 86, 153, 0.12); }

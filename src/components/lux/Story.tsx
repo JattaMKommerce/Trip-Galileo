@@ -121,7 +121,7 @@ export const VoicesSection: React.FC = () => {
 
 /* ───────────────────────── 09 · Visa stamps ───────────────────────── */
 
-const INKS = ['#1E3A5F', '#8B2635', '#2F5D50', '#8A6420', '#4B3F72', '#1F5673'];
+const INKS = ['#3B3762', '#5D5699', '#3C3854', '#8F681B', '#454071', '#3B3762'];
 const TILTS = ['-4deg', '3deg', '-2deg', '5deg', '-6deg', '2deg', '-3deg', '4deg'];
 
 export const VisaStampsSection: React.FC = () => (

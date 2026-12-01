@@ -11,11 +11,11 @@ export const DEFAULT_TENANT: TenantConfig = {
   whatsappNumber: '+918884700008',
   officeAddress: 'REGUS, Unit No 2201A, 22nd Floor, World Trade Center Brigade Gateway Campus, Malleswaram (W), Bangalore – 560055',
   brandColors: {
-    primary: '#0B192C',
-    primaryLight: '#1E3E62',
-    accent: '#FF9F1C',
-    accentHover: '#E08A12',
-    background: '#070F1B'
+    primary: '#2B2840',
+    primaryLight: '#3E3A5C',
+    accent: '#5D5699',
+    accentHover: '#4C4685',
+    background: '#252238'
   },
   socialLinks: {
     facebook: 'https://facebook.com',

@@ -10,6 +10,7 @@ import './styles/home.css';
 import './styles/business.css';
 import './styles/footer.css';
 import './styles/explore.css';
+import './styles/demo.css';
 import './styles/buttons.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(

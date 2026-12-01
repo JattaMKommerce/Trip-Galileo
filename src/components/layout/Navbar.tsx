@@ -82,8 +82,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   }, []);
 
   const isWhiteNav = scrollTheme === 'white';
-  const navTextColor = isWhiteNav ? '#1E293B' : '#FFFFFF';
-  const navChevronColor = isWhiteNav ? '#64748B' : 'rgba(255, 255, 255, 0.75)';
+  const navTextColor = isWhiteNav ? '#2A2740' : '#FFFFFF';
+  const navChevronColor = isWhiteNav ? '#6F6C83' : 'rgba(255, 255, 255, 0.75)';
 
 
   return (
@@ -119,7 +119,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               }}
               className="vita-nav-link"
               style={{
-                color: activeFilter === 'domestic' ? '#B48429' : navTextColor,
+                color: activeFilter === 'domestic' ? '#BA8823' : navTextColor,
                 fontWeight: 500,
                 fontFamily: 'var(--font-ios)',
                 letterSpacing: '-0.012em',
@@ -131,7 +131,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <ChevronDown size={14} style={{
                 transform: domesticOpen ? 'rotate(180deg)' : 'none',
                 transition: 'transform 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
-                color: activeFilter === 'domestic' ? '#B48429' : navChevronColor
+                color: activeFilter === 'domestic' ? '#BA8823' : navChevronColor
               }} />
             </button>
 
@@ -197,7 +197,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       <span
                         style={{
                           fontSize: '0.88rem',
-                          color: '#0F172A',
+                          color: '#27243B',
                           fontWeight: 400,
                           letterSpacing: '-0.01em',
                           whiteSpace: 'nowrap',
@@ -209,9 +209,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                           gap: '5px'
                         }}
                       >
-                        <span style={{ color: '#0F172A', fontWeight: 400 }}>{dest.state}</span>
-                        <span style={{ color: '#94A3B8', fontSize: '0.76rem' }}>—</span>
-                        <span style={{ color: '#64748B', fontSize: '0.84rem' }}>{dest.name}</span>
+                        <span style={{ color: '#27243B', fontWeight: 400 }}>{dest.state}</span>
+                        <span style={{ color: '#9E9BB1', fontSize: '0.76rem' }}>—</span>
+                        <span style={{ color: '#6F6C83', fontSize: '0.84rem' }}>{dest.name}</span>
                       </span>
                     </button>
                   ))}
@@ -243,7 +243,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               }}
               className="vita-nav-link"
               style={{
-                color: activeFilter === 'international' ? '#B48429' : navTextColor,
+                color: activeFilter === 'international' ? '#BA8823' : navTextColor,
                 fontWeight: 500,
                 fontFamily: 'var(--font-ios)',
                 letterSpacing: '-0.012em',
@@ -255,7 +255,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <ChevronDown size={14} style={{
                 transform: intlOpen ? 'rotate(180deg)' : 'none',
                 transition: 'transform 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
-                color: activeFilter === 'international' ? '#B48429' : navChevronColor
+                color: activeFilter === 'international' ? '#BA8823' : navChevronColor
               }} />
             </button>
 
@@ -321,7 +321,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       <span
                         style={{
                           fontSize: '0.88rem',
-                          color: '#0F172A',
+                          color: '#27243B',
                           fontWeight: 400,
                           letterSpacing: '-0.01em',
                           whiteSpace: 'nowrap',
@@ -333,9 +333,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                           gap: '5px'
                         }}
                       >
-                        <span style={{ color: '#0F172A', fontWeight: 400 }}>{dest.country}</span>
-                        <span style={{ color: '#94A3B8', fontSize: '0.76rem' }}>—</span>
-                        <span style={{ color: '#64748B', fontSize: '0.84rem' }}>{dest.name}</span>
+                        <span style={{ color: '#27243B', fontWeight: 400 }}>{dest.country}</span>
+                        <span style={{ color: '#9E9BB1', fontSize: '0.76rem' }}>—</span>
+                        <span style={{ color: '#6F6C83', fontSize: '0.84rem' }}>{dest.name}</span>
                       </span>
                     </button>
                   ))}
@@ -446,7 +446,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           left: 0,
           right: 0,
           background: '#FFFFFF',
-          borderBottom: '1px solid #EDEFEF',
+          borderBottom: '1px solid #EDEDEF',
           padding: '24px 20px',
           display: 'flex',
           flexDirection: 'column',
@@ -460,7 +460,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               navigate('/domestic');
               setMobileMenuOpen(false);
             }}
-            style={{ textAlign: 'left', color: '#0F172A', fontSize: '1.05rem', fontWeight: 500, padding: '8px 0' }}
+            style={{ textAlign: 'left', color: '#27243B', fontSize: '1.05rem', fontWeight: 500, padding: '8px 0' }}
           >
             Domestic
           </button>
@@ -470,7 +470,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               navigate('/international');
               setMobileMenuOpen(false);
             }}
-            style={{ textAlign: 'left', color: '#0F172A', fontSize: '1.05rem', fontWeight: 500, padding: '8px 0' }}
+            style={{ textAlign: 'left', color: '#27243B', fontSize: '1.05rem', fontWeight: 500, padding: '8px 0' }}
           >
             International
           </button>
@@ -480,7 +480,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               navigate('/group-tours');
               setMobileMenuOpen(false);
             }}
-            style={{ textAlign: 'left', color: '#0F172A', fontSize: '1.05rem', fontWeight: 500, padding: '8px 0' }}
+            style={{ textAlign: 'left', color: '#27243B', fontSize: '1.05rem', fontWeight: 500, padding: '8px 0' }}
           >
             Group Tours
           </button>
@@ -491,7 +491,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               if (client) navigate('/account');
               else openSignIn();
             }}
-            style={{ textAlign: 'left', color: '#0F172A', fontSize: '1.05rem', fontWeight: 500, padding: '8px 0' }}
+            style={{ textAlign: 'left', color: '#27243B', fontSize: '1.05rem', fontWeight: 500, padding: '8px 0' }}
           >
             {client ? `My account (${firstName})` : 'Sign in'}
           </button>
@@ -501,7 +501,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               onOpenAgencyPortal();
               setMobileMenuOpen(false);
             }}
-            style={{ textAlign: 'left', color: '#D97706', fontSize: '1.05rem', fontWeight: 800, padding: '8px 0' }}
+            style={{ textAlign: 'left', color: '#57508F', fontSize: '1.05rem', fontWeight: 800, padding: '8px 0' }}
           >
             Partner sign in
           </button>

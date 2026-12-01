@@ -324,6 +324,13 @@
     }
     return null;
   };
+  // a visitor we already know (signed-in customer, CRM user): no need to ask their name
+  Brain.prototype.setName = function (name) {
+    if (!name) return;
+    this.state.data.name = String(name).slice(0, 60);
+    if (this.state.stage === 'name') this.state.stage = null;
+  };
+
   Brain.prototype.details = function () {
     var d = this.state.data, out = {};
     Object.keys(d).forEach(function (k) { out[k] = d[k]; });
@@ -498,7 +505,11 @@
       if (talk.id === 'bye') out.end = true;
       return out;
     }
-    if (top && topScore >= threshold) return this.topicReply(top);
+    if (top && topScore >= threshold) {
+      // general travel topics: a real question goes to the AI first; this answer is the backup
+      if (top.aiFirst && words.length >= 4) { var tr = this.topicReply(top); tr.fallback = true; return tr; }
+      return this.topicReply(top);
+    }
 
     // 6. confusion
     if (CONFUSED.test(n) || n === 'what' || n === 'help' || n === 'help me') {

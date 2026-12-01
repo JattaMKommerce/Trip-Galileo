@@ -42,7 +42,7 @@
  "greeting": {
   "first": "Hello, and welcome to TripGalileo! I'm Hannah, your virtual receptionist. May I know your name?",
   "returning": "Welcome back! It's lovely to see you again. How can I help you today?",
-  "placeholder": "Type your name, or ask me anything about TripGalileo..."
+  "placeholder": "Ask me anything about TripGalileo or travel..."
  },
  "topics": [
   {
@@ -516,7 +516,8 @@
      "type": "page",
      "to": "/explore"
     }
-   }
+   },
+   "aiFirst": true
   },
   {
    "id": "flights-hotels",
@@ -546,7 +547,8 @@
      "type": "page",
      "to": "/explore"
     }
-   }
+   },
+   "aiFirst": true
   },
   {
    "id": "visa",
@@ -569,7 +571,8 @@
      "type": "page",
      "to": "/explore"
     }
-   }
+   },
+   "aiFirst": true
   },
   {
    "id": "security-data",
@@ -621,6 +624,63 @@
      "type": "enter"
     }
    }
+  },
+  {
+   "id": "my-bookings",
+   "keywords": [
+    "bookings",
+    "booking",
+    "account",
+    "quotation",
+    "quote",
+    "voucher",
+    "vouchers",
+    "receipt",
+    "receipts",
+    "status",
+    "documents",
+    "itinerary"
+   ],
+   "phrases": [
+    "where are my bookings",
+    "my bookings",
+    "my booking",
+    "booking status",
+    "my account",
+    "my quotation",
+    "my documents",
+    "my trip",
+    "track my booking"
+   ],
+   "answer": "Your enquiries, quotations, documents, vouchers and receipts are all in My Account, once you sign in with your mobile number.",
+   "followUp": {
+    "ask": "Shall I open My Account for you?",
+    "action": {
+     "type": "page",
+     "to": "/account"
+    }
+   }
+  },
+  {
+   "id": "change-cancel",
+   "keywords": [
+    "change",
+    "cancel",
+    "cancellation",
+    "modify",
+    "reschedule",
+    "refund",
+    "postpone"
+   ],
+   "phrases": [
+    "change my trip",
+    "cancel my booking",
+    "cancel my trip",
+    "change my dates",
+    "get a refund",
+    "reschedule my trip"
+   ],
+   "answer": "Changes and cancellations depend on your trip's terms, so our team handles them personally. You can message us on WhatsApp, or email ops.tripgalileo@gmail.com."
   }
  ],
  "navigation": [
@@ -1006,62 +1066,78 @@
   "langSwitched": "Of course. How can I help you?"
  },
  "domainWords": [
-  "tripgalileo",
-  "jatta",
-  "kommerce",
-  "platform",
-  "software",
-  "saas",
-  "app",
-  "website",
-  "site",
-  "page",
-  "travel",
-  "trip",
-  "trips",
-  "tour",
-  "tours",
-  "holiday",
-  "holidays",
-  "package",
-  "packages",
-  "agency",
   "agencies",
-  "operator",
-  "dmc",
-  "crm",
-  "lead",
-  "leads",
-  "enquiry",
-  "enquiries",
-  "quote",
-  "quotes",
-  "quotation",
-  "itinerary",
-  "itineraries",
+  "agency",
+  "ai",
+  "app",
+  "beach",
   "booking",
   "bookings",
-  "payment",
-  "payments",
-  "whatsapp",
-  "marketplace",
-  "ai",
-  "visa",
+  "bus",
+  "cancel",
+  "city",
+  "cost",
+  "country",
+  "crm",
+  "customers",
+  "dashboard",
+  "demo",
+  "destination",
+  "dmc",
+  "documents",
+  "enquiries",
+  "enquiry",
+  "family",
   "flight",
   "flights",
+  "gst",
+  "holiday",
+  "holidays",
+  "honeymoon",
   "hotel",
   "hotels",
-  "demo",
-  "partner",
-  "customers",
-  "team",
-  "dashboard",
   "invoice",
-  "gst",
+  "itineraries",
+  "itinerary",
+  "jatta",
+  "kommerce",
+  "lead",
+  "leads",
   "listing",
+  "marketplace",
+  "mountains",
+  "operator",
+  "package",
+  "packages",
+  "page",
+  "partner",
+  "passport",
+  "payment",
+  "payments",
+  "platform",
   "price",
   "pricing",
-  "cost"
+  "quotation",
+  "quote",
+  "quotes",
+  "refund",
+  "saas",
+  "season",
+  "site",
+  "software",
+  "team",
+  "tour",
+  "tours",
+  "train",
+  "travel",
+  "trip",
+  "tripgalileo",
+  "trips",
+  "visa",
+  "visit",
+  "weather",
+  "website",
+  "whatsapp"
  ],
  "onboarding": {
   "_note": "Name, then who they are (agency / traveller / exploring), then (agencies) company and role, then the tour offer.",

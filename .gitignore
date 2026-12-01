@@ -27,3 +27,6 @@ server/data/
 # Hannah voice cache (local dev)
 .tripgalileo-hannah-cache/
 public/api/.hannah-cache/
+
+# old CRM screenshots with real customer details: never commit or deploy
+public/demo-screens/

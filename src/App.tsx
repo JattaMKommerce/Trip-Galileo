@@ -20,6 +20,7 @@ import { SignInModal } from './components/auth/SignInModal';
 import { EnquiryPage } from './pages/EnquiryPage';
 import { HomePage } from './pages/HomePage';
 import { BusinessLanding } from './pages/BusinessLanding';
+import { InteractiveDemoPage } from './pages/InteractiveDemoPage';
 import { SignupNudge } from './components/explore/SignupNudge';
 import { submitLead } from './services/leads';
 import { PackagesListPage } from './pages/PackagesListPage';
@@ -48,15 +49,15 @@ const HostedCrmRedirect: React.FC<{ path: string }> = ({ path }) => {
   }, [targetUrl]);
 
   return (
-    <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', background: '#073B4C', color: '#FFFFFF', padding: '24px', textAlign: 'center' }}>
-      <div style={{ maxWidth: '420px', background: '#FFFFFF', color: '#0F172A', borderRadius: '14px', padding: '28px', boxShadow: '0 20px 45px rgba(0,0,0,0.3)' }}>
+    <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', background: '#211F34', color: '#FFFFFF', padding: '24px', textAlign: 'center' }}>
+      <div style={{ maxWidth: '420px', background: '#FFFFFF', color: '#27243B', borderRadius: '14px', padding: '28px', boxShadow: '0 20px 45px rgba(0,0,0,0.3)' }}>
         <h1 style={{ fontSize: '1.2rem', fontWeight: 800, margin: '0 0 8px' }}>Redirecting to TripGalileo CRM…</h1>
-        <p style={{ fontSize: '0.88rem', color: '#64748B', margin: '0 0 18px' }}>
+        <p style={{ fontSize: '0.88rem', color: '#6F6C83', margin: '0 0 18px' }}>
           Opening the hosted TripGalileo CRM portal.
         </p>
         <a
           href={targetUrl}
-          style={{ display: 'inline-block', padding: '10px 18px', borderRadius: '8px', background: '#0284C7', color: '#FFFFFF', fontWeight: 700, textDecoration: 'none', fontSize: '0.88rem' }}
+          style={{ display: 'inline-block', padding: '10px 18px', borderRadius: '8px', background: '#4E4881', color: '#FFFFFF', fontWeight: 700, textDecoration: 'none', fontSize: '0.88rem' }}
         >
           Open TripGalileo CRM →
         </a>
@@ -216,6 +217,14 @@ export const App: React.FC = () => {
       setClientReady(true);
     });
   }, []);
+
+  // Keep Hannah aware of which part of TripGalileo the user is on + their name if signed in.
+  useEffect(() => {
+    const page = route.path === '/' ? 'business' : route.path.startsWith('/account') ? 'customer' : 'marketplace';
+    const name = client ? String(client.first_name || client.display_name || client.name || '') : '';
+    (window as unknown as { HANNAH_CONTEXT?: { page: string; name: string } }).HANNAH_CONTEXT = { page, name };
+  }, [route.path, client]);
+
   const openSignIn = useCallback((onDone?: (c: Client) => void) => setSignIn({ onDone }), []);
   const signOut = useCallback(async () => {
     await clientAuth.logout();
@@ -275,7 +284,8 @@ export const App: React.FC = () => {
     navigate(d ? `/${d.region}/${slug}` : '/packages');
   };
 
-  const showTenantDemo = import.meta.env.DEV || route.query.get('demo') === '1';
+  // the multi-agency switcher pill is retired (the user asked to remove it everywhere)
+  const showTenantDemo = false;
 
   const activeFilter = route.path.startsWith('/domestic') ? 'domestic' : route.path.startsWith('/international') ? 'international' : 'all';
 
@@ -283,6 +293,7 @@ export const App: React.FC = () => {
     const p = route.path;
     let m: Record<string, string> | null;
     if (p === '/') return <BusinessLanding />;
+    if ((m = matchPath('/interactive-demo/:slug', p))) return <InteractiveDemoPage slug={m.slug} />;
     if (p === '/explore' || p === '/marketplace') return <HomePage />;
     if (p === '/packages') return <PackagesListPage query={route.query} />;
     if (p === '/domestic') return <PackagesListPage region="domestic" query={route.query} />;
@@ -313,7 +324,7 @@ export const App: React.FC = () => {
   return (
     <SiteContext.Provider value={siteValue}>
       <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-        {route.path !== '/' && <Navbar
+        {route.path !== '/' && !route.path.startsWith('/interactive-demo') && <Navbar
           tenant={siteTenant}
           destinations={footerDestinations}
           onSelectDestination={goToDestination}
@@ -326,16 +337,16 @@ export const App: React.FC = () => {
 
         <main key={`${route.path}#${catalogVersion}`} className="page-root">{page}</main>
 
-        <Footer
+        {!route.path.startsWith('/interactive-demo') && <Footer
           tenant={siteTenant}
           destinations={footerDestinations}
           onSelectDestination={goToDestination}
           onOpenVisaModal={() => navigate('/visa')}
           onOpenLeadModal={() => navigate('/enquiry')}
-        />
+        />}
 
         {/* Multi-agency demo switcher: visible on the dev server or with ?demo=1, hidden for real visitors. */}
-        {showTenantDemo && (
+        {showTenantDemo && !route.path.startsWith('/interactive-demo') && (
           <TenantSwitcherBar
             currentTenant={currentTenant}
             onSelectTenant={(t) => setCurrentTenant(t)}
@@ -385,7 +396,7 @@ export const App: React.FC = () => {
           />
         )}
         {authToast && (
-          <div role="status" style={{ position: 'fixed', bottom: 24, left: '50%', transform: 'translateX(-50%)', background: '#0f172a', color: '#fff', padding: '10px 18px', borderRadius: 10, fontSize: 14, fontWeight: 600, zIndex: 2000, boxShadow: '0 8px 24px rgba(15,23,42,0.25)' }}>
+          <div role="status" style={{ position: 'fixed', bottom: 24, left: '50%', transform: 'translateX(-50%)', background: '#27243B', color: '#fff', padding: '10px 18px', borderRadius: 10, fontSize: 14, fontWeight: 600, zIndex: 2000, boxShadow: '0 8px 24px rgba(39, 36, 59, 0.25)' }}>
             {authToast}
           </div>
         )}

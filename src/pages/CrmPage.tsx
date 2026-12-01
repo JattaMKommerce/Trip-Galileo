@@ -102,19 +102,19 @@ const SIDEBAR_ITEMS: Array<{ id: CrmSection; label: string; icon: LucideIcon }> 
 ];
 
 const STATUS_COLORS: Record<string, { bg: string; text: string; border: string }> = {
-  New: { bg: '#EFF6FF', text: '#1D4ED8', border: '#BFDBFE' },
-  Contacted: { bg: '#F0F9FF', text: '#0369A1', border: '#BAE6FD' },
-  'Quote Sent': { bg: '#FEF3C7', text: '#B45309', border: '#FDE68A' },
-  Negotiation: { bg: '#F3E8FF', text: '#7E22CE', border: '#E9D5FF' },
+  New: { bg: '#F5F4FA', text: '#5D5699', border: '#EBE8F7' },
+  Contacted: { bg: '#F5F4FB', text: '#403B69', border: '#EBE8F7' },
+  'Quote Sent': { bg: '#FBF0D0', text: '#494479', border: '#F0D384' },
+  Negotiation: { bg: '#F0EFF8', text: '#5D5699', border: '#E4E2F2' },
   Confirmed: { bg: '#ECFDF5', text: '#047857', border: '#A7F3D0' },
-  'On Hold': { bg: '#F1F5F9', text: '#475569', border: '#CBD5E1' },
+  'On Hold': { bg: '#F2F1F9', text: '#514E62', border: '#D1CFDD' },
   Lost: { bg: '#FEF2F2', text: '#B91C1C', border: '#FECACA' }
 };
 
 const PRIORITY_COLORS: Record<string, { bg: string; text: string }> = {
   Hot: { bg: '#FEE2E2', text: '#B91C1C' },
-  Warm: { bg: '#FEF3C7', text: '#B45309' },
-  Cold: { bg: '#E0F2FE', text: '#0369A1' }
+  Warm: { bg: '#FBF0D0', text: '#494479' },
+  Cold: { bg: '#EAE9F5', text: '#403B69' }
 };
 
 const formatINR = (n: number) => (n > 0 ? `₹${Math.round(n).toLocaleString('en-IN')}` : '—');
@@ -355,19 +355,19 @@ export const CrmPage: React.FC = () => {
   const todayStr = new Date().toISOString().slice(0, 10);
 
   if (authLoading) {
-    return <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', background: '#F1F5F9' }}>Loading Galileo CRM...</div>;
+    return <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', background: '#F2F1F9' }}>Loading Galileo CRM...</div>;
   }
 
   if (!user) {
     return (
-      <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', background: 'linear-gradient(135deg, #06313F 0%, #0B3B49 100%)', padding: '24px' }}>
+      <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', background: 'linear-gradient(135deg, #1D1A2D 0%, #221F35 100%)', padding: '24px' }}>
         <div style={{ width: '100%', maxWidth: '420px', background: '#FFFFFF', borderRadius: '16px', padding: '32px', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.45)' }}>
           <div style={{ marginBottom: '22px' }}>
-            <div style={{ fontSize: '0.78rem', fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#0284C7', marginBottom: '4px' }}>
+            <div style={{ fontSize: '0.78rem', fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#4E4881', marginBottom: '4px' }}>
               Galileo Travel CRM
             </div>
-            <h1 style={{ fontSize: '1.5rem', fontWeight: 800, color: '#0F172A', margin: 0 }}>Staff Sign In</h1>
-            <p style={{ fontSize: '0.86rem', color: '#64748B', marginTop: '4px' }}>Sign in to manage queries, bookings, payments &amp; website</p>
+            <h1 style={{ fontSize: '1.5rem', fontWeight: 800, color: '#27243B', margin: 0 }}>Staff Sign In</h1>
+            <p style={{ fontSize: '0.86rem', color: '#6F6C83', marginTop: '4px' }}>Sign in to manage queries, bookings, payments &amp; website</p>
           </div>
           {loginError && (
             <div style={{ background: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C', padding: '10px 12px', borderRadius: '8px', fontSize: '0.84rem', marginBottom: '14px' }}>
@@ -377,19 +377,19 @@ export const CrmPage: React.FC = () => {
           <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             <div>
               <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, marginBottom: '5px' }}>Email</label>
-              <input type="email" required value={loginEmail} onChange={(e) => setLoginEmail(e.target.value)} style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #CBD5E1' }} />
+              <input type="email" required value={loginEmail} onChange={(e) => setLoginEmail(e.target.value)} style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #D1CFDD' }} />
             </div>
             <div>
               <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, marginBottom: '5px' }}>Password</label>
-              <input type="password" required value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)} style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #CBD5E1' }} />
+              <input type="password" required value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)} style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #D1CFDD' }} />
             </div>
-            <button type="submit" style={{ marginTop: '6px', padding: '11px', borderRadius: '8px', border: 'none', background: '#0B3B49', color: '#FFFFFF', fontWeight: 700, cursor: 'pointer' }}>
+            <button type="submit" style={{ marginTop: '6px', padding: '11px', borderRadius: '8px', border: 'none', background: '#221F35', color: '#FFFFFF', fontWeight: 700, cursor: 'pointer' }}>
               Sign in to Galileo CRM
             </button>
           </form>
-          <div style={{ marginTop: '16px', paddingTop: '12px', borderTop: '1px solid #E2E8F0', fontSize: '0.76rem', color: '#64748B', display: 'flex', justifyContent: 'space-between' }}>
+          <div style={{ marginTop: '16px', paddingTop: '12px', borderTop: '1px solid #E4E2F0', fontSize: '0.76rem', color: '#6F6C83', display: 'flex', justifyContent: 'space-between' }}>
             <span>admin@tripgalileo.com / Admin@123</span>
-            <Link to="/" style={{ color: '#0284C7', fontWeight: 600 }}>← Website</Link>
+            <Link to="/" style={{ color: '#4E4881', fontWeight: 600 }}>← Website</Link>
           </div>
         </div>
       </div>
@@ -401,15 +401,15 @@ export const CrmPage: React.FC = () => {
     : 'Check In';
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: '#F1F5F9', color: '#0F172A', fontFamily: 'Inter, system-ui, sans-serif' }}>
+    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: '#F2F1F9', color: '#27243B', fontFamily: 'Inter, system-ui, sans-serif' }}>
       {/* Galileo Deep-Teal Top Navbar */}
-      <header style={{ height: '56px', background: '#073B4C', color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 18px', gap: '14px', position: 'sticky', top: 0, zIndex: 40 }}>
+      <header style={{ height: '56px', background: '#211F34', color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 18px', gap: '14px', position: 'sticky', top: 0, zIndex: 40 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '18px', flex: 1 }}>
           <div style={{ fontSize: '1.25rem', fontWeight: 800, letterSpacing: '-0.02em', minWidth: '140px' }}>Galileo</div>
 
           {/* Global Ctrl+K Search */}
           <div style={{ position: 'relative', flex: '1 1 320px', maxWidth: '420px' }}>
-            <Search size={15} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#94A3B8' }} />
+            <Search size={15} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#9E9BB1' }} />
             <input
               ref={searchInputRef}
               type="text"
@@ -428,7 +428,7 @@ export const CrmPage: React.FC = () => {
               }}
             />
             {globalResults.length > 0 && (
-              <div style={{ position: 'absolute', top: '110%', left: 0, right: 0, background: '#FFFFFF', color: '#0F172A', borderRadius: '10px', boxShadow: '0 15px 35px rgba(0,0,0,0.2)', border: '1px solid #E2E8F0', overflow: 'hidden', zIndex: 100 }}>
+              <div style={{ position: 'absolute', top: '110%', left: 0, right: 0, background: '#FFFFFF', color: '#27243B', borderRadius: '10px', boxShadow: '0 15px 35px rgba(0,0,0,0.2)', border: '1px solid #E4E2F0', overflow: 'hidden', zIndex: 100 }}>
                 {globalResults.map((r, i) => (
                   <button
                     key={`${r.module}-${r.id}-${i}`}
@@ -439,13 +439,13 @@ export const CrmPage: React.FC = () => {
                       if (r.module === 'queries') { setSection('queries'); openDetail(r.id); }
                       else setSection(r.module as CrmSection);
                     }}
-                    style={{ width: '100%', padding: '9px 12px', border: 'none', borderBottom: '1px solid #F1F5F9', background: '#FFFFFF', textAlign: 'left', cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
+                    style={{ width: '100%', padding: '9px 12px', border: 'none', borderBottom: '1px solid #F2F1F9', background: '#FFFFFF', textAlign: 'left', cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
                   >
                     <div>
                       <div style={{ fontWeight: 700, fontSize: '0.83rem' }}>{r.title}</div>
-                      <div style={{ fontSize: '0.72rem', color: '#64748B' }}>{r.code} • {r.sub}</div>
+                      <div style={{ fontSize: '0.72rem', color: '#6F6C83' }}>{r.code} • {r.sub}</div>
                     </div>
-                    <span style={{ fontSize: '0.7rem', textTransform: 'uppercase', fontWeight: 700, color: '#0284C7' }}>{r.module}</span>
+                    <span style={{ fontSize: '0.7rem', textTransform: 'uppercase', fontWeight: 700, color: '#4E4881' }}>{r.module}</span>
                   </button>
                 ))}
               </div>
@@ -464,7 +464,7 @@ export const CrmPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setSection('attendance')}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '6px 12px', borderRadius: '999px', border: 'none', background: '#FFFFFF', color: '#073B4C', fontSize: '0.8rem', fontWeight: 800, cursor: 'pointer' }}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '6px 12px', borderRadius: '999px', border: 'none', background: '#FFFFFF', color: '#211F34', fontSize: '0.8rem', fontWeight: 800, cursor: 'pointer' }}
             title="Attendance / Shift Timer"
           >
             <Clock size={14} /> {shiftLabel}
@@ -474,7 +474,7 @@ export const CrmPage: React.FC = () => {
             <Globe size={16} />
           </Link>
           {can(user, 'queries', 'create') && (
-            <button type="button" onClick={() => setShowNewModal(true)} title="Quick Add Query" style={{ padding: '7px', borderRadius: '999px', border: 'none', background: '#38BDF8', color: '#073B4C', display: 'inline-flex', cursor: 'pointer' }}>
+            <button type="button" onClick={() => setShowNewModal(true)} title="Quick Add Query" style={{ padding: '7px', borderRadius: '999px', border: 'none', background: '#5D5699', color: '#211F34', display: 'inline-flex', cursor: 'pointer' }}>
               <Plus size={16} />
             </button>
           )}
@@ -502,7 +502,7 @@ export const CrmPage: React.FC = () => {
       {/* Body: Left Sidebar + Main Content */}
       <div style={{ display: 'flex', flex: 1, minHeight: 0 }}>
         {/* Left Sidebar */}
-        <aside style={{ width: '215px', background: '#073B4C', color: '#CBD5E1', padding: '12px 10px', display: 'flex', flexDirection: 'column', gap: '3px', flexShrink: 0, borderTop: '1px solid rgba(255,255,255,0.08)' }}>
+        <aside style={{ width: '215px', background: '#211F34', color: '#D1CFDD', padding: '12px 10px', display: 'flex', flexDirection: 'column', gap: '3px', flexShrink: 0, borderTop: '1px solid rgba(255,255,255,0.08)' }}>
             {
               SIDEBAR_ITEMS.filter((item) => can(user, item.id, 'view')).map((item) => {
                 const Icon = item.icon;
@@ -519,8 +519,8 @@ export const CrmPage: React.FC = () => {
                       padding: '9px 12px',
                       borderRadius: '8px',
                       border: 'none',
-                      background: active ? '#2563EB' : 'transparent',
-                      color: active ? '#FFFFFF' : '#CBD5E1',
+                      background: active ? '#5D5699' : 'transparent',
+                      color: active ? '#FFFFFF' : '#D1CFDD',
                       fontWeight: active ? 700 : 500,
                       fontSize: '0.85rem',
                       cursor: 'pointer',
@@ -536,10 +536,10 @@ export const CrmPage: React.FC = () => {
 
             <div style={{ marginTop: 'auto', paddingTop: '12px', borderTop: '1px solid rgba(255,255,255,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingLeft: '8px', paddingRight: '4px' }}>
               <div style={{ overflow: 'hidden' }}>
-                <div style={{ fontSize: '0.75rem', color: '#E2E8F0', fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{user.name}</div>
-                <div style={{ fontSize: '0.68rem', color: '#38BDF8', textTransform: 'uppercase', fontWeight: 700 }}>{user.role}</div>
+                <div style={{ fontSize: '0.75rem', color: '#E4E2F0', fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{user.name}</div>
+                <div style={{ fontSize: '0.68rem', color: '#5D5699', textTransform: 'uppercase', fontWeight: 700 }}>{user.role}</div>
               </div>
-              <button type="button" onClick={handleLogout} title="Sign out" style={{ border: 'none', background: 'transparent', color: '#94A3B8', cursor: 'pointer' }}>
+              <button type="button" onClick={handleLogout} title="Sign out" style={{ border: 'none', background: 'transparent', color: '#9E9BB1', cursor: 'pointer' }}>
                 <LogOut size={14} />
               </button>
             </div>
@@ -592,13 +592,13 @@ export const CrmPage: React.FC = () => {
                   placeholder="Search clients..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  style={{ padding: '8px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', width: '260px' }}
+                  style={{ padding: '8px 12px', borderRadius: '8px', border: '1px solid #D1CFDD', width: '260px' }}
                 />
               </div>
-              <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '12px', overflowX: 'auto' }}>
+              <div style={{ background: '#FFFFFF', border: '1px solid #E4E2F0', borderRadius: '12px', overflowX: 'auto' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem' }}>
                   <thead>
-                    <tr style={{ background: '#F8FAFC', borderBottom: '1px solid #E2E8F0', textAlign: 'left', color: '#475569' }}>
+                    <tr style={{ background: '#F9F8FC', borderBottom: '1px solid #E4E2F0', textAlign: 'left', color: '#514E62' }}>
                       <th style={{ padding: '12px 14px' }}>Client Name</th>
                       <th style={{ padding: '12px 14px' }}>Mobile</th>
                       <th style={{ padding: '12px 14px' }}>Email</th>
@@ -609,13 +609,13 @@ export const CrmPage: React.FC = () => {
                   </thead>
                   <tbody>
                     {clients.map((c) => (
-                      <tr key={c.id} style={{ borderBottom: '1px solid #F1F5F9' }}>
+                      <tr key={c.id} style={{ borderBottom: '1px solid #F2F1F9' }}>
                         <td style={{ padding: '12px 14px', fontWeight: 700 }}>{c.name}</td>
                         <td style={{ padding: '12px 14px' }}>{c.mobile}</td>
-                        <td style={{ padding: '12px 14px', color: '#64748B' }}>{c.email || '—'}</td>
+                        <td style={{ padding: '12px 14px', color: '#6F6C83' }}>{c.email || '—'}</td>
                         <td style={{ padding: '12px 14px' }}>{c.query_count}</td>
                         <td style={{ padding: '12px 14px', fontWeight: 700 }}>{formatINR(c.total_budget)}</td>
-                        <td style={{ padding: '12px 14px', color: '#64748B' }}>{c.updated_at.slice(0, 10)}</td>
+                        <td style={{ padding: '12px 14px', color: '#6F6C83' }}>{c.updated_at.slice(0, 10)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -629,10 +629,10 @@ export const CrmPage: React.FC = () => {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
                 <h1 style={{ fontSize: '1.25rem', fontWeight: 800, margin: 0 }}>Queries &amp; Lead Pipeline</h1>
                 <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                  <button type="button" onClick={loadData} style={{ display: 'flex', alignItems: 'center', gap: '5px', padding: '7px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', background: '#FFFFFF', fontWeight: 600, fontSize: '0.82rem', cursor: 'pointer' }}>
+                  <button type="button" onClick={loadData} style={{ display: 'flex', alignItems: 'center', gap: '5px', padding: '7px 12px', borderRadius: '8px', border: '1px solid #D1CFDD', background: '#FFFFFF', fontWeight: 600, fontSize: '0.82rem', cursor: 'pointer' }}>
                     <RefreshCw size={14} /> Refresh
                   </button>
-                  <div style={{ display: 'flex', background: '#E2E8F0', padding: '3px', borderRadius: '8px' }}>
+                  <div style={{ display: 'flex', background: '#E4E2F0', padding: '3px', borderRadius: '8px' }}>
                     <button type="button" onClick={() => setViewMode('table')} style={{ display: 'flex', alignItems: 'center', gap: '5px', padding: '5px 10px', borderRadius: '6px', border: 'none', background: viewMode === 'table' ? '#FFFFFF' : 'transparent', fontWeight: 600, fontSize: '0.8rem', cursor: 'pointer' }}>
                       <LayoutList size={14} /> Table
                     </button>
@@ -641,7 +641,7 @@ export const CrmPage: React.FC = () => {
                     </button>
                   </div>
                   {can(user, 'queries', 'create') && (
-                    <button type="button" onClick={() => setShowNewModal(true)} style={{ display: 'flex', alignItems: 'center', gap: '5px', padding: '8px 14px', borderRadius: '8px', border: 'none', background: '#0284C7', color: '#FFFFFF', fontWeight: 700, fontSize: '0.84rem', cursor: 'pointer' }}>
+                    <button type="button" onClick={() => setShowNewModal(true)} style={{ display: 'flex', alignItems: 'center', gap: '5px', padding: '8px 14px', borderRadius: '8px', border: 'none', background: '#4E4881', color: '#FFFFFF', fontWeight: 700, fontSize: '0.84rem', cursor: 'pointer' }}>
                       <Plus size={15} /> New Query
                     </button>
                   )}
@@ -649,22 +649,22 @@ export const CrmPage: React.FC = () => {
               </div>
 
               {/* Filter Bar */}
-              <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '12px', padding: '10px 14px', display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
+              <div style={{ background: '#FFFFFF', border: '1px solid #E4E2F0', borderRadius: '12px', padding: '10px 14px', display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
                 <div style={{ position: 'relative', flex: '1 1 220px' }}>
-                  <Search size={15} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#94A3B8' }} />
-                  <input type="text" placeholder="Filter queries..." value={search} onChange={(e) => setSearch(e.target.value)} style={{ width: '100%', padding: '7px 10px 7px 32px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '0.84rem' }} />
+                  <Search size={15} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#9E9BB1' }} />
+                  <input type="text" placeholder="Filter queries..." value={search} onChange={(e) => setSearch(e.target.value)} style={{ width: '100%', padding: '7px 10px 7px 32px', borderRadius: '8px', border: '1px solid #D1CFDD', fontSize: '0.84rem' }} />
                 </div>
-                <Filter size={14} style={{ color: '#64748B' }} />
-                <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} style={{ padding: '7px 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '0.84rem', background: '#FFFFFF' }}>
+                <Filter size={14} style={{ color: '#6F6C83' }} />
+                <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} style={{ padding: '7px 10px', borderRadius: '8px', border: '1px solid #D1CFDD', fontSize: '0.84rem', background: '#FFFFFF' }}>
                   <option value="All">All Stages</option>
                   {QUERY_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
                 </select>
-                <select value={priorityFilter} onChange={(e) => setPriorityFilter(e.target.value)} style={{ padding: '7px 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '0.84rem', background: '#FFFFFF' }}>
+                <select value={priorityFilter} onChange={(e) => setPriorityFilter(e.target.value)} style={{ padding: '7px 10px', borderRadius: '8px', border: '1px solid #D1CFDD', fontSize: '0.84rem', background: '#FFFFFF' }}>
                   <option value="All">All Priorities</option>
                   <option value="Hot">Hot</option><option value="Warm">Warm</option><option value="Cold">Cold</option>
                 </select>
                 {can(user, 'queries', 'view_all') && (
-                  <select value={agentFilter} onChange={(e) => setAgentFilter(e.target.value)} style={{ padding: '7px 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '0.84rem', background: '#FFFFFF' }}>
+                  <select value={agentFilter} onChange={(e) => setAgentFilter(e.target.value)} style={{ padding: '7px 10px', borderRadius: '8px', border: '1px solid #D1CFDD', fontSize: '0.84rem', background: '#FFFFFF' }}>
                     <option value="All">All Agents</option>
                     <option value="unassigned">Unassigned</option>
                     {users.map((u) => <option key={u.id} value={String(u.id)}>{u.name}</option>)}
@@ -673,10 +673,10 @@ export const CrmPage: React.FC = () => {
               </div>
 
               {viewMode === 'table' ? (
-                <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '12px', overflowX: 'auto' }}>
+                <div style={{ background: '#FFFFFF', border: '1px solid #E4E2F0', borderRadius: '12px', overflowX: 'auto' }}>
                   <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.84rem' }}>
                     <thead>
-                      <tr style={{ background: '#F8FAFC', borderBottom: '1px solid #E2E8F0', textAlign: 'left', color: '#475569' }}>
+                      <tr style={{ background: '#F9F8FC', borderBottom: '1px solid #E4E2F0', textAlign: 'left', color: '#514E62' }}>
                         <th style={{ padding: '11px 14px' }}>Query ID</th>
                         <th style={{ padding: '11px 14px' }}>Customer</th>
                         <th style={{ padding: '11px 14px' }}>Destination / Package</th>
@@ -695,21 +695,21 @@ export const CrmPage: React.FC = () => {
                         const pc = PRIORITY_COLORS[q.priority] || PRIORITY_COLORS.Warm;
                         const isDue = q.follow_up_at && q.follow_up_at.slice(0, 10) <= todayStr && !['Confirmed', 'Lost'].includes(q.status);
                         return (
-                          <tr key={q.id} onClick={() => openDetail(q.id)} style={{ borderBottom: '1px solid #F1F5F9', cursor: 'pointer', background: selectedId === q.id ? '#F0F9FF' : undefined }}>
-                            <td style={{ padding: '11px 14px', fontWeight: 700, color: '#0284C7', whiteSpace: 'nowrap' }}>
-                              {q.query_code}<div style={{ fontSize: '0.7rem', color: '#94A3B8', fontWeight: 500 }}>{q.source}</div>
+                          <tr key={q.id} onClick={() => openDetail(q.id)} style={{ borderBottom: '1px solid #F2F1F9', cursor: 'pointer', background: selectedId === q.id ? '#F5F4FB' : undefined }}>
+                            <td style={{ padding: '11px 14px', fontWeight: 700, color: '#4E4881', whiteSpace: 'nowrap' }}>
+                              {q.query_code}<div style={{ fontSize: '0.7rem', color: '#9E9BB1', fontWeight: 500 }}>{q.source}</div>
                             </td>
                             <td style={{ padding: '11px 14px' }}>
                               <div style={{ fontWeight: 700 }}>{q.customer_name}</div>
-                              <div style={{ fontSize: '0.75rem', color: '#64748B' }}>{q.mobile}</div>
+                              <div style={{ fontSize: '0.75rem', color: '#6F6C83' }}>{q.mobile}</div>
                             </td>
                             <td style={{ padding: '11px 14px', maxWidth: '210px' }}>
                               <div style={{ fontWeight: 600 }}>{q.destination || '—'}</div>
-                              {q.package_title && <div style={{ fontSize: '0.74rem', color: '#64748B', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{q.package_title}</div>}
+                              {q.package_title && <div style={{ fontSize: '0.74rem', color: '#6F6C83', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{q.package_title}</div>}
                             </td>
                             <td style={{ padding: '11px 14px', whiteSpace: 'nowrap' }}>
                               <div>{q.travel_date || 'Flexible'}</div>
-                              <div style={{ fontSize: '0.74rem', color: '#64748B' }}>{q.adults}A{q.children > 0 ? `+${q.children}C` : ''}{q.nights > 0 ? ` • ${q.nights}N` : ''}</div>
+                              <div style={{ fontSize: '0.74rem', color: '#6F6C83' }}>{q.adults}A{q.children > 0 ? `+${q.children}C` : ''}{q.nights > 0 ? ` • ${q.nights}N` : ''}</div>
                             </td>
                             <td style={{ padding: '11px 14px', fontWeight: 700, whiteSpace: 'nowrap' }}>{formatINR(q.budget)}</td>
                             <td style={{ padding: '11px 14px' }} onClick={(e) => e.stopPropagation()}>
@@ -718,23 +718,23 @@ export const CrmPage: React.FC = () => {
                               </select>
                             </td>
                             <td style={{ padding: '11px 14px' }}><span style={{ padding: '3px 8px', borderRadius: '6px', background: pc.bg, color: pc.text, fontWeight: 700, fontSize: '0.74rem' }}>{q.priority}</span></td>
-                            <td style={{ padding: '11px 14px', whiteSpace: 'nowrap', fontSize: '0.76rem', color: isDue ? '#DC2626' : '#475569', fontWeight: isDue ? 700 : 500 }}>{q.follow_up_at ? q.follow_up_at.replace('T', ' ') : '—'}</td>
+                            <td style={{ padding: '11px 14px', whiteSpace: 'nowrap', fontSize: '0.76rem', color: isDue ? '#DC2626' : '#514E62', fontWeight: isDue ? 700 : 500 }}>{q.follow_up_at ? q.follow_up_at.replace('T', ' ') : '—'}</td>
                             <td style={{ padding: '11px 14px' }} onClick={(e) => e.stopPropagation()}>
-                                <select value={q.assigned_to ? String(q.assigned_to) : ''} disabled={!can(user, 'queries', 'assign')} onChange={(e) => handlePatchQuery(q.id, { assigned_to: e.target.value || null })} style={{ padding: '4px 6px', borderRadius: '6px', border: '1px solid #CBD5E1', fontSize: '0.76rem', background: '#FFFFFF' }}>
+                                <select value={q.assigned_to ? String(q.assigned_to) : ''} disabled={!can(user, 'queries', 'assign')} onChange={(e) => handlePatchQuery(q.id, { assigned_to: e.target.value || null })} style={{ padding: '4px 6px', borderRadius: '6px', border: '1px solid #D1CFDD', fontSize: '0.76rem', background: '#FFFFFF' }}>
                                   <option value="">Unassigned</option>
                                   {users.map((u) => <option key={u.id} value={String(u.id)}>{u.name}</option>)}
                                 </select>
                             </td>
                             <td style={{ padding: '11px 14px' }} onClick={(e) => e.stopPropagation()}>
                               <div style={{ display: 'flex', gap: '6px' }}>
-                                <a href={`tel:${q.mobile}`} style={{ padding: '6px', borderRadius: '6px', background: '#F1F5F9', color: '#0F172A', display: 'inline-flex' }}><Phone size={13} /></a>
+                                <a href={`tel:${q.mobile}`} style={{ padding: '6px', borderRadius: '6px', background: '#F2F1F9', color: '#27243B', display: 'inline-flex' }}><Phone size={13} /></a>
                                 <a href={`https://wa.me/${cleanPhone(q.mobile)}`} target="_blank" rel="noreferrer" style={{ padding: '6px', borderRadius: '6px', background: '#DCFCE7', color: '#15803D', display: 'inline-flex' }}><MessageSquare size={13} /></a>
                               </div>
                             </td>
                           </tr>
                         );
                       })}
-                      {queries.length === 0 && !loading && <tr><td colSpan={10} style={{ padding: '28px', textAlign: 'center', color: '#94A3B8' }}>No queries found.</td></tr>}
+                      {queries.length === 0 && !loading && <tr><td colSpan={10} style={{ padding: '28px', textAlign: 'center', color: '#9E9BB1' }}>No queries found.</td></tr>}
                     </tbody>
                   </table>
                 </div>
@@ -744,21 +744,21 @@ export const CrmPage: React.FC = () => {
                     const stageQueries = queries.filter((q) => q.status === stage);
                     const sc = STATUS_COLORS[stage];
                     return (
-                      <div key={stage} style={{ minWidth: '260px', width: '260px', background: '#E2E8F0', borderRadius: '12px', padding: '12px', flexShrink: 0 }}>
+                      <div key={stage} style={{ minWidth: '260px', width: '260px', background: '#E4E2F0', borderRadius: '12px', padding: '12px', flexShrink: 0 }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
                           <span style={{ fontWeight: 700, fontSize: '0.82rem', color: sc.text, background: sc.bg, border: `1px solid ${sc.border}`, padding: '3px 10px', borderRadius: '999px' }}>{stage}</span>
-                          <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#475569' }}>{stageQueries.length}</span>
+                          <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#514E62' }}>{stageQueries.length}</span>
                         </div>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                           {stageQueries.map((q) => (
                             <div key={q.id} onClick={() => openDetail(q.id)} style={{ background: '#FFFFFF', borderRadius: '10px', padding: '11px', cursor: 'pointer', boxShadow: '0 1px 2px rgba(0,0,0,0.05)' }}>
                               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
-                                <span style={{ fontSize: '0.74rem', fontWeight: 700, color: '#0284C7' }}>{q.query_code}</span>
+                                <span style={{ fontSize: '0.74rem', fontWeight: 700, color: '#4E4881' }}>{q.query_code}</span>
                                 <span style={{ fontSize: '0.7rem', fontWeight: 700, padding: '1px 6px', borderRadius: '4px', background: PRIORITY_COLORS[q.priority]?.bg, color: PRIORITY_COLORS[q.priority]?.text }}>{q.priority}</span>
                               </div>
                               <div style={{ fontWeight: 700, fontSize: '0.88rem' }}>{q.customer_name}</div>
-                              <div style={{ fontSize: '0.76rem', color: '#64748B', marginTop: '2px' }}>{q.destination || q.package_title}</div>
-                              <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '8px', paddingTop: '6px', borderTop: '1px solid #F1F5F9', fontSize: '0.75rem' }}>
+                              <div style={{ fontSize: '0.76rem', color: '#6F6C83', marginTop: '2px' }}>{q.destination || q.package_title}</div>
+                              <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '8px', paddingTop: '6px', borderTop: '1px solid #F2F1F9', fontSize: '0.75rem' }}>
                                 <span>{q.adults}A{q.children ? `+${q.children}C` : ''}</span>
                                 <strong>{formatINR(q.budget)}</strong>
                               </div>
@@ -777,86 +777,86 @@ export const CrmPage: React.FC = () => {
 
       {/* Query Detail Drawer */}
       {detailQuery && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.45)', zIndex: 1000, display: 'flex', justifyContent: 'flex-end' }} onClick={(e) => { if (e.target === e.currentTarget) { setDetailQuery(null); setSelectedId(null); } }}>
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(39, 36, 59, 0.45)', zIndex: 1000, display: 'flex', justifyContent: 'flex-end' }} onClick={(e) => { if (e.target === e.currentTarget) { setDetailQuery(null); setSelectedId(null); } }}>
           <div style={{ width: '100%', maxWidth: '520px', background: '#FFFFFF', height: '100%', overflowY: 'auto', padding: '24px', display: 'flex', flexDirection: 'column', gap: '18px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span style={{ fontSize: '0.82rem', fontWeight: 800, color: '#0284C7' }}>{detailQuery.query_code}</span>
-                  <span style={{ fontSize: '0.72rem', color: '#64748B', background: '#F1F5F9', padding: '2px 8px', borderRadius: '999px' }}>Source: {detailQuery.source}</span>
+                  <span style={{ fontSize: '0.82rem', fontWeight: 800, color: '#4E4881' }}>{detailQuery.query_code}</span>
+                  <span style={{ fontSize: '0.72rem', color: '#6F6C83', background: '#F2F1F9', padding: '2px 8px', borderRadius: '999px' }}>Source: {detailQuery.source}</span>
                 </div>
                 <h2 style={{ fontSize: '1.3rem', fontWeight: 800, margin: '4px 0 2px' }}>{detailQuery.customer_name}</h2>
-                <div style={{ fontSize: '0.84rem', color: '#64748B' }}>{detailQuery.mobile}{detailQuery.email ? ` • ${detailQuery.email}` : ''}</div>
+                <div style={{ fontSize: '0.84rem', color: '#6F6C83' }}>{detailQuery.mobile}{detailQuery.email ? ` • ${detailQuery.email}` : ''}</div>
               </div>
               <div style={{ display: 'flex', gap: '8px' }}>
                 {can(user, 'queries', 'delete') && (
                   <button type="button" onClick={() => handleDeleteQuery(detailQuery.id)} style={{ padding: '7px', borderRadius: '8px', border: '1px solid #FECACA', background: '#FEF2F2', color: '#B91C1C', cursor: 'pointer' }}><Trash2 size={15} /></button>
                 )}
-                <button type="button" onClick={() => { setDetailQuery(null); setSelectedId(null); }} style={{ padding: '7px', borderRadius: '8px', border: '1px solid #E2E8F0', background: '#FFFFFF', cursor: 'pointer' }}><X size={16} /></button>
+                <button type="button" onClick={() => { setDetailQuery(null); setSelectedId(null); }} style={{ padding: '7px', borderRadius: '8px', border: '1px solid #E4E2F0', background: '#FFFFFF', cursor: 'pointer' }}><X size={16} /></button>
               </div>
             </div>
 
             <div style={{ display: 'flex', gap: '8px' }}>
-              <a href={`tel:${detailQuery.mobile}`} style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', padding: '9px', borderRadius: '8px', background: '#0F172A', color: '#FFFFFF', fontSize: '0.84rem', fontWeight: 600, textDecoration: 'none' }}><Phone size={14} /> Call</a>
+              <a href={`tel:${detailQuery.mobile}`} style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', padding: '9px', borderRadius: '8px', background: '#27243B', color: '#FFFFFF', fontSize: '0.84rem', fontWeight: 600, textDecoration: 'none' }}><Phone size={14} /> Call</a>
               <a href={`https://wa.me/${cleanPhone(detailQuery.mobile)}`} target="_blank" rel="noreferrer" style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', padding: '9px', borderRadius: '8px', background: '#16A34A', color: '#FFFFFF', fontSize: '0.84rem', fontWeight: 600, textDecoration: 'none' }}><MessageSquare size={14} /> WhatsApp</a>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', background: '#F8FAFC', padding: '14px', borderRadius: '12px', border: '1px solid #E2E8F0' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', background: '#F9F8FC', padding: '14px', borderRadius: '12px', border: '1px solid #E4E2F0' }}>
               <div>
-                <label style={{ display: 'block', fontSize: '0.74rem', fontWeight: 700, color: '#475569', marginBottom: '4px' }}>Stage</label>
-                <select value={detailQuery.status} disabled={savingDetail} onChange={(e) => handlePatchQuery(detailQuery.id, { status: e.target.value })} style={{ width: '100%', padding: '7px', borderRadius: '6px', border: '1px solid #CBD5E1', background: '#FFFFFF' }}>
+                <label style={{ display: 'block', fontSize: '0.74rem', fontWeight: 700, color: '#514E62', marginBottom: '4px' }}>Stage</label>
+                <select value={detailQuery.status} disabled={savingDetail} onChange={(e) => handlePatchQuery(detailQuery.id, { status: e.target.value })} style={{ width: '100%', padding: '7px', borderRadius: '6px', border: '1px solid #D1CFDD', background: '#FFFFFF' }}>
                   {QUERY_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
                 </select>
               </div>
               <div>
-                <label style={{ display: 'block', fontSize: '0.74rem', fontWeight: 700, color: '#475569', marginBottom: '4px' }}>Priority</label>
-                <select value={detailQuery.priority} disabled={savingDetail} onChange={(e) => handlePatchQuery(detailQuery.id, { priority: e.target.value })} style={{ width: '100%', padding: '7px', borderRadius: '6px', border: '1px solid #CBD5E1', background: '#FFFFFF' }}>
+                <label style={{ display: 'block', fontSize: '0.74rem', fontWeight: 700, color: '#514E62', marginBottom: '4px' }}>Priority</label>
+                <select value={detailQuery.priority} disabled={savingDetail} onChange={(e) => handlePatchQuery(detailQuery.id, { priority: e.target.value })} style={{ width: '100%', padding: '7px', borderRadius: '6px', border: '1px solid #D1CFDD', background: '#FFFFFF' }}>
                   <option value="Hot">Hot</option><option value="Warm">Warm</option><option value="Cold">Cold</option>
                 </select>
               </div>
               <div>
-                <label style={{ display: 'block', fontSize: '0.74rem', fontWeight: 700, color: '#475569', marginBottom: '4px' }}>Assigned Agent</label>
-                  <select value={detailQuery.assigned_to ? String(detailQuery.assigned_to) : ''} disabled={savingDetail || !can(user, 'queries', 'assign')} onChange={(e) => handlePatchQuery(detailQuery.id, { assigned_to: e.target.value || null })} style={{ width: '100%', padding: '7px', borderRadius: '6px', border: '1px solid #CBD5E1', background: '#FFFFFF' }}>
+                <label style={{ display: 'block', fontSize: '0.74rem', fontWeight: 700, color: '#514E62', marginBottom: '4px' }}>Assigned Agent</label>
+                  <select value={detailQuery.assigned_to ? String(detailQuery.assigned_to) : ''} disabled={savingDetail || !can(user, 'queries', 'assign')} onChange={(e) => handlePatchQuery(detailQuery.id, { assigned_to: e.target.value || null })} style={{ width: '100%', padding: '7px', borderRadius: '6px', border: '1px solid #D1CFDD', background: '#FFFFFF' }}>
                     <option value="">Unassigned</option>
                     {users.map((u) => <option key={u.id} value={String(u.id)}>{u.name}</option>)}
                   </select>
               </div>
               <div>
-                <label style={{ display: 'block', fontSize: '0.74rem', fontWeight: 700, color: '#475569', marginBottom: '4px' }}>Follow-up</label>
-                <input type="datetime-local" value={detailQuery.follow_up_at || ''} onChange={(e) => handlePatchQuery(detailQuery.id, { follow_up_at: e.target.value })} style={{ width: '100%', padding: '6px', borderRadius: '6px', border: '1px solid #CBD5E1', fontSize: '0.8rem' }} />
+                <label style={{ display: 'block', fontSize: '0.74rem', fontWeight: 700, color: '#514E62', marginBottom: '4px' }}>Follow-up</label>
+                <input type="datetime-local" value={detailQuery.follow_up_at || ''} onChange={(e) => handlePatchQuery(detailQuery.id, { follow_up_at: e.target.value })} style={{ width: '100%', padding: '6px', borderRadius: '6px', border: '1px solid #D1CFDD', fontSize: '0.8rem' }} />
               </div>
               <div>
-                <label style={{ display: 'block', fontSize: '0.74rem', fontWeight: 700, color: '#475569', marginBottom: '4px' }}>Destination</label>
-                <input type="text" defaultValue={detailQuery.destination} onBlur={(e) => e.target.value !== detailQuery.destination && handlePatchQuery(detailQuery.id, { destination: e.target.value })} style={{ width: '100%', padding: '6px', borderRadius: '6px', border: '1px solid #CBD5E1' }} />
+                <label style={{ display: 'block', fontSize: '0.74rem', fontWeight: 700, color: '#514E62', marginBottom: '4px' }}>Destination</label>
+                <input type="text" defaultValue={detailQuery.destination} onBlur={(e) => e.target.value !== detailQuery.destination && handlePatchQuery(detailQuery.id, { destination: e.target.value })} style={{ width: '100%', padding: '6px', borderRadius: '6px', border: '1px solid #D1CFDD' }} />
               </div>
               <div>
-                <label style={{ display: 'block', fontSize: '0.74rem', fontWeight: 700, color: '#475569', marginBottom: '4px' }}>Budget (INR)</label>
-                <input type="number" defaultValue={detailQuery.budget} onBlur={(e) => Number(e.target.value) !== detailQuery.budget && handlePatchQuery(detailQuery.id, { budget: Number(e.target.value) || 0 })} style={{ width: '100%', padding: '6px', borderRadius: '6px', border: '1px solid #CBD5E1' }} />
+                <label style={{ display: 'block', fontSize: '0.74rem', fontWeight: 700, color: '#514E62', marginBottom: '4px' }}>Budget (INR)</label>
+                <input type="number" defaultValue={detailQuery.budget} onBlur={(e) => Number(e.target.value) !== detailQuery.budget && handlePatchQuery(detailQuery.id, { budget: Number(e.target.value) || 0 })} style={{ width: '100%', padding: '6px', borderRadius: '6px', border: '1px solid #D1CFDD' }} />
               </div>
             </div>
 
             <form onSubmit={handleAddNote} style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
               <div style={{ display: 'flex', gap: '6px' }}>
                 {(['note', 'call', 'whatsapp', 'email'] as const).map((t) => (
-                  <button key={t} type="button" onClick={() => setNoteType(t)} style={{ padding: '5px 10px', borderRadius: '6px', border: '1px solid', borderColor: noteType === t ? '#0284C7' : '#CBD5E1', background: noteType === t ? '#EFF6FF' : '#FFFFFF', color: noteType === t ? '#0284C7' : '#475569', fontSize: '0.76rem', fontWeight: 700, textTransform: 'capitalize', cursor: 'pointer' }}>{t}</button>
+                  <button key={t} type="button" onClick={() => setNoteType(t)} style={{ padding: '5px 10px', borderRadius: '6px', border: '1px solid', borderColor: noteType === t ? '#4E4881' : '#D1CFDD', background: noteType === t ? '#F5F4FA' : '#FFFFFF', color: noteType === t ? '#4E4881' : '#514E62', fontSize: '0.76rem', fontWeight: 700, textTransform: 'capitalize', cursor: 'pointer' }}>{t}</button>
                 ))}
               </div>
               <div style={{ display: 'flex', gap: '8px' }}>
-                <input type="text" placeholder={`Add a ${noteType} log...`} value={noteText} onChange={(e) => setNoteText(e.target.value)} style={{ flex: 1, padding: '9px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '0.85rem' }} />
-                <button type="submit" disabled={savingDetail || !noteText.trim()} style={{ padding: '9px 14px', borderRadius: '8px', border: 'none', background: '#0284C7', color: '#FFFFFF', fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px' }}><Send size={14} /> Log</button>
+                <input type="text" placeholder={`Add a ${noteType} log...`} value={noteText} onChange={(e) => setNoteText(e.target.value)} style={{ flex: 1, padding: '9px 12px', borderRadius: '8px', border: '1px solid #D1CFDD', fontSize: '0.85rem' }} />
+                <button type="submit" disabled={savingDetail || !noteText.trim()} style={{ padding: '9px 14px', borderRadius: '8px', border: 'none', background: '#4E4881', color: '#FFFFFF', fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px' }}><Send size={14} /> Log</button>
               </div>
             </form>
 
             <div>
-              <h3 style={{ fontSize: '0.84rem', fontWeight: 800, color: '#334155', textTransform: 'uppercase', marginBottom: '10px' }}>Activity Timeline</h3>
+              <h3 style={{ fontSize: '0.84rem', fontWeight: 800, color: '#3D3A4E', textTransform: 'uppercase', marginBottom: '10px' }}>Activity Timeline</h3>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                 {timeline.map((item) => (
-                  <div key={item.id} style={{ padding: '10px 12px', background: '#F8FAFC', borderLeft: '3px solid #0284C7', borderRadius: '6px' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.72rem', color: '#64748B', marginBottom: '4px' }}>
-                      <strong style={{ color: '#0F172A', textTransform: 'capitalize' }}>{item.action_type} • {item.created_by}</strong>
+                  <div key={item.id} style={{ padding: '10px 12px', background: '#F9F8FC', borderLeft: '3px solid #4E4881', borderRadius: '6px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.72rem', color: '#6F6C83', marginBottom: '4px' }}>
+                      <strong style={{ color: '#27243B', textTransform: 'capitalize' }}>{item.action_type} • {item.created_by}</strong>
                       <span>{item.created_at.replace('T', ' ').slice(0, 16)}</span>
                     </div>
-                    <div style={{ fontSize: '0.84rem', color: '#334155', whiteSpace: 'pre-wrap' }}>{item.description}</div>
+                    <div style={{ fontSize: '0.84rem', color: '#3D3A4E', whiteSpace: 'pre-wrap' }}>{item.description}</div>
                   </div>
                 ))}
               </div>
@@ -867,23 +867,23 @@ export const CrmPage: React.FC = () => {
 
       {/* New Query Modal */}
       {showNewModal && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.5)', zIndex: 1000, display: 'grid', placeItems: 'center', padding: '16px' }} onClick={(e) => { if (e.target === e.currentTarget) setShowNewModal(false); }}>
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(39, 36, 59, 0.5)', zIndex: 1000, display: 'grid', placeItems: 'center', padding: '16px' }} onClick={(e) => { if (e.target === e.currentTarget) setShowNewModal(false); }}>
           <div style={{ width: '100%', maxWidth: '540px', background: '#FFFFFF', borderRadius: '14px', padding: '24px', maxHeight: '90vh', overflowY: 'auto' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
               <h2 style={{ fontSize: '1.2rem', fontWeight: 800, margin: 0 }}>Create New Query</h2>
               <button type="button" onClick={() => setShowNewModal(false)} style={{ border: 'none', background: 'transparent', cursor: 'pointer' }}><X size={18} /></button>
             </div>
             <form onSubmit={handleCreateQuery} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-              <div><label style={{ fontSize: '0.78rem', fontWeight: 600 }}>Customer Name *</label><input required value={newForm.customer_name} onChange={(e) => setNewForm({ ...newForm, customer_name: e.target.value })} style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #CBD5E1' }} /></div>
-              <div><label style={{ fontSize: '0.78rem', fontWeight: 600 }}>Mobile *</label><input required value={newForm.mobile} onChange={(e) => setNewForm({ ...newForm, mobile: e.target.value })} style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #CBD5E1' }} /></div>
-              <div><label style={{ fontSize: '0.78rem', fontWeight: 600 }}>Email</label><input type="email" value={newForm.email} onChange={(e) => setNewForm({ ...newForm, email: e.target.value })} style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #CBD5E1' }} /></div>
-              <div><label style={{ fontSize: '0.78rem', fontWeight: 600 }}>Destination</label><input value={newForm.destination} onChange={(e) => setNewForm({ ...newForm, destination: e.target.value })} style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #CBD5E1' }} /></div>
-              <div><label style={{ fontSize: '0.78rem', fontWeight: 600 }}>Travel Date</label><input type="date" value={newForm.travel_date} onChange={(e) => setNewForm({ ...newForm, travel_date: e.target.value })} style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #CBD5E1' }} /></div>
-              <div><label style={{ fontSize: '0.78rem', fontWeight: 600 }}>Budget (INR)</label><input type="number" value={newForm.budget} onChange={(e) => setNewForm({ ...newForm, budget: e.target.value })} style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #CBD5E1' }} /></div>
-              <div style={{ gridColumn: '1 / -1' }}><label style={{ fontSize: '0.78rem', fontWeight: 600 }}>Notes</label><textarea rows={3} value={newForm.notes} onChange={(e) => setNewForm({ ...newForm, notes: e.target.value })} style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #CBD5E1' }} /></div>
+              <div><label style={{ fontSize: '0.78rem', fontWeight: 600 }}>Customer Name *</label><input required value={newForm.customer_name} onChange={(e) => setNewForm({ ...newForm, customer_name: e.target.value })} style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #D1CFDD' }} /></div>
+              <div><label style={{ fontSize: '0.78rem', fontWeight: 600 }}>Mobile *</label><input required value={newForm.mobile} onChange={(e) => setNewForm({ ...newForm, mobile: e.target.value })} style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #D1CFDD' }} /></div>
+              <div><label style={{ fontSize: '0.78rem', fontWeight: 600 }}>Email</label><input type="email" value={newForm.email} onChange={(e) => setNewForm({ ...newForm, email: e.target.value })} style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #D1CFDD' }} /></div>
+              <div><label style={{ fontSize: '0.78rem', fontWeight: 600 }}>Destination</label><input value={newForm.destination} onChange={(e) => setNewForm({ ...newForm, destination: e.target.value })} style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #D1CFDD' }} /></div>
+              <div><label style={{ fontSize: '0.78rem', fontWeight: 600 }}>Travel Date</label><input type="date" value={newForm.travel_date} onChange={(e) => setNewForm({ ...newForm, travel_date: e.target.value })} style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #D1CFDD' }} /></div>
+              <div><label style={{ fontSize: '0.78rem', fontWeight: 600 }}>Budget (INR)</label><input type="number" value={newForm.budget} onChange={(e) => setNewForm({ ...newForm, budget: e.target.value })} style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #D1CFDD' }} /></div>
+              <div style={{ gridColumn: '1 / -1' }}><label style={{ fontSize: '0.78rem', fontWeight: 600 }}>Notes</label><textarea rows={3} value={newForm.notes} onChange={(e) => setNewForm({ ...newForm, notes: e.target.value })} style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #D1CFDD' }} /></div>
               <div style={{ gridColumn: '1 / -1', display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
-                <button type="button" onClick={() => setShowNewModal(false)} style={{ padding: '9px 14px', borderRadius: '8px', border: '1px solid #CBD5E1', background: '#FFFFFF' }}>Cancel</button>
-                <button type="submit" style={{ padding: '9px 16px', borderRadius: '8px', border: 'none', background: '#0284C7', color: '#FFFFFF', fontWeight: 700, cursor: 'pointer' }}>Create Query</button>
+                <button type="button" onClick={() => setShowNewModal(false)} style={{ padding: '9px 14px', borderRadius: '8px', border: '1px solid #D1CFDD', background: '#FFFFFF' }}>Cancel</button>
+                <button type="submit" style={{ padding: '9px 16px', borderRadius: '8px', border: 'none', background: '#4E4881', color: '#FFFFFF', fontWeight: 700, cursor: 'pointer' }}>Create Query</button>
               </div>
             </form>
           </div>

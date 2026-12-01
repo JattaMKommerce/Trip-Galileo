@@ -52,7 +52,7 @@ export const QuickView: React.FC<{ pkg: HolidayPackage; onClose: () => void }> =
             <div><span>From</span><strong>{priceLabel(pkg)}</strong></div>
           </div>
 
-          <p style={{ color: '#5B6575', lineHeight: 1.7 }}>{pkg.overview}</p>
+          <p style={{ color: '#626070', lineHeight: 1.7 }}>{pkg.overview}</p>
 
           {pkg.dayItinerary.length > 0 && (
             <>
@@ -79,7 +79,7 @@ export const QuickView: React.FC<{ pkg: HolidayPackage; onClose: () => void }> =
               </ul>
             </>
           )}
-          {routeOf(pkg) && <p style={{ marginTop: 22, fontSize: '0.85rem', color: '#8A93A1' }}>{routeOf(pkg, 8)}</p>}
+          {routeOf(pkg) && <p style={{ marginTop: 22, fontSize: '0.85rem', color: '#908F9C' }}>{routeOf(pkg, 8)}</p>}
         </div>
       </aside>
       <div className="qv-bar">

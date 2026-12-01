@@ -232,9 +232,9 @@ export const AgencyPortalModal: React.FC<AgencyPortalModalProps> = ({ tenant, on
         </button>
 
         {/* Header */}
-        <div style={{ padding: '18px 24px', background: '#0D2229', color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
+        <div style={{ padding: '18px 24px', background: '#27243B', color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
           <div>
-            <div style={{ fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#5EEAD4', marginBottom: 4 }}>
+            <div style={{ fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#887ECA', marginBottom: 4 }}>
               {tenant.agencyName} Marketplace SaaS
             </div>
             <h2 style={{ margin: 0, fontSize: '1.3rem', color: '#FFFFFF' }}>
@@ -321,11 +321,11 @@ export const AgencyPortalModal: React.FC<AgencyPortalModalProps> = ({ tenant, on
               </div>
             ) : (
               <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 16, paddingBottom: 12, borderBottom: '1px solid #E2E8F0' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 16, paddingBottom: 12, borderBottom: '1px solid #E4E2F0' }}>
                   <div>
-                    <strong style={{ fontSize: '1.08rem', color: '#0F172A' }}>{agency.agency_name}</strong>
-                    <div style={{ fontSize: '0.8rem', color: '#64748B' }}>
-                      Account: <b style={{ color: agency.status === 'approved' ? '#15803D' : '#C2410C', textTransform: 'capitalize' }}>{agency.status}</b> · KYC: <b style={{ textTransform: 'capitalize' }}>{agency.kyc_status || 'unverified'}</b> · Platform Fee: <b>{agency.commission_percent}%</b>
+                    <strong style={{ fontSize: '1.08rem', color: '#27243B' }}>{agency.agency_name}</strong>
+                    <div style={{ fontSize: '0.8rem', color: '#6F6C83' }}>
+                      Account: <b style={{ color: agency.status === 'approved' ? '#15803D' : '#504A84', textTransform: 'capitalize' }}>{agency.status}</b> · KYC: <b style={{ textTransform: 'capitalize' }}>{agency.kyc_status || 'unverified'}</b> · Platform Fee: <b>{agency.commission_percent}%</b>
                     </div>
                   </div>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
@@ -352,32 +352,32 @@ export const AgencyPortalModal: React.FC<AgencyPortalModalProps> = ({ tenant, on
 
                 {stats && (
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 10, marginBottom: 18 }}>
-                    <div style={{ padding: 12, borderRadius: 10, background: '#F8FAFC', border: '1px solid #E2E8F0' }}>
-                      <div style={{ fontSize: '0.74rem', color: '#64748B', fontWeight: 600 }}>Published Packages</div>
-                      <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#0F172A' }}>{stats.total_packages}</div>
+                    <div style={{ padding: 12, borderRadius: 10, background: '#F9F8FC', border: '1px solid #E4E2F0' }}>
+                      <div style={{ fontSize: '0.74rem', color: '#6F6C83', fontWeight: 600 }}>Published Packages</div>
+                      <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#27243B' }}>{stats.total_packages}</div>
                     </div>
-                    <div style={{ padding: 12, borderRadius: 10, background: '#F8FAFC', border: '1px solid #E2E8F0' }}>
-                      <div style={{ fontSize: '0.74rem', color: '#64748B', fontWeight: 600 }}>Total Bookings</div>
-                      <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#0F172A' }}>{stats.total_bookings}</div>
+                    <div style={{ padding: 12, borderRadius: 10, background: '#F9F8FC', border: '1px solid #E4E2F0' }}>
+                      <div style={{ fontSize: '0.74rem', color: '#6F6C83', fontWeight: 600 }}>Total Bookings</div>
+                      <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#27243B' }}>{stats.total_bookings}</div>
                     </div>
-                    <div style={{ padding: 12, borderRadius: 10, background: '#FFFBEB', border: '1px solid #FDE68A' }}>
-                      <div style={{ fontSize: '0.74rem', color: '#92400E', fontWeight: 600 }}>Platform Fee ({agency.commission_percent}%)</div>
-                      <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#B45309' }}>{formatPrice(stats.platform_fee_total)}</div>
+                    <div style={{ padding: 12, borderRadius: 10, background: '#F2F1F9', border: '1px solid #F0D384' }}>
+                      <div style={{ fontSize: '0.74rem', color: '#3E3A66', fontWeight: 600 }}>Platform Fee ({agency.commission_percent}%)</div>
+                      <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#494479' }}>{formatPrice(stats.platform_fee_total)}</div>
                     </div>
                     <div style={{ padding: 12, borderRadius: 10, background: '#F0FDF4', border: '1px solid #BBF7D0' }}>
                       <div style={{ fontSize: '0.74rem', color: '#166534', fontWeight: 600 }}>Net Earnings</div>
                       <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#15803D' }}>{formatPrice(stats.net_earnings)}</div>
                     </div>
-                    <div style={{ padding: 12, borderRadius: 10, background: '#EFF6FF', border: '1px solid #BFDBFE' }}>
-                      <div style={{ fontSize: '0.74rem', color: '#1E40AF', fontWeight: 600 }}>Pending Payout</div>
-                      <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#1D4ED8' }}>{formatPrice(stats.pending_payout ?? stats.net_earnings)}</div>
+                    <div style={{ padding: 12, borderRadius: 10, background: '#F5F4FA', border: '1px solid #EBE8F7' }}>
+                      <div style={{ fontSize: '0.74rem', color: '#504A83', fontWeight: 600 }}>Pending Payout</div>
+                      <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#5D5699' }}>{formatPrice(stats.pending_payout ?? stats.net_earnings)}</div>
                     </div>
                   </div>
                 )}
 
                 {partnerTab === 'overview' && (
-                  <form onSubmit={handlePublishPackage} style={{ background: '#F8FAFC', padding: 18, borderRadius: 12, border: '1px solid #E2E8F0' }}>
-                    <h4 style={{ margin: '0 0 12px', color: '#0F172A' }}>Publish a New Holiday Package</h4>
+                  <form onSubmit={handlePublishPackage} style={{ background: '#F9F8FC', padding: 18, borderRadius: 12, border: '1px solid #E4E2F0' }}>
+                    <h4 style={{ margin: '0 0 12px', color: '#27243B' }}>Publish a New Holiday Package</h4>
                     <div className="form-grid-2">
                       <div className="form-group">
                         <label className="form-label">Package Title *</label>
@@ -451,14 +451,14 @@ export const AgencyPortalModal: React.FC<AgencyPortalModalProps> = ({ tenant, on
                       </form>
                     )}
                     {packages.length === 0 ? (
-                      <p style={{ color: '#64748B' }}>No packages published yet. Use "Post Package" to list your first trip.</p>
+                      <p style={{ color: '#6F6C83' }}>No packages published yet. Use "Post Package" to list your first trip.</p>
                     ) : (
                       <div style={{ display: 'grid', gap: 10 }}>
                         {packages.map((p) => {
                           const isLive = Number(p.website_show ?? 1) === 1;
                           const review = p.marketplace_status || 'approved';
                           return (
-                            <div key={p.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, padding: 12, border: '1px solid #E2E8F0', borderRadius: 10 }}>
+                            <div key={p.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, padding: 12, border: '1px solid #E4E2F0', borderRadius: 10 }}>
                               <div>
                                 <strong>{p.title}</strong>{' '}
                                 {review === 'pending' ? (
@@ -468,7 +468,7 @@ export const AgencyPortalModal: React.FC<AgencyPortalModalProps> = ({ tenant, on
                                 ) : (
                                   <span className={`status-badge ${isLive ? 'is-confirmed' : 'is-pending'}`}>{isLive ? 'Live' : 'Paused'}</span>
                                 )}
-                                <div style={{ fontSize: '0.82rem', color: '#64748B' }}>{p.nights}N / {p.days}D · {p.website_itinerary_type}</div>
+                                <div style={{ fontSize: '0.82rem', color: '#6F6C83' }}>{p.nights}N / {p.days}D · {p.website_itinerary_type}</div>
                               </div>
                               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                 <strong>{formatPrice(Number(p.total_amount || 0))}</strong>
@@ -489,12 +489,12 @@ export const AgencyPortalModal: React.FC<AgencyPortalModalProps> = ({ tenant, on
 
                 {partnerTab === 'bookings' && (
                   bookings.length === 0 ? (
-                    <p style={{ color: '#64748B' }}>No customer bookings yet for your packages.</p>
+                    <p style={{ color: '#6F6C83' }}>No customer bookings yet for your packages.</p>
                   ) : (
                     <div style={{ overflowX: 'auto' }}>
                       <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.84rem' }}>
                         <thead>
-                          <tr style={{ borderBottom: '1px solid #E2E8F0', textAlign: 'left', color: '#64748B' }}>
+                          <tr style={{ borderBottom: '1px solid #E4E2F0', textAlign: 'left', color: '#6F6C83' }}>
                             <th style={{ padding: '8px' }}>Booking / Customer</th>
                             <th style={{ padding: '8px' }}>Route</th>
                             <th style={{ padding: '8px' }}>Stage</th>
@@ -505,10 +505,10 @@ export const AgencyPortalModal: React.FC<AgencyPortalModalProps> = ({ tenant, on
                         </thead>
                         <tbody>
                           {bookings.map((b) => (
-                            <tr key={b.id} style={{ borderBottom: '1px solid #F1F5F9' }}>
+                            <tr key={b.id} style={{ borderBottom: '1px solid #F2F1F9' }}>
                               <td style={{ padding: '8px' }}>
                                 <strong>{b.opportunity_name}</strong>
-                                <div style={{ fontSize: '0.75rem', color: '#64748B' }}>
+                                <div style={{ fontSize: '0.75rem', color: '#6F6C83' }}>
                                   {b.opportunity_code || `#${b.id}`} · {b.client_first_name || 'Guest'} {b.client_mobile ? `(${b.client_mobile})` : ''}
                                 </div>
                               </td>
@@ -519,10 +519,10 @@ export const AgencyPortalModal: React.FC<AgencyPortalModalProps> = ({ tenant, on
                                 </select>
                               </td>
                               <td style={{ padding: '8px' }}>{formatPrice(Number(b.amount || 0))}</td>
-                              <td style={{ padding: '8px', color: '#B45309' }}>-{formatPrice(Number(b.platform_fee || 0))}</td>
+                              <td style={{ padding: '8px', color: '#494479' }}>-{formatPrice(Number(b.platform_fee || 0))}</td>
                               <td style={{ padding: '8px', color: '#15803D', fontWeight: 700 }}>
                                 {formatPrice(Number(b.agency_payout || 0))}
-                                <div style={{ fontSize: '0.72rem', color: b.payout_status === 'settled' ? '#15803D' : '#64748B' }}>
+                                <div style={{ fontSize: '0.72rem', color: b.payout_status === 'settled' ? '#15803D' : '#6F6C83' }}>
                                   {b.payout_status === 'settled' ? `Settled (${b.payout_ref || 'Paid'})` : 'Pending payout'}
                                 </div>
                               </td>
@@ -537,16 +537,16 @@ export const AgencyPortalModal: React.FC<AgencyPortalModalProps> = ({ tenant, on
                 {partnerTab === 'payouts' && (
                   <div>
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 16 }}>
-                      <div style={{ padding: 14, borderRadius: 10, background: '#EFF6FF', border: '1px solid #BFDBFE' }}>
-                        <div style={{ fontSize: '0.8rem', color: '#1E40AF', fontWeight: 600 }}>Pending Settlement</div>
-                        <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#1D4ED8' }}>{formatPrice(stats?.pending_payout ?? 0)}</div>
+                      <div style={{ padding: 14, borderRadius: 10, background: '#F5F4FA', border: '1px solid #EBE8F7' }}>
+                        <div style={{ fontSize: '0.8rem', color: '#504A83', fontWeight: 600 }}>Pending Settlement</div>
+                        <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#5D5699' }}>{formatPrice(stats?.pending_payout ?? 0)}</div>
                       </div>
                       <div style={{ padding: 14, borderRadius: 10, background: '#F0FDF4', border: '1px solid #BBF7D0' }}>
                         <div style={{ fontSize: '0.8rem', color: '#166534', fontWeight: 600 }}>Settled Payouts</div>
                         <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#15803D' }}>{formatPrice(stats?.settled_payout ?? 0)}</div>
                       </div>
                     </div>
-                    <form onSubmit={handleSaveProfile} style={{ background: '#F8FAFC', padding: 16, borderRadius: 12, border: '1px solid #E2E8F0' }}>
+                    <form onSubmit={handleSaveProfile} style={{ background: '#F9F8FC', padding: 16, borderRadius: 12, border: '1px solid #E4E2F0' }}>
                       <h4 style={{ margin: '0 0 12px' }}>Payout Bank / UPI Details</h4>
                       <div className="form-grid-2">
                         <div className="form-group">
@@ -578,7 +578,7 @@ export const AgencyPortalModal: React.FC<AgencyPortalModalProps> = ({ tenant, on
                 )}
 
                 {partnerTab === 'profile' && (
-                  <form onSubmit={handleSaveProfile} style={{ background: '#F8FAFC', padding: 16, borderRadius: 12, border: '1px solid #E2E8F0' }}>
+                  <form onSubmit={handleSaveProfile} style={{ background: '#F9F8FC', padding: 16, borderRadius: 12, border: '1px solid #E4E2F0' }}>
                     <h4 style={{ margin: '0 0 12px' }}>Agency Profile &amp; KYC Verification</h4>
                     <div className="form-grid-2">
                       <div className="form-group">

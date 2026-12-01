@@ -112,8 +112,8 @@ export const TenantSwitcherBar: React.FC<TenantSwitcherBarProps> = ({
                 gap: '6px',
                 padding: '8px 12px',
                 borderRadius: '8px',
-                background: 'linear-gradient(135deg, rgba(255, 159, 28, 0.2) 0%, rgba(255, 159, 28, 0.05) 100%)',
-                border: '1px solid rgba(255, 159, 28, 0.3)',
+                background: 'linear-gradient(135deg, rgba(93, 86, 153, 0.2) 0%, rgba(93, 86, 153, 0.05) 100%)',
+                border: '1px solid rgba(93, 86, 153, 0.3)',
                 color: 'var(--accent)',
                 fontSize: '0.8rem',
                 fontWeight: 700

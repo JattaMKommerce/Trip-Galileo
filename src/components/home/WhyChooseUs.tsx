@@ -9,12 +9,12 @@ interface WhyChooseUsProps {
 export const WhyChooseUs: React.FC<WhyChooseUsProps> = ({ tenant }) => {
   const pillars = [
     {
-      icon: <Compass size={28} style={{ color: '#0D2E37' }} />,
+      icon: <Compass size={28} style={{ color: '#28253D' }} />,
       title: 'Tailor-Made Itineraries',
       desc: 'No rigid packages. Customize day-by-day sightseeing, hotel categories, and activities to fit your exact pace and preferences.'
     },
     {
-      icon: <ShieldCheck size={28} style={{ color: '#0284C7' }} />,
+      icon: <ShieldCheck size={28} style={{ color: '#4E4881' }} />,
       title: 'Handpicked & Verified Stays',
       desc: 'We partner directly with pre-audited 4-star and 5-star properties ensuring hygienic rooms, great breakfasts, and central locations.'
     },
@@ -24,7 +24,7 @@ export const WhyChooseUs: React.FC<WhyChooseUsProps> = ({ tenant }) => {
       desc: 'Everything is clearly listed—entry tickets, transfers, and taxes. Zero surprise expenses or undisclosed fees during your journey.'
     },
     {
-      icon: <Headphones size={28} style={{ color: '#DB2777' }} />,
+      icon: <Headphones size={28} style={{ color: '#5D5699' }} />,
       title: '24/7 Dedicated Trip Concierge',
       desc: `From airport pickup to final return, your assigned ${tenant.agencyName} holiday manager is always a WhatsApp message or call away.`
     }
@@ -63,7 +63,7 @@ export const WhyChooseUs: React.FC<WhyChooseUsProps> = ({ tenant }) => {
                 width: '56px',
                 height: '56px',
                 borderRadius: '14px',
-                background: '#F1F5F9',
+                background: '#F2F1F9',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -75,7 +75,7 @@ export const WhyChooseUs: React.FC<WhyChooseUsProps> = ({ tenant }) => {
               <h3 style={{
                 fontSize: '1.25rem',
                 fontWeight: 700,
-                color: '#0F172A',
+                color: '#27243B',
                 marginBottom: '10px'
               }}>
                 {pillar.title}
@@ -83,7 +83,7 @@ export const WhyChooseUs: React.FC<WhyChooseUsProps> = ({ tenant }) => {
 
               <p style={{
                 fontSize: '0.92rem',
-                color: '#64748B',
+                color: '#6F6C83',
                 lineHeight: 1.6
               }}>
                 {pillar.desc}

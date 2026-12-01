@@ -70,15 +70,15 @@ export const Testimonials: React.FC = () => {
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
                   <div style={{ display: 'flex', gap: '3px' }}>
                     {[...Array(rev.rating)].map((_, i) => (
-                      <Star key={i} size={16} style={{ color: '#F59E0B', fill: '#F59E0B' }} />
+                      <Star key={i} size={16} style={{ color: '#5D5699', fill: '#5D5699' }} />
                     ))}
                   </div>
-                  <Quote size={24} style={{ color: '#CBD5E1' }} />
+                  <Quote size={24} style={{ color: '#D1CFDD' }} />
                 </div>
 
                 <p style={{
                   fontSize: '0.95rem',
-                  color: '#475569',
+                  color: '#514E62',
                   lineHeight: '1.6',
                   fontStyle: 'italic',
                   marginBottom: '20px'
@@ -88,17 +88,17 @@ export const Testimonials: React.FC = () => {
               </div>
 
               <div style={{
-                borderTop: '1px solid #F1F5F9',
+                borderTop: '1px solid #F2F1F9',
                 paddingTop: '16px',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between'
               }}>
                 <div>
-                  <h4 style={{ fontSize: '1rem', color: '#0F172A', marginBottom: '2px', fontWeight: 700 }}>
+                  <h4 style={{ fontSize: '1rem', color: '#27243B', marginBottom: '2px', fontWeight: 700 }}>
                     {rev.author}
                   </h4>
-                  <span style={{ fontSize: '0.78rem', color: '#64748B' }}>
+                  <span style={{ fontSize: '0.78rem', color: '#6F6C83' }}>
                     {rev.trip}
                   </span>
                 </div>

@@ -175,6 +175,20 @@
   "have": false
  },
  {
+  "id": "c285",
+  "key": "Your enquiries, quotations, documents, vouchers and receipts are all in My Account, once you sign in with your mobile number. Shall I open My Account for you?",
+  "text": "Your enquiries, quotations, documents, vouchers and receipts are all in My Account, once you sign in with your mobile number. Shall I open My Account for you?",
+  "say": "Your enquiries, quotations, documents, vouchers and receipts are all in My Account, once you sign in with your mobile number. Shall I open My Account for you?",
+  "have": false
+ },
+ {
+  "id": "c286",
+  "key": "Changes and cancellations depend on your trip's terms, so our team handles them personally. You can message us on WhatsApp, or email ops.tripgalileo@gmail.com.",
+  "text": "Changes and cancellations depend on your trip's terms, so our team handles them personally. You can message us on WhatsApp, or email ops.tripgalileo@gmail.com.",
+  "say": "Changes and cancellations depend on your trip's terms, so our team handles them personally. You can message us on WhatsApp, or email ops.tripgalileo at gmail dot com.",
+  "have": false
+ },
+ {
   "id": "c226",
   "key": "Lovely, then TripGalileo is made for you. Shall I show you how one booking moves through TripGalileo, or help you book a demo?",
   "text": "Lovely, then TripGalileo is made for you. Shall I show you how one booking moves through TripGalileo, or help you book a demo?",

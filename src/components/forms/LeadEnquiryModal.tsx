@@ -119,7 +119,7 @@ export const LeadEnquiryModal: React.FC<LeadEnquiryModalProps> = ({
             <div className="lead-split-right">
               <div style={{ marginBottom: '18px' }}>
                 <div className="lead-enquire-script">Enquire Now</div>
-                <h2 style={{ fontSize: '1.55rem', fontWeight: 900, letterSpacing: '-0.02em', color: '#0F172A', marginBottom: '4px' }}>
+                <h2 style={{ fontSize: '1.55rem', fontWeight: 900, letterSpacing: '-0.02em', color: '#27243B', marginBottom: '4px' }}>
                   {initialPackage ? `PLAN TRIP: ${initialPackage.title.toUpperCase()}` : 'PLAN YOUR DREAM TRIP'}
                 </h2>
                 <p style={{ fontSize: '0.86rem', color: 'var(--text-muted)', margin: 0 }}>
@@ -128,7 +128,7 @@ export const LeadEnquiryModal: React.FC<LeadEnquiryModalProps> = ({
               </div>
 
               {!client && (
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '8px 12px', borderRadius: 10, background: '#F8FAFC', border: '1px solid #E2E8F0', marginBottom: 14, fontSize: '0.82rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '8px 12px', borderRadius: 10, background: '#F9F8FC', border: '1px solid #E4E2F0', marginBottom: 14, fontSize: '0.82rem' }}>
                   <span style={{ color: 'var(--text-muted)' }}>Have an account? Sign in to track in My Bookings.</span>
                   <button type="button" className="btn btn-outline btn-sm" onClick={() => { onClose(); openSignIn(); }}>
                     Sign in / Sign up
@@ -345,7 +345,7 @@ export const LeadEnquiryModal: React.FC<LeadEnquiryModalProps> = ({
             </p>
 
             <div style={{
-              background: '#F8FAFC',
+              background: '#F9F8FC',
               border: '1px solid var(--border-glass)',
               borderRadius: 'var(--radius-lg)',
               padding: '20px',

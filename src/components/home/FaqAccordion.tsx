@@ -51,7 +51,7 @@ export const FaqAccordion: React.FC = () => {
                 key={index}
                 style={{
                   background: '#FFFFFF',
-                  border: isOpen ? '1px solid #CBD5E1' : '1px solid #E2E8F0',
+                  border: isOpen ? '1px solid #D1CFDD' : '1px solid #E4E2F0',
                   borderRadius: 'var(--radius-md)',
                   boxShadow: isOpen ? '0 6px 20px rgba(0,0,0,0.05)' : '0 2px 8px rgba(0,0,0,0.02)',
                   overflow: 'hidden',
@@ -69,18 +69,18 @@ export const FaqAccordion: React.FC = () => {
                     alignItems: 'center',
                     justifyContent: 'space-between',
                     gap: '16px',
-                    color: '#0F172A',
+                    color: '#27243B',
                     fontWeight: 600,
                     fontSize: '1rem',
                     textAlign: 'left',
-                    background: isOpen ? '#F8FAFC' : '#FFFFFF'
+                    background: isOpen ? '#F9F8FC' : '#FFFFFF'
                   }}
                 >
                   <span>{faq.q}</span>
                   <ChevronDown size={18} style={{
                     transform: isOpen ? 'rotate(180deg)' : 'none',
                     transition: 'transform 0.25s ease',
-                    color: '#0D2E37',
+                    color: '#28253D',
                     flexShrink: 0
                   }} />
                 </button>
@@ -89,9 +89,9 @@ export const FaqAccordion: React.FC = () => {
                   <div style={{
                     padding: '16px 24px 20px 24px',
                     fontSize: '0.92rem',
-                    color: '#475569',
+                    color: '#514E62',
                     lineHeight: '1.65',
-                    borderTop: '1px solid #F1F5F9',
+                    borderTop: '1px solid #F2F1F9',
                     background: '#FFFFFF',
                     animation: 'fadeIn 0.2s ease'
                   }}>

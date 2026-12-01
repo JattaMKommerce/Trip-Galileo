@@ -37,7 +37,7 @@ export const SearchWidget: React.FC<SearchWidgetProps> = ({
       <div className="container">
         <div style={{
           background: '#FFFFFF',
-          border: '1px solid #E2E8F0',
+          border: '1px solid #E4E2F0',
           borderRadius: 'var(--radius-xl)',
           padding: '24px 28px',
           boxShadow: '0 12px 36px rgba(0, 0, 0, 0.06)'
@@ -50,7 +50,7 @@ export const SearchWidget: React.FC<SearchWidgetProps> = ({
             flexWrap: 'wrap',
             gap: '16px',
             marginBottom: '20px',
-            borderBottom: '1px solid #F1F5F9',
+            borderBottom: '1px solid #F2F1F9',
             paddingBottom: '16px'
           }}>
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
@@ -63,9 +63,9 @@ export const SearchWidget: React.FC<SearchWidgetProps> = ({
                   borderRadius: 'var(--radius-full)',
                   fontWeight: 600,
                   fontSize: '0.88rem',
-                  background: activeFilter === 'all' ? '#0D2E37' : '#F8FAFC',
-                  color: activeFilter === 'all' ? '#FFFFFF' : '#475569',
-                  border: activeFilter === 'all' ? 'none' : '1px solid #E2E8F0',
+                  background: activeFilter === 'all' ? '#28253D' : '#F9F8FC',
+                  color: activeFilter === 'all' ? '#FFFFFF' : '#514E62',
+                  border: activeFilter === 'all' ? 'none' : '1px solid #E4E2F0',
                   transition: 'all 0.2s ease'
                 }}
               >
@@ -80,9 +80,9 @@ export const SearchWidget: React.FC<SearchWidgetProps> = ({
                   borderRadius: 'var(--radius-full)',
                   fontWeight: 600,
                   fontSize: '0.88rem',
-                  background: activeFilter === 'domestic' ? '#0D2E37' : '#F8FAFC',
-                  color: activeFilter === 'domestic' ? '#FFFFFF' : '#475569',
-                  border: activeFilter === 'domestic' ? 'none' : '1px solid #E2E8F0',
+                  background: activeFilter === 'domestic' ? '#28253D' : '#F9F8FC',
+                  color: activeFilter === 'domestic' ? '#FFFFFF' : '#514E62',
+                  border: activeFilter === 'domestic' ? 'none' : '1px solid #E4E2F0',
                   transition: 'all 0.2s ease'
                 }}
               >
@@ -97,9 +97,9 @@ export const SearchWidget: React.FC<SearchWidgetProps> = ({
                   borderRadius: 'var(--radius-full)',
                   fontWeight: 600,
                   fontSize: '0.88rem',
-                  background: activeFilter === 'international' ? '#0D2E37' : '#F8FAFC',
-                  color: activeFilter === 'international' ? '#FFFFFF' : '#475569',
-                  border: activeFilter === 'international' ? 'none' : '1px solid #E2E8F0',
+                  background: activeFilter === 'international' ? '#28253D' : '#F9F8FC',
+                  color: activeFilter === 'international' ? '#FFFFFF' : '#514E62',
+                  border: activeFilter === 'international' ? 'none' : '1px solid #E4E2F0',
                   transition: 'all 0.2s ease'
                 }}
               >
@@ -109,8 +109,8 @@ export const SearchWidget: React.FC<SearchWidgetProps> = ({
 
             {/* Total Results Count & Reset */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <span style={{ fontSize: '0.85rem', color: '#64748B', fontWeight: 500 }}>
-                Showing <strong style={{ color: '#0F172A', fontWeight: 700 }}>{totalResultsCount}</strong> curated itineraries
+              <span style={{ fontSize: '0.85rem', color: '#6F6C83', fontWeight: 500 }}>
+                Showing <strong style={{ color: '#27243B', fontWeight: 700 }}>{totalResultsCount}</strong> curated itineraries
               </span>
 
               {isFiltered && (
@@ -147,7 +147,7 @@ export const SearchWidget: React.FC<SearchWidgetProps> = ({
             {/* 1. Destination / Keyword Search */}
             <div className="form-group" style={{ marginBottom: 0 }}>
               <label className="form-label" htmlFor="search-keyword-input">
-                <MapPin size={15} style={{ color: '#0D2E37' }} />
+                <MapPin size={15} style={{ color: '#28253D' }} />
                 <span>Destination or Theme</span>
               </label>
               <div style={{ position: 'relative' }}>
@@ -160,9 +160,9 @@ export const SearchWidget: React.FC<SearchWidgetProps> = ({
                   className="form-control"
                   style={{
                     paddingLeft: '38px',
-                    background: '#F8FAFC',
-                    borderColor: '#E2E8F0',
-                    color: '#0F172A'
+                    background: '#F9F8FC',
+                    borderColor: '#E4E2F0',
+                    color: '#27243B'
                   }}
                 />
                 <Search size={16} style={{
@@ -170,7 +170,7 @@ export const SearchWidget: React.FC<SearchWidgetProps> = ({
                   left: '12px',
                   top: '50%',
                   transform: 'translateY(-50%)',
-                  color: '#94A3B8'
+                  color: '#9E9BB1'
                 }} />
               </div>
             </div>
@@ -178,7 +178,7 @@ export const SearchWidget: React.FC<SearchWidgetProps> = ({
             {/* 2. Duration Filter */}
             <div className="form-group" style={{ marginBottom: 0 }}>
               <label className="form-label" htmlFor="search-duration-select">
-                <Calendar size={15} style={{ color: '#0D2E37' }} />
+                <Calendar size={15} style={{ color: '#28253D' }} />
                 <span>Trip Duration</span>
               </label>
               <select
@@ -187,9 +187,9 @@ export const SearchWidget: React.FC<SearchWidgetProps> = ({
                 onChange={(e) => setSelectedDuration(e.target.value)}
                 className="form-control"
                 style={{
-                  background: '#F8FAFC',
-                  borderColor: '#E2E8F0',
-                  color: '#0F172A'
+                  background: '#F9F8FC',
+                  borderColor: '#E4E2F0',
+                  color: '#27243B'
                 }}
               >
                 <option value="all">Any Duration</option>
@@ -203,10 +203,10 @@ export const SearchWidget: React.FC<SearchWidgetProps> = ({
             <div className="form-group" style={{ marginBottom: 0 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <label className="form-label" htmlFor="search-budget-slider" style={{ marginBottom: 0 }}>
-                  <SlidersHorizontal size={15} style={{ color: '#0D2E37' }} />
+                  <SlidersHorizontal size={15} style={{ color: '#28253D' }} />
                   <span>Max Budget / Person</span>
                 </label>
-                <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#0D2E37' }}>
+                <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#28253D' }}>
                   ₹{selectedBudget.toLocaleString('en-IN')}
                 </span>
               </div>
@@ -221,7 +221,7 @@ export const SearchWidget: React.FC<SearchWidgetProps> = ({
                 style={{
                   width: '100%',
                   marginTop: '10px',
-                  accentColor: '#0D2E37',
+                  accentColor: '#28253D',
                   cursor: 'pointer'
                 }}
               />

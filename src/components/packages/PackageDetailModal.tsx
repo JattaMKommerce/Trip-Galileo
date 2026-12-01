@@ -57,7 +57,7 @@ export const PackageDetailModal: React.FC<PackageDetailModalProps> = ({
           <div style={{
             position: 'absolute',
             inset: 0,
-            background: 'linear-gradient(to top, #0B192C 0%, rgba(11, 25, 44, 0.4) 60%, rgba(7, 15, 27, 0.8) 100%)'
+            background: 'linear-gradient(to top, #27243B 0%, rgba(39, 36, 59, 0.4) 60%, rgba(37, 34, 56, 0.8) 100%)'
           }} />
 
           <div style={{
@@ -107,7 +107,7 @@ export const PackageDetailModal: React.FC<PackageDetailModalProps> = ({
         <div style={{
           display: 'flex',
           borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
-          background: 'rgba(7, 15, 27, 0.7)',
+          background: 'rgba(37, 34, 56, 0.7)',
           padding: '0 24px',
           overflowX: 'auto'
         }}>
@@ -211,7 +211,7 @@ export const PackageDetailModal: React.FC<PackageDetailModalProps> = ({
                       <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                         <span style={{
                           background: 'var(--accent)',
-                          color: '#070F1B',
+                          color: '#252238',
                           fontWeight: 800,
                           fontSize: '0.82rem',
                           padding: '4px 10px',
@@ -241,9 +241,9 @@ export const PackageDetailModal: React.FC<PackageDetailModalProps> = ({
                           alignItems: 'center',
                           gap: '6px',
                           fontSize: '0.78rem',
-                          color: '#38BDF8',
-                          background: 'rgba(56, 189, 248, 0.1)',
-                          border: '1px solid rgba(56, 189, 248, 0.25)',
+                          color: '#5D5699',
+                          background: 'rgba(93, 86, 153, 0.1)',
+                          border: '1px solid rgba(93, 86, 153, 0.25)',
                           padding: '4px 10px',
                           borderRadius: 'var(--radius-full)'
                         }}>
@@ -276,8 +276,8 @@ export const PackageDetailModal: React.FC<PackageDetailModalProps> = ({
                           gap: '6px',
                           fontSize: '0.78rem',
                           color: 'var(--accent)',
-                          background: 'rgba(255, 159, 28, 0.1)',
-                          border: '1px solid rgba(255, 159, 28, 0.25)',
+                          background: 'rgba(93, 86, 153, 0.1)',
+                          border: '1px solid rgba(93, 86, 153, 0.25)',
                           padding: '4px 10px',
                           borderRadius: 'var(--radius-full)'
                         }}>
@@ -382,7 +382,7 @@ export const PackageDetailModal: React.FC<PackageDetailModalProps> = ({
         {/* Modal Action Footer */}
         <div style={{
           borderTop: '1px solid rgba(255, 255, 255, 0.08)',
-          background: 'rgba(7, 15, 27, 0.95)',
+          background: 'rgba(37, 34, 56, 0.95)',
           padding: '16px 24px',
           display: 'flex',
           alignItems: 'center',

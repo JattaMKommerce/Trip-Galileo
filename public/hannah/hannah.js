@@ -37,10 +37,19 @@
     // tour steps / "phase" actions → element ids on the host page
     sections: { 1: 'video', 2: 'product', 3: 'ai', 4: 'how', 5: 'app', 6: 'marketplace' },
     storageKey: 'tg-hannah-entered',
+    // dock: a floating "Ask Hannah" button; clicking it opens her in a panel on the left while the
+    // page stays usable. false = the old full-screen welcome.
+    dock: true,
+    // the floating "Ask Hannah" button; off on TripGalileo (open her from the hero bar or any [data-tg-hannah] element)
+    launcher: false,
+    launcherLabel: 'Ask Hannah',
+    launcherSub: 'AI travel assistant',
+    // where she is: { page: 'business' | 'marketplace' | 'customer' | 'crm', name } (also window.HANNAH_CONTEXT)
+    context: null,
     knowledgeUrl: BASE + 'hannah-knowledge.json?v=' + V,
     plateUrl: BASE + 'video/poster.jpg?v=' + V,   // her still picture if the videos can't play
     rigUrl: null,
-    avatarUrl: BASE + 'video/avatar.jpg?v=' + V,
+    avatarUrl: BASE + 'video/profile.jpg?v=' + V,   // head-and-shoulders, never a tight face crop
     logoUrl: '/images/brand/tripgalileo-logo.png',
     // her real talking videos (Kokoro voice + Ditto video, made in the Kaggle notebook: scripts/hannah/).
     // A sentence without a clip yet is shown in writing beside her live video.
@@ -53,6 +62,17 @@
   };
   Object.keys(USER).forEach(function (k) { if (USER[k] !== undefined) CONFIG[k] = USER[k]; });
   var BRAND = CONFIG.brandName;
+  function ctx() {
+    var c = window.HANNAH_CONTEXT || CONFIG.context || {};
+    return { page: c.page || 'business', name: c.name || '' };
+  }
+  // suggested questions under her video, for each place she can be
+  var CHIPS = CONFIG.chips || {
+    business: ['What is ' + BRAND + '?', 'Give me a tour', 'How does the AI work?', 'Book a demo'],
+    marketplace: ['Plan a trip for me', 'Help with flights or hotels', 'Do I need a visa for Dubai?', 'Best time to visit Kashmir?'],
+    customer: ['Where are my bookings?', 'What documents do I need?', 'Help me plan my next trip', 'Talk to the team'],
+    crm: ['How do I add a new lead?', 'How do I make an itinerary with AI?', 'How do I send a quotation?', 'How do I track payments?']
+  };
 
   // used only if hannah-knowledge.json cannot be loaded
   var FALLBACK_KB = {
@@ -106,7 +126,7 @@
     mic: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="8.5" y="3" width="7" height="11.5" rx="3.5" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
     micOff: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="8.5" y="3" width="7" height="11.5" rx="3.5" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M4 4l16 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
     end: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3.2 13.6c4.9-4.4 12.7-4.4 17.6 0l-1.9 2.6a1.2 1.2 0 0 1-1.5.4l-2.3-1.1a1.2 1.2 0 0 1-.7-1.1v-1.6a11 11 0 0 0-4.8 0v1.6c0 .5-.3.9-.7 1.1l-2.3 1.1a1.2 1.2 0 0 1-1.5-.4l-1.9-2.6Z" fill="currentColor"/></svg>',
-    send: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.5 11.2 19.2 4.6c.6-.3 1.2.3.9.9l-6.6 14.7c-.3.7-1.3.6-1.5-.1l-1.6-5.4-5.4-1.6c-.7-.2-.8-1.2-.1-1.5Z" fill="currentColor"/><path d="m10.4 13.6 3.7-3.7" stroke="#ffd200" stroke-width="1.6" stroke-linecap="round"/></svg>',
+    send: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.5 11.2 19.2 4.6c.6-.3 1.2.3.9.9l-6.6 14.7c-.3.7-1.3.6-1.5-.1l-1.6-5.4-5.4-1.6c-.7-.2-.8-1.2-.1-1.5Z" fill="currentColor"/><path d="m10.4 13.6 3.7-3.7" stroke="#F0D384" stroke-width="1.6" stroke-linecap="round"/></svg>',
     expand: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-6.5 6.5M4 20l6.5-6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     collapse: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 10h-5V5M5 14h5v5M14 10l6-6M10 14l-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     more: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="6" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="18" cy="12" r="1.7" fill="currentColor"/></svg>',
@@ -115,10 +135,10 @@
   };
   var LOGO = CONFIG.logoUrl ? '<img class="hn__logoImg" src="' + CONFIG.logoUrl + '" alt="' + BRAND + '">' : '<span class="hn__brandName">' + BRAND + '</span>';
   var WAVES = '<svg class="hn__waves" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true">' +
-    '<defs><linearGradient id="hnw1" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ffb15c" stop-opacity=".55"/><stop offset="1" stop-color="#ffd9e3" stop-opacity="0"/></linearGradient>' +
-    '<linearGradient id="hnw2" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb15c" stop-opacity=".42"/><stop offset="1" stop-color="#ffe4d1" stop-opacity="0"/></linearGradient></defs>' +
+    '<defs><linearGradient id="hnw1" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#948BD0" stop-opacity=".55"/><stop offset="1" stop-color="#E6E4F4" stop-opacity="0"/></linearGradient>' +
+    '<linearGradient id="hnw2" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#948BD0" stop-opacity=".42"/><stop offset="1" stop-color="#E1DFF1" stop-opacity="0"/></linearGradient></defs>' +
     '<path d="M0 760C180 700 300 760 420 840S640 900 700 900H0Z" fill="url(#hnw1)"/>' +
-    '<path d="M0 820C160 790 260 830 360 900H0Z" fill="#ffb15c" fill-opacity=".22"/>' +
+    '<path d="M0 820C160 790 260 830 360 900H0Z" fill="#948BD0" fill-opacity=".22"/>' +
     '<path d="M1600 640C1440 700 1330 800 1240 900H1600Z" fill="url(#hnw1)"/>' +
     '<path d="M1600 0V170C1520 120 1470 60 1450 0Z" fill="url(#hnw2)"/></svg>';
 
@@ -132,7 +152,7 @@
   /* The layer -------------------------------------------------------------------------------- */
 
   function build(mode) {
-    var returning = mode === 'return';
+    var returning = mode === 'return' || CONFIG.dock;
 
     var video = h('div', { class: 'hn__video hnf' });
     var state = h('span', { class: 'hn__state', text: '' });
@@ -155,6 +175,7 @@
     ]);
 
     var log = h('section', { class: 'hn__log', 'aria-label': 'Conversation', 'aria-live': 'polite', 'aria-relevant': 'additions' });
+    var chips = h('div', { class: 'hn__chips', role: 'group', 'aria-label': 'Suggested questions' });
 
     var input = h('input', { type: 'text', class: 'hn__input', id: 'hn-input', autocomplete: 'off', enterkeyhint: 'send',
       'aria-label': 'Message Hannah', maxlength: '400', placeholder: 'Ask me about ' + BRAND + ', or book a demo...' });
@@ -163,7 +184,9 @@
     var form = h('form', { class: 'hn__ask', autocomplete: 'off' }, [askMic, input, send]);
     var note = h('p', { class: 'hn__note', role: 'status', hidden: true });
 
-    var skip = h('button', { type: 'button', class: 'hn__skip', html: '<span>' + (returning ? 'Back to ' + BRAND : 'Skip Introduction') + '</span>' + ICON.arrow });
+    var skip = CONFIG.dock
+      ? h('button', { type: 'button', class: 'hn__skip hn__close', 'aria-label': 'Close Hannah', title: 'Close', html: '<span aria-hidden="true">&times;</span>' })
+      : h('button', { type: 'button', class: 'hn__skip', html: '<span>' + (returning ? 'Back to ' + BRAND : 'Skip Introduction') + '</span>' + ICON.arrow });
 
     // the guided tour's small window: what she is saying, and Next / End tour
     var pipCap = h('p', { class: 'hn__pipCap' });
@@ -172,7 +195,7 @@
     var pipBar = h('div', { class: 'hn__pip' }, [pipCap, h('div', { class: 'hn__pipBtns' }, [pipEnd, pipNext])]);
 
     var root = h('div', {
-      id: 'hannah', class: 'hn', role: 'dialog', 'aria-modal': 'true',
+      id: 'hannah', class: 'hn' + (CONFIG.dock ? ' hn--dock' : ''), role: 'dialog', 'aria-modal': CONFIG.dock ? 'false' : 'true',
       'aria-label': 'Hannah, ' + BRAND + '’s virtual receptionist', tabindex: '-1', 'data-lenis-prevent': true
     }, [
       h('div', { class: 'hn__bg', html: WAVES }),
@@ -181,7 +204,7 @@
           h('div', { class: 'hn__brand', html: LOGO + '<span class="hn__brandText"><span class="hn__brandSub">' + (CONFIG.brandSub || '') + '</span></span>' }),
           skip
         ]),
-        h('main', { class: 'hn__main' }, [call, pipBar, log, form, note])
+        h('main', { class: 'hn__main' }, [call, pipBar, chips, log, form, note])
       ])
     ]);
 
@@ -194,7 +217,7 @@
     return {
       mode: mode, root: root, call: call, video: video, role: tag.querySelector('.hn__role'), state: state,
       expand: expand, callMic: callMic, end: end, more: more, menu: menu, tap: tap, log: log,
-      form: form, input: input, askMic: askMic, send: send, note: note, skip: skip,
+      form: form, input: input, askMic: askMic, send: send, note: note, skip: skip, chips: chips,
       pipCap: pipCap, pipNext: pipNext, pipEnd: pipEnd, pip: false, siteStarted: false,
       leaving: false, convo: null
     };
@@ -501,15 +524,31 @@
   };
 
   Conversation.prototype.greet = function () {
-    var self = this;
-    var key = this.brain ? this.brain.greeting(this.ui.mode) : FALLBACK_KB.greeting.first;
+    var self = this, c = ctx();
+    var known = c.name ? String(c.name).trim().split(/\s+/)[0] : '';
+    if (known && this.brain && this.brain.setName) this.brain.setName(known);
+    var key = this.brain ? this.brain.greeting(known ? 'return' : this.ui.mode) : FALLBACK_KB.greeting.first;
     var text = this.localize({ text: key, key: key }).text;
+    if (known) text = known + ', ' + text.charAt(0).toLowerCase() + text.slice(1);
+    this.showChips();
     if (this.face) this.face.setMood('welcome');
     this.greetRow = this.bubble('hannah', text);
     this.greetText = text;
     this.greetKey = key;
     if (this.langsReady.length > 1) this.languagePicker(true);
-    this.say(text, 'welcome', this.greetRow, key).then(function () { self.afterReply(); });
+    this.say(text, 'welcome', this.greetRow, key, known || undefined).then(function () { self.afterReply(); });
+  };
+
+  // suggested questions for where she is (business page, marketplace, My Account, CRM)
+  Conversation.prototype.showChips = function () {
+    var self = this, box = this.ui.chips;
+    if (!box) return;
+    box.innerHTML = '';
+    (CHIPS[ctx().page] || CHIPS.business || []).forEach(function (q) {
+      var b = h('button', { type: 'button', class: 'hn__chip', text: q });
+      b.addEventListener('click', function () { self.fromVisitor(q); });
+      box.appendChild(b);
+    });
   };
 
   Conversation.prototype.replayGreeting = function () {
@@ -531,6 +570,7 @@
     this.finishSaying();
     if (this.liveUser) { this.liveUser.remove(); this.liveUser = null; }
     this.bubble('user', text);
+    if (this.ui.chips) this.ui.chips.classList.add('is-used');
     this.hideNote();
     this.setState('thinking', 'Thinking');
     this.lastText = text;
@@ -695,7 +735,7 @@
     return fetch(CONFIG.apiUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'chat', message: text, history: this.history }),
+      body: JSON.stringify({ action: 'chat', message: text, history: this.history, context: ctx() }),
       signal: ctrl ? ctrl.signal : undefined
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
@@ -849,10 +889,13 @@
   // Hannah acts on a request
   function act(action, lead) {
     if (!action) return;
-    if (action.type === 'phase') leave(action.phase || 0);
+    if (action.type === 'phase') { if (CONFIG.dock) scrollToSection(action.phase || 0); else leave(action.phase || 0); }
     else if (action.type === 'panel') { leave(0); setTimeout(function () { emit(CONFIG.eventPrefix + 'hannah-demo', lead || savedLead() || {}); }, 450); }
-    else if (action.type === 'page') { leave(0); setTimeout(function () { emit(CONFIG.eventPrefix + 'hannah-navigate', { to: action.to || '/explore' }); }, 300); }
-    else if (action.type === 'enter') leave(0);
+    else if (action.type === 'page') {
+      if (!CONFIG.dock) leave(0);
+      setTimeout(function () { emit(CONFIG.eventPrefix + 'hannah-navigate', { to: action.to || '/explore' }); }, CONFIG.dock ? 0 : 300);
+    }
+    else if (action.type === 'enter') { if (!CONFIG.dock) leave(0); }
   }
 
   /* The visitor's details (lead): kept in this tab and sent to the site, which saves it in the CRM */
@@ -871,6 +914,7 @@
 
   function pip(on) {
     if (!ui || !!ui.pip === on) return;
+    if (CONFIG.dock) { ui.pip = on; ui.root.classList.toggle('is-touring', on); return; }
     ui.pip = on;
     ui.root.classList.toggle('is-pip', on);
     ui.root.setAttribute('aria-modal', on ? 'false' : 'true');
@@ -880,6 +924,9 @@
   function scrollToSection(phase) {
     var id = SECTIONS[phase];
     var tries = 0;
+    if (id && !document.getElementById(id) && CONFIG.homePath !== false && location.pathname !== (CONFIG.homePath || '/')) {
+      emit(CONFIG.eventPrefix + 'hannah-navigate', { to: CONFIG.homePath || '/' });
+    }
     (function go() {
       var el = id && document.getElementById(id);
       if (el) { el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' }); return; }
@@ -912,9 +959,9 @@
   function open(mode) {
     if (ui) return;
     ui = build(mode);
-    html.classList.add('nx-hannah');
     document.body.appendChild(ui.root);
-    setInert(true);
+    if (CONFIG.dock) { setLauncher(false); html.classList.add('hn-docked'); }
+    else { html.classList.add('nx-hannah'); setInert(true); }
     ui.convo = new Conversation(ui);
     ui.convo.start();
     ui.root.focus({ preventScroll: true });
@@ -929,13 +976,15 @@
     closing.leaving = true;
     remember();
     closing.convo.close();
-    setInert(false);
+    if (!CONFIG.dock) setInert(false);
     html.classList.remove('nx-hannah');
+    html.classList.remove('hn-docked');
+    if (CONFIG.dock) setLauncher(true);
     closing.root.classList.add('is-leaving');
     ui = null;
     setTimeout(function () { closing.root.remove(); }, reduceMotion ? 0 : 650);
     if (phase) setTimeout(function () { scrollToSection(phase); }, 350);
-    else if (closing.mode !== 'return' && !closing.pip) window.scrollTo(0, 0);
+    else if (!CONFIG.dock && closing.mode !== 'return' && !closing.pip) window.scrollTo(0, 0);
   }
 
   // any element with the open attribute (data-tg-hannah by default) opens her again
@@ -955,5 +1004,29 @@
     ask: function (text) { if (ui && ui.convo) ui.convo.fromVisitor(text); }
   };
 
-  if (html.classList.contains('nx-hannah')) open('welcome');
+  /* The floating "Ask Hannah" button ------------------------------------------------------------- */
+  var launcher = null;
+  function setLauncher(show) {
+    if (!CONFIG.dock || !CONFIG.launcher) return;
+    if (!launcher) {
+      launcher = h('button', { type: 'button', class: 'hn-launch', 'aria-label': CONFIG.launcherLabel + ' — ' + CONFIG.launcherSub },
+        [h('span', { class: 'hn-launch__pic' }, [h('img', { src: CONFIG.avatarUrl, alt: '' }), h('i', { class: 'hn-launch__dot', 'aria-hidden': 'true' })]),
+         h('span', { class: 'hn-launch__txt' }, [h('b', { text: CONFIG.launcherLabel }), h('small', { text: CONFIG.launcherSub })]),
+         h('em', { class: 'hn-launch__ai', text: 'AI' })]);
+      launcher.addEventListener('click', function () {
+        var seen = false;
+        try { seen = !!sessionStorage.getItem(CONFIG.storageKey); } catch (e) { /* private mode */ }
+        open(seen ? 'return' : 'welcome');
+      });
+      document.body.appendChild(launcher);
+      requestAnimationFrame(function () { launcher.classList.add('is-in'); });
+    }
+    launcher.hidden = !show;
+  }
+
+  if (CONFIG.dock) {
+    html.classList.remove('nx-hannah');
+    setLauncher(true);
+    if (/[?&](welcome|hannah)(=|&|$)/.test(location.search)) open('welcome');
+  } else if (html.classList.contains('nx-hannah')) open('welcome');
 })();

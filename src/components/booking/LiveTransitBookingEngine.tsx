@@ -311,7 +311,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
             operatorCode: toCity.includes('Thailand') ? 'TG' : toCity.includes('Dubai') ? 'EK' : 'AI',
             vehicleNumber: toCity.includes('Thailand') ? 'TG-316' : toCity.includes('Dubai') ? 'EK-513' : 'AI-102',
             logoText: toCity.includes('Thailand') ? 'TG' : toCity.includes('Dubai') ? 'EK' : 'AI',
-            logoBg: toCity.includes('Thailand') ? '#592D86' : toCity.includes('Dubai') ? '#D71921' : '#D91C24',
+            logoBg: toCity.includes('Thailand') ? '#454073' : toCity.includes('Dubai') ? '#D71921' : '#D91C24',
             origin: fromCity,
             originCode: fromIata,
             destination: toCity,
@@ -338,7 +338,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
             operatorCode: '6E',
             vehicleNumber: '6E-1082',
             logoText: '6E',
-            logoBg: '#001B94',
+            logoBg: '#3B3762',
             origin: fromCity,
             originCode: fromIata,
             destination: toCity,
@@ -365,7 +365,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
             operatorCode: 'SQ',
             vehicleNumber: 'SQ-403',
             logoText: 'SQ',
-            logoBg: '#0A2540',
+            logoBg: '#1E1B2F',
             origin: fromCity,
             originCode: fromIata,
             destination: toCity,
@@ -397,7 +397,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
           operatorCode: '6E',
           vehicleNumber: fromIata === 'HBX' ? 'S5-114' : '6E-2051',
           logoText: fromIata === 'HBX' ? 'S5' : '6E',
-          logoBg: fromIata === 'HBX' ? '#1E3A8A' : '#001B94',
+          logoBg: fromIata === 'HBX' ? '#413C6C' : '#3B3762',
           origin: fromCity,
           originCode: fromIata,
           destination: toCity,
@@ -451,7 +451,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
           operatorCode: 'UK',
           vehicleNumber: 'UK-995',
           logoText: 'UK',
-          logoBg: '#511E39',
+          logoBg: '#2C2946',
           origin: fromCity,
           originCode: fromIata,
           destination: toCity,
@@ -481,7 +481,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
           operatorCode: 'IRCTC',
           vehicleNumber: '22436 Vande Bharat Express',
           logoText: 'VB',
-          logoBg: '#0E7490',
+          logoBg: '#3D3965',
           origin: fromCity,
           originCode: fromIata,
           destination: toCity,
@@ -566,7 +566,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
           operatorCode: 'ZING',
           vehicleNumber: 'DL-01-EQ-4421',
           logoText: 'ZB',
-          logoBg: '#2563EB',
+          logoBg: '#5D5699',
           origin: fromCity,
           originCode: fromIata,
           destination: toCity,
@@ -659,7 +659,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
           background: '#FFFFFF',
           borderRadius: '24px',
           boxShadow: '0 16px 48px rgba(0, 0, 0, 0.06), 0 2px 10px rgba(0, 0, 0, 0.02)',
-          border: '1px solid rgba(226, 232, 240, 0.9)',
+          border: '1px solid rgba(228, 226, 240, 0.9)',
           overflow: 'visible',
           position: 'relative',
           zIndex: 30,
@@ -669,7 +669,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
           {/* 1. MODE TABS & SCOPE (Directly at top without any "Real Time Booking" technical text) */}
           <div className="tbe-top" style={{
             padding: '18px 24px 14px 24px',
-            borderBottom: '1px solid #F1F5F9',
+            borderBottom: '1px solid #F2F1F9',
             borderTopLeftRadius: '24px',
             borderTopRightRadius: '24px',
             display: 'flex',
@@ -683,7 +683,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
             <div className="tbe-modes" style={{
               display: 'flex',
               alignItems: 'center',
-              background: '#F1F5F9',
+              background: '#F2F1F9',
               padding: '4px',
               borderRadius: '16px',
               gap: '4px'
@@ -700,7 +700,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                   borderRadius: '12px',
                   border: 'none',
                   background: activeMode === 'flight' ? '#FFFFFF' : 'transparent',
-                  color: activeMode === 'flight' ? '#0F172A' : '#64748B',
+                  color: activeMode === 'flight' ? '#27243B' : '#6F6C83',
                   fontWeight: activeMode === 'flight' ? 600 : 500,
                   fontSize: '0.92rem',
                   boxShadow: activeMode === 'flight' ? '0 2px 8px rgba(0, 0, 0, 0.08)' : 'none',
@@ -708,7 +708,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                   transition: 'all 0.2s ease'
                 }}
               >
-                <Plane size={16} style={{ color: activeMode === 'flight' ? '#0284C7' : '#64748B' }} />
+                <Plane size={16} style={{ color: activeMode === 'flight' ? '#4E4881' : '#6F6C83' }} />
                 <span>Flights</span>
               </button>
 
@@ -724,7 +724,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                   borderRadius: '12px',
                   border: 'none',
                   background: activeMode === 'train' ? '#FFFFFF' : 'transparent',
-                  color: activeMode === 'train' ? '#0F172A' : '#64748B',
+                  color: activeMode === 'train' ? '#27243B' : '#6F6C83',
                   fontWeight: activeMode === 'train' ? 600 : 500,
                   fontSize: '0.92rem',
                   boxShadow: activeMode === 'train' ? '0 2px 8px rgba(0, 0, 0, 0.08)' : 'none',
@@ -732,12 +732,12 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                   transition: 'all 0.2s ease'
                 }}
               >
-                <Train size={16} style={{ color: activeMode === 'train' ? '#EA580C' : '#64748B' }} />
+                <Train size={16} style={{ color: activeMode === 'train' ? '#5D5699' : '#6F6C83' }} />
                 <span>Trains</span>
                 <span style={{
                   fontSize: '0.66rem',
-                  background: '#FFEDD5',
-                  color: '#C2410C',
+                  background: '#E4E2F2',
+                  color: '#504A84',
                   padding: '2px 5px',
                   borderRadius: '6px',
                   fontWeight: 700
@@ -756,7 +756,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                   borderRadius: '12px',
                   border: 'none',
                   background: activeMode === 'bus' ? '#FFFFFF' : 'transparent',
-                  color: activeMode === 'bus' ? '#0F172A' : '#64748B',
+                  color: activeMode === 'bus' ? '#27243B' : '#6F6C83',
                   fontWeight: activeMode === 'bus' ? 600 : 500,
                   fontSize: '0.92rem',
                   boxShadow: activeMode === 'bus' ? '0 2px 8px rgba(0, 0, 0, 0.08)' : 'none',
@@ -764,7 +764,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                   transition: 'all 0.2s ease'
                 }}
               >
-                <Bus size={16} style={{ color: activeMode === 'bus' ? '#16A34A' : '#64748B' }} />
+                <Bus size={16} style={{ color: activeMode === 'bus' ? '#16A34A' : '#6F6C83' }} />
                 <span>Buses</span>
                 <span style={{
                   fontSize: '0.66rem',
@@ -782,8 +782,8 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
               <div style={{
                 display: 'flex',
                 alignItems: 'center',
-                background: '#F8FAFC',
-                border: '1px solid #E2E8F0',
+                background: '#F9F8FC',
+                border: '1px solid #E4E2F0',
                 borderRadius: '14px',
                 padding: '3px'
               }}>
@@ -795,8 +795,8 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                     padding: '6px 14px',
                     borderRadius: '11px',
                     border: 'none',
-                    background: activeScope === 'domestic' ? '#0D2E37' : 'transparent',
-                    color: activeScope === 'domestic' ? '#FFFFFF' : '#475569',
+                    background: activeScope === 'domestic' ? '#28253D' : 'transparent',
+                    color: activeScope === 'domestic' ? '#FFFFFF' : '#514E62',
                     fontSize: '0.84rem',
                     fontWeight: activeScope === 'domestic' ? 600 : 500,
                     cursor: 'pointer',
@@ -814,8 +814,8 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                     padding: '6px 14px',
                     borderRadius: '11px',
                     border: 'none',
-                    background: activeScope === 'international' ? '#0D2E37' : 'transparent',
-                    color: activeScope === 'international' ? '#FFFFFF' : '#475569',
+                    background: activeScope === 'international' ? '#28253D' : 'transparent',
+                    color: activeScope === 'international' ? '#FFFFFF' : '#514E62',
                     fontSize: '0.84rem',
                     fontWeight: activeScope === 'international' ? 600 : 500,
                     cursor: 'pointer',
@@ -832,9 +832,9 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                   type="button"
                   onClick={() => setTripType('oneway')}
                   style={{
-                    background: tripType === 'oneway' ? '#F1F5F9' : 'transparent',
-                    border: tripType === 'oneway' ? '1px solid #CBD5E1' : '1px solid transparent',
-                    color: tripType === 'oneway' ? '#0F172A' : '#64748B',
+                    background: tripType === 'oneway' ? '#F2F1F9' : 'transparent',
+                    border: tripType === 'oneway' ? '1px solid #D1CFDD' : '1px solid transparent',
+                    color: tripType === 'oneway' ? '#27243B' : '#6F6C83',
                     padding: '5px 10px',
                     borderRadius: '8px',
                     fontSize: '0.8rem',
@@ -848,9 +848,9 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                   type="button"
                   onClick={() => setTripType('roundtrip')}
                   style={{
-                    background: tripType === 'roundtrip' ? '#F1F5F9' : 'transparent',
-                    border: tripType === 'roundtrip' ? '1px solid #CBD5E1' : '1px solid transparent',
-                    color: tripType === 'roundtrip' ? '#0F172A' : '#64748B',
+                    background: tripType === 'roundtrip' ? '#F2F1F9' : 'transparent',
+                    border: tripType === 'roundtrip' ? '1px solid #D1CFDD' : '1px solid transparent',
+                    color: tripType === 'roundtrip' ? '#27243B' : '#6F6C83',
                     padding: '5px 10px',
                     borderRadius: '8px',
                     fontSize: '0.8rem',
@@ -871,8 +871,8 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
             <div className="tbe-search" style={{
               display: 'flex',
               alignItems: 'stretch',
-              background: '#F8FAFC',
-              border: '1px solid #E2E8F0',
+              background: '#F9F8FC',
+              border: '1px solid #E4E2F0',
               borderRadius: '16px',
               boxShadow: '0 4px 18px rgba(0, 0, 0, 0.04)',
               position: 'relative',
@@ -895,7 +895,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                   padding: '10px 18px',
                   position: 'relative',
                   cursor: 'pointer',
-                  borderRight: '1px solid #E2E8F0',
+                  borderRight: '1px solid #E4E2F0',
                   minHeight: '68px',
                   display: 'flex',
                   flexDirection: 'column',
@@ -907,10 +907,10 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                   transition: 'background 0.15s ease'
                 }}
               >
-                <span style={{ fontSize: '0.74rem', color: '#64748B', fontWeight: 500, marginBottom: '3px' }}>
+                <span style={{ fontSize: '0.74rem', color: '#6F6C83', fontWeight: 500, marginBottom: '3px' }}>
                   From
                 </span>
-                <span style={{ fontSize: '1rem', fontWeight: 600, color: '#0F172A', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                <span style={{ fontSize: '1rem', fontWeight: 600, color: '#27243B', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   {fromCode}
                 </span>
 
@@ -927,14 +927,14 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                       background: '#FFFFFF',
                       borderRadius: '18px',
                       boxShadow: '0 24px 60px rgba(0, 0, 0, 0.2), 0 4px 16px rgba(0, 0, 0, 0.08)',
-                      border: '1px solid #CBD5E1',
+                      border: '1px solid #D1CFDD',
                       zIndex: 1500,
                       padding: '14px',
                       animation: 'fadeIn 0.15s ease'
                     }}
                   >
                     <div style={{ position: 'relative', marginBottom: '10px' }}>
-                      <Search size={15} style={{ position: 'absolute', left: '12px', top: '11px', color: '#94A3B8' }} />
+                      <Search size={15} style={{ position: 'absolute', left: '12px', top: '11px', color: '#9E9BB1' }} />
                       <input
                         type="text"
                         autoFocus
@@ -944,7 +944,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                         style={{
                           width: '100%',
                           padding: '9px 34px 9px 36px',
-                          border: '1.5px solid #CBD5E1',
+                          border: '1.5px solid #D1CFDD',
                           borderRadius: '10px',
                           fontSize: '0.86rem',
                           outline: 'none',
@@ -961,7 +961,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                             top: '10px',
                             background: 'none',
                             border: 'none',
-                            color: '#94A3B8',
+                            color: '#9E9BB1',
                             cursor: 'pointer',
                             padding: '2px'
                           }}
@@ -988,22 +988,22 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                                 transition: 'background 0.15s ease',
                                 marginBottom: '2px'
                               }}
-                              onMouseEnter={(e) => { e.currentTarget.style.background = '#F1F5F9'; }}
+                              onMouseEnter={(e) => { e.currentTarget.style.background = '#F2F1F9'; }}
                               onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
                             >
                               <div style={{ maxWidth: '280px' }}>
-                                <div style={{ fontSize: '0.92rem', fontWeight: 600, color: '#0F172A' }}>
+                                <div style={{ fontSize: '0.92rem', fontWeight: 600, color: '#27243B' }}>
                                   {airport.city}
                                 </div>
-                                <div style={{ fontSize: '0.74rem', color: '#64748B', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                <div style={{ fontSize: '0.74rem', color: '#6F6C83', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                                   {airport.airportName} • {airport.country}
                                 </div>
                               </div>
                               <span style={{
                                 fontSize: '0.76rem',
                                 fontWeight: 700,
-                                color: '#0284C7',
-                                background: '#E0F2FE',
+                                color: '#4E4881',
+                                background: '#EAE9F5',
                                 padding: '3px 8px',
                                 borderRadius: '6px'
                               }}>
@@ -1012,7 +1012,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                             </div>
                           ))
                         ) : (
-                          <div style={{ padding: '20px', textAlign: 'center', color: '#64748B', fontSize: '0.84rem' }}>
+                          <div style={{ padding: '20px', textAlign: 'center', color: '#6F6C83', fontSize: '0.84rem' }}>
                             No airports found for "{fromSearchQuery}". Try typing city or country name.
                           </div>
                         )
@@ -1030,16 +1030,16 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                               justifyContent: 'space-between',
                               transition: 'background 0.15s ease'
                             }}
-                            onMouseEnter={(e) => { e.currentTarget.style.background = '#F1F5F9'; }}
+                            onMouseEnter={(e) => { e.currentTarget.style.background = '#F2F1F9'; }}
                             onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
                           >
                             <div>
-                              <div style={{ fontSize: '0.92rem', fontWeight: 600, color: '#0F172A' }}>
+                              <div style={{ fontSize: '0.92rem', fontWeight: 600, color: '#27243B' }}>
                                 {st.city} - {st.name}
                               </div>
-                              <div style={{ fontSize: '0.74rem', color: '#64748B' }}>{st.sub}</div>
+                              <div style={{ fontSize: '0.74rem', color: '#6F6C83' }}>{st.sub}</div>
                             </div>
-                            <span style={{ fontSize: '0.76rem', fontWeight: 700, color: '#0284C7', background: '#E0F2FE', padding: '3px 8px', borderRadius: '6px' }}>
+                            <span style={{ fontSize: '0.76rem', fontWeight: 700, color: '#4E4881', background: '#EAE9F5', padding: '3px 8px', borderRadius: '6px' }}>
                               {st.code}
                             </span>
                           </div>
@@ -1072,22 +1072,22 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                     height: '32px',
                     borderRadius: '50%',
                     background: '#FFFFFF',
-                    border: '1px solid #CBD5E1',
+                    border: '1px solid #D1CFDD',
                     boxShadow: '0 2px 8px rgba(0, 0, 0, 0.08)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    color: '#0F172A',
+                    color: '#27243B',
                     cursor: 'pointer',
                     transition: 'all 0.2s ease'
                   }}
                   onMouseEnter={(e) => {
                     e.currentTarget.style.transform = 'scale(1.1) rotate(180deg)';
-                    e.currentTarget.style.borderColor = '#0D2E37';
+                    e.currentTarget.style.borderColor = '#28253D';
                   }}
                   onMouseLeave={(e) => {
                     e.currentTarget.style.transform = 'scale(1) rotate(0deg)';
-                    e.currentTarget.style.borderColor = '#CBD5E1';
+                    e.currentTarget.style.borderColor = '#D1CFDD';
                   }}
                 >
                   <ArrowLeftRight size={14} />
@@ -1109,7 +1109,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                   padding: '10px 18px 10px 24px',
                   position: 'relative',
                   cursor: 'pointer',
-                  borderRight: '1px solid #E2E8F0',
+                  borderRight: '1px solid #E4E2F0',
                   minHeight: '68px',
                   display: 'flex',
                   flexDirection: 'column',
@@ -1119,10 +1119,10 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                   transition: 'background 0.15s ease'
                 }}
               >
-                <span style={{ fontSize: '0.74rem', color: '#64748B', fontWeight: 500, marginBottom: '3px' }}>
+                <span style={{ fontSize: '0.74rem', color: '#6F6C83', fontWeight: 500, marginBottom: '3px' }}>
                   To
                 </span>
-                <span style={{ fontSize: '1rem', fontWeight: 600, color: '#0F172A', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                <span style={{ fontSize: '1rem', fontWeight: 600, color: '#27243B', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   {toCode}
                 </span>
 
@@ -1139,14 +1139,14 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                       background: '#FFFFFF',
                       borderRadius: '18px',
                       boxShadow: '0 24px 60px rgba(0, 0, 0, 0.2), 0 4px 16px rgba(0, 0, 0, 0.08)',
-                      border: '1px solid #CBD5E1',
+                      border: '1px solid #D1CFDD',
                       zIndex: 1500,
                       padding: '14px',
                       animation: 'fadeIn 0.15s ease'
                     }}
                   >
                     <div style={{ position: 'relative', marginBottom: '10px' }}>
-                      <Search size={15} style={{ position: 'absolute', left: '12px', top: '11px', color: '#94A3B8' }} />
+                      <Search size={15} style={{ position: 'absolute', left: '12px', top: '11px', color: '#9E9BB1' }} />
                       <input
                         type="text"
                         autoFocus
@@ -1156,7 +1156,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                         style={{
                           width: '100%',
                           padding: '9px 34px 9px 36px',
-                          border: '1.5px solid #CBD5E1',
+                          border: '1.5px solid #D1CFDD',
                           borderRadius: '10px',
                           fontSize: '0.86rem',
                           outline: 'none',
@@ -1173,7 +1173,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                             top: '10px',
                             background: 'none',
                             border: 'none',
-                            color: '#94A3B8',
+                            color: '#9E9BB1',
                             cursor: 'pointer',
                             padding: '2px'
                           }}
@@ -1200,14 +1200,14 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                                 transition: 'background 0.15s ease',
                                 marginBottom: '2px'
                               }}
-                              onMouseEnter={(e) => { e.currentTarget.style.background = '#F1F5F9'; }}
+                              onMouseEnter={(e) => { e.currentTarget.style.background = '#F2F1F9'; }}
                               onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
                             >
                               <div style={{ maxWidth: '280px' }}>
-                                <div style={{ fontSize: '0.92rem', fontWeight: 600, color: '#0F172A' }}>
+                                <div style={{ fontSize: '0.92rem', fontWeight: 600, color: '#27243B' }}>
                                   {airport.city}
                                 </div>
-                                <div style={{ fontSize: '0.74rem', color: '#64748B', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                <div style={{ fontSize: '0.74rem', color: '#6F6C83', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                                   {airport.airportName} • {airport.country}
                                 </div>
                               </div>
@@ -1224,7 +1224,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                             </div>
                           ))
                         ) : (
-                          <div style={{ padding: '20px', textAlign: 'center', color: '#64748B', fontSize: '0.84rem' }}>
+                          <div style={{ padding: '20px', textAlign: 'center', color: '#6F6C83', fontSize: '0.84rem' }}>
                             No destinations found for "{toSearchQuery}". Try another city.
                           </div>
                         )
@@ -1242,14 +1242,14 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                               justifyContent: 'space-between',
                               transition: 'background 0.15s ease'
                             }}
-                            onMouseEnter={(e) => { e.currentTarget.style.background = '#F1F5F9'; }}
+                            onMouseEnter={(e) => { e.currentTarget.style.background = '#F2F1F9'; }}
                             onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
                           >
                             <div>
-                              <div style={{ fontSize: '0.92rem', fontWeight: 600, color: '#0F172A' }}>
+                              <div style={{ fontSize: '0.92rem', fontWeight: 600, color: '#27243B' }}>
                                 {st.city} - {st.name}
                               </div>
-                              <div style={{ fontSize: '0.74rem', color: '#64748B' }}>{st.sub}</div>
+                              <div style={{ fontSize: '0.74rem', color: '#6F6C83' }}>{st.sub}</div>
                             </div>
                             <span style={{ fontSize: '0.76rem', fontWeight: 700, color: '#059669', background: '#D1FAE5', padding: '3px 8px', borderRadius: '6px' }}>
                               {st.code}
@@ -1277,7 +1277,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                   padding: '10px 18px',
                   position: 'relative',
                   cursor: 'pointer',
-                  borderRight: '1px solid #E2E8F0',
+                  borderRight: '1px solid #E4E2F0',
                   minHeight: '68px',
                   display: 'flex',
                   flexDirection: 'column',
@@ -1287,10 +1287,10 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                   transition: 'background 0.15s ease'
                 }}
               >
-                <span style={{ fontSize: '0.74rem', color: '#64748B', fontWeight: 500, marginBottom: '3px' }}>
+                <span style={{ fontSize: '0.74rem', color: '#6F6C83', fontWeight: 500, marginBottom: '3px' }}>
                   Departure
                 </span>
-                <span style={{ fontSize: '1rem', fontWeight: 600, color: '#0F172A' }}>
+                <span style={{ fontSize: '1rem', fontWeight: 600, color: '#27243B' }}>
                   {formatDisplayDate(departureDate)}
                 </span>
 
@@ -1307,13 +1307,13 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                       background: '#FFFFFF',
                       borderRadius: '16px',
                       boxShadow: '0 24px 60px rgba(0, 0, 0, 0.2), 0 4px 16px rgba(0, 0, 0, 0.08)',
-                      border: '1px solid #CBD5E1',
+                      border: '1px solid #D1CFDD',
                       zIndex: 1500,
                       padding: '16px',
                       animation: 'fadeIn 0.15s ease'
                     }}
                   >
-                    <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#334155', display: 'flex', alignItems: 'center', gap: '5px', marginBottom: '8px' }}>
+                    <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#3D3A4E', display: 'flex', alignItems: 'center', gap: '5px', marginBottom: '8px' }}>
                       <Calendar size={13} />
                       <span>Select Departure Date</span>
                     </label>
@@ -1327,7 +1327,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                       style={{
                         width: '100%',
                         padding: '8px 10px',
-                        border: '1px solid #CBD5E1',
+                        border: '1px solid #D1CFDD',
                         borderRadius: '8px',
                         fontSize: '0.88rem',
                         outline: 'none',
@@ -1347,8 +1347,8 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                           flex: 1,
                           padding: '5px',
                           fontSize: '0.74rem',
-                          background: '#F1F5F9',
-                          border: '1px solid #CBD5E1',
+                          background: '#F2F1F9',
+                          border: '1px solid #D1CFDD',
                           borderRadius: '6px',
                           cursor: 'pointer'
                         }}
@@ -1367,8 +1367,8 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                           flex: 1,
                           padding: '5px',
                           fontSize: '0.74rem',
-                          background: '#F1F5F9',
-                          border: '1px solid #CBD5E1',
+                          background: '#F2F1F9',
+                          border: '1px solid #D1CFDD',
                           borderRadius: '6px',
                           cursor: 'pointer'
                         }}
@@ -1398,7 +1398,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                   padding: '10px 18px',
                   position: 'relative',
                   cursor: 'pointer',
-                  borderRight: '1px solid #E2E8F0',
+                  borderRight: '1px solid #E4E2F0',
                   minHeight: '68px',
                   display: 'flex',
                   flexDirection: 'column',
@@ -1408,13 +1408,13 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                   transition: 'background 0.15s ease'
                 }}
               >
-                <span style={{ fontSize: '0.74rem', color: '#64748B', fontWeight: 500, marginBottom: '3px' }}>
+                <span style={{ fontSize: '0.74rem', color: '#6F6C83', fontWeight: 500, marginBottom: '3px' }}>
                   Return
                 </span>
                 <span style={{
                   fontSize: tripType === 'roundtrip' ? '1rem' : '0.92rem',
                   fontWeight: tripType === 'roundtrip' ? 600 : 500,
-                  color: tripType === 'roundtrip' ? '#0F172A' : '#94A3B8'
+                  color: tripType === 'roundtrip' ? '#27243B' : '#9E9BB1'
                 }}>
                   {tripType === 'roundtrip' ? formatDisplayDate(returnDate) : '+ Add Return'}
                 </span>
@@ -1432,13 +1432,13 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                       background: '#FFFFFF',
                       borderRadius: '16px',
                       boxShadow: '0 24px 60px rgba(0, 0, 0, 0.2), 0 4px 16px rgba(0, 0, 0, 0.08)',
-                      border: '1px solid #CBD5E1',
+                      border: '1px solid #D1CFDD',
                       zIndex: 1500,
                       padding: '16px',
                       animation: 'fadeIn 0.15s ease'
                     }}
                   >
-                    <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#334155', display: 'flex', alignItems: 'center', gap: '5px', marginBottom: '8px' }}>
+                    <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#3D3A4E', display: 'flex', alignItems: 'center', gap: '5px', marginBottom: '8px' }}>
                       <Calendar size={13} />
                       <span>Select Return Date</span>
                     </label>
@@ -1453,7 +1453,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                       style={{
                         width: '100%',
                         padding: '8px 10px',
-                        border: '1px solid #CBD5E1',
+                        border: '1px solid #D1CFDD',
                         borderRadius: '8px',
                         fontSize: '0.88rem',
                         outline: 'none',
@@ -1474,8 +1474,8 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                           flex: 1,
                           padding: '5px',
                           fontSize: '0.74rem',
-                          background: '#F1F5F9',
-                          border: '1px solid #CBD5E1',
+                          background: '#F2F1F9',
+                          border: '1px solid #D1CFDD',
                           borderRadius: '6px',
                           cursor: 'pointer'
                         }}
@@ -1495,8 +1495,8 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                           flex: 1,
                           padding: '5px',
                           fontSize: '0.74rem',
-                          background: '#F1F5F9',
-                          border: '1px solid #CBD5E1',
+                          background: '#F2F1F9',
+                          border: '1px solid #D1CFDD',
                           borderRadius: '6px',
                           cursor: 'pointer'
                         }}
@@ -1532,10 +1532,10 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                   transition: 'background 0.15s ease'
                 }}
               >
-                <span style={{ fontSize: '0.74rem', color: '#64748B', fontWeight: 500, marginBottom: '3px' }}>
+                <span style={{ fontSize: '0.74rem', color: '#6F6C83', fontWeight: 500, marginBottom: '3px' }}>
                   Travellers & Class
                 </span>
-                <span style={{ fontSize: '1rem', fontWeight: 600, color: '#0F172A', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                <span style={{ fontSize: '1rem', fontWeight: 600, color: '#27243B', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   {travellersCount} {travellersCount === 1 ? 'Traveller' : 'Travellers'}, {selectedClass}
                 </span>
 
@@ -1552,18 +1552,18 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                       background: '#FFFFFF',
                       borderRadius: '18px',
                       boxShadow: '0 24px 60px rgba(0, 0, 0, 0.2), 0 4px 16px rgba(0, 0, 0, 0.08)',
-                      border: '1px solid #CBD5E1',
+                      border: '1px solid #D1CFDD',
                       zIndex: 1500,
                       padding: '18px',
                       animation: 'fadeIn 0.15s ease'
                     }}
                   >
                     <div style={{ marginBottom: '14px' }}>
-                      <span style={{ fontSize: '0.78rem', fontWeight: 600, color: '#64748B', display: 'block', marginBottom: '8px' }}>
+                      <span style={{ fontSize: '0.78rem', fontWeight: 600, color: '#6F6C83', display: 'block', marginBottom: '8px' }}>
                         PASSENGERS
                       </span>
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                        <span style={{ fontSize: '0.9rem', fontWeight: 600, color: '#0F172A' }}>Adults (12+ yrs)</span>
+                        <span style={{ fontSize: '0.9rem', fontWeight: 600, color: '#27243B' }}>Adults (12+ yrs)</span>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                           <button
                             type="button"
@@ -1573,11 +1573,11 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                               width: '28px',
                               height: '28px',
                               borderRadius: '50%',
-                              border: '1px solid #CBD5E1',
+                              border: '1px solid #D1CFDD',
                               background: '#FFFFFF',
                               cursor: travellersCount <= 1 ? 'not-allowed' : 'pointer',
                               fontWeight: 700,
-                              color: '#0F172A'
+                              color: '#27243B'
                             }}
                           >
                             -
@@ -1593,11 +1593,11 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                               width: '28px',
                               height: '28px',
                               borderRadius: '50%',
-                              border: '1px solid #CBD5E1',
+                              border: '1px solid #D1CFDD',
                               background: '#FFFFFF',
                               cursor: 'pointer',
                               fontWeight: 700,
-                              color: '#0F172A'
+                              color: '#27243B'
                             }}
                           >
                             +
@@ -1606,8 +1606,8 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                       </div>
                     </div>
 
-                    <div style={{ borderTop: '1px solid #F1F5F9', paddingTop: '12px', marginBottom: '14px' }}>
-                      <span style={{ fontSize: '0.78rem', fontWeight: 600, color: '#64748B', display: 'block', marginBottom: '8px' }}>
+                    <div style={{ borderTop: '1px solid #F2F1F9', paddingTop: '12px', marginBottom: '14px' }}>
+                      <span style={{ fontSize: '0.78rem', fontWeight: 600, color: '#6F6C83', display: 'block', marginBottom: '8px' }}>
                         CABIN CLASS
                       </span>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
@@ -1625,9 +1625,9 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                               padding: '6px 10px',
                               borderRadius: '8px',
                               border: '1px solid',
-                              borderColor: selectedClass === cls ? '#0D2E37' : '#E2E8F0',
+                              borderColor: selectedClass === cls ? '#28253D' : '#E4E2F0',
                               background: selectedClass === cls ? '#F0FDFA' : '#FFFFFF',
-                              color: selectedClass === cls ? '#0D2E37' : '#475569',
+                              color: selectedClass === cls ? '#28253D' : '#514E62',
                               fontSize: '0.82rem',
                               fontWeight: selectedClass === cls ? 600 : 400,
                               textAlign: 'left',
@@ -1645,7 +1645,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                       onClick={() => setIsTravellerDropdownOpen(false)}
                       style={{
                         width: '100%',
-                        background: '#0D2E37',
+                        background: '#28253D',
                         color: '#FFFFFF',
                         border: 'none',
                         borderRadius: '8px',
@@ -1667,7 +1667,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                 id="btn-transit-live-search"
                 onClick={() => setIsResultsModalOpen(true)}
                 style={{
-                  background: 'linear-gradient(135deg, #FF6600 0%, #FF5000 100%)',
+                  background: 'linear-gradient(135deg, #5D5699 0%, #5D5699 100%)',
                   color: '#FFFFFF',
                   border: 'none',
                   padding: '0 32px',
@@ -1680,18 +1680,18 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                   cursor: 'pointer',
                   borderTopRightRadius: '15px',
                   borderBottomRightRadius: '15px',
-                  boxShadow: '0 4px 14px rgba(255, 102, 0, 0.35)',
+                  boxShadow: '0 4px 14px rgba(93, 86, 153, 0.35)',
                   transition: 'all 0.2s ease',
                   minHeight: '68px',
                   flex: '0 0 auto'
                 }}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.filter = 'brightness(1.08)';
-                  e.currentTarget.style.boxShadow = '0 6px 20px rgba(255, 102, 0, 0.45)';
+                  e.currentTarget.style.boxShadow = '0 6px 20px rgba(93, 86, 153, 0.45)';
                 }}
                 onMouseLeave={(e) => {
                   e.currentTarget.style.filter = 'none';
-                  e.currentTarget.style.boxShadow = '0 4px 14px rgba(255, 102, 0, 0.35)';
+                  e.currentTarget.style.boxShadow = '0 4px 14px rgba(93, 86, 153, 0.35)';
                 }}
               >
                 <span>Search</span>
@@ -1704,24 +1704,24 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
             <div style={{
               marginTop: '16px',
               paddingTop: '12px',
-              borderTop: '1px solid #F1F5F9',
+              borderTop: '1px solid #F2F1F9',
               display: 'flex',
               flexDirection: 'column',
               gap: '8px'
             }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span style={{ fontSize: '0.82rem', fontWeight: 600, color: '#334155' }}>
+                  <span style={{ fontSize: '0.82rem', fontWeight: 600, color: '#3D3A4E' }}>
                     Popular Flight Routes:
                   </span>
-                  <div style={{ display: 'inline-flex', background: '#F1F5F9', padding: '2px', borderRadius: '8px', gap: '2px' }}>
+                  <div style={{ display: 'inline-flex', background: '#F2F1F9', padding: '2px', borderRadius: '8px', gap: '2px' }}>
                     <button
                       type="button"
                       onClick={() => setPopularTab('domestic')}
                       style={{
                         border: 'none',
                         background: popularTab === 'domestic' ? '#FFFFFF' : 'transparent',
-                        color: popularTab === 'domestic' ? '#0F172A' : '#64748B',
+                        color: popularTab === 'domestic' ? '#27243B' : '#6F6C83',
                         fontSize: '0.74rem',
                         fontWeight: popularTab === 'domestic' ? 600 : 500,
                         padding: '3px 8px',
@@ -1738,7 +1738,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                       style={{
                         border: 'none',
                         background: popularTab === 'international' ? '#FFFFFF' : 'transparent',
-                        color: popularTab === 'international' ? '#0F172A' : '#64748B',
+                        color: popularTab === 'international' ? '#27243B' : '#6F6C83',
                         fontSize: '0.74rem',
                         fontWeight: popularTab === 'international' ? 600 : 500,
                         padding: '3px 8px',
@@ -1752,7 +1752,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                   </div>
                 </div>
 
-                <span style={{ fontSize: '0.74rem', color: '#94A3B8' }}>
+                <span style={{ fontSize: '0.74rem', color: '#9E9BB1' }}>
                   Click any route to check instant options
                 </span>
               </div>
@@ -1765,24 +1765,24 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                     type="button"
                     onClick={() => handleSelectPopularRoute(route.from, route.to, popularTab)}
                     style={{
-                      background: '#F8FAFC',
-                      border: '1px solid #E2E8F0',
+                      background: '#F9F8FC',
+                      border: '1px solid #E4E2F0',
                       borderRadius: '9999px',
                       padding: '4px 12px',
                       fontSize: '0.78rem',
-                      color: '#334155',
+                      color: '#3D3A4E',
                       cursor: 'pointer',
                       transition: 'all 0.15s ease'
                     }}
                     onMouseEnter={(e) => {
-                      e.currentTarget.style.background = '#0D2E37';
+                      e.currentTarget.style.background = '#28253D';
                       e.currentTarget.style.color = '#FFFFFF';
-                      e.currentTarget.style.borderColor = '#0D2E37';
+                      e.currentTarget.style.borderColor = '#28253D';
                     }}
                     onMouseLeave={(e) => {
-                      e.currentTarget.style.background = '#F8FAFC';
-                      e.currentTarget.style.color = '#334155';
-                      e.currentTarget.style.borderColor = '#E2E8F0';
+                      e.currentTarget.style.background = '#F9F8FC';
+                      e.currentTarget.style.color = '#3D3A4E';
+                      e.currentTarget.style.borderColor = '#E4E2F0';
                     }}
                   >
                     {route.label}
@@ -1804,7 +1804,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
         <div style={{
           position: 'fixed',
           inset: 0,
-          background: 'rgba(8, 20, 38, 0.75)',
+          background: 'rgba(38, 35, 58, 0.75)',
           backdropFilter: 'blur(10px)',
           WebkitBackdropFilter: 'blur(10px)',
           display: 'flex',
@@ -1823,18 +1823,18 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
             flexDirection: 'column',
             overflow: 'hidden',
             boxShadow: '0 25px 70px rgba(0, 0, 0, 0.25)',
-            border: '1px solid #E2E8F0',
+            border: '1px solid #E4E2F0',
             animation: 'fadeIn 0.2s ease'
           }}>
 
             {/* Modal Header */}
             <div style={{
               padding: '18px 24px',
-              borderBottom: '1px solid #E2E8F0',
+              borderBottom: '1px solid #E4E2F0',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
-              background: '#F8FAFC',
+              background: '#F9F8FC',
               flexWrap: 'wrap',
               gap: '12px'
             }}>
@@ -1843,19 +1843,19 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                   <span style={{
                     fontSize: '0.72rem',
                     fontWeight: 700,
-                    color: '#0284C7',
-                    background: '#E0F2FE',
+                    color: '#4E4881',
+                    background: '#EAE9F5',
                     padding: '2px 8px',
                     borderRadius: '6px',
                     textTransform: 'uppercase'
                   }}>
                     {activeMode.toUpperCase()} OPTIONS
                   </span>
-                  <span style={{ fontSize: '0.74rem', color: '#64748B' }}>
+                  <span style={{ fontSize: '0.74rem', color: '#6F6C83' }}>
                     {formatDisplayDate(departureDate)} • {travellersCount} {travellersCount === 1 ? 'Traveller' : 'Travellers'} • {selectedClass}
                   </span>
                 </div>
-                <h3 style={{ fontSize: '1.24rem', fontWeight: 800, color: '#0F172A', margin: '4px 0 0 0' }}>
+                <h3 style={{ fontSize: '1.24rem', fontWeight: 800, color: '#27243B', margin: '4px 0 0 0' }}>
                   {fromCode} ➔ {toCode}
                 </h3>
               </div>
@@ -1880,7 +1880,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                     setBookingConfirmedDetails(null);
                   }}
                   style={{
-                    background: '#EDF2F7',
+                    background: '#EEEDF7',
                     border: 'none',
                     borderRadius: '50%',
                     width: '34px',
@@ -1889,7 +1889,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                     alignItems: 'center',
                     justifyContent: 'center',
                     cursor: 'pointer',
-                    color: '#64748B'
+                    color: '#6F6C83'
                   }}
                 >
                   <X size={18} />
@@ -1928,31 +1928,31 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                     BOOKING CONFIRMED & SEAT RESERVED
                   </span>
 
-                  <h2 style={{ fontSize: '1.45rem', fontWeight: 800, color: '#0F172A', margin: '10px 0 4px 0' }}>
+                  <h2 style={{ fontSize: '1.45rem', fontWeight: 800, color: '#27243B', margin: '10px 0 4px 0' }}>
                     {bookingConfirmedDetails.item.operator}
                   </h2>
-                  <p style={{ fontSize: '0.86rem', color: '#64748B', margin: 0 }}>
+                  <p style={{ fontSize: '0.86rem', color: '#6F6C83', margin: 0 }}>
                     Confirmed ticket reference generated for your journey.
                   </p>
 
                   {/* Digital Ticket Pass */}
                   <div style={{
-                    background: '#F8FAFC',
-                    border: '2px dashed #CBD5E1',
+                    background: '#F9F8FC',
+                    border: '2px dashed #D1CFDD',
                     borderRadius: '18px',
                     padding: '20px',
                     margin: '20px 0',
                     textAlign: 'left'
                   }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #E2E8F0', paddingBottom: '12px', marginBottom: '12px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #E4E2F0', paddingBottom: '12px', marginBottom: '12px' }}>
                       <div>
-                        <span style={{ fontSize: '0.7rem', color: '#64748B', textTransform: 'uppercase', fontWeight: 600 }}>PNR / TICKET REF</span>
-                        <div style={{ fontSize: '1.18rem', fontWeight: 800, color: '#0D2E37', letterSpacing: '0.04em' }}>
+                        <span style={{ fontSize: '0.7rem', color: '#6F6C83', textTransform: 'uppercase', fontWeight: 600 }}>PNR / TICKET REF</span>
+                        <div style={{ fontSize: '1.18rem', fontWeight: 800, color: '#28253D', letterSpacing: '0.04em' }}>
                           {bookingConfirmedDetails.pnr}
                         </div>
                       </div>
                       <div style={{ textAlign: 'right' }}>
-                        <span style={{ fontSize: '0.7rem', color: '#64748B', textTransform: 'uppercase', fontWeight: 600 }}>CONFIRMED SEAT</span>
+                        <span style={{ fontSize: '0.7rem', color: '#6F6C83', textTransform: 'uppercase', fontWeight: 600 }}>CONFIRMED SEAT</span>
                         <div style={{ fontSize: '1.18rem', fontWeight: 800, color: '#059669' }}>
                           {bookingConfirmedDetails.seatNumber}
                         </div>
@@ -1961,26 +1961,26 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
 
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '12px', fontSize: '0.84rem' }}>
                       <div>
-                        <span style={{ color: '#64748B', fontSize: '0.74rem' }}>Passenger Name</span>
-                        <div style={{ fontWeight: 700, color: '#0F172A' }}>{bookingConfirmedDetails.passengerName}</div>
+                        <span style={{ color: '#6F6C83', fontSize: '0.74rem' }}>Passenger Name</span>
+                        <div style={{ fontWeight: 700, color: '#27243B' }}>{bookingConfirmedDetails.passengerName}</div>
                       </div>
                       <div>
-                        <span style={{ color: '#64748B', fontSize: '0.74rem' }}>Class & Carrier</span>
-                        <div style={{ fontWeight: 700, color: '#0F172A' }}>{bookingConfirmedDetails.item.classType} • {bookingConfirmedDetails.item.vehicleNumber}</div>
+                        <span style={{ color: '#6F6C83', fontSize: '0.74rem' }}>Class & Carrier</span>
+                        <div style={{ fontWeight: 700, color: '#27243B' }}>{bookingConfirmedDetails.item.classType} • {bookingConfirmedDetails.item.vehicleNumber}</div>
                       </div>
                       <div>
-                        <span style={{ color: '#64748B', fontSize: '0.74rem' }}>Departure</span>
-                        <div style={{ fontWeight: 700, color: '#0F172A' }}>{bookingConfirmedDetails.item.departureTime} • {bookingConfirmedDetails.item.originCode}</div>
+                        <span style={{ color: '#6F6C83', fontSize: '0.74rem' }}>Departure</span>
+                        <div style={{ fontWeight: 700, color: '#27243B' }}>{bookingConfirmedDetails.item.departureTime} • {bookingConfirmedDetails.item.originCode}</div>
                       </div>
                       <div>
-                        <span style={{ color: '#64748B', fontSize: '0.74rem' }}>Arrival</span>
-                        <div style={{ fontWeight: 700, color: '#0F172A' }}>{bookingConfirmedDetails.item.arrivalTime} • {bookingConfirmedDetails.item.destinationCode}</div>
+                        <span style={{ color: '#6F6C83', fontSize: '0.74rem' }}>Arrival</span>
+                        <div style={{ fontWeight: 700, color: '#27243B' }}>{bookingConfirmedDetails.item.arrivalTime} • {bookingConfirmedDetails.item.destinationCode}</div>
                       </div>
                     </div>
 
-                    <div style={{ marginTop: '16px', paddingTop: '12px', borderTop: '1px solid #E2E8F0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <span style={{ fontSize: '0.82rem', color: '#64748B' }}>Total Amount Paid (Taxes incl.)</span>
-                      <span style={{ fontSize: '1.18rem', fontWeight: 800, color: '#0D2E37' }}>
+                    <div style={{ marginTop: '16px', paddingTop: '12px', borderTop: '1px solid #E4E2F0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <span style={{ fontSize: '0.82rem', color: '#6F6C83' }}>Total Amount Paid (Taxes incl.)</span>
+                      <span style={{ fontSize: '1.18rem', fontWeight: 800, color: '#28253D' }}>
                         ₹{bookingConfirmedDetails.totalAmount.toLocaleString('en-IN')}
                       </span>
                     </div>
@@ -1994,13 +1994,13 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                         display: 'inline-flex',
                         alignItems: 'center',
                         gap: '8px',
-                        background: '#F1F5F9',
-                        border: '1px solid #CBD5E1',
+                        background: '#F2F1F9',
+                        border: '1px solid #D1CFDD',
                         padding: '10px 18px',
                         borderRadius: '12px',
                         fontSize: '0.88rem',
                         fontWeight: 600,
-                        color: '#0F172A',
+                        color: '#27243B',
                         cursor: 'pointer'
                       }}
                     >
@@ -2015,7 +2015,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                         setIsResultsModalOpen(false);
                       }}
                       style={{
-                        background: '#0D2E37',
+                        background: '#28253D',
                         color: '#FFFFFF',
                         border: 'none',
                         padding: '10px 24px',
@@ -2034,8 +2034,8 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                 <form onSubmit={handleConfirmReservation} style={{ padding: '8px 0' }}>
 
                   <div style={{
-                    background: '#F8FAFC',
-                    border: '1px solid #E2E8F0',
+                    background: '#F9F8FC',
+                    border: '1px solid #E4E2F0',
                     borderRadius: '16px',
                     padding: '16px',
                     marginBottom: '20px',
@@ -2044,16 +2044,16 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                     justifyContent: 'space-between'
                   }}>
                     <div>
-                      <div style={{ fontSize: '1rem', fontWeight: 800, color: '#0F172A' }}>
+                      <div style={{ fontSize: '1rem', fontWeight: 800, color: '#27243B' }}>
                         {selectedItemForBooking.originCode} ➔ {selectedItemForBooking.destinationCode}
                       </div>
-                      <div style={{ fontSize: '0.78rem', color: '#64748B', marginTop: '2px' }}>
+                      <div style={{ fontSize: '0.78rem', color: '#6F6C83', marginTop: '2px' }}>
                         {selectedItemForBooking.operator} • {selectedItemForBooking.vehicleNumber} ({selectedItemForBooking.classType})
                       </div>
                     </div>
 
                     <div style={{ textAlign: 'right' }}>
-                      <div style={{ fontSize: '1.24rem', fontWeight: 800, color: '#0D2E37' }}>
+                      <div style={{ fontSize: '1.24rem', fontWeight: 800, color: '#28253D' }}>
                         ₹{((selectedItemForBooking.basePrice + selectedItemForBooking.taxes) * travellersCount).toLocaleString('en-IN')}
                       </div>
                       <div style={{ fontSize: '0.72rem', color: '#059669', fontWeight: 600 }}>
@@ -2064,7 +2064,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
 
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', marginBottom: '20px' }}>
                     <div>
-                      <label style={{ fontSize: '0.8rem', fontWeight: 600, color: '#334155', display: 'block', marginBottom: '4px' }}>
+                      <label style={{ fontSize: '0.8rem', fontWeight: 600, color: '#3D3A4E', display: 'block', marginBottom: '4px' }}>
                         Primary Passenger Full Name
                       </label>
                       <input
@@ -2077,7 +2077,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                           width: '100%',
                           padding: '10px 14px',
                           borderRadius: '10px',
-                          border: '1px solid #CBD5E1',
+                          border: '1px solid #D1CFDD',
                           fontSize: '0.94rem',
                           fontFamily: 'var(--font-ios)',
                           outline: 'none'
@@ -2087,7 +2087,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
 
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '12px' }}>
                       <div>
-                        <label style={{ fontSize: '0.8rem', fontWeight: 600, color: '#334155', display: 'block', marginBottom: '4px' }}>
+                        <label style={{ fontSize: '0.8rem', fontWeight: 600, color: '#3D3A4E', display: 'block', marginBottom: '4px' }}>
                           Email for Ticket & PNR
                         </label>
                         <input
@@ -2100,7 +2100,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                             width: '100%',
                             padding: '10px 14px',
                             borderRadius: '10px',
-                            border: '1px solid #CBD5E1',
+                            border: '1px solid #D1CFDD',
                             fontSize: '0.94rem',
                             fontFamily: 'var(--font-ios)',
                             outline: 'none'
@@ -2108,7 +2108,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                         />
                       </div>
                       <div>
-                        <label style={{ fontSize: '0.8rem', fontWeight: 600, color: '#334155', display: 'block', marginBottom: '4px' }}>
+                        <label style={{ fontSize: '0.8rem', fontWeight: 600, color: '#3D3A4E', display: 'block', marginBottom: '4px' }}>
                           Mobile Number
                         </label>
                         <input
@@ -2121,7 +2121,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                             width: '100%',
                             padding: '10px 14px',
                             borderRadius: '10px',
-                            border: '1px solid #CBD5E1',
+                            border: '1px solid #D1CFDD',
                             fontSize: '0.94rem',
                             fontFamily: 'var(--font-ios)',
                             outline: 'none'
@@ -2133,21 +2133,21 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
 
                   {/* Fare breakdown */}
                   <div style={{
-                    background: '#F1F5F9',
+                    background: '#F2F1F9',
                     borderRadius: '12px',
                     padding: '14px 16px',
                     marginBottom: '20px',
                     fontSize: '0.82rem'
                   }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px', color: '#475569' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px', color: '#514E62' }}>
                       <span>Base Fare x {travellersCount}</span>
                       <span>₹{(selectedItemForBooking.basePrice * travellersCount).toLocaleString('en-IN')}</span>
                     </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px', color: '#475569' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px', color: '#514E62' }}>
                       <span>Taxes & Fees</span>
                       <span>₹{(selectedItemForBooking.taxes * travellersCount).toLocaleString('en-IN')}</span>
                     </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, fontSize: '0.94rem', color: '#0F172A', borderTop: '1px solid #CBD5E1', paddingTop: '8px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, fontSize: '0.94rem', color: '#27243B', borderTop: '1px solid #D1CFDD', paddingTop: '8px' }}>
                       <span>Total Payable</span>
                       <span>₹{((selectedItemForBooking.basePrice + selectedItemForBooking.taxes) * travellersCount).toLocaleString('en-IN')}</span>
                     </div>
@@ -2159,9 +2159,9 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                       onClick={() => setSelectedItemForBooking(null)}
                       style={{
                         flex: '0 0 120px',
-                        background: '#F1F5F9',
-                        color: '#475569',
-                        border: '1px solid #CBD5E1',
+                        background: '#F2F1F9',
+                        color: '#514E62',
+                        border: '1px solid #D1CFDD',
                         borderRadius: '14px',
                         padding: '12px',
                         fontSize: '0.9rem',
@@ -2175,7 +2175,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                       type="submit"
                       style={{
                         flex: 1,
-                        background: '#0D2E37',
+                        background: '#28253D',
                         color: '#FFFFFF',
                         border: 'none',
                         borderRadius: '14px',
@@ -2183,7 +2183,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                         fontSize: '0.96rem',
                         fontWeight: 700,
                         cursor: 'pointer',
-                        boxShadow: '0 8px 24px rgba(13, 46, 55, 0.25)'
+                        boxShadow: '0 8px 24px rgba(40, 37, 61, 0.25)'
                       }}
                     >
                       Confirm Reservation & Lock Seat
@@ -2198,7 +2198,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                       key={item.id}
                       style={{
                         background: '#FFFFFF',
-                        border: '1px solid #E2E8F0',
+                        border: '1px solid #E4E2F0',
                         borderRadius: '16px',
                         padding: '18px 20px',
                         boxShadow: '0 2px 10px rgba(0,0,0,0.03)',
@@ -2210,11 +2210,11 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                         transition: 'all 0.15s ease'
                       }}
                       onMouseEnter={(e) => {
-                        e.currentTarget.style.borderColor = '#0D2E37';
+                        e.currentTarget.style.borderColor = '#28253D';
                         e.currentTarget.style.boxShadow = '0 6px 18px rgba(0,0,0,0.06)';
                       }}
                       onMouseLeave={(e) => {
-                        e.currentTarget.style.borderColor = '#E2E8F0';
+                        e.currentTarget.style.borderColor = '#E4E2F0';
                         e.currentTarget.style.boxShadow = '0 2px 10px rgba(0,0,0,0.03)';
                       }}
                     >
@@ -2235,17 +2235,17 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                           {item.logoText}
                         </div>
                         <div>
-                          <div style={{ fontSize: '0.94rem', fontWeight: 700, color: '#0F172A' }}>
+                          <div style={{ fontSize: '0.94rem', fontWeight: 700, color: '#27243B' }}>
                             {item.operator}
                           </div>
-                          <div style={{ fontSize: '0.74rem', color: '#64748B' }}>
+                          <div style={{ fontSize: '0.74rem', color: '#6F6C83' }}>
                             {item.vehicleNumber} • {item.classType}
                           </div>
                           {item.badge && (
                             <span style={{
                               fontSize: '0.68rem',
-                              color: '#D97706',
-                              background: '#FEF3C7',
+                              color: '#57508F',
+                              background: '#FBF0D0',
                               padding: '1px 6px',
                               borderRadius: '4px',
                               fontWeight: 600,
@@ -2261,22 +2261,22 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                       {/* Timings & Duration */}
                       <div style={{ display: 'flex', alignItems: 'center', gap: '18px', textAlign: 'center' }}>
                         <div>
-                          <div style={{ fontSize: '1.14rem', fontWeight: 800, color: '#0F172A' }}>
+                          <div style={{ fontSize: '1.14rem', fontWeight: 800, color: '#27243B' }}>
                             {item.departureTime}
                           </div>
-                          <div style={{ fontSize: '0.74rem', color: '#64748B' }}>
+                          <div style={{ fontSize: '0.74rem', color: '#6F6C83' }}>
                             {item.originCode}
                           </div>
                         </div>
 
                         <div style={{ minWidth: '80px' }}>
-                          <span style={{ fontSize: '0.72rem', color: '#64748B' }}>{item.duration}</span>
-                          <div style={{ height: '2px', background: '#E2E8F0', position: 'relative', margin: '4px 0' }}>
+                          <span style={{ fontSize: '0.72rem', color: '#6F6C83' }}>{item.duration}</span>
+                          <div style={{ height: '2px', background: '#E4E2F0', position: 'relative', margin: '4px 0' }}>
                             <div style={{
                               width: '6px',
                               height: '6px',
                               borderRadius: '50%',
-                              background: '#0284C7',
+                              background: '#4E4881',
                               position: 'absolute',
                               left: '50%',
                               top: '-2px',
@@ -2287,10 +2287,10 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                         </div>
 
                         <div>
-                          <div style={{ fontSize: '1.14rem', fontWeight: 800, color: '#0F172A' }}>
+                          <div style={{ fontSize: '1.14rem', fontWeight: 800, color: '#27243B' }}>
                             {item.arrivalTime}
                           </div>
-                          <div style={{ fontSize: '0.74rem', color: '#64748B' }}>
+                          <div style={{ fontSize: '0.74rem', color: '#6F6C83' }}>
                             {item.destinationCode}
                           </div>
                         </div>
@@ -2308,24 +2308,24 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                         }}>
                           {item.availableSeats} Seats Left
                         </span>
-                        <div style={{ fontSize: '0.7rem', color: '#64748B', marginTop: '4px' }}>
+                        <div style={{ fontSize: '0.7rem', color: '#6F6C83', marginTop: '4px' }}>
                           {item.refundable ? 'Fully Refundable' : 'Standard'}
                         </div>
                       </div>
 
                       {/* Fare & Book CTA */}
                       <div style={{ textAlign: 'right', minWidth: '130px' }}>
-                        <div style={{ fontSize: '1.24rem', fontWeight: 800, color: '#0D2E37' }}>
+                        <div style={{ fontSize: '1.24rem', fontWeight: 800, color: '#28253D' }}>
                           ₹{item.basePrice.toLocaleString('en-IN')}
                         </div>
-                        <div style={{ fontSize: '0.7rem', color: '#64748B', marginBottom: '6px' }}>
+                        <div style={{ fontSize: '0.7rem', color: '#6F6C83', marginBottom: '6px' }}>
                           + ₹{item.taxes} taxes
                         </div>
                         <button
                           type="button"
                           onClick={() => handleOpenBooking(item)}
                           style={{
-                            background: '#0D2E37',
+                            background: '#28253D',
                             color: '#FFFFFF',
                             border: 'none',
                             padding: '7px 16px',
@@ -2338,8 +2338,8 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                             gap: '5px',
                             transition: 'all 0.15s ease'
                           }}
-                          onMouseEnter={(e) => { e.currentTarget.style.background = '#164E63'; }}
-                          onMouseLeave={(e) => { e.currentTarget.style.background = '#0D2E37'; }}
+                          onMouseEnter={(e) => { e.currentTarget.style.background = '#3B3762'; }}
+                          onMouseLeave={(e) => { e.currentTarget.style.background = '#28253D'; }}
                         >
                           <span>Book Now</span>
                           <ArrowRight size={13} />
@@ -2355,13 +2355,13 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
             {/* Modal Footer: Trust badge & Concierge help */}
             <div style={{
               padding: '12px 24px',
-              borderTop: '1px solid #E2E8F0',
-              background: '#F8FAFC',
+              borderTop: '1px solid #E4E2F0',
+              background: '#F9F8FC',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
               fontSize: '0.78rem',
-              color: '#64748B',
+              color: '#6F6C83',
               flexWrap: 'wrap',
               gap: '10px'
             }}>
@@ -2371,7 +2371,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                   <span>100% Verified Fares</span>
                 </span>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                  <CheckCircle2 size={14} style={{ color: '#0284C7' }} />
+                  <CheckCircle2 size={14} style={{ color: '#4E4881' }} />
                   <span>Instant PNR Issuance</span>
                 </span>
               </div>
@@ -2386,7 +2386,7 @@ export const LiveTransitBookingEngine: React.FC<LiveTransitBookingEngineProps> =
                   style={{
                     background: 'transparent',
                     border: 'none',
-                    color: '#0284C7',
+                    color: '#4E4881',
                     fontWeight: 600,
                     cursor: 'pointer',
                     display: 'inline-flex',

@@ -206,8 +206,8 @@ export const SignInModal: React.FC<Props> = ({ onClose, onSuccess, onPartnerSucc
               </button>
             </div>
           ) : (
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14, paddingBottom: 10, borderBottom: '1px solid #E2E8F0' }}>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontWeight: 700, fontSize: '0.92rem', color: '#0F172A' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14, paddingBottom: 10, borderBottom: '1px solid #E4E2F0' }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontWeight: 700, fontSize: '0.92rem', color: '#27243B' }}>
                 <Building2 size={16} /> Partner Agency {partnerMode === 'signup' ? 'Registration' : 'Sign In'}
               </span>
               <button type="button" className="link-btn" onClick={() => switchTab('otp')} style={{ fontSize: '0.82rem' }}>
@@ -449,7 +449,7 @@ export const SignInModal: React.FC<Props> = ({ onClose, onSuccess, onPartnerSucc
             </form>
           )}
 
-          <div style={{ marginTop: '16px', paddingTop: '12px', borderTop: '1px solid #E2E8F0', display: 'flex', flexDirection: 'column', gap: '6px', textAlign: 'center', fontSize: '0.8rem', color: '#64748B' }}>
+          <div style={{ marginTop: '16px', paddingTop: '12px', borderTop: '1px solid #E4E2F0', display: 'flex', flexDirection: 'column', gap: '6px', textAlign: 'center', fontSize: '0.8rem', color: '#6F6C83' }}>
             {tab !== 'partner' && (
               <div>
                 Partner Travel Agency?{' '}

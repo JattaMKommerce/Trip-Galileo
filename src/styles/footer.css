@@ -1,24 +1,24 @@
 /* ==========================================================================
    Slim footer (all pages) + shining logo
    ========================================================================== */
-.ft { background: #fff; border-top: 1px solid rgba(11, 19, 36, 0.08); color: #5A6476; font-size: 0.9rem; margin-top: auto; }
+.ft { background: #fff; border-top: 1px solid rgba(38, 35, 58, 0.08); color: #626070; font-size: 0.9rem; margin-top: auto; }
 .ft a, .ft button { color: inherit; font: inherit; transition: color 0.2s; }
-.ft a:hover, .ft button:hover { color: #0B1324; }
+.ft a:hover, .ft button:hover { color: #26233A; }
 .ft-top { display: flex; align-items: center; justify-content: space-between; gap: 16px 36px; flex-wrap: wrap; padding: 22px 0 18px; }
 .ft-links { display: flex; gap: 6px 22px; flex-wrap: wrap; font-weight: 550; }
-.ft-contact { display: flex; align-items: center; gap: 8px 18px; flex-wrap: wrap; color: #5A6476; }
+.ft-contact { display: flex; align-items: center; gap: 8px 18px; flex-wrap: wrap; color: #626070; }
 .ft-contact > a { display: inline-flex; align-items: center; gap: 6px; }
-.ft-contact svg { color: #C9973F; }
+.ft-contact svg { color: #F0D384; }
 .ft-icons { display: inline-flex; gap: 6px; }
-.ft-icons a { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; border: 1px solid rgba(11, 19, 36, 0.12); }
-.ft-icons a:hover { border-color: #C9973F; }
-.ft-bottom { display: flex; align-items: center; gap: 10px 22px; flex-wrap: wrap; padding: 14px 0 18px; border-top: 1px solid rgba(11, 19, 36, 0.06); font-size: 0.8rem; color: #8A94A6; }
+.ft-icons a { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; border: 1px solid rgba(38, 35, 58, 0.12); }
+.ft-icons a:hover { border-color: #F0D384; }
+.ft-bottom { display: flex; align-items: center; gap: 10px 22px; flex-wrap: wrap; padding: 14px 0 18px; border-top: 1px solid rgba(38, 35, 58, 0.06); font-size: 0.8rem; color: #9290A0; }
 .ft-bottom nav { display: flex; gap: 16px; }
 .ft-powered { margin-left: auto; }
 .ft-bottom .ft-contact { font-size: 0.84rem; }
 .ft-bottom .ft-icons a { width: 28px; height: 28px; }
-.ft-powered b { color: #0B1324; font-weight: 650; }
-.ft-up { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; border: 1px solid rgba(11, 19, 36, 0.12); }
+.ft-powered b { color: #26233A; font-weight: 650; }
+.ft-up { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; border: 1px solid rgba(38, 35, 58, 0.12); }
 
 /* Logo with a never-ending light sweep, clipped to the logo pixels */
 .shine-logo { position: relative; display: inline-block; line-height: 0; flex: none; }

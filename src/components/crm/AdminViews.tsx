@@ -2,16 +2,16 @@ import React, { useEffect, useState } from 'react';
 import { Shield, UserPlus, CheckCircle2, History, Search } from 'lucide-react';
 import { localCrm, CrmUser, CrmRole, AuditLogEntry, PermissionMatrix, can } from '../../services/localCrm';
 
-const card: React.CSSProperties = { background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '12px', overflowX: 'auto' };
-const th: React.CSSProperties = { padding: '11px 14px', background: '#F8FAFC', borderBottom: '1px solid #E2E8F0', textAlign: 'left', color: '#475569', fontSize: '0.8rem', fontWeight: 700 };
-const td: React.CSSProperties = { padding: '11px 14px', borderBottom: '1px solid #F1F5F9', fontSize: '0.84rem' };
-const inp: React.CSSProperties = { padding: '8px 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '0.84rem', width: '100%' };
-const btnPrimary: React.CSSProperties = { padding: '8px 14px', borderRadius: '8px', border: 'none', background: '#0284C7', color: '#FFFFFF', fontWeight: 700, fontSize: '0.84rem', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '6px' };
+const card: React.CSSProperties = { background: '#FFFFFF', border: '1px solid #E4E2F0', borderRadius: '12px', overflowX: 'auto' };
+const th: React.CSSProperties = { padding: '11px 14px', background: '#F9F8FC', borderBottom: '1px solid #E4E2F0', textAlign: 'left', color: '#514E62', fontSize: '0.8rem', fontWeight: 700 };
+const td: React.CSSProperties = { padding: '11px 14px', borderBottom: '1px solid #F2F1F9', fontSize: '0.84rem' };
+const inp: React.CSSProperties = { padding: '8px 10px', borderRadius: '8px', border: '1px solid #D1CFDD', fontSize: '0.84rem', width: '100%' };
+const btnPrimary: React.CSSProperties = { padding: '8px 14px', borderRadius: '8px', border: 'none', background: '#4E4881', color: '#FFFFFF', fontWeight: 700, fontSize: '0.84rem', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '6px' };
 
 const ROLE_BADGE: Record<string, { bg: string; text: string }> = {
-  admin: { bg: '#EEF2FF', text: '#3730A3' },
+  admin: { bg: '#F4F3FA', text: '#524C87' },
   manager: { bg: '#ECFDF5', text: '#047857' },
-  agent: { bg: '#F1F5F9', text: '#334155' }
+  agent: { bg: '#F2F1F9', text: '#3D3A4E' }
 };
 
 export const UsersRolesView: React.FC<{ currentUser: CrmUser }> = ({ currentUser }) => {
@@ -102,9 +102,9 @@ export const UsersRolesView: React.FC<{ currentUser: CrmUser }> = ({ currentUser
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
         <div>
           <h1 style={{ fontSize: '1.25rem', fontWeight: 800, margin: 0 }}>Users, Roles &amp; Permissions</h1>
-          <div style={{ fontSize: '0.82rem', color: '#64748B' }}>Configure staff accounts and module/action-level access control</div>
+          <div style={{ fontSize: '0.82rem', color: '#6F6C83' }}>Configure staff accounts and module/action-level access control</div>
         </div>
-        <div style={{ display: 'flex', background: '#E2E8F0', padding: '3px', borderRadius: '8px' }}>
+        <div style={{ display: 'flex', background: '#E4E2F0', padding: '3px', borderRadius: '8px' }}>
           <button type="button" onClick={() => setTab('users')} style={{ padding: '6px 12px', borderRadius: '6px', border: 'none', background: tab === 'users' ? '#FFFFFF' : 'transparent', fontWeight: 700, fontSize: '0.82rem', cursor: 'pointer' }}>Staff Users</button>
           <button type="button" onClick={() => setTab('roles')} style={{ padding: '6px 12px', borderRadius: '6px', border: 'none', background: tab === 'roles' ? '#FFFFFF' : 'transparent', fontWeight: 700, fontSize: '0.82rem', cursor: 'pointer' }}>Permission Matrix</button>
         </div>
@@ -140,10 +140,10 @@ export const UsersRolesView: React.FC<{ currentUser: CrmUser }> = ({ currentUser
                   return (
                     <tr key={u.id}>
                       <td style={{ ...td, fontWeight: 700 }}>{u.name}</td>
-                      <td style={{ ...td, color: '#64748B' }}>{u.email}</td>
+                      <td style={{ ...td, color: '#6F6C83' }}>{u.email}</td>
                       <td style={td}>
                         {canEdit && u.id !== currentUser.id ? (
-                          <select value={u.role} onChange={(e) => handleUpdateUser(u.id, { role: e.target.value })} style={{ padding: '4px 8px', borderRadius: '6px', border: '1px solid #CBD5E1', fontSize: '0.8rem', fontWeight: 700, background: rb.bg, color: rb.text }}>
+                          <select value={u.role} onChange={(e) => handleUpdateUser(u.id, { role: e.target.value })} style={{ padding: '4px 8px', borderRadius: '6px', border: '1px solid #D1CFDD', fontSize: '0.8rem', fontWeight: 700, background: rb.bg, color: rb.text }}>
                             <option value="admin">admin</option>
                             <option value="manager">manager</option>
                             <option value="agent">agent</option>
@@ -162,7 +162,7 @@ export const UsersRolesView: React.FC<{ currentUser: CrmUser }> = ({ currentUser
                           {isActive ? 'Active' : 'Disabled'}
                         </button>
                       </td>
-                      <td style={{ ...td, color: '#64748B' }}>{(u.created_at || '').slice(0, 10)}</td>
+                      <td style={{ ...td, color: '#6F6C83' }}>{(u.created_at || '').slice(0, 10)}</td>
                     </tr>
                   );
                 })}
@@ -174,14 +174,14 @@ export const UsersRolesView: React.FC<{ currentUser: CrmUser }> = ({ currentUser
         <div style={{ ...card, padding: '16px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
             <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-              <Shield size={16} color="#0284C7" />
+              <Shield size={16} color="#4E4881" />
               <span style={{ fontWeight: 700, fontSize: '0.9rem' }}>Role:</span>
               {roles.map((r) => (
                 <button
                   key={r.role_key}
                   type="button"
                   onClick={() => setSelectedRole(r.role_key)}
-                  style={{ padding: '6px 12px', borderRadius: '8px', border: '1px solid', borderColor: selectedRole === r.role_key ? '#0284C7' : '#CBD5E1', background: selectedRole === r.role_key ? '#EFF6FF' : '#FFFFFF', color: selectedRole === r.role_key ? '#0284C7' : '#475569', fontWeight: 700, fontSize: '0.82rem', cursor: 'pointer' }}
+                  style={{ padding: '6px 12px', borderRadius: '8px', border: '1px solid', borderColor: selectedRole === r.role_key ? '#4E4881' : '#D1CFDD', background: selectedRole === r.role_key ? '#F5F4FA' : '#FFFFFF', color: selectedRole === r.role_key ? '#4E4881' : '#514E62', fontWeight: 700, fontSize: '0.82rem', cursor: 'pointer' }}
                 >
                   {r.role_name}
                 </button>
@@ -194,7 +194,7 @@ export const UsersRolesView: React.FC<{ currentUser: CrmUser }> = ({ currentUser
             )}
           </div>
           {selectedRole === 'admin' && (
-            <div style={{ fontSize: '0.8rem', color: '#475569', background: '#F8FAFC', padding: '8px 12px', borderRadius: '8px' }}>
+            <div style={{ fontSize: '0.8rem', color: '#514E62', background: '#F9F8FC', padding: '8px 12px', borderRadius: '8px' }}>
               Administrator always retains full access across all modules and actions.
             </div>
           )}
@@ -252,12 +252,12 @@ export const AuditLogsView: React.FC = () => {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <History size={20} color="#0284C7" />
+          <History size={20} color="#4E4881" />
           <h1 style={{ fontSize: '1.25rem', fontWeight: 800, margin: 0 }}>Audit Logs</h1>
         </div>
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
           <div style={{ position: 'relative' }}>
-            <Search size={14} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#94A3B8' }} />
+            <Search size={14} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#9E9BB1' }} />
             <input placeholder="Search actor or summary..." value={q} onChange={(e) => setQ(e.target.value)} style={{ ...inp, paddingLeft: '30px', width: '210px' }} />
           </div>
           <select value={moduleFilter} onChange={(e) => setModuleFilter(e.target.value)} style={{ ...inp, width: 'auto' }}>
@@ -293,14 +293,14 @@ export const AuditLogsView: React.FC = () => {
             {logs.map((l) => (
               <React.Fragment key={l.id}>
                 <tr>
-                  <td style={{ ...td, whiteSpace: 'nowrap', color: '#64748B', fontSize: '0.78rem' }}>{l.created_at.replace('T', ' ').slice(0, 19)}</td>
-                  <td style={{ ...td, fontWeight: 700 }}>{l.actor_name} <span style={{ fontSize: '0.72rem', color: '#64748B', fontWeight: 500 }}>({l.actor_role})</span></td>
-                  <td style={td}><span style={{ padding: '2px 8px', borderRadius: '999px', background: '#EFF6FF', color: '#1D4ED8', fontSize: '0.74rem', fontWeight: 700 }}>{l.action}</span></td>
+                  <td style={{ ...td, whiteSpace: 'nowrap', color: '#6F6C83', fontSize: '0.78rem' }}>{l.created_at.replace('T', ' ').slice(0, 19)}</td>
+                  <td style={{ ...td, fontWeight: 700 }}>{l.actor_name} <span style={{ fontSize: '0.72rem', color: '#6F6C83', fontWeight: 500 }}>({l.actor_role})</span></td>
+                  <td style={td}><span style={{ padding: '2px 8px', borderRadius: '999px', background: '#F5F4FA', color: '#5D5699', fontSize: '0.74rem', fontWeight: 700 }}>{l.action}</span></td>
                   <td style={{ ...td, textTransform: 'capitalize' }}>{l.module_key}{l.record_id ? ` #${l.record_id}` : ''}</td>
                   <td style={td}>{l.summary}</td>
                   <td style={td}>
                     {(l.before_json || l.after_json) ? (
-                      <button type="button" onClick={() => setExpanded(expanded === l.id ? null : l.id)} style={{ padding: '3px 8px', borderRadius: '6px', border: '1px solid #CBD5E1', background: '#FFFFFF', fontSize: '0.74rem', cursor: 'pointer' }}>
+                      <button type="button" onClick={() => setExpanded(expanded === l.id ? null : l.id)} style={{ padding: '3px 8px', borderRadius: '6px', border: '1px solid #D1CFDD', background: '#FFFFFF', fontSize: '0.74rem', cursor: 'pointer' }}>
                         {expanded === l.id ? 'Hide' : 'View'}
                       </button>
                     ) : '—'}
@@ -308,7 +308,7 @@ export const AuditLogsView: React.FC = () => {
                 </tr>
                 {expanded === l.id && (
                   <tr>
-                    <td colSpan={6} style={{ padding: '10px 14px', background: '#F8FAFC', fontSize: '0.76rem', fontFamily: 'monospace' }}>
+                    <td colSpan={6} style={{ padding: '10px 14px', background: '#F9F8FC', fontSize: '0.76rem', fontFamily: 'monospace' }}>
                       {l.before_json && <div><strong>Before:</strong> {l.before_json}</div>}
                       {l.after_json && <div><strong>After:</strong> {l.after_json}</div>}
                     </td>
@@ -316,7 +316,7 @@ export const AuditLogsView: React.FC = () => {
                 )}
               </React.Fragment>
             ))}
-            {logs.length === 0 && <tr><td colSpan={6} style={{ padding: '24px', textAlign: 'center', color: '#94A3B8' }}>No audit entries found.</td></tr>}
+            {logs.length === 0 && <tr><td colSpan={6} style={{ padding: '24px', textAlign: 'center', color: '#9E9BB1' }}>No audit entries found.</td></tr>}
           </tbody>
         </table>
       </div>

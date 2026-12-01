@@ -481,7 +481,7 @@ export const AccountPage: React.FC<{ tab?: 'bookings' | 'profile' }> = ({ tab = 
   );
 
   const selfServiceModal = selfQueryId ? (
-    <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.55)', zIndex: 1200, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+    <div style={{ position: 'fixed', inset: 0, background: 'rgba(39, 36, 59, 0.55)', zIndex: 1200, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
       <div className="white-card" style={{ maxWidth: 740, width: '100%', maxHeight: '88vh', overflowY: 'auto', padding: 24 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
           <h3 style={{ margin: 0 }}>Travellers & Documents — {selfTitle}</h3>
@@ -493,7 +493,7 @@ export const AccountPage: React.FC<{ tab?: 'bookings' | 'profile' }> = ({ tab = 
         {travellers.length > 0 && (
           <div style={{ display: 'grid', gap: 8, marginBottom: 14 }}>
             {travellers.map((t) => (
-              <div key={t.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: 10, border: '1px solid #e2e8f0', borderRadius: 8 }}>
+              <div key={t.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: 10, border: '1px solid #E4E2F0', borderRadius: 8 }}>
                 <div>
                   <strong>{t.traveller_name}</strong> ({t.traveller_type || 'Traveller'}{t.age ? `, Age ${t.age}` : ''})
                   <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
@@ -533,9 +533,9 @@ export const AccountPage: React.FC<{ tab?: 'bookings' | 'profile' }> = ({ tab = 
         {docs.length > 0 && (
           <div style={{ display: 'grid', gap: 8 }}>
             {docs.map((d) => (
-              <div key={d.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: 10, border: '1px solid #e2e8f0', borderRadius: 8 }}>
+              <div key={d.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: 10, border: '1px solid #E4E2F0', borderRadius: 8 }}>
                 <div>
-                  <strong>{d.document_title}</strong> <span style={{ fontSize: 12, padding: '2px 6px', borderRadius: 6, background: d.verification_status === 'verified' ? '#dcfce7' : d.verification_status === 'rejected' ? '#fee2e2' : '#fef3c7' }}>{d.verification_status}</span>
+                  <strong>{d.document_title}</strong> <span style={{ fontSize: 12, padding: '2px 6px', borderRadius: 6, background: d.verification_status === 'verified' ? '#dcfce7' : d.verification_status === 'rejected' ? '#fee2e2' : '#FBF0D0' }}>{d.verification_status}</span>
                   <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{d.file_name}</div>
                 </div>
                 <div style={{ display: 'flex', gap: 6 }}>
@@ -553,7 +553,7 @@ export const AccountPage: React.FC<{ tab?: 'bookings' | 'profile' }> = ({ tab = 
   ) : null;
 
   const quotationModal = (activeQuotation || qtMsg) ? (
-    <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.55)', zIndex: 1200, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+    <div style={{ position: 'fixed', inset: 0, background: 'rgba(39, 36, 59, 0.55)', zIndex: 1200, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
       <div className="white-card" style={{ maxWidth: 680, width: '100%', maxHeight: '88vh', overflowY: 'auto', padding: 24 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
           <div>
@@ -566,9 +566,9 @@ export const AccountPage: React.FC<{ tab?: 'bookings' | 'profile' }> = ({ tab = 
         {activeQuotation && (
           <>
             {Array.isArray(activeQuotation.items) && activeQuotation.items.length > 0 && (
-              <div style={{ border: '1px solid #e2e8f0', borderRadius: 10, padding: 12, marginBottom: 14 }}>
+              <div style={{ border: '1px solid #E4E2F0', borderRadius: 10, padding: 12, marginBottom: 14 }}>
                 {activeQuotation.items.map((it) => (
-                  <div key={it.id} style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderBottom: '1px solid #f1f5f9' }}>
+                  <div key={it.id} style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderBottom: '1px solid #F2F1F9' }}>
                     <div>
                       <strong>{it.item_title}</strong>
                       {it.description && <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{it.description}</div>}
@@ -660,7 +660,7 @@ export const AccountPage: React.FC<{ tab?: 'bookings' | 'profile' }> = ({ tab = 
             </aside>
 
             <div className="account-promo">
-              <Plane size={20} style={{ color: '#0D2E37' }} />
+              <Plane size={20} style={{ color: '#28253D' }} />
               <h4>Plan Your Next Journey</h4>
               <p>Explore new destinations, deals and curated holiday experiences.</p>
               <button type="button" className="btn btn-primary btn-sm" onClick={() => navigate('/packages')}>

@@ -69,7 +69,7 @@ export const DestinationShowcase: React.FC<DestinationShowcaseProps> = ({
               <div style={{ position: 'absolute', top: '14px', right: '14px' }}>
                 <span style={{
                   background: 'rgba(255, 255, 255, 0.92)',
-                  color: '#0F172A',
+                  color: '#27243B',
                   fontSize: '0.75rem',
                   fontWeight: 700,
                   padding: '4px 10px',
@@ -93,7 +93,7 @@ export const DestinationShowcase: React.FC<DestinationShowcaseProps> = ({
                 <div>
                   <span style={{
                     fontSize: '0.75rem',
-                    color: '#FDBA74',
+                    color: '#A39BD6',
                     fontWeight: 700,
                     textTransform: 'uppercase',
                     letterSpacing: '0.06em'

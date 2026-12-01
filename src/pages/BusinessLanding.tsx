@@ -1,9 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight, Inbox, Sparkles, BarChart3, Smartphone, MessageCircle, ShieldCheck, Plane,
-  Users, Menu, X, Check, Bell, CalendarCheck, Globe2
+  Users, Check, Bell, CalendarCheck, Globe2, AudioLines
 } from 'lucide-react';
-import { useSite } from '../context/SiteContext';
 import { Link, navigate, usePageTitle } from '../router';
 import { ALL_PACKAGES, destinationsWithPackages } from '../data/catalog';
 import { VISA_GUIDES } from '../data/visaGuides';
@@ -11,12 +10,14 @@ import { partnerApi } from '../services/crm';
 import { useSiteContent } from '../services/siteContent';
 import { useInView, CountUp } from '../components/voyage/motion';
 import { niceTitle } from '../components/voyage/travelMeta';
-import { ShiningLogo } from '../components/layout/ShiningLogo';
 import { ProductDemo } from '../components/biz/ProductDemo';
 import { BookDemo, DemoPrefill } from '../components/biz/BookDemo';
 import { StepsLine } from '../components/biz/Explainers';
 import { IntroVideo } from '../components/biz/IntroVideo';
-import { WordRotator, useParallax, Tilt, HeroStickers, SkyRoute, JourneyScroll, JourneyList, AiPlayground } from '../components/biz/Playful';
+import { InteractiveDemos } from '../components/biz/InteractiveDemos';
+import { BizNav } from '../components/biz/BizNav';
+import { HeroShowcase } from '../components/biz/HeroShowcase';
+import { WordRotator, useParallax, Tilt, SkyRoute, JourneyScroll, JourneyList, AiPlayground } from '../components/biz/Playful';
 
 export const BrandMark: React.FC<{ size?: number }> = ({ size = 22 }) => (
   <svg width={size} height={size} viewBox="0 0 20 20" fill="#fff" aria-hidden>
@@ -49,27 +50,19 @@ const WHY = [
 ];
 
 export const BusinessLanding: React.FC = () => {
-  const { openAgencyPortal } = useSite();
   const content = useSiteContent();
   usePageTitle('TripGalileo for Business | Travel marketplace, CRM & AI for travel companies', 'List holiday packages on the TripGalileo marketplace and run your travel business with our CRM, AI itineraries and staff app.');
 
   const [demo, setDemo] = useState(false);
+  const [heroAsk, setHeroAsk] = useState('');
   const [demoPrefill, setDemoPrefill] = useState<DemoPrefill | null>(null);
   useEffect(() => {
     const on = (e: Event) => { setDemoPrefill(((e as CustomEvent).detail || null) as DemoPrefill | null); setDemo(true); };
     window.addEventListener('tg:hannah-demo', on);
     return () => window.removeEventListener('tg:hannah-demo', on);
   }, []);
-  const [menu, setMenu] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const [partners, setPartners] = useState(0);
 
-  useEffect(() => {
-    const on = () => setScrolled(window.scrollY > 20);
-    on();
-    window.addEventListener('scroll', on, { passive: true });
-    return () => window.removeEventListener('scroll', on);
-  }, []);
   useEffect(() => {
     partnerApi.listAgencies().then((r) => setPartners((r.agencies || []).length)).catch(() => undefined);
   }, []);
@@ -95,7 +88,6 @@ export const BusinessLanding: React.FC = () => {
     return () => mq.removeEventListener('change', on);
   }, []);
   const go = (id: string) => {
-    setMenu(false);
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
   const getStarted = () => navigate('/explore');
@@ -105,21 +97,7 @@ export const BusinessLanding: React.FC = () => {
       <div className="bz-glow" aria-hidden><i /><i /><i /></div>
 
       {/* ── Header ── */}
-      <header className={`bz-nav ${scrolled ? 'is-scrolled' : ''}`}>
-        <div className="bz-wrap bz-nav-in">
-          <ShiningLogo to="/" height={40} className="bz-brand nav-logo" />
-          <nav className={`bz-links ${menu ? 'is-open' : ''}`}>
-            <button type="button" onClick={() => go('product')}>Product</button>
-            <Link to="/explore" onClick={() => setMenu(false)}>Marketplace</Link>
-            <button type="button" onClick={() => { setMenu(false); openAgencyPortal(); }}>Partner sign in</button>
-          </nav>
-          <div className="bz-nav-cta">
-            <button type="button" className="bz-btn is-glass bz-hide-sm" onClick={() => setDemo(true)}>Book a demo</button>
-            <button type="button" className="bz-btn is-primary" onClick={getStarted}>Get started <ArrowRight size={16} /></button>
-            <button type="button" className="bz-burger" onClick={() => setMenu(!menu)} aria-label="Menu">{menu ? <X size={20} /> : <Menu size={20} />}</button>
-          </div>
-        </div>
-      </header>
+      <BizNav onBookDemo={() => setDemo(true)} onProduct={() => go('product')} />
 
       {/* ── Hero ── */}
       <section className="bz-hero" ref={heroRef}>
@@ -136,10 +114,6 @@ export const BusinessLanding: React.FC = () => {
               <button type="button" className="bz-btn is-primary is-lg" onClick={getStarted}>Get started <ArrowRight size={18} /></button>
               <button type="button" className="bz-btn is-glass is-lg" onClick={() => setDemo(true)}><CalendarCheck size={18} /> Book a demo</button>
             </div>
-            <button type="button" className="bz-hannah" data-tg-hannah>
-              <img src="/hannah/video/avatar.jpg" alt="" />
-              <span><b>Talk to Hannah</b><small>Our virtual receptionist</small></span>
-            </button>
             <ul className="bz-ticks">
               <li><Check size={15} /> AI built in</li>
               <li><Check size={15} /> WhatsApp-ready</li>
@@ -147,10 +121,47 @@ export const BusinessLanding: React.FC = () => {
             </ul>
           </In>
           <In className="bz-hero-demo">
-            <HeroStickers />
-            <ProductDemo videoUrl={content.settings.demo_video_url || content.settings.product_video_url} />
+            {content.settings.demo_video_url || content.settings.product_video_url
+              ? <ProductDemo videoUrl={content.settings.demo_video_url || content.settings.product_video_url} />
+              : <HeroShowcase />}
           </In>
         </div>
+        <div className="bz-wrap">
+          <div className="bz-yellow-agent">
+            <div className="bz-yellow-bubble">
+              Hi, I&apos;m Hannah, TripGalileo&apos;s travel &amp; AI guide. How can I help you today?
+            </div>
+            <form
+              className="bz-yellow-bar"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const w = window as unknown as { NexoraHannah?: { open?: () => void; ask?: (t: string) => void } };
+                w.NexoraHannah?.open?.();
+                const q = heroAsk.trim();
+                if (q) {
+                  setHeroAsk('');
+                  setTimeout(() => w.NexoraHannah?.ask?.(q), 250);
+                }
+              }}
+            >
+              <div className="bz-yellow-thumb" onClick={() => (window as unknown as { NexoraHannah?: { open?: () => void } }).NexoraHannah?.open?.()}>
+                <video src="/hannah/video/idle.mp4" poster="/hannah/video/profile.jpg" autoPlay loop muted playsInline />
+              </div>
+              <input
+                type="text"
+                className="bz-yellow-input"
+                value={heroAsk}
+                onChange={(e) => setHeroAsk(e.target.value)}
+                placeholder="Talk to our agent Hannah"
+                aria-label="Talk to our agent Hannah"
+              />
+              <button type="submit" className="bz-yellow-mic" aria-label="Talk to Hannah">
+                <AudioLines size={18} />
+              </button>
+            </form>
+          </div>
+        </div>
+
         {stats.length > 0 && (
           <div className="bz-wrap">
             <div ref={statRef} className="bz-stats">
@@ -179,10 +190,26 @@ export const BusinessLanding: React.FC = () => {
 
       {/* ── Product journey (scroll-driven) ── */}
       <section className="bz-sec bz-journey" id="product">
+        {mobile ? (
+          <div className="bz-wrap">
+            <Head kicker="What we offer" title={<>Follow one booking <em>through TripGalileo</em></>} sub="Tap a stop to see what happens there." />
+            <JourneyList />
+          </div>
+        ) : (
+          <JourneyScroll head={<Head kicker="What we offer" title={<>Follow one booking <em>through TripGalileo</em></>} sub="Scroll, and watch it travel from first click to final report." />} />
+        )}
+      </section>
+
+      {/* ── On-demand Interactive Demos ── */}
+      <section className="bz-sec" id="demos">
         <div className="bz-wrap">
-          <Head kicker="What we offer" title={<>Follow one booking <em>through TripGalileo</em></>} sub={mobile ? 'Tap a stop to see what happens there.' : 'Scroll, and watch it travel from first click to final report.'} />
+          <Head
+            kicker="On-demand Interactive Demos"
+            title={<>Experience our <em>Agentic AI platform</em></>}
+            sub="Click through the real product: queries, itineraries, WhatsApp, bookings, payments, marketplace, reports and more."
+          />
+          <InteractiveDemos onBookDemo={() => setDemo(true)} />
         </div>
-        {mobile ? <div className="bz-wrap"><JourneyList /></div> : <JourneyScroll />}
       </section>
 
       {/* ── AI playground ── */}

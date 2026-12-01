@@ -41,7 +41,7 @@ export const VisaAssistanceModal: React.FC<VisaAssistanceModalProps> = ({
         <div style={{
           padding: '28px 28px 20px 28px',
           borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
-          background: 'rgba(7, 15, 27, 0.6)'
+          background: 'rgba(37, 34, 56, 0.6)'
         }}>
           <div className="section-eyebrow" style={{ marginBottom: '10px' }}>
             <span>Hassle-Free Visa Processing</span>
@@ -75,7 +75,7 @@ export const VisaAssistanceModal: React.FC<VisaAssistanceModalProps> = ({
                   fontWeight: 600,
                   fontSize: '0.85rem',
                   background: selectedGuideId === guide.id ? 'var(--accent)' : 'rgba(255, 255, 255, 0.05)',
-                  color: selectedGuideId === guide.id ? '#070F1B' : 'var(--text-sub)',
+                  color: selectedGuideId === guide.id ? '#252238' : 'var(--text-sub)',
                   border: '1px solid var(--border-glass)',
                   whiteSpace: 'nowrap',
                   transition: 'all 0.2s ease'
@@ -98,7 +98,7 @@ export const VisaAssistanceModal: React.FC<VisaAssistanceModalProps> = ({
             marginBottom: '24px'
           }}>
             <div style={{
-              background: '#F8FAFC',
+              background: '#F9F8FC',
               border: '1px solid var(--border-glass)',
               borderRadius: 'var(--radius-md)',
               padding: '16px'
@@ -110,20 +110,20 @@ export const VisaAssistanceModal: React.FC<VisaAssistanceModalProps> = ({
             </div>
 
             <div style={{
-              background: '#F8FAFC',
+              background: '#F9F8FC',
               border: '1px solid var(--border-glass)',
               borderRadius: 'var(--radius-md)',
               padding: '16px'
             }}>
               <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: '4px' }}>Estimated Processing</div>
-              <div style={{ fontSize: '1.1rem', fontWeight: 700, color: '#38BDF8', display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <div style={{ fontSize: '1.1rem', fontWeight: 700, color: '#5D5699', display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <Clock size={16} />
                 <span>{activeGuide.processingDays}</span>
               </div>
             </div>
 
             <div style={{
-              background: '#F8FAFC',
+              background: '#F9F8FC',
               border: '1px solid var(--border-glass)',
               borderRadius: 'var(--radius-md)',
               padding: '16px'
@@ -141,7 +141,7 @@ export const VisaAssistanceModal: React.FC<VisaAssistanceModalProps> = ({
 
           {/* Mandatory Documents Checklist */}
           <div style={{
-            background: '#F8FAFC',
+            background: '#F9F8FC',
             border: '1px solid var(--border-glass)',
             borderRadius: 'var(--radius-lg)',
             padding: '24px',
@@ -163,8 +163,8 @@ export const VisaAssistanceModal: React.FC<VisaAssistanceModalProps> = ({
 
           {/* Expert Notes */}
           <div style={{
-            background: 'rgba(255, 159, 28, 0.08)',
-            border: '1px solid rgba(255, 159, 28, 0.25)',
+            background: 'rgba(93, 86, 153, 0.08)',
+            border: '1px solid rgba(93, 86, 153, 0.25)',
             borderRadius: 'var(--radius-md)',
             padding: '16px',
             display: 'flex',
@@ -182,7 +182,7 @@ export const VisaAssistanceModal: React.FC<VisaAssistanceModalProps> = ({
         {/* Modal Footer */}
         <div style={{
           borderTop: '1px solid rgba(255, 255, 255, 0.08)',
-          background: 'rgba(7, 15, 27, 0.95)',
+          background: 'rgba(37, 34, 56, 0.95)',
           padding: '16px 24px',
           display: 'flex',
           alignItems: 'center',

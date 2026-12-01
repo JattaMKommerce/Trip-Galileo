@@ -11,7 +11,7 @@ interface TopbarProps {
 export const Topbar: React.FC<TopbarProps> = ({ tenant, onOpenVisaModal, onOpenLeadModal }) => {
   return (
     <div style={{
-      background: 'rgba(7, 15, 27, 0.95)',
+      background: 'rgba(37, 34, 56, 0.95)',
       borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
       fontSize: '0.82rem',
       color: 'var(--text-muted)',

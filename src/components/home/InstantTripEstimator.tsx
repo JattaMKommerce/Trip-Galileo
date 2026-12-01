@@ -72,7 +72,7 @@ export const InstantTripEstimator: React.FC<InstantTripEstimatorProps> = ({
   return (
     <div style={{
       background: '#FFFFFF',
-      border: '1px solid #E2E8F0',
+      border: '1px solid #E4E2F0',
       borderRadius: 'var(--radius-xl)',
       padding: '32px 28px',
       boxShadow: '0 12px 40px rgba(0, 0, 0, 0.06)',
@@ -85,19 +85,19 @@ export const InstantTripEstimator: React.FC<InstantTripEstimatorProps> = ({
             width: '36px',
             height: '36px',
             borderRadius: '10px',
-            background: '#F1F5F9',
+            background: '#F2F1F9',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            color: '#0D2E37'
+            color: '#28253D'
           }}>
             <Sparkles size={18} />
           </div>
           <div>
-            <h3 style={{ fontSize: '1.2rem', color: '#0F172A', fontWeight: 800 }}>
+            <h3 style={{ fontSize: '1.2rem', color: '#27243B', fontWeight: 800 }}>
               Instant Trip Estimator
             </h3>
-            <span style={{ fontSize: '0.78rem', color: '#64748B' }}>
+            <span style={{ fontSize: '0.78rem', color: '#6F6C83' }}>
               Calibrated live with seasonal hotel & flight benchmarks
             </span>
           </div>
@@ -106,11 +106,11 @@ export const InstantTripEstimator: React.FC<InstantTripEstimatorProps> = ({
         <span style={{
           fontSize: '0.72rem',
           fontWeight: 700,
-          background: '#FEF3C7',
-          color: '#92400E',
+          background: '#FBF0D0',
+          color: '#3E3A66',
           padding: '4px 10px',
           borderRadius: '9999px',
-          border: '1px solid #FDE68A'
+          border: '1px solid #F0D384'
         }}>
           Live Quote
         </span>
@@ -130,7 +130,7 @@ export const InstantTripEstimator: React.FC<InstantTripEstimatorProps> = ({
             if (found) setDuration(found.days);
           }}
           className="form-control"
-          style={{ background: '#F8FAFC', padding: '10px 14px', fontSize: '0.9rem', color: '#0F172A', borderColor: '#E2E8F0' }}
+          style={{ background: '#F9F8FC', padding: '10px 14px', fontSize: '0.9rem', color: '#27243B', borderColor: '#E4E2F0' }}
         >
           {destinationsList.map((d) => (
             <option key={d.name} value={d.name}>
@@ -159,9 +159,9 @@ export const InstantTripEstimator: React.FC<InstantTripEstimatorProps> = ({
                   fontSize: '0.82rem',
                   fontWeight: 600,
                   textAlign: 'left',
-                  background: isSelected ? '#0D2E37' : '#F8FAFC',
-                  border: isSelected ? '1px solid #0D2E37' : '1px solid #E2E8F0',
-                  color: isSelected ? '#FFFFFF' : '#334155',
+                  background: isSelected ? '#28253D' : '#F9F8FC',
+                  border: isSelected ? '1px solid #28253D' : '1px solid #E4E2F0',
+                  color: isSelected ? '#FFFFFF' : '#3D3A4E',
                   transition: 'all 0.15s ease'
                 }}
               >
@@ -176,7 +176,7 @@ export const InstantTripEstimator: React.FC<InstantTripEstimatorProps> = ({
       <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '14px', marginBottom: '20px' }}>
         <div className="form-group" style={{ margin: 0 }}>
           <label className="form-label" style={{ fontSize: '0.85rem' }} htmlFor="estimator-hotel-tier-select">
-            <Hotel size={14} style={{ color: '#0D2E37' }} />
+            <Hotel size={14} style={{ color: '#28253D' }} />
             <span>Stay Tier</span>
           </label>
           <select
@@ -184,7 +184,7 @@ export const InstantTripEstimator: React.FC<InstantTripEstimatorProps> = ({
             value={hotelTier}
             onChange={(e) => setHotelTier(e.target.value)}
             className="form-control"
-            style={{ background: '#F8FAFC', padding: '10px 12px', fontSize: '0.88rem', color: '#0F172A', borderColor: '#E2E8F0' }}
+            style={{ background: '#F9F8FC', padding: '10px 12px', fontSize: '0.88rem', color: '#27243B', borderColor: '#E4E2F0' }}
           >
             {hotelTiers.map((h) => (
               <option key={h.label} value={h.label}>{h.label}</option>
@@ -194,7 +194,7 @@ export const InstantTripEstimator: React.FC<InstantTripEstimatorProps> = ({
 
         <div className="form-group" style={{ margin: 0 }}>
           <label className="form-label" style={{ fontSize: '0.85rem' }} htmlFor="estimator-travellers-select">
-            <Users size={14} style={{ color: '#0D2E37' }} />
+            <Users size={14} style={{ color: '#28253D' }} />
             <span>Travellers</span>
           </label>
           <select
@@ -202,7 +202,7 @@ export const InstantTripEstimator: React.FC<InstantTripEstimatorProps> = ({
             value={travellers}
             onChange={(e) => setTravellers(Number(e.target.value))}
             className="form-control"
-            style={{ background: '#F8FAFC', padding: '10px 12px', fontSize: '0.88rem', color: '#0F172A', borderColor: '#E2E8F0' }}
+            style={{ background: '#F9F8FC', padding: '10px 12px', fontSize: '0.88rem', color: '#27243B', borderColor: '#E4E2F0' }}
           >
             {[1, 2, 3, 4, 5, 6, 8, 10].map((n) => (
               <option key={n} value={n}>{n} {n === 1 ? 'Person' : 'Persons'}</option>
@@ -213,8 +213,8 @@ export const InstantTripEstimator: React.FC<InstantTripEstimatorProps> = ({
 
       {/* Live Total Display */}
       <div style={{
-        background: '#F8FAFC',
-        border: '1px solid #E2E8F0',
+        background: '#F9F8FC',
+        border: '1px solid #E4E2F0',
         borderRadius: 'var(--radius-md)',
         padding: '16px 20px',
         marginBottom: '20px',
@@ -223,13 +223,13 @@ export const InstantTripEstimator: React.FC<InstantTripEstimatorProps> = ({
         justifyContent: 'space-between'
       }}>
         <div>
-          <span style={{ fontSize: '0.75rem', color: '#64748B', display: 'block' }}>
+          <span style={{ fontSize: '0.75rem', color: '#6F6C83', display: 'block' }}>
             Estimated Package Total ({travellers} Pax • {duration} Days)
           </span>
           <div style={{
             fontSize: '1.65rem',
             fontWeight: 800,
-            color: '#0F172A',
+            color: '#27243B',
             letterSpacing: '-0.02em'
           }}>
             {formatPrice(calculatedEstimate.total, 'INR')}
@@ -237,10 +237,10 @@ export const InstantTripEstimator: React.FC<InstantTripEstimatorProps> = ({
         </div>
 
         <div style={{ textAlign: 'right' }}>
-          <span style={{ fontSize: '0.75rem', color: '#64748B', display: 'block' }}>
+          <span style={{ fontSize: '0.75rem', color: '#6F6C83', display: 'block' }}>
             Per Person Approx.
           </span>
-          <span style={{ fontSize: '0.98rem', color: '#0D2E37', fontWeight: 700 }}>
+          <span style={{ fontSize: '0.98rem', color: '#28253D', fontWeight: 700 }}>
             {formatPrice(calculatedEstimate.perPerson, 'INR')}
           </span>
         </div>

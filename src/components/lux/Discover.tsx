@@ -123,7 +123,7 @@ export const CollectionSection: React.FC<{ packages: HolidayPackage[]; onOpen: O
       </div>
 
       <div className="container carousel-bar">
-        <span className="carousel-count">{pad2(index)} <span style={{ color: '#8A93A1' }}>/ {pad2(list.length)}</span></span>
+        <span className="carousel-count">{pad2(index)} <span style={{ color: '#908F9C' }}>/ {pad2(list.length)}</span></span>
         <div className="carousel-progress"><div style={{ width: `${Math.max(8, progress * 100)}%` }} /></div>
         <button type="button" className="round-btn" onClick={() => step(-1)} disabled={progress <= 0.001} aria-label="Previous"><ArrowLeft size={18} /></button>
         <button type="button" className="round-btn" onClick={() => step(1)} disabled={progress >= 0.999} aria-label="Next"><ArrowRight size={18} /></button>

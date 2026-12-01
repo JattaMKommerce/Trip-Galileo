@@ -2,11 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { Plus, CheckCircle2, Globe, Send, Clock } from 'lucide-react';
 import { localCrm } from '../../services/localCrm';
 
-const card: React.CSSProperties = { background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '12px', overflowX: 'auto' };
-const th: React.CSSProperties = { padding: '11px 14px', background: '#F8FAFC', borderBottom: '1px solid #E2E8F0', textAlign: 'left', color: '#475569', fontSize: '0.82rem' };
-const td: React.CSSProperties = { padding: '11px 14px', borderBottom: '1px solid #F1F5F9', fontSize: '0.84rem' };
-const inp: React.CSSProperties = { padding: '8px 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '0.84rem', width: '100%' };
-const btnPrimary: React.CSSProperties = { padding: '8px 14px', borderRadius: '8px', border: 'none', background: '#0284C7', color: '#FFFFFF', fontWeight: 700, fontSize: '0.84rem', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '6px' };
+const card: React.CSSProperties = { background: '#FFFFFF', border: '1px solid #E4E2F0', borderRadius: '12px', overflowX: 'auto' };
+const th: React.CSSProperties = { padding: '11px 14px', background: '#F9F8FC', borderBottom: '1px solid #E4E2F0', textAlign: 'left', color: '#514E62', fontSize: '0.82rem' };
+const td: React.CSSProperties = { padding: '11px 14px', borderBottom: '1px solid #F2F1F9', fontSize: '0.84rem' };
+const inp: React.CSSProperties = { padding: '8px 10px', borderRadius: '8px', border: '1px solid #D1CFDD', fontSize: '0.84rem', width: '100%' };
+const btnPrimary: React.CSSProperties = { padding: '8px 14px', borderRadius: '8px', border: 'none', background: '#4E4881', color: '#FFFFFF', fontWeight: 700, fontSize: '0.84rem', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '6px' };
 const inr = (n: unknown) => `₹${Math.round(Number(n) || 0).toLocaleString('en-IN')}`;
 
 /* ── Itineraries ── */
@@ -51,7 +51,7 @@ export const ItinerariesView: React.FC = () => {
                   <button
                     type="button"
                     onClick={async () => { await localCrm.toggleItineraryWebsite(Number(r.id), !r.website_show); load(); }}
-                    style={{ padding: '4px 10px', borderRadius: '999px', border: 'none', cursor: 'pointer', fontWeight: 700, fontSize: '0.75rem', background: r.website_show ? '#DCFCE7' : '#F1F5F9', color: r.website_show ? '#15803D' : '#64748B', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                    style={{ padding: '4px 10px', borderRadius: '999px', border: 'none', cursor: 'pointer', fontWeight: 700, fontSize: '0.75rem', background: r.website_show ? '#DCFCE7' : '#F2F1F9', color: r.website_show ? '#15803D' : '#6F6C83', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
                   >
                     <Globe size={12} /> {r.website_show ? 'Live' : 'Hidden'}
                   </button>
@@ -140,8 +140,8 @@ export const BookingsView: React.FC = () => {
           <tbody>
             {rows.map((r) => (
               <tr key={String(r.id)}>
-                <td style={{ ...td, fontWeight: 700, color: '#0284C7' }}>{String(r.booking_code)}</td>
-                <td style={td}><strong>{String(r.client_name)}</strong><div style={{ fontSize: '0.75rem', color: '#64748B' }}>{String(r.mobile)}</div></td>
+                <td style={{ ...td, fontWeight: 700, color: '#4E4881' }}>{String(r.booking_code)}</td>
+                <td style={td}><strong>{String(r.client_name)}</strong><div style={{ fontSize: '0.75rem', color: '#6F6C83' }}>{String(r.mobile)}</div></td>
                 <td style={td}>{String(r.destination)}</td>
                 <td style={td}>{String(r.travel_start)}</td>
                 <td style={{ ...td, fontWeight: 700 }}>{inr(r.total_amount)}</td>
@@ -198,7 +198,7 @@ export const PaymentsView: React.FC = () => {
                 <td style={{ ...td, fontWeight: 600 }}>{String(r.party_name)}</td>
                 <td style={{ ...td, fontWeight: 700 }}>{inr(r.amount)}</td>
                 <td style={td}>{String(r.payment_mode)}</td>
-                <td style={td}><span style={{ padding: '3px 8px', borderRadius: '999px', fontSize: '0.75rem', fontWeight: 700, background: r.status === 'Paid' ? '#DCFCE7' : '#FEF3C7', color: r.status === 'Paid' ? '#15803D' : '#B45309' }}>{String(r.status)}</span></td>
+                <td style={td}><span style={{ padding: '3px 8px', borderRadius: '999px', fontSize: '0.75rem', fontWeight: 700, background: r.status === 'Paid' ? '#DCFCE7' : '#FBF0D0', color: r.status === 'Paid' ? '#15803D' : '#494479' }}>{String(r.status)}</span></td>
                 <td style={td}>
                   {r.status !== 'Paid' && (
                     <button type="button" onClick={async () => { await localCrm.markPaymentStatus(Number(r.id), 'Paid'); load(); }} style={{ padding: '4px 10px', borderRadius: '6px', border: '1px solid #16A34A', background: '#FFFFFF', color: '#16A34A', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}>
@@ -250,7 +250,7 @@ export const ActivitiesView: React.FC = () => {
                 <td style={td}>{String(r.due_at).replace('T', ' ')}</td>
                 <td style={td}>{String(r.status)}</td>
                 <td style={td}>
-                  <button type="button" onClick={async () => { await localCrm.toggleActivity(Number(r.id), r.status === 'Completed' ? 'Pending' : 'Completed'); load(); }} style={{ padding: '4px 10px', borderRadius: '6px', border: '1px solid #CBD5E1', background: '#FFFFFF', cursor: 'pointer', fontSize: '0.76rem', fontWeight: 600 }}>
+                  <button type="button" onClick={async () => { await localCrm.toggleActivity(Number(r.id), r.status === 'Completed' ? 'Pending' : 'Completed'); load(); }} style={{ padding: '4px 10px', borderRadius: '6px', border: '1px solid #D1CFDD', background: '#FFFFFF', cursor: 'pointer', fontSize: '0.76rem', fontWeight: 600 }}>
                     {r.status === 'Completed' ? 'Reopen' : 'Mark Done'}
                   </button>
                 </td>
@@ -345,7 +345,7 @@ export const MastersView: React.FC = () => {
           <tbody>
             {rows.map((r) => (
               <tr key={String(r.id)}>
-                <td style={td}><span style={{ padding: '2px 8px', borderRadius: '6px', background: '#EFF6FF', color: '#1D4ED8', fontWeight: 700, fontSize: '0.75rem' }}>{String(r.category)}</span></td>
+                <td style={td}><span style={{ padding: '2px 8px', borderRadius: '6px', background: '#F5F4FA', color: '#5D5699', fontWeight: 700, fontSize: '0.75rem' }}>{String(r.category)}</span></td>
                 <td style={{ ...td, fontWeight: 700 }}>{String(r.name)}</td>
                 <td style={td}>{String(r.destination)}</td>
                 <td style={td}>{String(r.supplier_name || '—')}</td>
@@ -377,7 +377,7 @@ export const AttendanceView: React.FC<{ onShiftChange: () => void }> = ({ onShif
       <div style={{ ...card, padding: '18px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div>
           <div style={{ fontWeight: 800, fontSize: '1.05rem' }}>{activeShift ? 'Shift Active' : 'Not Checked In'}</div>
-          <div style={{ fontSize: '0.82rem', color: '#64748B' }}>
+          <div style={{ fontSize: '0.82rem', color: '#6F6C83' }}>
             {activeShift ? `Checked in at ${String(activeShift.check_in).slice(11, 16)} UTC` : 'Click Check In to start your daily shift timer'}
           </div>
         </div>
@@ -475,7 +475,7 @@ export const SettingsView: React.FC = () => {
         ['whatsapp_number', 'WhatsApp Number (with country code)']
       ].map(([k, label]) => (
         <div key={k}>
-          <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, marginBottom: '4px', color: '#475569' }}>{label}</label>
+          <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, marginBottom: '4px', color: '#514E62' }}>{label}</label>
           <input value={settings[k] || ''} onChange={(e) => setSettings({ ...settings, [k]: e.target.value })} style={inp} />
         </div>
       ))}
