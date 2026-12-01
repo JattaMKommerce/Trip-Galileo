@@ -1,6 +1,6 @@
 /*
  * Hannah, TripGalileo's virtual receptionist: the welcome page every visitor meets first on "/".
- * Ported from the Nexora Hannah (same face, voice and brain); TripGalileo knowledge and actions.
+ * The real talking video Hannah from Nexora (Kokoro + Ditto clips); TripGalileo knowledge and actions.
  *
  *   - index.html's <head> decides before the first paint whether she is shown (html.nx-hannah):
  *     first visit to "/" in each browser session; ?welcome shows her again, ?skipwelcome skips her.
@@ -8,11 +8,11 @@
  *     herself ("book a demo", "open the marketplace") remove the layer and act on the site.
  *   - window.NexoraHannah.open() opens her again from anywhere (e.g. a "Talk to Hannah" button).
  *
- *   hannah-face.js        her portrait, animated in WebGL (expressions, blinks, lip sync)
- *   hannah-voice.js       her voice (Groq Orpheus via /api/hannah.php; browser voice as fallback) and listening
+ *   hannah-video.js       her real talking video clips (one per sentence, plus names and an idle loop)
+ *   hannah-voice.js       listening (microphone)
  *   hannah-brain.js       chooses her answer from the knowledge base
  *   hannah-knowledge.json what she knows; edit this file to train her
- *   /api/hannah.php       the only place that holds the Groq key (AI answers + voice)
+ *   /api/hannah.php       AI answers for questions her knowledge doesn't cover (Groq; key stays on the server)
  *
  * Events for the React site: 'tg:hannah-lead' (detail = lead), 'tg:hannah-demo' (detail = lead),
  * 'tg:hannah-navigate' (detail = { to }).
@@ -26,12 +26,14 @@
   var CONFIG = {
     storageKey: 'tg-hannah-entered',
     knowledgeUrl: BASE + 'hannah-knowledge.json?v=' + V,
-    plateUrl: BASE + 'img/hannah-plate.jpg?v=' + V,
-    rigUrl: BASE + 'img/hannah-face.json?v=' + V,
-    avatarUrl: BASE + 'img/hannah-avatar.jpg?v=' + V,
+    plateUrl: BASE + 'video/poster.jpg?v=' + V,   // her still picture if the videos can't play
+    rigUrl: null,
+    avatarUrl: BASE + 'video/avatar.jpg?v=' + V,
     logoUrl: '/images/brand/tripgalileo-logo.png',
-    videoBase: null,           // TripGalileo uses her live WebGL face (no pre-recorded clips)
-    videoVersion: V,
+    // her real talking videos (Kokoro voice + Ditto video, made in the Kaggle notebook: scripts/hannah/).
+    // A sentence without a clip yet is shown in writing beside her live video.
+    videoBase: BASE + 'video/',
+    videoVersion: '1',
     langBase: BASE + 'lang/',
     // AI answers + her Groq voice, through our server (key stays there). ?hannahlocal turns it off.
     apiUrl: /[?&]hannahlocal\b/.test(location.search) ? null : '/api/hannah.php',
@@ -223,7 +225,7 @@
   Conversation.prototype.start = function () {
     var self = this, u = this.ui;
     var clipsReady = Promise.resolve(false);
-    if (CONFIG.videoBase && window.NexoraHannahVideo && !params.has('hannahface')) {
+    if (CONFIG.videoBase && window.NexoraHannahVideo) {
       u.video.className = 'hn__video';
       this.player = window.NexoraHannahVideo(u.video, {
         base: CONFIG.videoBase,

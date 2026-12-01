@@ -41,7 +41,7 @@
  },
  "greeting": {
   "first": "Hello, and welcome to TripGalileo! I'm Hannah, your virtual receptionist. May I know your name?",
-  "returning": "Welcome back! How can I help you today?",
+  "returning": "Welcome back! It's lovely to see you again. How can I help you today?",
   "placeholder": "Type your name, or ask me anything about TripGalileo..."
  },
  "topics": [
@@ -1115,7 +1115,7 @@
   "askEmail": "Thank you. And your email address?",
   "badEmail": "That email doesn't look quite right. Could you type it again?",
   "done": "{name}, thank you! I've passed your details to our team, and they'll contact you to fix a time for your demo.",
-  "declined": "No problem at all. The Book a demo button is at the top, whenever you're ready."
+  "declined": "No problem at all. The Book a Demo button is at the top, whenever you're ready."
  },
  "languages": {
   "_note": "English only for now.",

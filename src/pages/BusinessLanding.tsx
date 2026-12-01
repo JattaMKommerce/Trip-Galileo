@@ -137,7 +137,7 @@ export const BusinessLanding: React.FC = () => {
               <button type="button" className="bz-btn is-glass is-lg" onClick={() => setDemo(true)}><CalendarCheck size={18} /> Book a demo</button>
             </div>
             <button type="button" className="bz-hannah" data-tg-hannah>
-              <img src="/hannah/img/hannah-avatar.jpg" alt="" />
+              <img src="/hannah/video/avatar.jpg" alt="" />
               <span><b>Talk to Hannah</b><small>Our virtual receptionist</small></span>
             </button>
             <ul className="bz-ticks">

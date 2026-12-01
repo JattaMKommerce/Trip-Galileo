@@ -1,0 +1,590 @@
+[
+ {
+  "id": "c201",
+  "key": "Hello, and welcome to TripGalileo! I'm Hannah, your virtual receptionist. May I know your name?",
+  "text": "Hello, and welcome to TripGalileo! I'm Hannah, your virtual receptionist. May I know your name?",
+  "say": "Hello, and welcome to TripGalileo! I'm Hannah, your virtual receptionist. May I know your name?",
+  "have": false
+ },
+ {
+  "id": "c202",
+  "key": "Welcome back! It's lovely to see you again. How can I help you today?",
+  "text": "Welcome back! It's lovely to see you again. How can I help you today?",
+  "say": "Welcome back! It's lovely to see you again. How can I help you today?",
+  "have": true
+ },
+ {
+  "id": "c203",
+  "key": "TripGalileo is a travel business platform, powered by Jatta M Kommerce. Would you like to hear more?",
+  "text": "TripGalileo is a travel business platform, powered by Jatta M Kommerce. Would you like to hear more?",
+  "say": "TripGalileo is a travel business platform, powered by Jatta M Kommerce. Would you like to hear more?",
+  "have": false
+ },
+ {
+  "id": "c204",
+  "key": "Travel companies list packages on our marketplace, and manage every enquiry in one CRM. Would you like to hear more?",
+  "text": "Travel companies list packages on our marketplace, and manage every enquiry in one CRM. Would you like to hear more?",
+  "say": "Travel companies list packages on our marketplace, and manage every enquiry in one CRM. Would you like to hear more?",
+  "have": false
+ },
+ {
+  "id": "c205",
+  "key": "It also plans trips with AI, shares quotes on WhatsApp, and tracks payments. Would you like a quick look at what it includes?",
+  "text": "It also plans trips with AI, shares quotes on WhatsApp, and tracks payments. Would you like a quick look at what it includes?",
+  "say": "It also plans trips with AI, shares quotes on WhatsApp, and tracks payments. Would you like a quick look at what it includes?",
+  "have": false
+ },
+ {
+  "id": "c206",
+  "key": "There's the marketplace, the travel CRM, AI itineraries, quotes and payments, an owner dashboard, and a staff mobile app. Shall I show you how one booking moves through all of it?",
+  "text": "There's the marketplace, the travel CRM, AI itineraries, quotes and payments, an owner dashboard, and a staff mobile app. Shall I show you how one booking moves through all of it?",
+  "say": "There's the marketplace, the travel CRM, AI itineraries, quotes and payments, an owner dashboard, and a staff mobile app. Shall I show you how one booking moves through all of it?",
+  "have": false
+ },
+ {
+  "id": "c207",
+  "key": "On the TripGalileo marketplace, travellers discover holiday packages. Partner agencies add their packages, and they go live after a quick review. Would you like to see the marketplace now?",
+  "text": "On the TripGalileo marketplace, travellers discover holiday packages. Partner agencies add their packages, and they go live after a quick review. Would you like to see the marketplace now?",
+  "say": "On the TripGalileo marketplace, travellers discover holiday packages. Partner agencies add their packages, and they go live after a quick review. Would you like to see the marketplace now?",
+  "have": false
+ },
+ {
+  "id": "c208",
+  "key": "The TripGalileo CRM puts every enquiry in one pipeline, from the website, WhatsApp, email and calls, and assigns it to the right person in your team. Shall I help you book a demo?",
+  "text": "The TripGalileo CRM puts every enquiry in one pipeline, from the website, WhatsApp, email and calls, and assigns it to the right person in your team. Shall I help you book a demo?",
+  "say": "The TripGalileo CRM puts every enquiry in one pipeline, from the website, WhatsApp, email and calls, and assigns it to the right person in your team. Shall I help you book a demo?",
+  "have": false
+ },
+ {
+  "id": "c209",
+  "key": "Our AI drafts a day-by-day itinerary with hotels and photos in seconds. Your team edits it and sends it as a quote. Would you like to see it in action?",
+  "text": "Our AI drafts a day-by-day itinerary with hotels and photos in seconds. Your team edits it and sends it as a quote. Would you like to see it in action?",
+  "say": "Our AI drafts a day-by-day itinerary with hotels and photos in seconds. Your team edits it and sends it as a quote. Would you like to see it in action?",
+  "have": false
+ },
+ {
+  "id": "c210",
+  "key": "TripGalileo is WhatsApp-first. Chats, quotes and receipts go where your customers already are, and the AI can reply to new WhatsApp enquiries instantly. Shall I help you book a demo?",
+  "text": "TripGalileo is WhatsApp-first. Chats, quotes and receipts go where your customers already are, and the AI can reply to new WhatsApp enquiries instantly. Shall I help you book a demo?",
+  "say": "TripGalileo is WhatsApp-first. Chats, quotes and receipts go where your customers already are, and the AI can reply to new WhatsApp enquiries instantly. Shall I help you book a demo?",
+  "have": false
+ },
+ {
+  "id": "c211",
+  "key": "Your team sends branded quotes that customers can approve online, or ask for changes. Billing supports GST details. Shall I help you book a demo?",
+  "text": "Your team sends branded quotes that customers can approve online, or ask for changes. Billing supports GST details. Shall I help you book a demo?",
+  "say": "Your team sends branded quotes that customers can approve online, or ask for changes. Billing supports GST details. Shall I help you book a demo?",
+  "have": false
+ },
+ {
+  "id": "c212",
+  "key": "TripGalileo tracks payment schedules for every booking, the advance and the instalments, with reminders and receipts. Shall I help you book a demo?",
+  "text": "TripGalileo tracks payment schedules for every booking, the advance and the instalments, with reminders and receipts. Shall I help you book a demo?",
+  "say": "TripGalileo tracks payment schedules for every booking, the advance and the instalments, with reminders and receipts. Shall I help you book a demo?",
+  "have": false
+ },
+ {
+  "id": "c213",
+  "key": "The owner dashboard shows leads, bookings, money received and money still to collect, at a glance. Shall I help you book a demo?",
+  "text": "The owner dashboard shows leads, bookings, money received and money still to collect, at a glance. Shall I help you book a demo?",
+  "say": "The owner dashboard shows leads, bookings, money received and money still to collect, at a glance. Shall I help you book a demo?",
+  "have": false
+ },
+ {
+  "id": "c214",
+  "key": "Yes. Your team gets a staff mobile app for leads, follow-ups and bookings on the go. Would you like to see the app?",
+  "text": "Yes. Your team gets a staff mobile app for leads, follow-ups and bookings on the go. Would you like to see the app?",
+  "say": "Yes. Your team gets a staff mobile app for leads, follow-ups and bookings on the go. Would you like to see the app?",
+  "have": false
+ },
+ {
+  "id": "c215",
+  "key": "TripGalileo is made for travel agencies, tour operators, DMCs and corporate travel desks. Shall I help you book a demo?",
+  "text": "TripGalileo is made for travel agencies, tour operators, DMCs and corporate travel desks. Shall I help you book a demo?",
+  "say": "TripGalileo is made for travel agencies, tour operators, DMCs and corporate travel desks. Shall I help you book a demo?",
+  "have": false
+ },
+ {
+  "id": "c216",
+  "key": "It's simple. Book a demo or sign up as a partner, add your packages, and start handling enquiries in one place. Shall I show you the three steps?",
+  "text": "It's simple. Book a demo or sign up as a partner, add your packages, and start handling enquiries in one place. Shall I show you the three steps?",
+  "say": "It's simple. Book a demo or sign up as a partner, add your packages, and start handling enquiries in one place. Shall I show you the three steps?",
+  "have": false
+ },
+ {
+  "id": "c217",
+  "key": "That depends on your business and team, so our team shares the details on a demo. Shall I help you book a demo?",
+  "text": "That depends on your business and team, so our team shares the details on a demo. Shall I help you book a demo?",
+  "say": "That depends on your business and team, so our team shares the details on a demo. Shall I help you book a demo?",
+  "have": false
+ },
+ {
+  "id": "c218",
+  "key": "I'd be happy to arrange a demo for you.",
+  "text": "I'd be happy to arrange a demo for you.",
+  "say": "I'd be happy to arrange a demo for you.",
+  "have": false
+ },
+ {
+  "id": "c219",
+  "key": "You can email ops.tripgalileo@gmail.com, or message us on WhatsApp from the website. Our team is happy to help. Shall I help you book a demo?",
+  "text": "You can email ops.tripgalileo@gmail.com, or message us on WhatsApp from the website. Our team is happy to help. Shall I help you book a demo?",
+  "say": "You can email ops.tripgalileo at gmail dot com, or message us on WhatsApp from the website. Our team is happy to help. Shall I help you book a demo?",
+  "have": false
+ },
+ {
+  "id": "c220",
+  "key": "TripGalileo is a product of Jatta M Kommerce, along with our marketplace, travel CRM, AI itineraries and staff app.",
+  "text": "TripGalileo is a product of Jatta M Kommerce, along with our marketplace, travel CRM, AI itineraries and staff app.",
+  "say": "TripGalileo is a product of Jatta M Kommerce, along with our marketplace, travel CRM, AI itineraries and staff app.",
+  "have": false
+ },
+ {
+  "id": "c221",
+  "key": "Travellers can browse holiday packages, visas and group tours on our marketplace, and send an enquiry. Our team plans the trip and shares a clear quote. Shall I open the marketplace for you?",
+  "text": "Travellers can browse holiday packages, visas and group tours on our marketplace, and send an enquiry. Our team plans the trip and shares a clear quote. Shall I open the marketplace for you?",
+  "say": "Travellers can browse holiday packages, visas and group tours on our marketplace, and send an enquiry. Our team plans the trip and shares a clear quote. Shall I open the marketplace for you?",
+  "have": false
+ },
+ {
+  "id": "c222",
+  "key": "On the marketplace you can send a request for flights, hotels, trains or buses. Our team checks the options for your dates and shares them with you. Shall I open the marketplace?",
+  "text": "On the marketplace you can send a request for flights, hotels, trains or buses. Our team checks the options for your dates and shares them with you. Shall I open the marketplace?",
+  "say": "On the marketplace you can send a request for flights, hotels, trains or buses. Our team checks the options for your dates and shares them with you. Shall I open the marketplace?",
+  "have": false
+ },
+ {
+  "id": "c223",
+  "key": "Yes. The marketplace has visa guides for many countries, with documents, fees and processing times, and our team helps with the application. Shall I open the marketplace?",
+  "text": "Yes. The marketplace has visa guides for many countries, with documents, fees and processing times, and our team helps with the application. Shall I open the marketplace?",
+  "say": "Yes. The marketplace has visa guides for many countries, with documents, fees and processing times, and our team helps with the application. Shall I open the marketplace?",
+  "have": false
+ },
+ {
+  "id": "c224",
+  "key": "Your team works with roles and permissions for sales, operations and accounts, so everyone sees what they need. Shall I help you book a demo?",
+  "text": "Your team works with roles and permissions for sales, operations and accounts, so everyone sees what they need. Shall I help you book a demo?",
+  "say": "Your team works with roles and permissions for sales, operations and accounts, so everyone sees what they need. Shall I help you book a demo?",
+  "have": false
+ },
+ {
+  "id": "c225",
+  "key": "You can watch our short video, follow one booking through TripGalileo, try the AI, or open the marketplace. The Book a demo button is at the top. Shall I take you to the website?",
+  "text": "You can watch our short video, follow one booking through TripGalileo, try the AI, or open the marketplace. The Book a demo button is at the top. Shall I take you to the website?",
+  "say": "You can watch our short video, follow one booking through TripGalileo, try the AI, or open the marketplace. The Book a demo button is at the top. Shall I take you to the website?",
+  "have": false
+ },
+ {
+  "id": "c226",
+  "key": "Lovely, then TripGalileo is made for you. Shall I show you how one booking moves through TripGalileo, or help you book a demo?",
+  "text": "Lovely, then TripGalileo is made for you. Shall I show you how one booking moves through TripGalileo, or help you book a demo?",
+  "say": "Lovely, then TripGalileo is made for you. Shall I show you how one booking moves through TripGalileo, or help you book a demo?",
+  "have": false
+ },
+ {
+  "id": "c227",
+  "key": "Wonderful! You can find holiday packages, visas and group tours on our marketplace. Shall I open the marketplace for you?",
+  "text": "Wonderful! You can find holiday packages, visas and group tours on our marketplace. Shall I open the marketplace for you?",
+  "say": "Wonderful! You can find holiday packages, visas and group tours on our marketplace. Shall I open the marketplace for you?",
+  "have": false
+ },
+ {
+  "id": "c228",
+  "key": "That's perfectly fine, take your time. Would you like a quick guided tour of TripGalileo?",
+  "text": "That's perfectly fine, take your time. Would you like a quick guided tour of TripGalileo?",
+  "say": "That's perfectly fine, take your time. Would you like a quick guided tour of TripGalileo?",
+  "have": false
+ },
+ {
+  "id": "c229",
+  "key": "Hi there! Are you from a travel agency or tour company, planning a trip, or just exploring?",
+  "text": "Hi there! Are you from a travel agency or tour company, planning a trip, or just exploring?",
+  "say": "Hi there! Are you from a travel agency or tour company, planning a trip, or just exploring?",
+  "have": false
+ },
+ {
+  "id": "c230",
+  "key": "Hello! Great to have you here. Are you a travel business, a traveller, or just looking around?",
+  "text": "Hello! Great to have you here. Are you a travel business, a traveller, or just looking around?",
+  "say": "Hello! Great to have you here. Are you a travel business, a traveller, or just looking around?",
+  "have": false
+ },
+ {
+  "id": "c231",
+  "key": "I'm doing very well, thank you! How can I help you today?",
+  "text": "I'm doing very well, thank you! How can I help you today?",
+  "say": "I'm doing very well, thank you! How can I help you today?",
+  "have": true
+ },
+ {
+  "id": "c232",
+  "key": "I'm great, thanks for asking! What would you like to know about TripGalileo?",
+  "text": "I'm great, thanks for asking! What would you like to know about TripGalileo?",
+  "say": "I'm great, thanks for asking! What would you like to know about TripGalileo?",
+  "have": false
+ },
+ {
+  "id": "c233",
+  "key": "I'm Hannah, TripGalileo's virtual receptionist, and I'm here to guide you. What would you like to know?",
+  "text": "I'm Hannah, TripGalileo's virtual receptionist, and I'm here to guide you. What would you like to know?",
+  "say": "I'm Hannah, TripGalileo's virtual receptionist, and I'm here to guide you. What would you like to know?",
+  "have": false
+ },
+ {
+  "id": "c234",
+  "key": "I'm here to welcome you, answer your questions, and guide you around TripGalileo. What would you like to know?",
+  "text": "I'm here to welcome you, answer your questions, and guide you around TripGalileo. What would you like to know?",
+  "say": "I'm here to welcome you, answer your questions, and guide you around TripGalileo. What would you like to know?",
+  "have": false
+ },
+ {
+  "id": "c235",
+  "key": "I'm an AI receptionist, but I'm here to help just the same. What would you like to know?",
+  "text": "I'm an AI receptionist, but I'm here to help just the same. What would you like to know?",
+  "say": "I'm an AI receptionist, but I'm here to help just the same. What would you like to know?",
+  "have": true
+ },
+ {
+  "id": "c236",
+  "key": "You're very welcome! Is there anything else I can help you with?",
+  "text": "You're very welcome! Is there anything else I can help you with?",
+  "say": "You're very welcome! Is there anything else I can help you with?",
+  "have": true
+ },
+ {
+  "id": "c237",
+  "key": "My pleasure! Anything else you'd like to know about TripGalileo?",
+  "text": "My pleasure! Anything else you'd like to know about TripGalileo?",
+  "say": "My pleasure! Anything else you'd like to know about TripGalileo?",
+  "have": false
+ },
+ {
+  "id": "c238",
+  "key": "Thank you for visiting TripGalileo! Have a lovely day!",
+  "text": "Thank you for visiting TripGalileo! Have a lovely day!",
+  "say": "Thank you for visiting TripGalileo! Have a lovely day!",
+  "have": false
+ },
+ {
+  "id": "c239",
+  "key": "I can explain TripGalileo, guide you around the website, and help you book a demo. Where shall we start?",
+  "text": "I can explain TripGalileo, guide you around the website, and help you book a demo. Where shall we start?",
+  "say": "I can explain TripGalileo, guide you around the website, and help you book a demo. Where shall we start?",
+  "have": false
+ },
+ {
+  "id": "c240",
+  "key": "That's a little outside what I can help with, but I'd love to show you TripGalileo. Shall I give you a quick tour?",
+  "text": "That's a little outside what I can help with, but I'd love to show you TripGalileo. Shall I give you a quick tour?",
+  "say": "That's a little outside what I can help with, but I'd love to show you TripGalileo. Shall I give you a quick tour?",
+  "have": false
+ },
+ {
+  "id": "c241",
+  "key": "I'm sorry, I can't help with that one. But I can show you around TripGalileo. Shall we take a quick tour?",
+  "text": "I'm sorry, I can't help with that one. But I can show you around TripGalileo. Shall we take a quick tour?",
+  "say": "I'm sorry, I can't help with that one. But I can show you around TripGalileo. Shall we take a quick tour?",
+  "have": false
+ },
+ {
+  "id": "c242",
+  "key": "No problem, let me keep it simple. TripGalileo helps travel companies sell trips and run their business in one place. Shall I show you around?",
+  "text": "No problem, let me keep it simple. TripGalileo helps travel companies sell trips and run their business in one place. Shall I show you around?",
+  "say": "No problem, let me keep it simple. TripGalileo helps travel companies sell trips and run their business in one place. Shall I show you around?",
+  "have": false
+ },
+ {
+  "id": "c243",
+  "key": "I'm sorry, I don't have that detail here. Our team can answer it on a demo. Shall I open the demo form?",
+  "text": "I'm sorry, I don't have that detail here. Our team can answer it on a demo. Shall I open the demo form?",
+  "say": "I'm sorry, I don't have that detail here. Our team can answer it on a demo. Shall I open the demo form?",
+  "have": true
+ },
+ {
+  "id": "c244",
+  "key": "Good question! I don't have the answer here, but the team will on a demo. Shall I open the demo form?",
+  "text": "Good question! I don't have the answer here, but the team will on a demo. Shall I open the demo form?",
+  "say": "Good question! I don't have the answer here, but the team will on a demo. Shall I open the demo form?",
+  "have": true
+ },
+ {
+  "id": "c245",
+  "key": "Sorry, I didn't quite catch that. Could you say it another way?",
+  "text": "Sorry, I didn't quite catch that. Could you say it another way?",
+  "say": "Sorry, I didn't quite catch that. Could you say it another way?",
+  "have": true
+ },
+ {
+  "id": "c246",
+  "key": "Sorry, I didn't follow. You can ask me what TripGalileo is, or ask me for a tour.",
+  "text": "Sorry, I didn't follow. You can ask me what TripGalileo is, or ask me for a tour.",
+  "say": "Sorry, I didn't follow. You can ask me what TripGalileo is, or ask me for a tour.",
+  "have": false
+ },
+ {
+  "id": "c247",
+  "key": "No problem at all. What would you like to know instead?",
+  "text": "No problem at all. What would you like to know instead?",
+  "say": "No problem at all. What would you like to know instead?",
+  "have": true
+ },
+ {
+  "id": "c248",
+  "key": "That's fine. Is there something else about TripGalileo I can help with?",
+  "text": "That's fine. Is there something else about TripGalileo I can help with?",
+  "say": "That's fine. Is there something else about TripGalileo I can help with?",
+  "have": false
+ },
+ {
+  "id": "c249",
+  "key": "Great! I can explain TripGalileo, show you around, or help you book a demo. Which would you like?",
+  "text": "Great! I can explain TripGalileo, show you around, or help you book a demo. Which would you like?",
+  "say": "Great! I can explain TripGalileo, show you around, or help you book a demo. Which would you like?",
+  "have": false
+ },
+ {
+  "id": "c250",
+  "key": "Sorry, I can only chat in English for now. Could you write it in English?",
+  "text": "Sorry, I can only chat in English for now. Could you write it in English?",
+  "say": "Sorry, I can only chat in English for now. Could you write it in English?",
+  "have": false
+ },
+ {
+  "id": "c251",
+  "key": "Of course. How can I help you?",
+  "text": "Of course. How can I help you?",
+  "say": "Of course. How can I help you?",
+  "have": false
+ },
+ {
+  "id": "c252",
+  "key": "Of course, taking you to our short video now.",
+  "text": "Of course, taking you to our short video now.",
+  "say": "Of course, taking you to our short video now.",
+  "have": false
+ },
+ {
+  "id": "c253",
+  "key": "Of course, taking you to the product overview now.",
+  "text": "Of course, taking you to the product overview now.",
+  "say": "Of course, taking you to the product overview now.",
+  "have": false
+ },
+ {
+  "id": "c254",
+  "key": "Of course, taking you to the AI section now.",
+  "text": "Of course, taking you to the AI section now.",
+  "say": "Of course, taking you to the AI section now.",
+  "have": false
+ },
+ {
+  "id": "c255",
+  "key": "Of course, taking you to how to start now.",
+  "text": "Of course, taking you to how to start now.",
+  "say": "Of course, taking you to how to start now.",
+  "have": false
+ },
+ {
+  "id": "c256",
+  "key": "Of course, taking you to the mobile app now.",
+  "text": "Of course, taking you to the mobile app now.",
+  "say": "Of course, taking you to the mobile app now.",
+  "have": false
+ },
+ {
+  "id": "c257",
+  "key": "Of course, opening the marketplace for you now.",
+  "text": "Of course, opening the marketplace for you now.",
+  "say": "Of course, opening the marketplace for you now.",
+  "have": false
+ },
+ {
+  "id": "c258",
+  "key": "Of course, opening the trip planner for you now.",
+  "text": "Of course, opening the trip planner for you now.",
+  "say": "Of course, opening the trip planner for you now.",
+  "have": false
+ },
+ {
+  "id": "c259",
+  "key": "Of course, opening the demo form for you.",
+  "text": "Of course, opening the demo form for you.",
+  "say": "Of course, opening the demo form for you.",
+  "have": true
+ },
+ {
+  "id": "c260",
+  "key": "Of course, taking you into the website now.",
+  "text": "Of course, taking you into the website now.",
+  "say": "Of course, taking you into the website now.",
+  "have": false
+ },
+ {
+  "id": "c261",
+  "key": "Sorry, I didn't catch your name. Could you type just your first name?",
+  "text": "Sorry, I didn't catch your name. Could you type just your first name?",
+  "say": "Sorry, I didn't catch your name. Could you type just your first name?",
+  "have": true
+ },
+ {
+  "id": "c262",
+  "key": "No problem at all! Are you from a travel agency or tour company, planning a trip, or just exploring?",
+  "text": "No problem at all! Are you from a travel agency or tour company, planning a trip, or just exploring?",
+  "say": "No problem at all! Are you from a travel agency or tour company, planning a trip, or just exploring?",
+  "have": false
+ },
+ {
+  "id": "c263",
+  "key": "Lovely to meet you! Are you from a travel agency or tour company, planning a trip, or just exploring?",
+  "text": "{name}, lovely to meet you! Are you from a travel agency or tour company, planning a trip, or just exploring?",
+  "say": "Lovely to meet you! Are you from a travel agency or tour company, planning a trip, or just exploring?",
+  "have": false
+ },
+ {
+  "id": "c264",
+  "key": "Wonderful! Which company are you with, and what's your role there?",
+  "text": "Wonderful! Which company are you with, and what's your role there?",
+  "say": "Wonderful! Which company are you with, and what's your role there?",
+  "have": true
+ },
+ {
+  "id": "c265",
+  "key": "Thank you! Shall I give you a quick guided tour of TripGalileo?",
+  "text": "{name}, thank you! Shall I give you a quick guided tour of TripGalileo?",
+  "say": "Thank you! Shall I give you a quick guided tour of TripGalileo?",
+  "have": false
+ },
+ {
+  "id": "c266",
+  "key": "Wonderful! You'll find holiday packages, visas and group tours on our marketplace. Shall I open it for you?",
+  "text": "Wonderful! You'll find holiday packages, visas and group tours on our marketplace. Shall I open it for you?",
+  "say": "Wonderful! You'll find holiday packages, visas and group tours on our marketplace. Shall I open it for you?",
+  "have": false
+ },
+ {
+  "id": "c267",
+  "key": "That's perfectly fine, take your time. Shall I give you a quick guided tour?",
+  "text": "That's perfectly fine, take your time. Shall I give you a quick guided tour?",
+  "say": "That's perfectly fine, take your time. Shall I give you a quick guided tour?",
+  "have": true
+ },
+ {
+  "id": "c268",
+  "key": "No problem. You can ask me anything, or explore at your own pace.",
+  "text": "No problem. You can ask me anything, or explore at your own pace.",
+  "say": "No problem. You can ask me anything, or explore at your own pace.",
+  "have": true
+ },
+ {
+  "id": "c269",
+  "key": "Let's begin! This short video shows TripGalileo in twenty seconds. Shall we move on?",
+  "text": "Let's begin! This short video shows TripGalileo in twenty seconds. Shall we move on?",
+  "say": "Let's begin! This short video shows TripGalileo in twenty seconds. Shall we move on?",
+  "have": false
+ },
+ {
+  "id": "c270",
+  "key": "Here you can follow one booking, from the marketplace to the CRM, AI, quote, payment and dashboard. Shall we move on?",
+  "text": "Here you can follow one booking, from the marketplace to the CRM, AI, quote, payment and dashboard. Shall we move on?",
+  "say": "Here you can follow one booking, from the marketplace to the CRM, AI, quote, payment and dashboard. Shall we move on?",
+  "have": false
+ },
+ {
+  "id": "c271",
+  "key": "This is TripGalileo AI. Pick a place and who's travelling, and watch a draft itinerary build itself. Shall we move on?",
+  "text": "This is TripGalileo AI. Pick a place and who's travelling, and watch a draft itinerary build itself. Shall we move on?",
+  "say": "This is TripGalileo AI. Pick a place and who's travelling, and watch a draft itinerary build itself. Shall we move on?",
+  "have": false
+ },
+ {
+  "id": "c272",
+  "key": "Getting started takes three steps: say hello, add your packages, and start selling. Shall we move on?",
+  "text": "Getting started takes three steps: say hello, add your packages, and start selling. Shall we move on?",
+  "say": "Getting started takes three steps: say hello, add your packages, and start selling. Shall we move on?",
+  "have": false
+ },
+ {
+  "id": "c273",
+  "key": "And this is the staff mobile app, so your team can work on the go. Shall we see the marketplace?",
+  "text": "And this is the staff mobile app, so your team can work on the go. Shall we see the marketplace?",
+  "say": "And this is the staff mobile app, so your team can work on the go. Shall we see the marketplace?",
+  "have": false
+ },
+ {
+  "id": "c274",
+  "key": "Finally, the marketplace, where travellers discover packages. Take your time, and look around.",
+  "text": "Finally, the marketplace, where travellers discover packages. Take your time, and look around.",
+  "say": "Finally, the marketplace, where travellers discover packages. Take your time, and look around.",
+  "have": false
+ },
+ {
+  "id": "c275",
+  "key": "That's the tour! Would you like a demo for your own business?",
+  "text": "{name}, that's the tour! Would you like a demo for your own business?",
+  "say": "That's the tour! Would you like a demo for your own business?",
+  "have": false
+ },
+ {
+  "id": "c276",
+  "key": "No problem, we'll stop here. You can ask me anything anytime.",
+  "text": "No problem, we'll stop here. You can ask me anything anytime.",
+  "say": "No problem, we'll stop here. You can ask me anything anytime.",
+  "have": false
+ },
+ {
+  "id": "c277",
+  "key": "I'd be happy to arrange a demo! What's the best phone number to reach you?",
+  "text": "I'd be happy to arrange a demo! What's the best phone number to reach you?",
+  "say": "I'd be happy to arrange a demo! What's the best phone number to reach you?",
+  "have": false
+ },
+ {
+  "id": "c278",
+  "key": "I'd be happy to arrange a demo! May I have your name first?",
+  "text": "I'd be happy to arrange a demo! May I have your name first?",
+  "say": "I'd be happy to arrange a demo! May I have your name first?",
+  "have": false
+ },
+ {
+  "id": "c279",
+  "key": "Thank you! What's the best phone number to reach you?",
+  "text": "Thank you! What's the best phone number to reach you?",
+  "say": "Thank you! What's the best phone number to reach you?",
+  "have": true
+ },
+ {
+  "id": "c280",
+  "key": "Hmm, that number doesn't look right. Could you type it again, with ten digits?",
+  "text": "Hmm, that number doesn't look right. Could you type it again, with ten digits?",
+  "say": "Hmm, that number doesn't look right. Could you type it again, with ten digits?",
+  "have": true
+ },
+ {
+  "id": "c281",
+  "key": "Thank you. And your email address?",
+  "text": "Thank you. And your email address?",
+  "say": "Thank you. And your email address?",
+  "have": true
+ },
+ {
+  "id": "c282",
+  "key": "That email doesn't look quite right. Could you type it again?",
+  "text": "That email doesn't look quite right. Could you type it again?",
+  "say": "That email doesn't look quite right. Could you type it again?",
+  "have": true
+ },
+ {
+  "id": "c283",
+  "key": "Thank you! I've passed your details to our team, and they'll contact you to fix a time for your demo.",
+  "text": "{name}, thank you! I've passed your details to our team, and they'll contact you to fix a time for your demo.",
+  "say": "Thank you! I've passed your details to our team, and they'll contact you to fix a time for your demo.",
+  "have": false
+ },
+ {
+  "id": "c284",
+  "key": "No problem at all. The Book a Demo button is at the top, whenever you're ready.",
+  "text": "No problem at all. The Book a Demo button is at the top, whenever you're ready.",
+  "say": "No problem at all. The Book a Demo button is at the top, whenever you're ready.",
+  "have": true
+ }
+]
