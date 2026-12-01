@@ -1,0 +1,71 @@
+# Build the website and upload it to Hostinger (tripgalileo.com) on every push to main.
+#
+# Safe by design: it only ADDS / REPLACES the new site's files in public_html. It never deletes the
+# CRM (/crm), the old PHP files the site still uses (ajax/, payment-init.php …) or anything else,
+# except stale build files inside assets/ (which only this site uses).
+#
+# Repository secrets needed (GitHub → Settings → Secrets and variables → Actions):
+#   HOSTINGER_SSH_HOST   e.g. 145.xx.xx.xx            (hPanel → Advanced → SSH Access)
+#   HOSTINGER_SSH_PORT   e.g. 65002
+#   HOSTINGER_SSH_USER   e.g. u123456789
+#   HOSTINGER_SSH_KEY    the private deploy key (its public half is added in hPanel → SSH Access)
+#   HOSTINGER_PATH       optional, default domains/tripgalileo.com/public_html
+name: Deploy to Hostinger
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-hostinger
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      VITE_CRM_ENABLED: '1'
+      HAS_KEY: ${{ secrets.HOSTINGER_SSH_KEY != '' }}
+      TARGET: ${{ secrets.HOSTINGER_PATH || 'domains/tripgalileo.com/public_html' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Type check
+        run: npx tsc --noEmit -p .
+
+      - name: Build
+        run: npm run build
+
+      - name: Not configured yet
+        if: env.HAS_KEY != 'true'
+        run: echo "::warning::Build OK, but HOSTINGER_SSH_KEY is not set, so nothing was uploaded. See the comments at the top of this file."
+
+      - name: SSH key
+        if: env.HAS_KEY == 'true'
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "${{ secrets.HOSTINGER_SSH_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -p "${{ secrets.HOSTINGER_SSH_PORT }}" -H "${{ secrets.HOSTINGER_SSH_HOST }}" >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Upload to Hostinger
+        if: env.HAS_KEY == 'true'
+        run: |
+          SSH="ssh -i ~/.ssh/deploy_key -p ${{ secrets.HOSTINGER_SSH_PORT }}"
+          DEST="${{ secrets.HOSTINGER_SSH_USER }}@${{ secrets.HOSTINGER_SSH_HOST }}"
+          # keep one copy of the old site's .htaccess the first time, just in case
+          $SSH "$DEST" "cd '$TARGET' && { [ -f .htaccess.old-site-backup ] || cp -p .htaccess .htaccess.old-site-backup 2>/dev/null || true; }"
+          # 1) everything the new site needs (no deletions)
+          rsync -rlz --checksum --exclude 'assets/' -e "$SSH" dist/ "$DEST:$TARGET/"
+          # 2) the build's own assets folder: replace exactly (old hashed files removed)
+          rsync -rlz --checksum --delete -e "$SSH" dist/assets/ "$DEST:$TARGET/assets/"
+          echo "Deployed $(git rev-parse --short HEAD) to $TARGET"
