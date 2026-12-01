@@ -201,14 +201,12 @@ export const BusinessLanding: React.FC = () => {
       </section>
 
       {/* ── On-demand Interactive Demos ── */}
-      <section className="bz-sec" id="demos">
+      <section className="bz-sec bz-demos" id="demos">
         <div className="bz-wrap">
-          <Head
-            kicker="On-demand Interactive Demos"
-            title={<>Experience our <em>Agentic AI platform</em></>}
-            sub="Click through the real product: queries, itineraries, WhatsApp, bookings, payments, marketplace, reports and more."
+          <InteractiveDemos
+            onBookDemo={() => setDemo(true)}
+            head={<Head kicker="On-demand Interactive Demos" title={<>Experience our <em>Agentic AI platform</em></>} sub="Scroll to see each part of the product. Click a screen to try it." />}
           />
-          <InteractiveDemos onBookDemo={() => setDemo(true)} />
         </div>
       </section>
 

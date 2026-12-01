@@ -142,77 +142,91 @@ const LiveThumb: React.FC<{ tour: Tour; run: boolean }> = ({ tour, run }) => {
 
 export const Headline: React.FC<{ tour: Tour }> = ({ tour }) => <>{tour.headline[0]}<em>{tour.headline[1]}</em>{tour.headline[2]}</>;
 
-const ROTATE_MS = 6000;
+const NAV_H = 68; // the sticky business navbar
 
-export const InteractiveDemos: React.FC<{ onBookDemo?: () => void }> = () => {
-  const [active, setActive] = useState(0);
-  const [hover, setHover] = useState(false);
+/**
+ * Scroll-driven carousel: the section pins under the navbar and each stretch of scrolling brings the next demo
+ * to the front. Arrows, dots and side cards scroll the page to that demo, so scroll and cards never disagree.
+ */
+export const InteractiveDemos: React.FC<{ onBookDemo?: () => void; head?: React.ReactNode }> = ({ head }) => {
+  const outer = useRef<HTMLDivElement>(null);
+  const [p, setP] = useState(0);          // 0..1 through the pinned stretch
   const [seen, setSeen] = useState(false);
-  const [cycle, setCycle] = useState(0); // restarts the progress bar
-  const box = useRef<HTMLDivElement>(null);
   const n = TOURS.length;
 
   useEffect(() => {
-    const el = box.current;
-    if (!el || !('IntersectionObserver' in window)) { setSeen(true); return; }
-    const io = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { threshold: 0.35 });
-    io.observe(el);
-    return () => io.disconnect();
+    let raf = 0;
+    const measure = () => {
+      raf = 0;
+      const el = outer.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const travel = r.height - (window.innerHeight - NAV_H);
+      setP(Math.max(0, Math.min(1, (NAV_H - r.top) / (travel || 1))));
+      setSeen(r.top < window.innerHeight && r.bottom > NAV_H);
+    };
+    const on = () => { if (!raf) raf = requestAnimationFrame(measure); };
+    measure();
+    window.addEventListener('scroll', on, { passive: true });
+    window.addEventListener('resize', on);
+    return () => { window.removeEventListener('scroll', on); window.removeEventListener('resize', on); if (raf) cancelAnimationFrame(raf); };
   }, []);
 
-  // auto-move while visible and not hovered
-  useEffect(() => {
-    if (!seen || hover) return;
-    const id = window.setTimeout(() => { setActive((i) => (i + 1) % n); setCycle((c) => c + 1); }, ROTATE_MS);
-    return () => window.clearTimeout(id);
-  }, [active, seen, hover, n, cycle]);
+  const pos = p * n;
+  const active = Math.min(n - 1, Math.floor(pos));
+  const within = Math.min(1, pos - active);
 
-  const go = (i: number) => { setActive(((i % n) + n) % n); setCycle((c) => c + 1); setHover(false); };
-  const offset = (i: number) => {
-    let d = i - active;
-    if (d > n / 2) d -= n;
-    if (d < -n / 2) d += n;
-    return d;
+  // bring demo i to the front by scrolling to the middle of its stretch
+  const go = (i: number) => {
+    const el = outer.current;
+    if (!el) return;
+    const k = Math.max(0, Math.min(n - 1, i));
+    const top = el.getBoundingClientRect().top + window.scrollY - NAV_H;
+    const travel = el.offsetHeight - (window.innerHeight - NAV_H);
+    window.scrollTo({ top: top + ((k + 0.5) / n) * travel, behavior: 'smooth' });
   };
   const tour = TOURS[active];
   const open = (slug: string) => navigate(`/interactive-demo/${slug}`);
 
   return (
-    <div ref={box} className="tgc">
-      <div className="tgc-stage">
-        {TOURS.map((d, i) => {
-          const off = offset(i);
-          const a = Math.abs(off);
-          return (
-            <article
-              key={d.slug}
-              className={`tgc-card ${off === 0 ? 'is-on' : ''}`}
-              style={{ transform: `translateX(${off * 64}%) scale(${off === 0 ? 1 : 0.8})`, zIndex: 10 - a, opacity: a > 1 ? 0 : 1, pointerEvents: a > 1 ? 'none' : undefined }}
-              onClick={() => (off === 0 ? open(d.slug) : go(i))}
-              onMouseEnter={off === 0 ? () => setHover(true) : undefined}
-              onMouseLeave={off === 0 ? () => setHover(false) : undefined}
-              aria-label={d.module}
-            >
-              {off === 0 ? <LiveThumb tour={d} run={seen} /> : <SceneFrame scene={d.steps[0].scene} t={d.steps[0].t} className="is-card" />}
-              {off === 0 && <span className="tgc-play" aria-hidden><Play size={26} fill="currentColor" /></span>}
-            </article>
-          );
-        })}
-        <button type="button" className="tgc-nav is-prev" onClick={() => go(active - 1)} aria-label="Previous demo"><ChevronLeft size={22} /></button>
-        <button type="button" className="tgc-nav is-next" onClick={() => go(active + 1)} aria-label="Next demo"><ChevronRight size={22} /></button>
-      </div>
+    <div ref={outer} className="tgc-scroll" style={{ ['--n' as string]: n } as React.CSSProperties}>
+      <div className="tgc-pin">
+        {head}
+        <div className="tgc">
+          <div className="tgc-stage">
+            {TOURS.map((d, i) => {
+              const off = i - active;
+              const a = Math.abs(off);
+              return (
+                <article
+                  key={d.slug}
+                  className={`tgc-card ${off === 0 ? 'is-on' : ''}`}
+                  style={{ transform: `translateX(${off * 64}%) scale(${off === 0 ? 1 : 0.8})`, zIndex: 10 - a, opacity: a > 1 ? 0 : 1, visibility: a > 1 ? 'hidden' : 'visible' }}
+                  onClick={() => (off === 0 ? open(d.slug) : go(i))}
+                  aria-label={off === 0 ? `Open the ${d.module} demo` : d.module}
+                >
+                  {off === 0 ? <LiveThumb tour={d} run={seen} /> : <SceneFrame scene={d.steps[0].scene} t={d.steps[0].t} className="is-card" />}
+                  {off === 0 && <span className="tgc-play" aria-hidden><Play size={26} fill="currentColor" /></span>}
+                </article>
+              );
+            })}
+            <button type="button" className="tgc-nav is-prev" onClick={() => go(active - 1)} disabled={active === 0} aria-label="Previous demo"><ChevronLeft size={22} /></button>
+            <button type="button" className="tgc-nav is-next" onClick={() => go(active + 1)} disabled={active === n - 1} aria-label="Next demo"><ChevronRight size={22} /></button>
+          </div>
 
-      <div className="tgc-cap" key={tour.slug}>
-        <h3><Headline tour={tour} /></h3>
-        <p>{tour.blurb}</p>
-      </div>
+          <div className="tgc-cap" key={tour.slug}>
+            <h3><Headline tour={tour} /></h3>
+            <p>{tour.blurb}</p>
+          </div>
 
-      <div className="tgc-dots" role="tablist" aria-label="Demos">
-        {TOURS.map((d, i) => (
-          <button key={d.slug} type="button" role="tab" aria-selected={i === active} aria-label={d.module} className={i === active ? 'is-on' : ''} onClick={() => go(i)}>
-            {i === active && <i key={`${cycle}-${seen}-${hover}`} className={seen && !hover ? 'is-run' : ''} style={{ animationDuration: `${ROTATE_MS}ms` }} />}
-          </button>
-        ))}
+          <div className="tgc-dots" role="tablist" aria-label="Demos">
+            {TOURS.map((d, i) => (
+              <button key={d.slug} type="button" role="tab" aria-selected={i === active} aria-label={d.module} className={i === active ? 'is-on' : i < active ? 'is-done' : ''} onClick={() => go(i)}>
+                {i === active && <i style={{ transform: `scaleX(${within})` }} />}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   );
