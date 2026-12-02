@@ -5,22 +5,27 @@ import { generateWhatsAppLink } from '../../utils/whatsapp';
 import { useRoute, navigate } from '../../router';
 
 /**
- * Bottom-right contact stack: the AI chat assistant, WhatsApp, a phone call and Gmail.
- * The chat assistant writes answers about TripGalileo, tours and travel through /api/hannah.php (mode "text").
- * If the AI is not available it answers from Hannah's knowledge base, and always offers WhatsApp / email.
+ * Bottom-right contact stack: Lexi, TripGalileo's AI chat assistant (plus WhatsApp, call and Gmail when SHOW_CONTACT is on).
+ * Lexi's answers come from TripGalileo's trained bot on iamkratu.ai, through /api/lexi.php (which keeps
+ * other brand names, phone numbers and emails out of replies). If that is down, /api/hannah.php (mode "text")
+ * answers, then Hannah's knowledge base, and the visitor is offered the enquiry form.
  * Hannah hands questions over with the `tg:open-chat` event ({ question }).
- *
- * The floating AI chat is TripGalileo's trained bot on iamkratu.ai, shown in an iframe inside our panel.
- * Set CHAT_FRAME to '' to go back to our own chat (below).
  */
 type Msg = { role: 'user' | 'assistant'; content: string; offer?: boolean };
-const STORE = 'tg.chat.v1';
+const STORE = 'tg.lexi.v1';
+const SID = 'tg.lexi.sid';
 const API = '/api/hannah.php';
+const LEXI = '/api/lexi.php';
+const WELCOME = "Hi! Welcome to TripGalileo 👋 I'm Lexi. Ask me anything about TripGalileo: our travel marketplace, CRM, AI itineraries, or how to send an enquiry.";
+const newSid = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, '0')).join('');
+const sid = () => {
+  try { let v = sessionStorage.getItem(SID); if (!v) { v = newSid(); sessionStorage.setItem(SID, v); } return v; } catch { return newSid(); }
+};
 
 const CHIPS: Record<string, string[]> = {
-  business: ['What is TripGalileo?', 'How does the AI itinerary work?', 'How do I list my packages?', 'Book a demo'],
-  marketplace: ['Best time to visit Bali?', 'Plan 5 days in Kashmir', 'Do I need a visa for Dubai?', 'Family trip ideas in India'],
-  customer: ['Where are my bookings?', 'How do I change my trip?', 'Visa help', 'Talk to the team']
+  business: ['What is TripGalileo?', 'How does the AI itinerary work?', 'How do I list my packages?', 'How much does it cost?'],
+  marketplace: ['What can I book on TripGalileo?', 'How do I send an enquiry?', 'Do you help with visas?', 'What is TripGalileo?'],
+  customer: ['Where are my bookings?', 'How do I change my trip?', 'Do you help with visas?', 'What is TripGalileo?']
 };
 
 type BrainLike = { reply: (t: string) => { text?: string; fallback?: boolean } };
@@ -51,9 +56,6 @@ const TEASE = 'tg.chat.tease';
  * until TripGalileo confirms which contact details to publish. Set to true to bring them back.
  */
 const SHOW_CONTACT = false;
-
-/** TripGalileo's trained bot on iamkratu.ai (its hosted chat page, in an iframe). The key is a public embed key. */
-const CHAT_FRAME = 'https://iamkratu.ai/customer-chat/?key=3b381ebe07ec22f42ee075e82e45e330';
 
 /** short paragraphs and "-" lists, as plain text (never HTML) */
 const Rich: React.FC<{ text: string }> = ({ text }) => {
@@ -93,10 +95,6 @@ export const ContactDock: React.FC<{ tenant: TenantConfig }> = ({ tenant }) => {
     if (window.matchMedia?.('(hover: hover) and (pointer: fine)').matches) { e.preventDefault(); window.open(gmail, '_blank', 'noopener'); }
   };
   const [tease, setTease] = useState(false);
-  // the iframe loads the first time the chat opens, then stays (so the conversation survives closing it)
-  const [framed, setFramed] = useState(false);
-  const [frameReady, setFrameReady] = useState(false);
-  useEffect(() => { if (open && CHAT_FRAME) setFramed(true); }, [open]);
   const wa = generateWhatsAppLink(tenant.whatsappNumber, `Hi ${tenant.agencyName}! I'm on tripgalileo.com and would like some help.`);
 
   useEffect(() => { try { sessionStorage.setItem(STORE, JSON.stringify(msgs.slice(-30))); } catch { /* private mode */ } }, [msgs]);
@@ -125,7 +123,24 @@ export const ContactDock: React.FC<{ tenant: TenantConfig }> = ({ tenant }) => {
     setBusy(true);
     let answer = '';
     let offer = false;
-    if (!aiDown.current) {
+    let lexiOff = false;   // Lexi said it's not something she can answer
+    // 1. Lexi (TripGalileo's trained bot)
+    try {
+      const ctrl = new AbortController();
+      const timer = window.setTimeout(() => ctrl.abort(), 55000);
+      const r = await fetch(LEXI, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: text.slice(0, 1000), session: sid() }),
+        signal: ctrl.signal
+      });
+      window.clearTimeout(timer);
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && j.text) answer = String(j.text);
+      else if (r.ok && j.fallback) { offer = true; lexiOff = true; }
+    } catch { /* network: fall back below */ }
+    // 2. our own assistant, if Lexi couldn't answer at all
+    if (!answer && !offer && !aiDown.current) {
       try {
         const ctrl = new AbortController();
         const timer = window.setTimeout(() => ctrl.abort(), 20000);
@@ -141,16 +156,19 @@ export const ContactDock: React.FC<{ tenant: TenantConfig }> = ({ tenant }) => {
         else if ([403, 404, 405].includes(r.status) || j.error === 'not_configured') aiDown.current = true;
       } catch { /* network: fall back below */ }
     }
-    if (!answer) {
+    if (!answer && !offer) {
       const brain = await localBrain();
       const r = brain?.reply(text);
       if (r?.text && !r.fallback) answer = r.text;
-      else {
-        answer = SHOW_CONTACT
+      else offer = true;
+    }
+    if (!answer) {
+      answer = lexiOff
+        ? 'Sorry, I can only help with questions about TripGalileo. For anything else, send us an enquiry and our team will get back to you.'
+        : SHOW_CONTACT
           ? "I couldn't find a good answer to that right now. Our travel team will happily help on WhatsApp or by email."
           : "I couldn't find a good answer to that right now. Send us an enquiry and our travel team will get back to you.";
-        offer = true;
-      }
+      offer = true;
     }
     setMsgs((m) => [...m, { role: 'assistant', content: answer, offer }]);
     setBusy(false);
@@ -161,8 +179,7 @@ export const ContactDock: React.FC<{ tenant: TenantConfig }> = ({ tenant }) => {
     const on = (e: Event) => {
       const q = ((e as CustomEvent).detail || {}).question as string | undefined;
       setOpen(true);
-      // the iframe chat can't be typed into from here, so the visitor asks it again there
-      if (q && !CHAT_FRAME) setTimeout(() => ask(q), 300);
+      if (q) setTimeout(() => ask(q), 300);
     };
     window.addEventListener('tg:open-chat', on);
     return () => window.removeEventListener('tg:open-chat', on);
@@ -171,22 +188,16 @@ export const ContactDock: React.FC<{ tenant: TenantConfig }> = ({ tenant }) => {
   if (path.startsWith('/interactive-demo') || path.startsWith('/crm')) return null;
   return (
     <div className={`cdock ${open ? 'is-open' : ''}`}>
-      {CHAT_FRAME && framed && (
-        <section className="cdock-panel is-frame" role="dialog" aria-label="TripGalileo chat assistant" style={open ? undefined : { display: 'none' }}>
-          {!frameReady && <span className="cdock-frame-load">Loading chat…</span>}
-          <iframe src={CHAT_FRAME} title="TripGalileo AI chat" allow="microphone; autoplay" onLoad={() => setFrameReady(true)} />
-        </section>
-      )}
-      {open && !CHAT_FRAME && (
-        <section className="cdock-panel" role="dialog" aria-label="TripGalileo chat assistant">
+      {open && (
+        <section className="cdock-panel" role="dialog" aria-label="Lexi, TripGalileo's chat assistant">
           <header className="cdock-head">
             <span className="cdock-ic"><Sparkles size={18} /></span>
-            <div><b>TripGalileo Assistant</b><small><i /> AI · TripGalileo &amp; travel</small></div>
-            {msgs.length > 0 && <button type="button" onClick={() => setMsgs([])} aria-label="New chat" title="New chat"><RotateCcw size={16} /></button>}
+            <div><b>Lexi</b><small><i /> TripGalileo · AI assistant</small></div>
+            {msgs.length > 0 && <button type="button" onClick={() => { setMsgs([]); try { sessionStorage.setItem(SID, newSid()); } catch { /* ignore */ } }} aria-label="New chat" title="New chat"><RotateCcw size={16} /></button>}
             <button type="button" onClick={() => setOpen(false)} aria-label="Close chat"><X size={18} /></button>
           </header>
           <div className="cdock-log" ref={log}>
-            <div className="cdock-msg is-a"><Rich text={"Hi! I'm TripGalileo's chat assistant. Ask me about TripGalileo, or anything about tours and travel: destinations, visas, best seasons, trip ideas."} /></div>
+            <div className="cdock-msg is-a"><Rich text={WELCOME} /></div>
             {msgs.map((m, i) => (
               <div key={i} className={`cdock-msg ${m.role === 'user' ? 'is-u' : 'is-a'}`}>
                 <Rich text={m.content} />
@@ -219,7 +230,7 @@ export const ContactDock: React.FC<{ tenant: TenantConfig }> = ({ tenant }) => {
               maxLength={500}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(input); } }}
-              placeholder="Ask about TripGalileo or travel…"
+              placeholder="Ask Lexi about TripGalileo…"
               aria-label="Your message"
             />
             <button type="submit" disabled={!input.trim() || busy} aria-label="Send"><Send size={17} /></button>
@@ -236,16 +247,16 @@ export const ContactDock: React.FC<{ tenant: TenantConfig }> = ({ tenant }) => {
         <div className="cdock-tease" role="status">
           <button type="button" className="cdock-tease-x" onClick={() => setTease(false)} aria-label="Dismiss"><X size={13} /></button>
           <button type="button" className="cdock-tease-b" onClick={() => { setTease(false); setOpen(true); }}>
-            <b>Questions about a trip?</b>
-            <span>Ask our AI about destinations, visas, seasons or TripGalileo.</span>
+            <b>Hi, I'm Lexi 👋</b>
+            <span>Ask me anything about TripGalileo.</span>
           </button>
         </div>
       )}
 
       <div className="cdock-stack">
-        <button type="button" className="cdock-btn is-ai" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={open ? 'Close chat assistant' : 'Open AI chat assistant'}>
+        <button type="button" className="cdock-btn is-ai" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={open ? 'Close chat with Lexi' : 'Chat with Lexi, TripGalileo AI assistant'}>
           {open ? <X size={24} /> : <Sparkles size={24} />}
-          <span className="cdock-tip">{open ? 'Close chat' : 'Chat with AI'}</span>
+          <span className="cdock-tip">{open ? 'Close chat' : 'Chat with Lexi'}</span>
         </button>
         {SHOW_CONTACT && <>
         <a className="cdock-btn is-wa floating-whatsapp-alt" href={wa} target="_blank" rel="noopener noreferrer" aria-label="Chat with us on WhatsApp">

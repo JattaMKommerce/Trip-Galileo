@@ -78,10 +78,3 @@ html.tg-demo-page .cdock { display: none; }
 .tb-pill { right: auto !important; left: 24px; bottom: 24px; }
 .page-root:has(.mobile-book-bar) ~ .tb-pill { bottom: 96px; }
 @media (max-width: 600px) { .tb-pill { left: 14px; bottom: 14px; } }
-
-/* ─────────────────────────────────────────────
-   iamkratu.ai chat, shown in an iframe inside our floating panel
-   ───────────────────────────────────────────── */
-.cdock-panel.is-frame { background: #0f172a; }
-.cdock-panel.is-frame iframe { flex: 1; width: 100%; height: 100%; border: 0; display: block; background: #0f172a; }
-.cdock-frame-load { position: absolute; inset: 0; display: grid; place-items: center; color: #CBD5E1; font-size: 14px; pointer-events: none; }
