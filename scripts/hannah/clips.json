@@ -1,17 +1,17 @@
 [
  {
-  "id": "c201",
-  "key": "Hello, and welcome to TripGalileo! I'm Hannah, your virtual receptionist. May I know your name?",
-  "text": "Hello, and welcome to TripGalileo! I'm Hannah, your virtual receptionist. May I know your name?",
-  "say": "Hello, and welcome to TripGalileo! I'm Hannah, your virtual receptionist. May I know your name?",
+  "id": "c287",
+  "key": "Hi, and welcome to TripGalileo! I'm Hannah. I can give you a quick tour, answer your questions, or help you plan a trip. What's your name?",
+  "text": "Hi, and welcome to TripGalileo! I'm Hannah. I can give you a quick tour, answer your questions, or help you plan a trip. What's your name?",
+  "say": "Hi, and welcome to TripGalileo! I'm Hannah. I can give you a quick tour, answer your questions, or help you plan a trip. What's your name?",
   "have": false
  },
  {
-  "id": "c202",
-  "key": "Welcome back! It's lovely to see you again. How can I help you today?",
-  "text": "Welcome back! It's lovely to see you again. How can I help you today?",
-  "say": "Welcome back! It's lovely to see you again. How can I help you today?",
-  "have": true
+  "id": "c288",
+  "key": "Welcome back! Lovely to see you again. Shall I give you the tour, or is there something I can help with?",
+  "text": "Welcome back! Lovely to see you again. Shall I give you the tour, or is there something I can help with?",
+  "say": "Welcome back! Lovely to see you again. Shall I give you the tour, or is there something I can help with?",
+  "have": false
  },
  {
   "id": "c203",
@@ -490,52 +490,59 @@
   "have": true
  },
  {
-  "id": "c269",
-  "key": "Let's begin! This short video shows TripGalileo in twenty seconds. Shall we move on?",
-  "text": "Let's begin! This short video shows TripGalileo in twenty seconds. Shall we move on?",
-  "say": "Let's begin! This short video shows TripGalileo in twenty seconds. Shall we move on?",
+  "id": "c289",
+  "key": "Let's begin! TripGalileo brings your marketplace, CRM, AI and payments together in one place. This short film shows it in twenty seconds.",
+  "text": "Let's begin! TripGalileo brings your marketplace, CRM, AI and payments together in one place. This short film shows it in twenty seconds.",
+  "say": "Let's begin! TripGalileo brings your marketplace, CRM, AI and payments together in one place. This short film shows it in twenty seconds.",
   "have": false
  },
  {
-  "id": "c270",
-  "key": "Here you can follow one booking, from the marketplace to the CRM, AI, quote, payment and dashboard. Shall we move on?",
-  "text": "Here you can follow one booking, from the marketplace to the CRM, AI, quote, payment and dashboard. Shall we move on?",
-  "say": "Here you can follow one booking, from the marketplace to the CRM, AI, quote, payment and dashboard. Shall we move on?",
+  "id": "c290",
+  "key": "Here you can follow one booking all the way, from a traveller finding your package to the quote, the payment and your reports.",
+  "text": "Here you can follow one booking all the way, from a traveller finding your package to the quote, the payment and your reports.",
+  "say": "Here you can follow one booking all the way, from a traveller finding your package to the quote, the payment and your reports.",
   "have": false
  },
  {
-  "id": "c271",
-  "key": "This is TripGalileo AI. Pick a place and who's travelling, and watch a draft itinerary build itself. Shall we move on?",
-  "text": "This is TripGalileo AI. Pick a place and who's travelling, and watch a draft itinerary build itself. Shall we move on?",
-  "say": "This is TripGalileo AI. Pick a place and who's travelling, and watch a draft itinerary build itself. Shall we move on?",
+  "id": "c291",
+  "key": "These are interactive demos of the real product. Scroll through them, or click any screen to try it yourself.",
+  "text": "These are interactive demos of the real product. Scroll through them, or click any screen to try it yourself.",
+  "say": "These are interactive demos of the real product. Scroll through them, or click any screen to try it yourself.",
   "have": false
  },
  {
-  "id": "c272",
-  "key": "Getting started takes three steps: say hello, add your packages, and start selling. Shall we move on?",
-  "text": "Getting started takes three steps: say hello, add your packages, and start selling. Shall we move on?",
-  "say": "Getting started takes three steps: say hello, add your packages, and start selling. Shall we move on?",
+  "id": "c292",
+  "key": "This is TripGalileo AI. Pick a place and who's travelling, and a day by day itinerary builds itself in seconds.",
+  "text": "This is TripGalileo AI. Pick a place and who's travelling, and a day by day itinerary builds itself in seconds.",
+  "say": "This is TripGalileo AI. Pick a place and who's travelling, and a day by day itinerary builds itself in seconds.",
   "have": false
  },
  {
-  "id": "c273",
-  "key": "And this is the staff mobile app, so your team can work on the go. Shall we see the marketplace?",
-  "text": "And this is the staff mobile app, so your team can work on the go. Shall we see the marketplace?",
-  "say": "And this is the staff mobile app, so your team can work on the go. Shall we see the marketplace?",
+  "id": "c293",
+  "key": "Getting started is simple: say hello, add your packages, and start selling.",
+  "text": "Getting started is simple: say hello, add your packages, and start selling.",
+  "say": "Getting started is simple: say hello, add your packages, and start selling.",
   "have": false
  },
  {
-  "id": "c274",
-  "key": "Finally, the marketplace, where travellers discover packages. Take your time, and look around.",
-  "text": "Finally, the marketplace, where travellers discover packages. Take your time, and look around.",
-  "say": "Finally, the marketplace, where travellers discover packages. Take your time, and look around.",
+  "id": "c294",
+  "key": "Your whole team can also work on the go with the TripGalileo staff app.",
+  "text": "Your whole team can also work on the go with the TripGalileo staff app.",
+  "say": "Your whole team can also work on the go with the TripGalileo staff app.",
   "have": false
  },
  {
-  "id": "c275",
-  "key": "That's the tour! Would you like a demo for your own business?",
-  "text": "{name}, that's the tour! Would you like a demo for your own business?",
-  "say": "That's the tour! Would you like a demo for your own business?",
+  "id": "c295",
+  "key": "And finally, the marketplace, where travellers discover packages from agencies like yours.",
+  "text": "And finally, the marketplace, where travellers discover packages from agencies like yours.",
+  "say": "And finally, the marketplace, where travellers discover packages from agencies like yours.",
+  "have": false
+ },
+ {
+  "id": "c296",
+  "key": "That's TripGalileo! Would you like a live demo for your own business?",
+  "text": "{name}, that's TripGalileo! Would you like a live demo for your own business?",
+  "say": "That's TripGalileo! Would you like a live demo for your own business?",
   "have": false
  },
  {

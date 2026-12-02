@@ -34,6 +34,11 @@ Visitors' names and her idle loop already exist, so they are not made again.
 """)
 # folders: add web/tg
 put(2, src(2).replace("for d in ['wav', 'web', 'web/names']:", "for d in ['wav', 'web', 'web/names', 'web/tg']:"))
+# a re-run replaces the old Python environment without asking
+put(3, src(3).replace('uv venv -q --seed', 'uv venv -q --clear --seed'))
+# show progress as each clip finishes (no output buffering)
+for i in (7, 9):
+    put(i, src(i).replace('/content/venv/bin/python /content/', '/content/venv/bin/python -u /content/').replace('| grep -E', '| grep --line-buffered -E'))
 # what she says
 i_jobs = next(i for i, c in enumerate(cells) if 'JOBS = json.loads' in ''.join(c['source']))
 put(i_jobs, "# 4. What she will say (TripGalileo sentences; made by scripts/hannah/make_clip_list.py)\nimport json, os\n"

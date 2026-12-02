@@ -720,3 +720,8 @@ html.nx-hannah body > :not(.hn) { visibility: hidden !important; }
   .hn-launch { left: 12px; bottom: 12px; }
   .hn.hn--dock { left: 10px; bottom: 10px; width: calc(100vw - 20px); height: min(560px, calc(100vh - 20px)); }
 }
+
+/* hand-off to the website's chat assistant */
+.hn__msg--action { padding-left: 46px; }
+.hn__handoff { border: 1px solid #D9D5EE !important; background: #EFEDF8 !important; color: #4C4685 !important; font-weight: 700 !important; }
+.hn__handoff:hover { background: #E3E0F2 !important; }

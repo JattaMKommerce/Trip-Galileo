@@ -1,1206 +1,1210 @@
 {
- "_howToEdit": [
-  "This file is everything Hannah knows about TripGalileo. She answers ONLY from it (the AI reads it too) and never makes facts up.",
-  "To teach her something new, copy one entry in 'topics', give it a new id, and change its keywords, phrases and answer.",
-  "keywords: single words (lower case, 1 point each). phrases: word groups (3 points each). The best score wins.",
-  "answer: two or three short, friendly, spoken sentences. No prices, fees, client names or promises unless officially published.",
-  "followUp: a yes/no offer. action types: {type:'phase',phase:1-6} scrolls the business page to a section (1 video, 2 product, 3 AI, 4 how to start, 5 app, 6 marketplace); {type:'panel',panel:'Contact'} opens Book a demo; {type:'page',to:'/explore'} opens a page; {type:'enter'} closes Hannah.",
-  "After editing, check the file is valid JSON."
- ],
- "assistant": {
-  "name": "Hannah",
-  "role": "Virtual Receptionist"
- },
- "voice": {
-  "_note": "Hannah uses the visitor's browser voices. The first available voice in this list is used; otherwise the best English female voice the browser offers. Voices that report word timing (Microsoft natural voices in Edge, the Mac's own voices) give the most exact lip sync; Google's network voices in Chrome do not report it, so they come last.",
-  "preferredVoices": [
-   "Microsoft Aria Online (Natural)",
-   "Microsoft Jenny Online (Natural)",
-   "Microsoft Sonia Online (Natural)",
-   "Ava",
-   "Zoe",
-   "Allison",
-   "Samantha",
-   "Karen",
-   "Moira",
-   "Tessa",
-   "Serena",
-   "Microsoft Zira",
-   "Google UK English Female",
-   "Google US English"
+  "_howToEdit": [
+    "This file is everything Hannah knows about TripGalileo. She answers ONLY from it (the AI reads it too) and never makes facts up.",
+    "To teach her something new, copy one entry in 'topics', give it a new id, and change its keywords, phrases and answer.",
+    "keywords: single words (lower case, 1 point each). phrases: word groups (3 points each). The best score wins.",
+    "answer: two or three short, friendly, spoken sentences. No prices, fees, client names or promises unless officially published.",
+    "followUp: a yes/no offer. action types: {type:'phase',phase:1-6} scrolls the business page to a section (1 video, 2 product, 3 AI, 4 how to start, 5 app, 6 marketplace); {type:'panel',panel:'Contact'} opens Book a demo; {type:'page',to:'/explore'} opens a page; {type:'enter'} closes Hannah.",
+    "After editing, check the file is valid JSON."
   ],
-  "rate": 1.0,
-  "pitch": 1.05,
-  "recognitionLanguage": "en-IN"
- },
- "company": {
-  "name": "TripGalileo",
-  "poweredBy": "Jatta M Kommerce",
-  "contactEmail": "ops.tripgalileo@gmail.com",
-  "summary": "TripGalileo is a B2B travel platform, powered by Jatta M Kommerce. Travel agencies, tour operators and DMCs list their holiday packages on the TripGalileo marketplace, manage every enquiry in the TripGalileo CRM, plan trips faster with AI itineraries, share quotes on WhatsApp, track payments, and use a staff mobile app. Travellers can also browse packages, visas and group tours on the marketplace and send enquiries."
- },
- "greeting": {
-  "first": "Hello, and welcome to TripGalileo! I'm Hannah, your virtual receptionist. May I know your name?",
-  "returning": "Welcome back! It's lovely to see you again. How can I help you today?",
-  "placeholder": "Ask me anything about TripGalileo or travel..."
- },
- "topics": [
-  {
-   "id": "what-is-tripgalileo",
-   "keywords": [
-    "tripgalileo",
-    "platform",
-    "company",
-    "saas",
-    "software",
-    "product",
-    "overview",
-    "about"
-   ],
-   "phrases": [
-    "what is tripgalileo",
-    "about tripgalileo",
-    "what does tripgalileo do",
-    "tell me about tripgalileo",
-    "what do you do",
-    "what is this",
-    "what is this website",
-    "what do you offer",
-    "how does tripgalileo work",
-    "explain tripgalileo"
-   ],
-   "answer": "TripGalileo is a travel business platform, powered by Jatta M Kommerce.",
-   "followUp": {
-    "ask": "Would you like a quick look at what it includes?",
-    "topic": "modules"
-   },
-   "more": [
-    "Travel companies list packages on our marketplace, and manage every enquiry in one CRM.",
-    "It also plans trips with AI, shares quotes on WhatsApp, and tracks payments."
-   ]
+  "assistant": {
+    "name": "Hannah",
+    "role": "Virtual Receptionist"
   },
-  {
-   "id": "modules",
-   "keywords": [
-    "modules",
-    "features",
-    "includes",
-    "tools",
-    "parts",
-    "everything"
-   ],
-   "phrases": [
-    "what does it include",
-    "what are the features",
-    "what can it do",
-    "what tools",
-    "main features",
-    "what do i get"
-   ],
-   "answer": "There's the marketplace, the travel CRM, AI itineraries, quotes and payments, an owner dashboard, and a staff mobile app.",
-   "followUp": {
-    "ask": "Shall I show you how one booking moves through all of it?",
-    "action": {
-     "type": "phase",
-     "phase": 2
+  "voice": {
+    "_note": "Hannah uses the visitor's browser voices. The first available voice in this list is used; otherwise the best English female voice the browser offers. Voices that report word timing (Microsoft natural voices in Edge, the Mac's own voices) give the most exact lip sync; Google's network voices in Chrome do not report it, so they come last.",
+    "preferredVoices": [
+      "Microsoft Aria Online (Natural)",
+      "Microsoft Jenny Online (Natural)",
+      "Microsoft Sonia Online (Natural)",
+      "Ava",
+      "Zoe",
+      "Allison",
+      "Samantha",
+      "Karen",
+      "Moira",
+      "Tessa",
+      "Serena",
+      "Microsoft Zira",
+      "Google UK English Female",
+      "Google US English"
+    ],
+    "rate": 1.0,
+    "pitch": 1.05,
+    "recognitionLanguage": "en-IN"
+  },
+  "company": {
+    "name": "TripGalileo",
+    "poweredBy": "Jatta M Kommerce",
+    "contactEmail": "ops.tripgalileo@gmail.com",
+    "summary": "TripGalileo is a B2B travel platform, powered by Jatta M Kommerce. Travel agencies, tour operators and DMCs list their holiday packages on the TripGalileo marketplace, manage every enquiry in the TripGalileo CRM, plan trips faster with AI itineraries, share quotes on WhatsApp, track payments, and use a staff mobile app. Travellers can also browse packages, visas and group tours on the marketplace and send enquiries."
+  },
+  "greeting": {
+    "first": "Hi, and welcome to TripGalileo! I'm Hannah. I can give you a quick tour, answer your questions, or help you plan a trip. What's your name?",
+    "returning": "Welcome back! Lovely to see you again. Shall I give you the tour, or is there something I can help with?",
+    "placeholder": "Ask me anything about TripGalileo or travel..."
+  },
+  "topics": [
+    {
+      "id": "what-is-tripgalileo",
+      "keywords": [
+        "tripgalileo",
+        "platform",
+        "company",
+        "saas",
+        "software",
+        "product",
+        "overview",
+        "about"
+      ],
+      "phrases": [
+        "what is tripgalileo",
+        "about tripgalileo",
+        "what does tripgalileo do",
+        "tell me about tripgalileo",
+        "what do you do",
+        "what is this",
+        "what is this website",
+        "what do you offer",
+        "how does tripgalileo work",
+        "explain tripgalileo"
+      ],
+      "answer": "TripGalileo is a travel business platform, powered by Jatta M Kommerce.",
+      "followUp": {
+        "ask": "Would you like a quick look at what it includes?",
+        "topic": "modules"
+      },
+      "more": [
+        "Travel companies list packages on our marketplace, and manage every enquiry in one CRM.",
+        "It also plans trips with AI, shares quotes on WhatsApp, and tracks payments."
+      ]
+    },
+    {
+      "id": "modules",
+      "keywords": [
+        "modules",
+        "features",
+        "includes",
+        "tools",
+        "parts",
+        "everything"
+      ],
+      "phrases": [
+        "what does it include",
+        "what are the features",
+        "what can it do",
+        "what tools",
+        "main features",
+        "what do i get"
+      ],
+      "answer": "There's the marketplace, the travel CRM, AI itineraries, quotes and payments, an owner dashboard, and a staff mobile app.",
+      "followUp": {
+        "ask": "Shall I show you how one booking moves through all of it?",
+        "action": {
+          "type": "phase",
+          "phase": 2
+        }
+      }
+    },
+    {
+      "id": "marketplace",
+      "keywords": [
+        "marketplace",
+        "listing",
+        "list",
+        "publish",
+        "packages",
+        "package",
+        "sell"
+      ],
+      "phrases": [
+        "list my packages",
+        "list packages",
+        "sell my packages",
+        "what is the marketplace",
+        "how do i list",
+        "publish packages"
+      ],
+      "answer": "On the TripGalileo marketplace, travellers discover holiday packages. Partner agencies add their packages, and they go live after a quick review.",
+      "followUp": {
+        "ask": "Would you like to see the marketplace now?",
+        "action": {
+          "type": "page",
+          "to": "/explore"
+        }
+      }
+    },
+    {
+      "id": "crm",
+      "keywords": [
+        "crm",
+        "leads",
+        "lead",
+        "enquiries",
+        "enquiry",
+        "pipeline",
+        "follow",
+        "followup",
+        "customers",
+        "sales"
+      ],
+      "phrases": [
+        "what is the crm",
+        "travel crm",
+        "manage leads",
+        "manage enquiries",
+        "follow ups",
+        "lead management"
+      ],
+      "answer": "The TripGalileo CRM puts every enquiry in one pipeline, from the website, WhatsApp, email and calls, and assigns it to the right person in your team.",
+      "followUp": {
+        "ask": "Shall I help you book a demo?",
+        "action": {
+          "type": "panel",
+          "panel": "Contact"
+        }
+      }
+    },
+    {
+      "id": "ai",
+      "keywords": [
+        "ai",
+        "artificial",
+        "itinerary",
+        "itineraries",
+        "generate",
+        "automatic",
+        "plan"
+      ],
+      "phrases": [
+        "ai itinerary",
+        "ai itineraries",
+        "how does the ai work",
+        "itinerary builder",
+        "plan a trip with ai",
+        "what can the ai do"
+      ],
+      "answer": "Our AI drafts a day-by-day itinerary with hotels and photos in seconds. Your team edits it and sends it as a quote.",
+      "followUp": {
+        "ask": "Would you like to see it in action?",
+        "action": {
+          "type": "phase",
+          "phase": 3
+        }
+      }
+    },
+    {
+      "id": "whatsapp",
+      "keywords": [
+        "whatsapp",
+        "chat",
+        "message",
+        "messages"
+      ],
+      "phrases": [
+        "on whatsapp",
+        "whatsapp integration",
+        "does it work with whatsapp",
+        "ai on whatsapp"
+      ],
+      "answer": "TripGalileo is WhatsApp-first. Chats, quotes and receipts go where your customers already are, and the AI can reply to new WhatsApp enquiries instantly.",
+      "followUp": {
+        "ask": "Shall I help you book a demo?",
+        "action": {
+          "type": "panel",
+          "panel": "Contact"
+        }
+      }
+    },
+    {
+      "id": "quotes",
+      "keywords": [
+        "quote",
+        "quotes",
+        "quotation",
+        "quotations",
+        "proposal",
+        "invoice",
+        "invoices",
+        "gst",
+        "billing"
+      ],
+      "phrases": [
+        "send quotes",
+        "quotation",
+        "how do quotes work",
+        "approve quote",
+        "invoices"
+      ],
+      "answer": "Your team sends branded quotes that customers can approve online, or ask for changes. Billing supports GST details.",
+      "followUp": {
+        "ask": "Shall I help you book a demo?",
+        "action": {
+          "type": "panel",
+          "panel": "Contact"
+        }
+      }
+    },
+    {
+      "id": "payments",
+      "keywords": [
+        "payments",
+        "payment",
+        "instalments",
+        "installments",
+        "receipts",
+        "receipt",
+        "collections",
+        "advance",
+        "balance"
+      ],
+      "phrases": [
+        "track payments",
+        "payment schedule",
+        "payment reminders",
+        "collect payments"
+      ],
+      "answer": "TripGalileo tracks payment schedules for every booking, the advance and the instalments, with reminders and receipts.",
+      "followUp": {
+        "ask": "Shall I help you book a demo?",
+        "action": {
+          "type": "panel",
+          "panel": "Contact"
+        }
+      }
+    },
+    {
+      "id": "dashboard",
+      "keywords": [
+        "dashboard",
+        "reports",
+        "report",
+        "analytics",
+        "performance",
+        "owner",
+        "business"
+      ],
+      "phrases": [
+        "owner dashboard",
+        "see my business",
+        "reports and analytics",
+        "business overview"
+      ],
+      "answer": "The owner dashboard shows leads, bookings, money received and money still to collect, at a glance.",
+      "followUp": {
+        "ask": "Shall I help you book a demo?",
+        "action": {
+          "type": "panel",
+          "panel": "Contact"
+        }
+      }
+    },
+    {
+      "id": "mobile-app",
+      "keywords": [
+        "mobile",
+        "android",
+        "iphone",
+        "ios",
+        "app",
+        "phone"
+      ],
+      "phrases": [
+        "is there an app",
+        "mobile app",
+        "staff app",
+        "on my phone"
+      ],
+      "answer": "Yes. Your team gets a staff mobile app for leads, follow-ups and bookings on the go.",
+      "followUp": {
+        "ask": "Would you like to see the app?",
+        "action": {
+          "type": "phase",
+          "phase": 5
+        }
+      }
+    },
+    {
+      "id": "who-for",
+      "keywords": [
+        "who",
+        "agency",
+        "agencies",
+        "operator",
+        "operators",
+        "dmc",
+        "dmcs",
+        "agent",
+        "agents",
+        "corporate"
+      ],
+      "phrases": [
+        "who is it for",
+        "who can use it",
+        "is it for travel agencies",
+        "is it for me",
+        "who uses tripgalileo"
+      ],
+      "answer": "TripGalileo is made for travel agencies, tour operators, DMCs and corporate travel desks.",
+      "followUp": {
+        "ask": "Shall I help you book a demo?",
+        "action": {
+          "type": "panel",
+          "panel": "Contact"
+        }
+      }
+    },
+    {
+      "id": "how-to-start",
+      "keywords": [
+        "start",
+        "join",
+        "signup",
+        "sign",
+        "register",
+        "onboard",
+        "onboarding",
+        "begin",
+        "partner"
+      ],
+      "phrases": [
+        "how do i start",
+        "how to join",
+        "how to sign up",
+        "become a partner",
+        "get started",
+        "how do i begin"
+      ],
+      "answer": "It's simple. Book a demo or sign up as a partner, add your packages, and start handling enquiries in one place.",
+      "followUp": {
+        "ask": "Shall I show you the three steps?",
+        "action": {
+          "type": "phase",
+          "phase": 4
+        }
+      }
+    },
+    {
+      "id": "pricing",
+      "keywords": [
+        "price",
+        "prices",
+        "pricing",
+        "cost",
+        "costs",
+        "fee",
+        "fees",
+        "charges",
+        "charge",
+        "plan",
+        "plans",
+        "subscription",
+        "commission"
+      ],
+      "phrases": [
+        "how much",
+        "how much does it cost",
+        "what is the price",
+        "pricing plans",
+        "is it free",
+        "what are the charges"
+      ],
+      "answer": "That depends on your business and team, so our team shares the details on a demo.",
+      "followUp": {
+        "ask": "Shall I help you book a demo?",
+        "action": {
+          "type": "panel",
+          "panel": "Contact"
+        }
+      }
+    },
+    {
+      "id": "demo",
+      "keywords": [
+        "demo",
+        "meeting",
+        "presentation",
+        "walkthrough",
+        "trial"
+      ],
+      "phrases": [
+        "book a demo",
+        "book demo",
+        "schedule a demo",
+        "see a demo",
+        "request a demo",
+        "talk to sales"
+      ],
+      "answer": "I'd be happy to arrange a demo for you."
+    },
+    {
+      "id": "contact",
+      "keywords": [
+        "contact",
+        "email",
+        "phone",
+        "call",
+        "reach",
+        "support",
+        "help",
+        "team",
+        "talk"
+      ],
+      "phrases": [
+        "contact you",
+        "how to contact",
+        "talk to someone",
+        "talk to a person",
+        "customer support",
+        "your email"
+      ],
+      "answer": "You can email ops.tripgalileo@gmail.com, or message us on WhatsApp from the website. Our team is happy to help.",
+      "followUp": {
+        "ask": "Shall I help you book a demo?",
+        "action": {
+          "type": "panel",
+          "panel": "Contact"
+        }
+      }
+    },
+    {
+      "id": "jatta",
+      "keywords": [
+        "jatta",
+        "kommerce",
+        "owner",
+        "owns",
+        "behind",
+        "made"
+      ],
+      "phrases": [
+        "who made tripgalileo",
+        "jatta m kommerce",
+        "who is behind",
+        "who owns tripgalileo",
+        "powered by"
+      ],
+      "answer": "TripGalileo is a product of Jatta M Kommerce, along with our marketplace, travel CRM, AI itineraries and staff app."
+    },
+    {
+      "id": "travellers",
+      "keywords": [
+        "traveller",
+        "travellers",
+        "traveler",
+        "holiday",
+        "holidays",
+        "vacation",
+        "honeymoon",
+        "family",
+        "trip",
+        "tour",
+        "tours"
+      ],
+      "phrases": [
+        "i want to travel",
+        "plan my trip",
+        "book a holiday",
+        "holiday packages",
+        "looking for a trip",
+        "i am a traveller"
+      ],
+      "answer": "Travellers can browse holiday packages, visas and group tours on our marketplace, and send an enquiry. Our team plans the trip and shares a clear quote.",
+      "followUp": {
+        "ask": "Shall I open the marketplace for you?",
+        "action": {
+          "type": "page",
+          "to": "/explore"
+        }
+      },
+      "aiFirst": true
+    },
+    {
+      "id": "flights-hotels",
+      "keywords": [
+        "flight",
+        "flights",
+        "hotel",
+        "hotels",
+        "train",
+        "trains",
+        "bus",
+        "buses",
+        "tickets",
+        "ticket"
+      ],
+      "phrases": [
+        "book a flight",
+        "book hotels",
+        "train tickets",
+        "bus tickets",
+        "search flights"
+      ],
+      "answer": "On the marketplace you can send a request for flights, hotels, trains or buses. Our team checks the options for your dates and shares them with you.",
+      "followUp": {
+        "ask": "Shall I open the marketplace?",
+        "action": {
+          "type": "page",
+          "to": "/explore"
+        }
+      },
+      "aiFirst": true
+    },
+    {
+      "id": "visa",
+      "keywords": [
+        "visa",
+        "visas",
+        "passport",
+        "embassy"
+      ],
+      "phrases": [
+        "visa help",
+        "do you do visas",
+        "visa guide",
+        "visa assistance"
+      ],
+      "answer": "Yes. The marketplace has visa guides for many countries, with documents, fees and processing times, and our team helps with the application.",
+      "followUp": {
+        "ask": "Shall I open the marketplace?",
+        "action": {
+          "type": "page",
+          "to": "/explore"
+        }
+      },
+      "aiFirst": true
+    },
+    {
+      "id": "security-data",
+      "keywords": [
+        "security",
+        "secure",
+        "data",
+        "privacy",
+        "safe",
+        "roles",
+        "permissions",
+        "access"
+      ],
+      "phrases": [
+        "is my data safe",
+        "data security",
+        "user roles",
+        "team permissions"
+      ],
+      "answer": "Your team works with roles and permissions for sales, operations and accounts, so everyone sees what they need.",
+      "followUp": {
+        "ask": "Shall I help you book a demo?",
+        "action": {
+          "type": "panel",
+          "panel": "Contact"
+        }
+      }
+    },
+    {
+      "id": "website-help",
+      "keywords": [
+        "navigate",
+        "menu",
+        "find",
+        "where",
+        "website",
+        "page"
+      ],
+      "phrases": [
+        "how do i use this website",
+        "where is",
+        "how to navigate",
+        "what can i do here"
+      ],
+      "answer": "You can watch our short video, follow one booking through TripGalileo, try the AI, or open the marketplace. The Book a demo button is at the top.",
+      "followUp": {
+        "ask": "Shall I take you to the website?",
+        "action": {
+          "type": "enter"
+        }
+      }
+    },
+    {
+      "id": "my-bookings",
+      "keywords": [
+        "bookings",
+        "booking",
+        "account",
+        "quotation",
+        "quote",
+        "voucher",
+        "vouchers",
+        "receipt",
+        "receipts",
+        "status",
+        "documents",
+        "itinerary"
+      ],
+      "phrases": [
+        "where are my bookings",
+        "my bookings",
+        "my booking",
+        "booking status",
+        "my account",
+        "my quotation",
+        "my documents",
+        "my trip",
+        "track my booking"
+      ],
+      "answer": "Your enquiries, quotations, documents, vouchers and receipts are all in My Account, once you sign in with your mobile number.",
+      "followUp": {
+        "ask": "Shall I open My Account for you?",
+        "action": {
+          "type": "page",
+          "to": "/account"
+        }
+      }
+    },
+    {
+      "id": "change-cancel",
+      "keywords": [
+        "change",
+        "cancel",
+        "cancellation",
+        "modify",
+        "reschedule",
+        "refund",
+        "postpone"
+      ],
+      "phrases": [
+        "change my trip",
+        "cancel my booking",
+        "cancel my trip",
+        "change my dates",
+        "get a refund",
+        "reschedule my trip"
+      ],
+      "answer": "Changes and cancellations depend on your trip's terms, so our team handles them personally. You can message us on WhatsApp, or email ops.tripgalileo@gmail.com."
     }
-   }
-  },
-  {
-   "id": "marketplace",
-   "keywords": [
-    "marketplace",
-    "listing",
-    "list",
-    "publish",
-    "packages",
-    "package",
-    "sell"
-   ],
-   "phrases": [
-    "list my packages",
-    "list packages",
-    "sell my packages",
-    "what is the marketplace",
-    "how do i list",
-    "publish packages"
-   ],
-   "answer": "On the TripGalileo marketplace, travellers discover holiday packages. Partner agencies add their packages, and they go live after a quick review.",
-   "followUp": {
-    "ask": "Would you like to see the marketplace now?",
-    "action": {
-     "type": "page",
-     "to": "/explore"
+  ],
+  "navigation": [
+    {
+      "label": "our short video",
+      "names": [
+        "video",
+        "watch",
+        "film",
+        "20 seconds"
+      ],
+      "action": {
+        "type": "phase",
+        "phase": 1
+      }
+    },
+    {
+      "label": "the product overview",
+      "names": [
+        "product",
+        "overview",
+        "features",
+        "how it works"
+      ],
+      "action": {
+        "type": "phase",
+        "phase": 2
+      }
+    },
+    {
+      "label": "the AI section",
+      "names": [
+        "ai",
+        "ai section",
+        "ai playground",
+        "try the ai"
+      ],
+      "action": {
+        "type": "phase",
+        "phase": 3
+      }
+    },
+    {
+      "label": "how to start",
+      "names": [
+        "how to start",
+        "steps",
+        "get started section"
+      ],
+      "action": {
+        "type": "phase",
+        "phase": 4
+      }
+    },
+    {
+      "label": "the mobile app",
+      "names": [
+        "app",
+        "mobile app",
+        "staff app"
+      ],
+      "action": {
+        "type": "phase",
+        "phase": 5
+      }
+    },
+    {
+      "label": "the marketplace",
+      "names": [
+        "marketplace",
+        "packages",
+        "holidays",
+        "explore",
+        "holiday packages"
+      ],
+      "action": {
+        "type": "page",
+        "to": "/explore"
+      }
+    },
+    {
+      "label": "the trip planner",
+      "names": [
+        "trip planner",
+        "plan my trip",
+        "enquiry",
+        "enquiry form"
+      ],
+      "action": {
+        "type": "page",
+        "to": "/enquiry"
+      }
+    },
+    {
+      "label": "the demo form",
+      "names": [
+        "demo",
+        "demo form",
+        "book a demo",
+        "booking form",
+        "contact form"
+      ],
+      "action": {
+        "type": "panel",
+        "panel": "Contact"
+      }
+    },
+    {
+      "label": "the website",
+      "names": [
+        "website",
+        "site",
+        "the site",
+        "tripgalileo website",
+        "home page",
+        "homepage",
+        "main site"
+      ],
+      "action": {
+        "type": "enter"
+      }
     }
-   }
+  ],
+  "roles": {
+    "developer": {
+      "keywords": [
+        "travel agency",
+        "agency",
+        "agencies",
+        "tour operator",
+        "operator",
+        "dmc",
+        "travel agent",
+        "agent",
+        "travel company",
+        "my agency",
+        "our agency",
+        "my company",
+        "our company",
+        "corporate travel",
+        "travel desk",
+        "we sell",
+        "i sell",
+        "business"
+      ],
+      "answer": "Lovely, then TripGalileo is made for you.",
+      "followUp": {
+        "ask": "Shall I show you how one booking moves through TripGalileo, or help you book a demo?",
+        "action": {
+          "type": "phase",
+          "phase": 2
+        }
+      }
+    },
+    "buyer": {
+      "keywords": [
+        "traveller",
+        "traveler",
+        "travelling",
+        "traveling",
+        "holiday",
+        "vacation",
+        "honeymoon",
+        "trip",
+        "my family",
+        "planning a trip",
+        "want to travel",
+        "book a trip",
+        "customer"
+      ],
+      "answer": "Wonderful! You can find holiday packages, visas and group tours on our marketplace.",
+      "followUp": {
+        "ask": "Shall I open the marketplace for you?",
+        "action": {
+          "type": "page",
+          "to": "/explore"
+        }
+      }
+    },
+    "explorer": {
+      "keywords": [
+        "just looking",
+        "just browsing",
+        "browsing",
+        "exploring",
+        "curious",
+        "just checking",
+        "having a look",
+        "nothing specific",
+        "not sure yet"
+      ],
+      "answer": "That's perfectly fine, take your time.",
+      "followUp": {
+        "ask": "Would you like a quick guided tour of TripGalileo?",
+        "action": {
+          "type": "phase",
+          "phase": 1
+        }
+      }
+    }
   },
-  {
-   "id": "crm",
-   "keywords": [
+  "smallTalk": [
+    {
+      "id": "hello",
+      "phrases": [
+        "hi",
+        "hello",
+        "hey",
+        "hiya",
+        "good morning",
+        "good afternoon",
+        "good evening",
+        "namaste",
+        "hi hannah",
+        "hello hannah",
+        "hey there",
+        "greetings"
+      ],
+      "answers": [
+        "Hi there! Are you from a travel agency or tour company, planning a trip, or just exploring?",
+        "Hello! Great to have you here. Are you a travel business, a traveller, or just looking around?"
+      ],
+      "askRole": true
+    },
+    {
+      "id": "how-are-you",
+      "phrases": [
+        "how are you",
+        "how are you doing",
+        "how is it going",
+        "hows it going",
+        "how do you do",
+        "how's your day",
+        "you good"
+      ],
+      "answers": [
+        "I'm doing very well, thank you! How can I help you today?",
+        "I'm great, thanks for asking! What would you like to know about TripGalileo?"
+      ]
+    },
+    {
+      "id": "who-are-you",
+      "phrases": [
+        "who are you",
+        "what are you",
+        "what is your name",
+        "your name",
+        "introduce yourself"
+      ],
+      "answers": [
+        "I'm Hannah, TripGalileo's virtual receptionist, and I'm here to guide you. What would you like to know?"
+      ]
+    },
+    {
+      "id": "purpose",
+      "phrases": [
+        "why are you here",
+        "what are you here for",
+        "what is your job",
+        "what do you do here",
+        "what is your purpose",
+        "your purpose",
+        "what is your role",
+        "why should i talk to you"
+      ],
+      "answers": [
+        "I'm here to welcome you, answer your questions, and guide you around TripGalileo. What would you like to know?"
+      ]
+    },
+    {
+      "id": "are-you-ai",
+      "phrases": [
+        "are you real",
+        "are you human",
+        "are you a robot",
+        "are you ai",
+        "are you a bot",
+        "are you a person",
+        "is this a real person",
+        "are you an ai",
+        "real person",
+        "a real human",
+        "a human",
+        "a robot",
+        "a bot",
+        "an ai",
+        "chatbot",
+        "chat bot",
+        "is this ai",
+        "is this a bot"
+      ],
+      "answers": [
+        "I'm an AI receptionist, but I'm here to help just the same. What would you like to know?"
+      ]
+    },
+    {
+      "id": "thanks",
+      "phrases": [
+        "thanks",
+        "thank you",
+        "thank you so much",
+        "thanks a lot",
+        "cheers",
+        "great thanks",
+        "that helps",
+        "helpful",
+        "awesome",
+        "perfect",
+        "great"
+      ],
+      "answers": [
+        "You're very welcome! Is there anything else I can help you with?",
+        "My pleasure! Anything else you'd like to know about TripGalileo?"
+      ]
+    },
+    {
+      "id": "bye",
+      "phrases": [
+        "bye",
+        "goodbye",
+        "see you",
+        "see you later",
+        "that's all",
+        "thats all",
+        "nothing else",
+        "no thanks bye",
+        "i'm done",
+        "im done"
+      ],
+      "answers": [
+        "Thank you for visiting TripGalileo! Have a lovely day!"
+      ],
+      "action": {
+        "type": "none"
+      }
+    },
+    {
+      "id": "capabilities",
+      "phrases": [
+        "what can you do",
+        "how can you help",
+        "what can i ask",
+        "what can you help with",
+        "what do you know"
+      ],
+      "answers": [
+        "I can explain TripGalileo, guide you around the website, and help you book a demo. Where shall we start?"
+      ]
+    }
+  ],
+  "replies": {
+    "offTopic": [
+      "That's a little outside what I can help with, but I'd love to show you TripGalileo. Shall I give you a quick tour?",
+      "I'm sorry, I can't help with that one. But I can show you around TripGalileo. Shall we take a quick tour?"
+    ],
+    "confused": [
+      "No problem, let me keep it simple. TripGalileo helps travel companies sell trips and run their business in one place. Shall I show you around?"
+    ],
+    "unknownNexora": [
+      "I'm sorry, I don't have that detail here. Our team can answer it on a demo. Shall I open the demo form?",
+      "Good question! I don't have the answer here, but the team will on a demo. Shall I open the demo form?"
+    ],
+    "notUnderstood": [
+      "Sorry, I didn't quite catch that. Could you say it another way?",
+      "Sorry, I didn't follow. You can ask me what TripGalileo is, or ask me for a tour."
+    ],
+    "yes": "Of course.",
+    "noThanks": [
+      "No problem at all. What would you like to know instead?",
+      "That's fine. Is there something else about TripGalileo I can help with?"
+    ],
+    "navigate": {
+      "phase": "Of course, taking you to {label} now.",
+      "panel": "Of course, opening {label} for you.",
+      "page": "Of course, opening {label} for you now.",
+      "enter": "Of course, taking you into the website now."
+    },
+    "micBlocked": "It looks like the microphone is blocked. That's okay, you can type your question below instead.",
+    "voiceUnavailable": "Your browser can't play my voice, so I'll reply in text.",
+    "moreAsk": "Would you like to hear more?",
+    "yesNothing": "Great! I can explain TripGalileo, show you around, or help you book a demo. Which would you like?",
+    "languageUnknown": "Sorry, I can only chat in English for now. Could you write it in English?",
+    "langSwitched": "Of course. How can I help you?"
+  },
+  "domainWords": [
+    "agencies",
+    "agency",
+    "ai",
+    "app",
+    "beach",
+    "booking",
+    "bookings",
+    "bus",
+    "cancel",
+    "city",
+    "cost",
+    "country",
     "crm",
-    "leads",
-    "lead",
+    "customers",
+    "dashboard",
+    "demo",
+    "destination",
+    "dmc",
+    "documents",
     "enquiries",
     "enquiry",
-    "pipeline",
-    "follow",
-    "followup",
-    "customers",
-    "sales"
-   ],
-   "phrases": [
-    "what is the crm",
-    "travel crm",
-    "manage leads",
-    "manage enquiries",
-    "follow ups",
-    "lead management"
-   ],
-   "answer": "The TripGalileo CRM puts every enquiry in one pipeline, from the website, WhatsApp, email and calls, and assigns it to the right person in your team.",
-   "followUp": {
-    "ask": "Shall I help you book a demo?",
-    "action": {
-     "type": "panel",
-     "panel": "Contact"
-    }
-   }
-  },
-  {
-   "id": "ai",
-   "keywords": [
-    "ai",
-    "artificial",
-    "itinerary",
-    "itineraries",
-    "generate",
-    "automatic",
-    "plan"
-   ],
-   "phrases": [
-    "ai itinerary",
-    "ai itineraries",
-    "how does the ai work",
-    "itinerary builder",
-    "plan a trip with ai",
-    "what can the ai do"
-   ],
-   "answer": "Our AI drafts a day-by-day itinerary with hotels and photos in seconds. Your team edits it and sends it as a quote.",
-   "followUp": {
-    "ask": "Would you like to see it in action?",
-    "action": {
-     "type": "phase",
-     "phase": 3
-    }
-   }
-  },
-  {
-   "id": "whatsapp",
-   "keywords": [
-    "whatsapp",
-    "chat",
-    "message",
-    "messages"
-   ],
-   "phrases": [
-    "on whatsapp",
-    "whatsapp integration",
-    "does it work with whatsapp",
-    "ai on whatsapp"
-   ],
-   "answer": "TripGalileo is WhatsApp-first. Chats, quotes and receipts go where your customers already are, and the AI can reply to new WhatsApp enquiries instantly.",
-   "followUp": {
-    "ask": "Shall I help you book a demo?",
-    "action": {
-     "type": "panel",
-     "panel": "Contact"
-    }
-   }
-  },
-  {
-   "id": "quotes",
-   "keywords": [
-    "quote",
-    "quotes",
-    "quotation",
-    "quotations",
-    "proposal",
-    "invoice",
-    "invoices",
-    "gst",
-    "billing"
-   ],
-   "phrases": [
-    "send quotes",
-    "quotation",
-    "how do quotes work",
-    "approve quote",
-    "invoices"
-   ],
-   "answer": "Your team sends branded quotes that customers can approve online, or ask for changes. Billing supports GST details.",
-   "followUp": {
-    "ask": "Shall I help you book a demo?",
-    "action": {
-     "type": "panel",
-     "panel": "Contact"
-    }
-   }
-  },
-  {
-   "id": "payments",
-   "keywords": [
-    "payments",
-    "payment",
-    "instalments",
-    "installments",
-    "receipts",
-    "receipt",
-    "collections",
-    "advance",
-    "balance"
-   ],
-   "phrases": [
-    "track payments",
-    "payment schedule",
-    "payment reminders",
-    "collect payments"
-   ],
-   "answer": "TripGalileo tracks payment schedules for every booking, the advance and the instalments, with reminders and receipts.",
-   "followUp": {
-    "ask": "Shall I help you book a demo?",
-    "action": {
-     "type": "panel",
-     "panel": "Contact"
-    }
-   }
-  },
-  {
-   "id": "dashboard",
-   "keywords": [
-    "dashboard",
-    "reports",
-    "report",
-    "analytics",
-    "performance",
-    "owner",
-    "business"
-   ],
-   "phrases": [
-    "owner dashboard",
-    "see my business",
-    "reports and analytics",
-    "business overview"
-   ],
-   "answer": "The owner dashboard shows leads, bookings, money received and money still to collect, at a glance.",
-   "followUp": {
-    "ask": "Shall I help you book a demo?",
-    "action": {
-     "type": "panel",
-     "panel": "Contact"
-    }
-   }
-  },
-  {
-   "id": "mobile-app",
-   "keywords": [
-    "mobile",
-    "android",
-    "iphone",
-    "ios",
-    "app",
-    "phone"
-   ],
-   "phrases": [
-    "is there an app",
-    "mobile app",
-    "staff app",
-    "on my phone"
-   ],
-   "answer": "Yes. Your team gets a staff mobile app for leads, follow-ups and bookings on the go.",
-   "followUp": {
-    "ask": "Would you like to see the app?",
-    "action": {
-     "type": "phase",
-     "phase": 5
-    }
-   }
-  },
-  {
-   "id": "who-for",
-   "keywords": [
-    "who",
-    "agency",
-    "agencies",
-    "operator",
-    "operators",
-    "dmc",
-    "dmcs",
-    "agent",
-    "agents",
-    "corporate"
-   ],
-   "phrases": [
-    "who is it for",
-    "who can use it",
-    "is it for travel agencies",
-    "is it for me",
-    "who uses tripgalileo"
-   ],
-   "answer": "TripGalileo is made for travel agencies, tour operators, DMCs and corporate travel desks.",
-   "followUp": {
-    "ask": "Shall I help you book a demo?",
-    "action": {
-     "type": "panel",
-     "panel": "Contact"
-    }
-   }
-  },
-  {
-   "id": "how-to-start",
-   "keywords": [
-    "start",
-    "join",
-    "signup",
-    "sign",
-    "register",
-    "onboard",
-    "onboarding",
-    "begin",
-    "partner"
-   ],
-   "phrases": [
-    "how do i start",
-    "how to join",
-    "how to sign up",
-    "become a partner",
-    "get started",
-    "how do i begin"
-   ],
-   "answer": "It's simple. Book a demo or sign up as a partner, add your packages, and start handling enquiries in one place.",
-   "followUp": {
-    "ask": "Shall I show you the three steps?",
-    "action": {
-     "type": "phase",
-     "phase": 4
-    }
-   }
-  },
-  {
-   "id": "pricing",
-   "keywords": [
-    "price",
-    "prices",
-    "pricing",
-    "cost",
-    "costs",
-    "fee",
-    "fees",
-    "charges",
-    "charge",
-    "plan",
-    "plans",
-    "subscription",
-    "commission"
-   ],
-   "phrases": [
-    "how much",
-    "how much does it cost",
-    "what is the price",
-    "pricing plans",
-    "is it free",
-    "what are the charges"
-   ],
-   "answer": "That depends on your business and team, so our team shares the details on a demo.",
-   "followUp": {
-    "ask": "Shall I help you book a demo?",
-    "action": {
-     "type": "panel",
-     "panel": "Contact"
-    }
-   }
-  },
-  {
-   "id": "demo",
-   "keywords": [
-    "demo",
-    "meeting",
-    "presentation",
-    "walkthrough",
-    "trial"
-   ],
-   "phrases": [
-    "book a demo",
-    "book demo",
-    "schedule a demo",
-    "see a demo",
-    "request a demo",
-    "talk to sales"
-   ],
-   "answer": "I'd be happy to arrange a demo for you."
-  },
-  {
-   "id": "contact",
-   "keywords": [
-    "contact",
-    "email",
-    "phone",
-    "call",
-    "reach",
-    "support",
-    "help",
-    "team",
-    "talk"
-   ],
-   "phrases": [
-    "contact you",
-    "how to contact",
-    "talk to someone",
-    "talk to a person",
-    "customer support",
-    "your email"
-   ],
-   "answer": "You can email ops.tripgalileo@gmail.com, or message us on WhatsApp from the website. Our team is happy to help.",
-   "followUp": {
-    "ask": "Shall I help you book a demo?",
-    "action": {
-     "type": "panel",
-     "panel": "Contact"
-    }
-   }
-  },
-  {
-   "id": "jatta",
-   "keywords": [
-    "jatta",
-    "kommerce",
-    "owner",
-    "owns",
-    "behind",
-    "made"
-   ],
-   "phrases": [
-    "who made tripgalileo",
-    "jatta m kommerce",
-    "who is behind",
-    "who owns tripgalileo",
-    "powered by"
-   ],
-   "answer": "TripGalileo is a product of Jatta M Kommerce, along with our marketplace, travel CRM, AI itineraries and staff app."
-  },
-  {
-   "id": "travellers",
-   "keywords": [
-    "traveller",
-    "travellers",
-    "traveler",
-    "holiday",
-    "holidays",
-    "vacation",
-    "honeymoon",
     "family",
-    "trip",
-    "tour",
-    "tours"
-   ],
-   "phrases": [
-    "i want to travel",
-    "plan my trip",
-    "book a holiday",
-    "holiday packages",
-    "looking for a trip",
-    "i am a traveller"
-   ],
-   "answer": "Travellers can browse holiday packages, visas and group tours on our marketplace, and send an enquiry. Our team plans the trip and shares a clear quote.",
-   "followUp": {
-    "ask": "Shall I open the marketplace for you?",
-    "action": {
-     "type": "page",
-     "to": "/explore"
-    }
-   },
-   "aiFirst": true
-  },
-  {
-   "id": "flights-hotels",
-   "keywords": [
     "flight",
     "flights",
+    "gst",
+    "holiday",
+    "holidays",
+    "honeymoon",
     "hotel",
     "hotels",
-    "train",
-    "trains",
-    "bus",
-    "buses",
-    "tickets",
-    "ticket"
-   ],
-   "phrases": [
-    "book a flight",
-    "book hotels",
-    "train tickets",
-    "bus tickets",
-    "search flights"
-   ],
-   "answer": "On the marketplace you can send a request for flights, hotels, trains or buses. Our team checks the options for your dates and shares them with you.",
-   "followUp": {
-    "ask": "Shall I open the marketplace?",
-    "action": {
-     "type": "page",
-     "to": "/explore"
-    }
-   },
-   "aiFirst": true
-  },
-  {
-   "id": "visa",
-   "keywords": [
-    "visa",
-    "visas",
+    "invoice",
+    "itineraries",
+    "itinerary",
+    "jatta",
+    "kommerce",
+    "lead",
+    "leads",
+    "listing",
+    "marketplace",
+    "mountains",
+    "operator",
+    "package",
+    "packages",
+    "page",
+    "partner",
     "passport",
-    "embassy"
-   ],
-   "phrases": [
-    "visa help",
-    "do you do visas",
-    "visa guide",
-    "visa assistance"
-   ],
-   "answer": "Yes. The marketplace has visa guides for many countries, with documents, fees and processing times, and our team helps with the application.",
-   "followUp": {
-    "ask": "Shall I open the marketplace?",
-    "action": {
-     "type": "page",
-     "to": "/explore"
-    }
-   },
-   "aiFirst": true
-  },
-  {
-   "id": "security-data",
-   "keywords": [
-    "security",
-    "secure",
-    "data",
-    "privacy",
-    "safe",
-    "roles",
-    "permissions",
-    "access"
-   ],
-   "phrases": [
-    "is my data safe",
-    "data security",
-    "user roles",
-    "team permissions"
-   ],
-   "answer": "Your team works with roles and permissions for sales, operations and accounts, so everyone sees what they need.",
-   "followUp": {
-    "ask": "Shall I help you book a demo?",
-    "action": {
-     "type": "panel",
-     "panel": "Contact"
-    }
-   }
-  },
-  {
-   "id": "website-help",
-   "keywords": [
-    "navigate",
-    "menu",
-    "find",
-    "where",
-    "website",
-    "page"
-   ],
-   "phrases": [
-    "how do i use this website",
-    "where is",
-    "how to navigate",
-    "what can i do here"
-   ],
-   "answer": "You can watch our short video, follow one booking through TripGalileo, try the AI, or open the marketplace. The Book a demo button is at the top.",
-   "followUp": {
-    "ask": "Shall I take you to the website?",
-    "action": {
-     "type": "enter"
-    }
-   }
-  },
-  {
-   "id": "my-bookings",
-   "keywords": [
-    "bookings",
-    "booking",
-    "account",
+    "payment",
+    "payments",
+    "platform",
+    "price",
+    "pricing",
     "quotation",
     "quote",
-    "voucher",
-    "vouchers",
-    "receipt",
-    "receipts",
-    "status",
-    "documents",
-    "itinerary"
-   ],
-   "phrases": [
-    "where are my bookings",
-    "my bookings",
-    "my booking",
-    "booking status",
-    "my account",
-    "my quotation",
-    "my documents",
-    "my trip",
-    "track my booking"
-   ],
-   "answer": "Your enquiries, quotations, documents, vouchers and receipts are all in My Account, once you sign in with your mobile number.",
-   "followUp": {
-    "ask": "Shall I open My Account for you?",
-    "action": {
-     "type": "page",
-     "to": "/account"
-    }
-   }
-  },
-  {
-   "id": "change-cancel",
-   "keywords": [
-    "change",
-    "cancel",
-    "cancellation",
-    "modify",
-    "reschedule",
+    "quotes",
     "refund",
-    "postpone"
-   ],
-   "phrases": [
-    "change my trip",
-    "cancel my booking",
-    "cancel my trip",
-    "change my dates",
-    "get a refund",
-    "reschedule my trip"
-   ],
-   "answer": "Changes and cancellations depend on your trip's terms, so our team handles them personally. You can message us on WhatsApp, or email ops.tripgalileo@gmail.com."
-  }
- ],
- "navigation": [
-  {
-   "label": "our short video",
-   "names": [
-    "video",
-    "watch",
-    "film",
-    "20 seconds"
-   ],
-   "action": {
-    "type": "phase",
-    "phase": 1
-   }
-  },
-  {
-   "label": "the product overview",
-   "names": [
-    "product",
-    "overview",
-    "features",
-    "how it works"
-   ],
-   "action": {
-    "type": "phase",
-    "phase": 2
-   }
-  },
-  {
-   "label": "the AI section",
-   "names": [
-    "ai",
-    "ai section",
-    "ai playground",
-    "try the ai"
-   ],
-   "action": {
-    "type": "phase",
-    "phase": 3
-   }
-  },
-  {
-   "label": "how to start",
-   "names": [
-    "how to start",
-    "steps",
-    "get started section"
-   ],
-   "action": {
-    "type": "phase",
-    "phase": 4
-   }
-  },
-  {
-   "label": "the mobile app",
-   "names": [
-    "app",
-    "mobile app",
-    "staff app"
-   ],
-   "action": {
-    "type": "phase",
-    "phase": 5
-   }
-  },
-  {
-   "label": "the marketplace",
-   "names": [
-    "marketplace",
-    "packages",
-    "holidays",
-    "explore",
-    "holiday packages"
-   ],
-   "action": {
-    "type": "page",
-    "to": "/explore"
-   }
-  },
-  {
-   "label": "the trip planner",
-   "names": [
-    "trip planner",
-    "plan my trip",
-    "enquiry",
-    "enquiry form"
-   ],
-   "action": {
-    "type": "page",
-    "to": "/enquiry"
-   }
-  },
-  {
-   "label": "the demo form",
-   "names": [
-    "demo",
-    "demo form",
-    "book a demo",
-    "booking form",
-    "contact form"
-   ],
-   "action": {
-    "type": "panel",
-    "panel": "Contact"
-   }
-  },
-  {
-   "label": "the website",
-   "names": [
-    "website",
+    "saas",
+    "season",
     "site",
-    "the site",
-    "tripgalileo website",
-    "home page",
-    "homepage",
-    "main site"
-   ],
-   "action": {
-    "type": "enter"
-   }
-  }
- ],
- "roles": {
-  "developer": {
-   "keywords": [
-    "travel agency",
-    "agency",
-    "agencies",
-    "tour operator",
-    "operator",
-    "dmc",
-    "travel agent",
-    "agent",
-    "travel company",
-    "my agency",
-    "our agency",
-    "my company",
-    "our company",
-    "corporate travel",
-    "travel desk",
-    "we sell",
-    "i sell",
-    "business"
-   ],
-   "answer": "Lovely, then TripGalileo is made for you.",
-   "followUp": {
-    "ask": "Shall I show you how one booking moves through TripGalileo, or help you book a demo?",
-    "action": {
-     "type": "phase",
-     "phase": 2
-    }
-   }
-  },
-  "buyer": {
-   "keywords": [
-    "traveller",
-    "traveler",
-    "travelling",
-    "traveling",
-    "holiday",
-    "vacation",
-    "honeymoon",
+    "software",
+    "team",
+    "tour",
+    "tours",
+    "train",
+    "travel",
     "trip",
-    "my family",
-    "planning a trip",
-    "want to travel",
-    "book a trip",
-    "customer"
-   ],
-   "answer": "Wonderful! You can find holiday packages, visas and group tours on our marketplace.",
-   "followUp": {
-    "ask": "Shall I open the marketplace for you?",
-    "action": {
-     "type": "page",
-     "to": "/explore"
-    }
-   }
+    "tripgalileo",
+    "trips",
+    "visa",
+    "visit",
+    "weather",
+    "website",
+    "whatsapp"
+  ],
+  "onboarding": {
+    "_note": "Name, then who they are (agency / traveller / exploring), then (agencies) company and role, then the tour offer.",
+    "askNameAgain": "Sorry, I didn't catch your name. Could you type just your first name?",
+    "nameSkipped": "No problem at all! Are you from a travel agency or tour company, planning a trip, or just exploring?",
+    "niceToMeet": "{name}, lovely to meet you! Are you from a travel agency or tour company, planning a trip, or just exploring?",
+    "askCompany": "Wonderful! Which company are you with, and what's your role there?",
+    "companyThanks": "{name}, thank you! Shall I give you a quick guided tour of TripGalileo?",
+    "buyerTour": "Wonderful! You'll find holiday packages, visas and group tours on our marketplace. Shall I open it for you?",
+    "explorerTour": "That's perfectly fine, take your time. Shall I give you a quick guided tour?",
+    "tourDeclined": "No problem. You can ask me anything, or explore at your own pace."
   },
-  "explorer": {
-   "keywords": [
-    "just looking",
-    "just browsing",
-    "browsing",
-    "exploring",
-    "curious",
-    "just checking",
-    "having a look",
-    "nothing specific",
-    "not sure yet"
-   ],
-   "answer": "That's perfectly fine, take your time.",
-   "followUp": {
-    "ask": "Would you like a quick guided tour of TripGalileo?",
-    "action": {
-     "type": "phase",
-     "phase": 1
-    }
-   }
+  "tour": {
+    "_note": "Hannah's presentation: she shrinks to a small window, the business page scrolls to each section, and she moves on by herself after each line (Next / End tour buttons too).",
+    "steps": [
+      {
+        "phase": 1,
+        "say": "Let's begin! TripGalileo brings your marketplace, CRM, AI and payments together in one place. This short film shows it in twenty seconds."
+      },
+      {
+        "phase": 2,
+        "say": "Here you can follow one booking all the way, from a traveller finding your package to the quote, the payment and your reports."
+      },
+      {
+        "phase": 3,
+        "say": "These are interactive demos of the real product. Scroll through them, or click any screen to try it yourself."
+      },
+      {
+        "phase": 4,
+        "say": "This is TripGalileo AI. Pick a place and who's travelling, and a day by day itinerary builds itself in seconds."
+      },
+      {
+        "phase": 5,
+        "say": "Getting started is simple: say hello, add your packages, and start selling."
+      },
+      {
+        "phase": 6,
+        "say": "Your whole team can also work on the go with the TripGalileo staff app."
+      },
+      {
+        "phase": 7,
+        "say": "And finally, the marketplace, where travellers discover packages from agencies like yours."
+      }
+    ],
+    "finish": "{name}, that's TripGalileo! Would you like a live demo for your own business?",
+    "stopped": "No problem, we'll stop here. You can ask me anything anytime.",
+    "howTo": "Just scroll to move through the page. The Book a demo button is at the top."
+  },
+  "lead": {
+    "_note": "Phone must be a 10-digit Indian mobile or a number with country code; email must be valid. The lead is saved in the TripGalileo CRM.",
+    "start": "I'd be happy to arrange a demo! What's the best phone number to reach you?",
+    "startNoName": "I'd be happy to arrange a demo! May I have your name first?",
+    "askPhone": "Thank you! What's the best phone number to reach you?",
+    "badPhone": "Hmm, that number doesn't look right. Could you type it again, with ten digits?",
+    "askEmail": "Thank you. And your email address?",
+    "badEmail": "That email doesn't look quite right. Could you type it again?",
+    "done": "{name}, thank you! I've passed your details to our team, and they'll contact you to fix a time for your demo.",
+    "declined": "No problem at all. The Book a Demo button is at the top, whenever you're ready."
+  },
+  "languages": {
+    "_note": "English only for now.",
+    "list": [
+      {
+        "code": "en",
+        "label": "English",
+        "ready": true
+      }
+    ]
   }
- },
- "smallTalk": [
-  {
-   "id": "hello",
-   "phrases": [
-    "hi",
-    "hello",
-    "hey",
-    "hiya",
-    "good morning",
-    "good afternoon",
-    "good evening",
-    "namaste",
-    "hi hannah",
-    "hello hannah",
-    "hey there",
-    "greetings"
-   ],
-   "answers": [
-    "Hi there! Are you from a travel agency or tour company, planning a trip, or just exploring?",
-    "Hello! Great to have you here. Are you a travel business, a traveller, or just looking around?"
-   ],
-   "askRole": true
-  },
-  {
-   "id": "how-are-you",
-   "phrases": [
-    "how are you",
-    "how are you doing",
-    "how is it going",
-    "hows it going",
-    "how do you do",
-    "how's your day",
-    "you good"
-   ],
-   "answers": [
-    "I'm doing very well, thank you! How can I help you today?",
-    "I'm great, thanks for asking! What would you like to know about TripGalileo?"
-   ]
-  },
-  {
-   "id": "who-are-you",
-   "phrases": [
-    "who are you",
-    "what are you",
-    "what is your name",
-    "your name",
-    "introduce yourself"
-   ],
-   "answers": [
-    "I'm Hannah, TripGalileo's virtual receptionist, and I'm here to guide you. What would you like to know?"
-   ]
-  },
-  {
-   "id": "purpose",
-   "phrases": [
-    "why are you here",
-    "what are you here for",
-    "what is your job",
-    "what do you do here",
-    "what is your purpose",
-    "your purpose",
-    "what is your role",
-    "why should i talk to you"
-   ],
-   "answers": [
-    "I'm here to welcome you, answer your questions, and guide you around TripGalileo. What would you like to know?"
-   ]
-  },
-  {
-   "id": "are-you-ai",
-   "phrases": [
-    "are you real",
-    "are you human",
-    "are you a robot",
-    "are you ai",
-    "are you a bot",
-    "are you a person",
-    "is this a real person",
-    "are you an ai",
-    "real person",
-    "a real human",
-    "a human",
-    "a robot",
-    "a bot",
-    "an ai",
-    "chatbot",
-    "chat bot",
-    "is this ai",
-    "is this a bot"
-   ],
-   "answers": [
-    "I'm an AI receptionist, but I'm here to help just the same. What would you like to know?"
-   ]
-  },
-  {
-   "id": "thanks",
-   "phrases": [
-    "thanks",
-    "thank you",
-    "thank you so much",
-    "thanks a lot",
-    "cheers",
-    "great thanks",
-    "that helps",
-    "helpful",
-    "awesome",
-    "perfect",
-    "great"
-   ],
-   "answers": [
-    "You're very welcome! Is there anything else I can help you with?",
-    "My pleasure! Anything else you'd like to know about TripGalileo?"
-   ]
-  },
-  {
-   "id": "bye",
-   "phrases": [
-    "bye",
-    "goodbye",
-    "see you",
-    "see you later",
-    "that's all",
-    "thats all",
-    "nothing else",
-    "no thanks bye",
-    "i'm done",
-    "im done"
-   ],
-   "answers": [
-    "Thank you for visiting TripGalileo! Have a lovely day!"
-   ],
-   "action": {
-    "type": "none"
-   }
-  },
-  {
-   "id": "capabilities",
-   "phrases": [
-    "what can you do",
-    "how can you help",
-    "what can i ask",
-    "what can you help with",
-    "what do you know"
-   ],
-   "answers": [
-    "I can explain TripGalileo, guide you around the website, and help you book a demo. Where shall we start?"
-   ]
-  }
- ],
- "replies": {
-  "offTopic": [
-   "That's a little outside what I can help with, but I'd love to show you TripGalileo. Shall I give you a quick tour?",
-   "I'm sorry, I can't help with that one. But I can show you around TripGalileo. Shall we take a quick tour?"
-  ],
-  "confused": [
-   "No problem, let me keep it simple. TripGalileo helps travel companies sell trips and run their business in one place. Shall I show you around?"
-  ],
-  "unknownNexora": [
-   "I'm sorry, I don't have that detail here. Our team can answer it on a demo. Shall I open the demo form?",
-   "Good question! I don't have the answer here, but the team will on a demo. Shall I open the demo form?"
-  ],
-  "notUnderstood": [
-   "Sorry, I didn't quite catch that. Could you say it another way?",
-   "Sorry, I didn't follow. You can ask me what TripGalileo is, or ask me for a tour."
-  ],
-  "yes": "Of course.",
-  "noThanks": [
-   "No problem at all. What would you like to know instead?",
-   "That's fine. Is there something else about TripGalileo I can help with?"
-  ],
-  "navigate": {
-   "phase": "Of course, taking you to {label} now.",
-   "panel": "Of course, opening {label} for you.",
-   "page": "Of course, opening {label} for you now.",
-   "enter": "Of course, taking you into the website now."
-  },
-  "micBlocked": "It looks like the microphone is blocked. That's okay, you can type your question below instead.",
-  "voiceUnavailable": "Your browser can't play my voice, so I'll reply in text.",
-  "moreAsk": "Would you like to hear more?",
-  "yesNothing": "Great! I can explain TripGalileo, show you around, or help you book a demo. Which would you like?",
-  "languageUnknown": "Sorry, I can only chat in English for now. Could you write it in English?",
-  "langSwitched": "Of course. How can I help you?"
- },
- "domainWords": [
-  "agencies",
-  "agency",
-  "ai",
-  "app",
-  "beach",
-  "booking",
-  "bookings",
-  "bus",
-  "cancel",
-  "city",
-  "cost",
-  "country",
-  "crm",
-  "customers",
-  "dashboard",
-  "demo",
-  "destination",
-  "dmc",
-  "documents",
-  "enquiries",
-  "enquiry",
-  "family",
-  "flight",
-  "flights",
-  "gst",
-  "holiday",
-  "holidays",
-  "honeymoon",
-  "hotel",
-  "hotels",
-  "invoice",
-  "itineraries",
-  "itinerary",
-  "jatta",
-  "kommerce",
-  "lead",
-  "leads",
-  "listing",
-  "marketplace",
-  "mountains",
-  "operator",
-  "package",
-  "packages",
-  "page",
-  "partner",
-  "passport",
-  "payment",
-  "payments",
-  "platform",
-  "price",
-  "pricing",
-  "quotation",
-  "quote",
-  "quotes",
-  "refund",
-  "saas",
-  "season",
-  "site",
-  "software",
-  "team",
-  "tour",
-  "tours",
-  "train",
-  "travel",
-  "trip",
-  "tripgalileo",
-  "trips",
-  "visa",
-  "visit",
-  "weather",
-  "website",
-  "whatsapp"
- ],
- "onboarding": {
-  "_note": "Name, then who they are (agency / traveller / exploring), then (agencies) company and role, then the tour offer.",
-  "askNameAgain": "Sorry, I didn't catch your name. Could you type just your first name?",
-  "nameSkipped": "No problem at all! Are you from a travel agency or tour company, planning a trip, or just exploring?",
-  "niceToMeet": "{name}, lovely to meet you! Are you from a travel agency or tour company, planning a trip, or just exploring?",
-  "askCompany": "Wonderful! Which company are you with, and what's your role there?",
-  "companyThanks": "{name}, thank you! Shall I give you a quick guided tour of TripGalileo?",
-  "buyerTour": "Wonderful! You'll find holiday packages, visas and group tours on our marketplace. Shall I open it for you?",
-  "explorerTour": "That's perfectly fine, take your time. Shall I give you a quick guided tour?",
-  "tourDeclined": "No problem. You can ask me anything, or explore at your own pace."
- },
- "tour": {
-  "_note": "Hannah shrinks to a small window and the business page scrolls to each section while she explains it.",
-  "steps": [
-   {
-    "phase": 1,
-    "say": "Let's begin! This short video shows TripGalileo in twenty seconds. Shall we move on?"
-   },
-   {
-    "phase": 2,
-    "say": "Here you can follow one booking, from the marketplace to the CRM, AI, quote, payment and dashboard. Shall we move on?"
-   },
-   {
-    "phase": 3,
-    "say": "This is TripGalileo AI. Pick a place and who's travelling, and watch a draft itinerary build itself. Shall we move on?"
-   },
-   {
-    "phase": 4,
-    "say": "Getting started takes three steps: say hello, add your packages, and start selling. Shall we move on?"
-   },
-   {
-    "phase": 5,
-    "say": "And this is the staff mobile app, so your team can work on the go. Shall we see the marketplace?"
-   },
-   {
-    "phase": 6,
-    "say": "Finally, the marketplace, where travellers discover packages. Take your time, and look around."
-   }
-  ],
-  "finish": "{name}, that's the tour! Would you like a demo for your own business?",
-  "stopped": "No problem, we'll stop here. You can ask me anything anytime.",
-  "howTo": "Just scroll to move through the page. The Book a demo button is at the top."
- },
- "lead": {
-  "_note": "Phone must be a 10-digit Indian mobile or a number with country code; email must be valid. The lead is saved in the TripGalileo CRM.",
-  "start": "I'd be happy to arrange a demo! What's the best phone number to reach you?",
-  "startNoName": "I'd be happy to arrange a demo! May I have your name first?",
-  "askPhone": "Thank you! What's the best phone number to reach you?",
-  "badPhone": "Hmm, that number doesn't look right. Could you type it again, with ten digits?",
-  "askEmail": "Thank you. And your email address?",
-  "badEmail": "That email doesn't look quite right. Could you type it again?",
-  "done": "{name}, thank you! I've passed your details to our team, and they'll contact you to fix a time for your demo.",
-  "declined": "No problem at all. The Book a Demo button is at the top, whenever you're ready."
- },
- "languages": {
-  "_note": "English only for now.",
-  "list": [
-   {
-    "code": "en",
-    "label": "English",
-    "ready": true
-   }
-  ]
- }
 }

@@ -1,0 +1,87 @@
+/* ==========================================================================
+   Bottom-right contact stack (AI chat assistant, WhatsApp, call, Gmail) + chat panel — cdock-*
+   ========================================================================== */
+.cdock { position: fixed; right: max(20px, env(safe-area-inset-right, 0px)); bottom: max(20px, env(safe-area-inset-bottom, 0px)); z-index: 9000; font-family: 'Inter', system-ui, sans-serif; }
+.cdock-stack { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.cdock-btn { position: relative; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; color: #fff; border: 0; cursor: pointer; text-decoration: none; box-shadow: 0 12px 26px -10px rgba(43, 40, 64, 0.45); transition: transform 0.2s ease, box-shadow 0.2s ease; }
+.cdock-btn:hover { transform: translateY(-2px); box-shadow: 0 16px 30px -10px rgba(43, 40, 64, 0.5); }
+.cdock-btn.is-ai { width: 60px; height: 60px; background: #5D5699; }
+.cdock-btn.is-ai::after { content: ''; position: absolute; right: 2px; top: 2px; width: 12px; height: 12px; border-radius: 50%; background: #F1D486; box-shadow: 0 0 0 2px #fff; }
+.cdock.is-open .cdock-btn.is-ai::after { display: none; }
+.cdock-btn.is-wa { background: #25D366; }
+.cdock-btn.is-call { background: #F1D486; color: #6B4E12; }
+.cdock-btn.is-mail { background: #fff; box-shadow: 0 0 0 1px #E3E0F0, 0 12px 26px -12px rgba(43, 40, 64, 0.4); }
+.cdock-tip { position: absolute; right: calc(100% + 12px); top: 50%; transform: translateY(-50%) translateX(6px); padding: 7px 12px; border-radius: 10px; background: #2B2840; color: #fff; font-size: 13px; font-weight: 600; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; }
+.cdock-btn:hover .cdock-tip, .cdock-btn:focus-visible .cdock-tip { opacity: 1; transform: translateY(-50%); }
+.cdock.is-open .cdock-stack .is-wa, .cdock.is-open .cdock-stack .is-call, .cdock.is-open .cdock-stack .is-mail { display: none; }
+.cdock-tease { position: absolute; right: 74px; top: 4px; width: 250px; border-radius: 16px 16px 4px 16px; background: #fff; box-shadow: 0 0 0 1px #ECEAF5, 0 18px 40px -18px rgba(43, 40, 64, 0.45); animation: cdockIn 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+.cdock-tease-b { display: block; width: 100%; padding: 12px 30px 12px 14px; border: 0; background: none; text-align: left; cursor: pointer; font-family: inherit; }
+.cdock-tease-b b { display: block; font-size: 14px; color: #2B2840; }
+.cdock-tease-b span { display: block; margin-top: 3px; font-size: 12.5px; line-height: 1.4; color: #6A6880; }
+.cdock-tease-x { position: absolute; right: 6px; top: 6px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; border: 0; background: transparent; color: #8A87A0; cursor: pointer; }
+.cdock-tease-x:hover { background: #F4F3F9; color: #2B2840; }
+
+.cdock-panel { position: absolute; right: 0; bottom: 74px; width: min(380px, calc(100vw - 32px)); height: min(600px, calc(100svh - 120px)); display: flex; flex-direction: column; border-radius: 22px; background: #fff; box-shadow: 0 0 0 1px #ECEAF5, 0 30px 60px -24px rgba(43, 40, 64, 0.45); overflow: hidden; animation: cdockIn 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes cdockIn { from { opacity: 0; transform: translateY(12px) scale(0.98); } to { opacity: 1; transform: none; } }
+.cdock-head { flex: none; display: flex; align-items: center; gap: 10px; padding: 14px 14px 14px 16px; border-bottom: 1px solid #F1EFF7; }
+.cdock-head > div { flex: 1; min-width: 0; }
+.cdock-head b { display: block; font-size: 15px; color: #2B2840; }
+.cdock-head small { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #6A6880; }
+.cdock-head small i { width: 7px; height: 7px; border-radius: 50%; background: #12A26B; flex: none; }
+.cdock-ic { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: #EFEDF8; color: #5D5699; flex: none; }
+.cdock-head button { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: #6A6880; background: transparent; border: 0; cursor: pointer; }
+.cdock-head button:hover { background: #F4F3F9; color: #2B2840; }
+.cdock-log { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 16px; background: #FCFBFE; }
+.cdock-msg { max-width: 88%; padding: 10px 13px; border-radius: 16px; font-size: 14px; line-height: 1.5; color: #2B2840; overflow-wrap: anywhere; }
+.cdock-msg p { margin: 0; }
+.cdock-msg p + p, .cdock-msg p + ul, .cdock-msg ul + p { margin-top: 8px; }
+.cdock-msg ul { margin: 4px 0 0; padding-left: 18px; }
+.cdock-msg li + li { margin-top: 3px; }
+.cdock-msg.is-a { align-self: flex-start; background: #fff; box-shadow: 0 0 0 1px #ECEAF5; border-top-left-radius: 6px; }
+.cdock-msg.is-u { align-self: flex-end; background: #5D5699; color: #fff; border-top-right-radius: 6px; }
+.cdock-typing { display: flex; gap: 4px; }
+.cdock-typing i { width: 7px; height: 7px; border-radius: 50%; background: #A6A3BC; animation: cdockDot 1s infinite; }
+.cdock-typing i:nth-child(2) { animation-delay: 0.15s; } .cdock-typing i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes cdockDot { 50% { transform: translateY(-3px); opacity: 0.5; } }
+.cdock-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.cdock-chips button { padding: 8px 12px; border-radius: 999px; border: 1px solid #E3E0F0; background: #fff; color: #4C4685; font: 600 13px 'Inter', sans-serif; cursor: pointer; }
+.cdock-chips button:hover { background: #EFEDF8; }
+.cdock-offer { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.cdock-offer a, .cdock-offer button { border: 0; cursor: pointer; font-family: inherit; }
+.cdock-offer a, .cdock-offer button { display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px; border-radius: 999px; background: #FBF1D2; color: #4A3608; font-size: 12.5px; font-weight: 700; text-decoration: none; }
+.cdock-in { flex: none; display: flex; align-items: flex-end; gap: 8px; padding: 10px 12px; border-top: 1px solid #F1EFF7; }
+.cdock-in textarea { flex: 1; min-height: 42px; max-height: 120px; resize: none; padding: 11px 14px; border-radius: 14px; border: 1px solid #E3E0F0; font: 16px/1.3 'Inter', sans-serif; color: #2B2840; outline: none; background: #fff; }
+.cdock-in textarea:focus { border-color: #5D5699; box-shadow: 0 0 0 3px rgba(93, 86, 153, 0.14); }
+.cdock-in button { width: 42px; height: 42px; flex: none; border-radius: 50%; display: grid; place-items: center; background: #5D5699; color: #fff; border: 0; cursor: pointer; }
+.cdock-in button:disabled { background: #CFCBE6; cursor: default; }
+.cdock-foot { flex: none; padding: 0 12px 10px; text-align: center; }
+.cdock-foot a { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 600; color: #6A6880; text-decoration: none; }
+.cdock-foot a:hover { color: #0E7A4E; }
+.cdock-foot small { font-size: 11.5px; color: #8A87A0; }
+
+html.tg-demo-page .cdock { display: none; }
+@media (max-width: 600px) {
+  .cdock { right: 14px; bottom: 14px; }
+  .cdock-btn { width: 44px; height: 44px; }
+  .cdock-tease { right: 64px; width: 210px; }
+  .cdock-btn.is-ai { width: 54px; height: 54px; }
+  .cdock-tip { display: none; }
+  .cdock-panel { position: fixed; left: 10px; right: 10px; bottom: 80px; width: auto; height: calc(100svh - 100px); }
+}
+
+/* stay clear of the package page's mobile "Book" bar */
+@media (max-width: 980px) {
+  html:has(.mobile-book-bar) .cdock { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+  html:has(.mobile-book-bar) .cdock-panel { bottom: 150px; height: calc(100svh - 170px); }
+}
+/* the trip board pill moves to the bottom-left, so it never sits under the contact stack */
+.tb-pill { right: auto !important; left: 24px; bottom: 24px; }
+.page-root:has(.mobile-book-bar) ~ .tb-pill { bottom: 96px; }
+@media (max-width: 600px) { .tb-pill { left: 14px; bottom: 14px; } }
+
+/* ─────────────────────────────────────────────
+   iamkratu.ai chat, shown in an iframe inside our floating panel
+   ───────────────────────────────────────────── */
+.cdock-panel.is-frame { background: #0f172a; }
+.cdock-panel.is-frame iframe { flex: 1; width: 100%; height: 100%; border: 0; display: block; background: #0f172a; }
+.cdock-frame-load { position: absolute; inset: 0; display: grid; place-items: center; color: #CBD5E1; font-size: 14px; pointer-events: none; }

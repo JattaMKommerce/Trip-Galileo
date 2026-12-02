@@ -12,6 +12,7 @@ import './styles/footer.css';
 import './styles/explore.css';
 import './styles/demo.css';
 import './styles/buttons.css';
+import './styles/contact.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

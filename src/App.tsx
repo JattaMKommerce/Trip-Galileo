@@ -3,7 +3,7 @@ import { TenantSwitcherBar } from './components/saas/TenantSwitcherBar';
 import { Navbar } from './components/layout/Navbar';
 import { LeadEnquiryModal } from './components/forms/LeadEnquiryModal';
 import { Footer } from './components/layout/Footer';
-import { FloatingWhatsApp } from './components/common/FloatingWhatsApp';
+import { ContactDock } from './components/common/ContactDock';
 import { TripBoardDock } from './components/voyage/TripBoardDock';
 import { CrmPopup } from './components/voyage/CrmPopup';
 import { useSiteContent } from './services/siteContent';
@@ -354,7 +354,7 @@ export const App: React.FC = () => {
           />
         )}
 
-        <FloatingWhatsApp tenant={siteTenant} />
+        <ContactDock tenant={siteTenant} />
         <TripBoardDock />
         <SignupNudge />
         {route.path === '/explore' && <CrmPopup settings={siteContent.settings} />}

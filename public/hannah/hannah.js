@@ -27,7 +27,7 @@
 
   var USER = window.HANNAH_CONFIG || {};
   var BASE = USER.base || '/hannah/';
-  var V = '1';
+  var V = '2';
   var CONFIG = {
     brandName: 'TripGalileo',
     brandSub: 'Powered by Jatta M Kommerce',
@@ -35,7 +35,9 @@
     eventPrefix: 'tg:',
     openAttr: 'data-tg-hannah',
     // tour steps / "phase" actions → element ids on the host page
-    sections: { 1: 'video', 2: 'product', 3: 'ai', 4: 'how', 5: 'app', 6: 'marketplace' },
+    sections: { 1: 'video', 2: 'product', 3: 'demos', 4: 'ai', 5: 'how', 6: 'app', 7: 'marketplace' },
+    // the presentation moves on by itself this long after each line (ms); 0 = wait for Next
+    tourAutoNext: 2200,
     storageKey: 'tg-hannah-entered',
     // dock: a floating "Ask Hannah" button; clicking it opens her in a panel on the left while the
     // page stays usable. false = the old full-screen welcome.
@@ -579,9 +581,9 @@
     // the knowledge base answers what it knows (instant, exact, with navigation); anything else
     // goes to the AI on the server, grounded in the same knowledge base
     var answer = local && local.fallback ? this.askAI(text).then(function (ai) {
-      if (!ai) return local;
+      if (!ai) return Object.assign({}, local, { action: local.action || { type: 'chat', q: text } });
       if (self.brain) self.brain.clearPending();
-      return { text: ai, mood: 'speaking' };
+      return { text: ai.text, mood: 'speaking', action: ai.handoff ? { type: 'chat', q: text } : null };
     }) : Promise.resolve(local);
     answer.then(function (r) {
       if (token !== self.token || self.closed) return;
@@ -616,8 +618,14 @@
     this.say(this.localize(r).text, r.mood || 'speaking', null, r.key || r.text, r.name).then(function (ok) {
       if (token !== self.token || self.closed) return;
       if (r.action && r.action.type === 'languages') { self.languagePicker(); self.afterReply(); return; }
-      if (tour && tour.step != null) { setPipButtons(true, tour.last); self.setState('ready'); return; }
+      if (tour && tour.step != null) {
+        setPipButtons(true, tour.last);
+        self.setState('ready');
+        if (CONFIG.tourAutoNext) setTimeout(function () { if (token === self.token && !self.closed && ui && ui.pip) self.tourButton(true, true); }, CONFIG.tourAutoNext);
+        return;
+      }
       if (tour && tour.stop) { setTimeout(function () { if (token === self.token) leave(0); }, ok ? 400 : 1500); return; }
+      if (r.action && r.action.type === 'chat') { act(r.action, r.lead); self.afterReply(); return; }
       if (r.action) { setTimeout(function () { if (token === self.token) act(r.action, r.lead); }, ok ? 250 : 900); return; }
       if (r.end) { self.handsFree = false; self.syncMic(); }
       self.afterReply();
@@ -708,13 +716,13 @@
   };
 
   // the tour's own buttons
-  Conversation.prototype.tourButton = function (next) {
+  Conversation.prototype.tourButton = function (next, auto) {
     if (!this.brain || this.closed) return;
     this.token++;
     this.hush();
     this.finishSaying();
     var r = next ? this.brain.tourNext() : this.brain.tourEnd();
-    this.bubble('user', next ? 'Next' : 'End the tour');
+    if (!auto) this.bubble('user', next ? 'Next' : 'End the tour');
     this.respond(r);
   };
 
@@ -744,7 +752,7 @@
           if (r.status === 404 || r.status === 405 || r.status === 403 || (j && j.error === 'not_configured')) self.aiDown = true;
           throw new Error((j && (j.detail || j.error)) || 'http ' + r.status);
         }
-        return j && j.text ? String(j.text) : null;
+        return j && j.text ? { text: String(j.text), handoff: !!j.handoff } : null;
       });
     }).catch(function (e) {
       if (window.console) console.warn('[Hannah] AI unavailable, answering from the knowledge base:', e && e.message);
@@ -896,6 +904,17 @@
       setTimeout(function () { emit(CONFIG.eventPrefix + 'hannah-navigate', { to: action.to || '/explore' }); }, CONFIG.dock ? 0 : 300);
     }
     else if (action.type === 'enter') { if (!CONFIG.dock) leave(0); }
+    else if (action.type === 'chat') { chatButton(action.q || ''); }
+  }
+
+  // "Continue in chat": hands the question to the website's AI chat assistant (it listens for tg:open-chat)
+  function chatButton(q) {
+    if (!ui || !ui.log || CONFIG.chatHandoff === false) return;
+    var b = h('button', { type: 'button', class: 'hn__chip hn__handoff', text: 'Continue in chat assistant \u2192' });
+    b.addEventListener('click', function () { emit(CONFIG.eventPrefix + 'open-chat', { question: q }); });
+    var row = h('div', { class: 'hn__msg hn__msg--hannah hn__msg--action' }, [b]);
+    ui.log.appendChild(row);
+    if (ui.convo) ui.convo.scroll();
   }
 
   /* The visitor's details (lead): kept in this tab and sent to the site, which saves it in the CRM */
