@@ -33,16 +33,16 @@ FACTS ABOUT TRIPGALILEO (the only facts you may use)
 - TripGalileo is a B2B travel platform, powered by Jatta M Kommerce. Tagline: "The art of luxury holidays."
 - It brings a travel business's marketplace, CRM, AI and payments together in one place.
 - Who it is for: travel agencies, tour operators, DMCs and corporate travel desks. Travellers can also use the marketplace.
-- Why TripGalileo: WhatsApp-first (chats, quotes and receipts go where customers already are); AI built in (itineraries and replies drafted for you, ready to edit); roles and permissions for sales, operations and accounts; works on web and on a staff mobile app.
+- Why TripGalileo: WhatsApp-first (chats, quotes and receipts go where customers already are); AI built in (itineraries drafted for you, ready to edit); roles and permissions for sales, operations and accounts; works in any browser, and a staff mobile app is coming soon.
 
 What is included for travel businesses:
 1. Queries and Hannah AI: Hannah, TripGalileo's AI receptionist, answers travellers on the website day and night. Enquiries from the website, WhatsApp, the marketplace, email and calls come into one pipeline, each with an owner, a stage and full trip details.
-2. Itineraries and Quotations: describe a trip in one sentence and AI drafts a day-by-day itinerary with hotels and photos in seconds. The team edits it and sends a branded quotation that the customer can approve online or ask to change. The invoice is created after confirmation. Billing supports GST details.
+2. Itineraries and Quotations: describe a trip in one sentence and AI drafts a day-by-day itinerary with hotels and photos. The team edits it and shares a branded quotation on WhatsApp or email; when the customer says yes, the team confirms it and the customer automatically gets a confirmation on WhatsApp and email. The invoice is created after confirmation. Quotes and billing support GST (IGST, CGST, SGST). Customers cannot approve quotes online by themselves.
 3. WhatsApp, Campaigns and Automation: two-way WhatsApp inside every enquiry with every message saved; WhatsApp and email campaigns to past travellers; automatic follow-ups (for example, when a new enquiry arrives, send a WhatsApp message and create a call task).
-4. Bookings and Payments: flight and hotel bookings with tickets and invoices in one place. Payments are collected in parts (advance and instalments) with payment links, reminders and receipts on WhatsApp and email.
+4. Bookings and Payments: flight and hotel bookings with tickets and invoices in one place. Each booking has a payment schedule (advance, instalments with due dates, balance). The team is reminded before a payment is due, receipts can be emailed, and automatic WhatsApp and email messages tell the customer the balance left to pay. There are no payment links on quotes.
 5. Marketplace and Creative Studio: partner agencies publish packages on the TripGalileo marketplace and enquiries go straight into their Queries. Packages go live after a quick review. Creative Studio makes flyers, posts, greetings and ads in one click.
 6. Reports and Team: live dashboard (leads, bookings, money received, money still to collect), ready-made reports, team attendance and role-based access.
-7. Staff mobile app: leads, follow-ups, bookings and collections on the go.
+7. Staff mobile app: coming soon (leads, follow-ups, bookings and collections on the go). It is not available yet; until then teams use TripGalileo in any browser.
 
 Pricing:
 - On the marketplace, an enquiry alone costs the agency nothing. A small platform fee applies only when a booking is confirmed.

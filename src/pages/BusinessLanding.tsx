@@ -46,12 +46,12 @@ const WHY = [
   { icon: MessageCircle, t: 'WhatsApp-first', d: 'Chats, quotes and receipts where your customers already are.' },
   { icon: Sparkles, t: 'AI built in', d: 'Itineraries and replies drafted for you, ready to edit.' },
   { icon: ShieldCheck, t: 'Your team, your rules', d: 'Roles and permissions for sales, operations and accounts.' },
-  { icon: Smartphone, t: 'Web and mobile', d: 'Work from the office or on the move with the staff app.' }
+  { icon: Smartphone, t: 'Web and mobile', d: 'Work from any browser today. A staff mobile app is coming soon.' }
 ];
 
 export const BusinessLanding: React.FC = () => {
   const content = useSiteContent();
-  usePageTitle('TripGalileo for Business | Travel marketplace, CRM & AI for travel companies', 'List holiday packages on the TripGalileo marketplace and run your travel business with our CRM, AI itineraries and staff app.');
+  usePageTitle('TripGalileo for Business | Travel marketplace, CRM & AI for travel companies', 'List holiday packages on the TripGalileo marketplace and run your travel business with our CRM and AI itineraries.');
 
   const [demo, setDemo] = useState(false);
   const [heroAsk, setHeroAsk] = useState('');
@@ -117,7 +117,7 @@ export const BusinessLanding: React.FC = () => {
             <ul className="bz-ticks">
               <li><Check size={15} /> AI built in</li>
               <li><Check size={15} /> WhatsApp-ready</li>
-              <li><Check size={15} /> Mobile app</li>
+              <li><Check size={15} /> Mobile app coming soon</li>
             </ul>
           </In>
           <In className="bz-hero-demo">
@@ -265,13 +265,13 @@ export const BusinessLanding: React.FC = () => {
             </Tilt>
           </In>
           <div>
-            <Head kicker="Mobile app" title={<>Your CRM, <em>in your pocket</em></>} />
+            <Head kicker="Mobile app · coming soon" title={<>Your CRM, <em>in your pocket</em></>} />
             <In className="bz-list">
               <div><Smartphone size={18} /><span><b>For your whole team</b>Leads, follow-ups and bookings on the go.</span></div>
               <div><Bell size={18} /><span><b>Today at a glance</b>New enquiries and tasks the moment you open the app.</span></div>
               <div><BarChart3 size={18} /><span><b>Owner view</b>Bookings and collections wherever you are.</span></div>
             </In>
-            <In><button type="button" className="bz-btn is-glass" onClick={() => setDemo(true)}>Ask about the app <ArrowRight size={16} /></button></In>
+            <In><button type="button" className="bz-btn is-glass" onClick={() => setDemo(true)}>Get early access <ArrowRight size={16} /></button></In>
           </div>
         </div>
       </section>

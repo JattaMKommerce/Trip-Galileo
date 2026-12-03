@@ -93,7 +93,6 @@ export const MicePage: React.FC = () => {
 export const AboutPage: React.FC = () => {
   const { tenant } = useSite();
   usePageTitle(`About Us | ${tenant.agencyName}`);
-  const crmAbout = useSiteContent().pages['about-us'];
   const destCount = destinationsWithPackages('domestic').length + destinationsWithPackages('international').length;
   const domestic = ALL_PACKAGES.filter((p) => p.region === 'domestic').length;
   const intl = ALL_PACKAGES.length - domestic;
@@ -110,10 +109,7 @@ export const AboutPage: React.FC = () => {
           <div className="container about-grid">
             <div>
               <SectionHeader align="left" eyebrow="Who we are" title="A travel team that plans every trip like it's our own" />
-              {crmAbout?.html ? (
-                <div className="article-html detail-lead" dangerouslySetInnerHTML={{ __html: crmAbout.html }} />
-              ) : (
-              <>
+              {/* TripGalileo's own text: the CRM's 'about-us' page describes the CRM vendor, not TripGalileo */}
               <p className="detail-lead">
                 {tenant.agencyName} is a Bangalore-based travel company planning holidays across India and abroad — from weekend
                 getaways and family vacations to honeymoons, group departures and corporate trips.
@@ -122,8 +118,6 @@ export const AboutPage: React.FC = () => {
                 Every itinerary is built by our own destination experts, with hotels we know, drivers we trust and a trip manager
                 you can reach on WhatsApp throughout your journey.
               </p>
-              </>
-              )}
               <div className="fact-grid" style={{ marginTop: 28 }}>
                 <div><Compass size={18} /><span>India packages</span><strong>{domestic}</strong></div>
                 <div><Plane size={18} /><span>International</span><strong>{intl}</strong></div>
@@ -361,14 +355,14 @@ const LEGAL: Record<string, { title: string; sections: Array<[string, string[]]>
 export const LegalPage: React.FC<{ kind: 'terms' | 'privacy' | 'refund' }> = ({ kind }) => {
   const { tenant } = useSite();
   const doc = LEGAL[kind];
-  const crmPage = useSiteContent().pages[{ terms: 'terms-and-conditions', privacy: 'privacy-policy', refund: 'refund-policy' }[kind]];
   usePageTitle(`${doc.title} | ${tenant.agencyName}`);
   return (
     <>
       <PageHero title={doc.title} image={img('plane', 1800)} crumbs={[{ label: 'Home', to: '/' }, { label: doc.title }]} />
       <div className="site-content-white">
         <article className="container article">
-          {crmPage?.html ? <div className="article-html" dangerouslySetInnerHTML={{ __html: crmPage.html }} /> : doc.sections.map(([h, ps]) => (
+          {/* always TripGalileo's own policies: the CRM's legal pages are the CRM vendor's, not TripGalileo's */}
+          {doc.sections.map(([h, ps]) => (
             <section key={h}>
               <h2>{h}</h2>
               <ul>{ps.map((p) => <li key={p}>{p}</li>)}</ul>

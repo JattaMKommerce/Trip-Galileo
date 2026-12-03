@@ -37,7 +37,7 @@
     "name": "TripGalileo",
     "poweredBy": "Jatta M Kommerce",
     "contactEmail": "ops.tripgalileo@gmail.com",
-    "summary": "TripGalileo is a B2B travel platform, powered by Jatta M Kommerce. Travel agencies, tour operators and DMCs list their holiday packages on the TripGalileo marketplace, manage every enquiry in the TripGalileo CRM, plan trips faster with AI itineraries, share quotes on WhatsApp, track payments, and use a staff mobile app. Travellers can also browse packages, visas and group tours on the marketplace and send enquiries."
+    "summary": "TripGalileo is a B2B travel platform, powered by Jatta M Kommerce. Travel agencies, tour operators and DMCs list their holiday packages on the TripGalileo marketplace, manage every enquiry in the TripGalileo CRM, plan trips faster with AI itineraries, share quotes on WhatsApp, and track payments. A staff mobile app is coming soon. Travellers can also browse packages, visas and group tours on the marketplace and send enquiries."
   },
   "greeting": {
     "first": "Hi, and welcome to TripGalileo! I'm Hannah. I can give you a quick tour, answer your questions, or help you plan a trip. What's your name?",
@@ -97,7 +97,7 @@
         "main features",
         "what do i get"
       ],
-      "answer": "There's the marketplace, the travel CRM, AI itineraries, quotes and payments, an owner dashboard, and a staff mobile app.",
+      "answer": "There's the marketplace, the travel CRM, AI itineraries, quotes and payments, and an owner dashboard. A staff mobile app is coming soon.",
       "followUp": {
         "ask": "Shall I show you how one booking moves through all of it?",
         "action": {
@@ -315,7 +315,7 @@
         "staff app",
         "on my phone"
       ],
-      "answer": "Yes. Your team gets a staff mobile app for leads, follow-ups and bookings on the go.",
+      "answer": "A staff mobile app for leads, follow-ups and bookings is coming soon. Until then, your team can use TripGalileo in any browser, on a computer or phone.",
       "followUp": {
         "ask": "Would you like to see the app?",
         "action": {
@@ -484,7 +484,7 @@
         "who owns tripgalileo",
         "powered by"
       ],
-      "answer": "TripGalileo is a product of Jatta M Kommerce, along with our marketplace, travel CRM, AI itineraries and staff app."
+      "answer": "TripGalileo is a product of Jatta M Kommerce, along with our marketplace, travel CRM and AI itineraries."
     },
     {
       "id": "travellers",
@@ -1175,7 +1175,7 @@
       },
       {
         "phase": 6,
-        "say": "Your whole team can also work on the go with the TripGalileo staff app."
+        "say": "And soon, your whole team will be able to work on the go with the TripGalileo staff app."
       },
       {
         "phase": 7,
