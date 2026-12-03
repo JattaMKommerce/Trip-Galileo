@@ -788,9 +788,9 @@ html.hn-docked .bd-overlay { z-index: 10001; }
 
 /* phones: Hannah is a sheet at the bottom; the portal shows above her */
 @media (max-width: 760px) {
-  html.hd-on .hn.hn--dock { height: 58svh; }
-  html.hd-on .hn.hn--dock .hn__call { max-height: 22svh; }
-  .hd { height: 42svh; }
+  html.hd-on .hn.hn--dock { height: 46svh; }
+  html.hd-on .hn.hn--dock .hn__call { max-height: 17svh; }
+  .hd { height: 54svh; }
   .tg-card { padding: 24px 20px 20px; }
   .tg-row { grid-template-columns: 1fr; gap: 0; }
 }

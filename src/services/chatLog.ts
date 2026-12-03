@@ -4,7 +4,7 @@
  */
 export type ChatTurn = { who: 'user' | 'bot'; text: string; at?: string };
 
-export function sendChatLog(url: string, payload: { bot: 'hannah' | 'lexi'; id: string; part: number; page: string; turns: ChatTurn[] }) {
+export function sendChatLog(url: string, payload: { bot: 'hannah' | 'lexi'; id: string; part: number; page: string; lead?: { name?: string; phone?: string; email?: string }; turns: ChatTurn[] }) {
   if (!payload.turns.some((t) => t.who === 'user')) return;
   const body = JSON.stringify(payload);
   try {
