@@ -7,7 +7,7 @@ import { img } from '../../data/images';
  * Hero showcase, "two sides of one trip": the traveller's phone and the agency's pipeline tell the same story at once.
  *   1 Enquiry   the traveller asks Hannah; the lead drops into New
  *   2 AI quote  AI drafts the trip; the card moves to Quoted and the quote lands on the phone
- *   3 Approved  the traveller taps Approve; the card moves to Confirmed
+ *   3 Confirmed the traveller replies yes; the card moves to Confirmed
  *   4 Paid      the advance arrives and the receipt goes out
  * Drawn on a fixed 640×620 stage and scaled to fit, so it never crops. Sample data only.
  */
@@ -15,7 +15,7 @@ const W = 640, H = 620, LOOP = 12000;
 const PHASES = [
   { t: 0, label: 'Enquiry' },
   { t: 3000, label: 'AI quote' },
-  { t: 6000, label: 'Approved' },
+  { t: 6000, label: 'Confirmed' },
   { t: 9000, label: 'Paid' }
 ];
 
@@ -144,7 +144,7 @@ export const HeroShowcase: React.FC = () => {
                   <small><Check size={11} /> Villa with private pool</small>
                   <small><Check size={11} /> Transfers & sightseeing</small>
                   <span className="hx-qrow"><strong>₹1,24,000</strong><small>for 2</small></span>
-                  <span className={`hx-approve ${approved ? 'is-done' : ''}`}>{approved ? <><Check size={13} /> Approved</> : 'Approve quote'}{t > 6700 && t < 7200 && <i className="hx-tap" />}</span>
+                  <span className={`hx-approve ${approved ? 'is-done' : ''}`}>{approved ? <><Check size={13} /> Yes, let's book!</> : 'Reply "Yes" to book'}{t > 6700 && t < 7200 && <i className="hx-tap" />}</span>
                 </div>
               )}
               {on(t, 9400) && <div className="hx-msg is-pay" style={fade(t, 9400)}><Wallet size={13} /> Advance ₹37,200 paid · receipt sent</div>}
@@ -154,7 +154,7 @@ export const HeroShowcase: React.FC = () => {
 
           {/* ── moments ── */}
           {t >= 3500 && t < 6400 && <span className="hx-chip is-ai" style={fade(t, 3500)}><Sparkles size={14} /> AI drafted a 6-day itinerary</span>}
-          {t >= 7300 && t < 9600 && <span className="hx-chip is-ok" style={fade(t, 7300)}><BadgeCheck size={14} /> Riya approved the quote</span>}
+          {t >= 7300 && t < 9600 && <span className="hx-chip is-ok" style={fade(t, 7300)}><BadgeCheck size={14} /> Riya said yes · trip confirmed</span>}
           {t >= 9700 && <span className="hx-chip is-pay" style={fade(t, 9700)}><Wallet size={14} /> ₹37,200 advance received</span>}
           {t >= 7000 && t < 8800 && (
             <div className="hx-confetti" aria-hidden>

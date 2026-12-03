@@ -40,7 +40,7 @@ export const TOURS: Tour[] = [
     slug: 'ai-itinerary-builder',
     module: 'Itineraries & Quotations',
     headline: ["TripGalileo's ", 'Itinerary', ' Designer: From one line to a quote'],
-    blurb: 'Describe a trip in a sentence. AI drafts every day using hotels from your own Travel Masters, and you turn it into a quotation the customer approves online.',
+    blurb: 'Describe a trip in a sentence. AI drafts every day using hotels from your own Travel Masters, and you turn it into a quotation to share on WhatsApp or email.',
     steps: [
       { scene: 'ai', t: 2000, at: 'prompt', tip: 'Describe the trip in one line, the way you would to a colleague.' },
       { scene: 'ai', t: 2150, at: 'gen', tip: 'Click Generate.' },
@@ -50,7 +50,7 @@ export const TOURS: Tour[] = [
       { scene: 'masters', t: 3800, at: 'ms-tariff', tip: 'Seasonal tariffs by room type and meal plan feed straight into quotations.', spot: true },
       { scene: 'query', t: 2400, at: 'quote', tip: 'The quotation sits on the query, with photos, places and the price.', spot: true },
       { scene: 'query', t: 3500, at: 'share', tip: 'Share it with the customer on WhatsApp in one tap.' },
-      { scene: 'query', t: 6300, at: 'stages', tip: 'The customer approves it online, and the stage moves to Confirmed on its own.', spot: true }
+      { scene: 'query', t: 6300, at: 'stages', tip: 'When the customer says yes, confirm it, and the stage moves to Confirmed. They get a confirmation on WhatsApp and email.', spot: true }
     ]
   },
   {

@@ -314,10 +314,37 @@ const LEGAL: Record<string, { title: string; sections: Array<[string, string[]]>
   privacy: {
     title: 'Privacy Policy',
     sections: [
-      ['What we collect', ['Name, phone, email, travel dates and preferences you share through our forms, WhatsApp or calls.', 'Passport and identity details only when needed for bookings or visas.']],
-      ['How we use it', ['To prepare quotes, make bookings, process visas and contact you about your trip.', 'To send offers, only if you have agreed to receive them. You can opt out at any time.']],
-      ['Sharing', ['We share details only with the hotels, airlines, transporters and embassies needed for your booking. We do not sell your data.']],
-      ['Your rights', ['You can ask us to see, correct or delete your data by writing to our email address.']]
+      ['What we collect', [
+        'Name, phone, email, travel dates and preferences you share through our forms, WhatsApp or calls.',
+        'Passport and identity details only when needed for bookings or visas.',
+        'If you run a travel business: your name, mobile number, email and company details when you book a demo, sign up as a partner or unlock our product tour.',
+        'What you type or say to Hannah, our AI assistant.'
+      ]],
+      ['How we use it', [
+        'To prepare quotes, make bookings, process visas and contact you about your trip.',
+        'For travel businesses: to show you TripGalileo, arrange a demo and get in touch about our platform.',
+        'To send offers, only if you have agreed to receive them. You can opt out at any time.'
+      ]],
+      ['Hannah, our AI assistant', [
+        'Hannah is an AI, not a person. Her face, voice and replies are made by AI, and she answers from information about TripGalileo.',
+        'To reply, your messages and the recent conversation are sent to our AI provider, Groq, which generates her answer. Please do not share passport, payment or other sensitive details with her.',
+        'If you talk to Hannah, your browser turns your speech into text. In some browsers (for example Chrome) the browser maker\'s speech service does this. We receive only the text, never a recording.'
+      ]],
+      ['Saved on your device', [
+        'Our website saves a few things in your browser so it works smoothly: a copy of an enquiry you send (so it is not lost if your connection drops), your product tour sign-up (so you are not asked twice) and whether you have already met Hannah. You can clear them at any time in your browser settings.',
+        'We use a sign-in cookie only when you log in to My Account. We do not use advertising or tracking cookies.'
+      ]],
+      ['Keeping the service safe', [
+        'To stop spam and abuse, we count requests from each IP address for a short time, stored in a scrambled (hashed) form.'
+      ]],
+      ['Sharing', [
+        'We share details only with the hotels, airlines, transporters and embassies needed for your booking. We do not sell your data.',
+        'We use service providers to run the website: our web host, and Groq for Hannah\'s AI replies.'
+      ]],
+      ['Your rights', [
+        'You can ask us to see, correct or delete your data, or to stop contacting you, by writing to our email address.'
+      ]],
+      ['Changes to this policy', ['We will update this page if anything changes. Last updated: 3 December 2026.']]
     ]
   },
   refund: {

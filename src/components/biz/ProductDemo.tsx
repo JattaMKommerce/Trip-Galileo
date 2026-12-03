@@ -81,7 +81,7 @@ export const ProductDemo: React.FC<{ videoUrl?: string }> = ({ videoUrl }) => {
                   <div key={d} className="pd-day" style={{ ['--i' as string]: i } as React.CSSProperties}><b>Day {i + 1}</b><span>{d}</span></div>
                 ))}
               </div>
-              <div className="pd-toast is-late"><Sparkles size={14} /> Itinerary, hotels and photos drafted in seconds</div>
+              <div className="pd-toast is-late"><Sparkles size={14} /> Itinerary, hotels and photos drafted by AI</div>
             </div>
           )}
 
@@ -94,7 +94,7 @@ export const ProductDemo: React.FC<{ videoUrl?: string }> = ({ videoUrl }) => {
                 <span><Check size={13} /> Private transfers & sightseeing</span>
               </div>
               <div className="pd-msg in" style={{ ['--i' as string]: 2 } as React.CSSProperties}>Looks perfect, approved! ✅</div>
-              <div className="pd-toast is-late"><Check size={14} /> Quote approved · moved to Confirmed</div>
+              <div className="pd-toast is-late"><Check size={14} /> Quote confirmed · moved to Confirmed</div>
             </div>
           )}
 

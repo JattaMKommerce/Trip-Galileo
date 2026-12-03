@@ -156,7 +156,7 @@
         "follow ups",
         "lead management"
       ],
-      "answer": "The TripGalileo CRM puts every enquiry in one pipeline, from the website, WhatsApp, email and calls, and assigns it to the right person in your team.",
+      "answer": "The TripGalileo CRM puts every enquiry in one pipeline, from the website, WhatsApp, email and calls, and an automation rule can assign each one to the right person in your team.",
       "followUp": {
         "ask": "Shall I help you book a demo?",
         "action": {
@@ -184,7 +184,7 @@
         "plan a trip with ai",
         "what can the ai do"
       ],
-      "answer": "Our AI drafts a day-by-day itinerary with hotels and photos in seconds. Your team edits it and sends it as a quote.",
+      "answer": "Our AI drafts a day-by-day itinerary with hotels and photos. Your team edits it and sends it as a quote.",
       "followUp": {
         "ask": "Would you like to see it in action?",
         "action": {
@@ -207,7 +207,7 @@
         "does it work with whatsapp",
         "ai on whatsapp"
       ],
-      "answer": "TripGalileo is WhatsApp-first. Chats, quotes and receipts go where your customers already are, and the AI can reply to new WhatsApp enquiries instantly.",
+      "answer": "TripGalileo is WhatsApp-first. Your team shares quotes, trip updates and payment messages on WhatsApp, where your customers already are.",
       "followUp": {
         "ask": "Shall I help you book a demo?",
         "action": {
@@ -236,7 +236,7 @@
         "approve quote",
         "invoices"
       ],
-      "answer": "Your team sends branded quotes that customers can approve online, or ask for changes. Billing supports GST details.",
+      "answer": "Your team builds branded quotes and shares them on WhatsApp or email. Quotes support GST, with IGST, CGST and SGST.",
       "followUp": {
         "ask": "Shall I help you book a demo?",
         "action": {
@@ -264,7 +264,7 @@
         "payment reminders",
         "collect payments"
       ],
-      "answer": "TripGalileo tracks payment schedules for every booking, the advance and the instalments, with reminders and receipts.",
+      "answer": "TripGalileo tracks a payment schedule for every booking: the advance, each instalment with its due date, and the balance. Your team is reminded before a payment is due, receipts go out by email, and customers can get the balance left to pay on WhatsApp and email.",
       "followUp": {
         "ask": "Shall I help you book a demo?",
         "action": {
@@ -1167,7 +1167,7 @@
       },
       {
         "phase": 4,
-        "say": "This is TripGalileo AI. Pick a place and who's travelling, and a day by day itinerary builds itself in seconds."
+        "say": "This is TripGalileo AI. Pick a place and who's travelling, and it drafts a day by day itinerary for you."
       },
       {
         "phase": 5,

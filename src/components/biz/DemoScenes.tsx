@@ -312,7 +312,7 @@ const QueryPage: React.FC<{ stage: number; tab: string; counts?: Record<string, 
   );
 };
 
-/* 3. Quotation: add itinerary → share → customer approves, stage moves to Confirmed */
+/* 3. Quotation: add itinerary → share on WhatsApp → the customer says yes, the team confirms it */
 const QueryDetail: React.FC<{ t: number }> = ({ t }) => {
   const stage = t < 1600 ? 0 : t < 3300 ? 2 : t < 5600 ? 3 : 6;
   const status = t < 3300 ? 'Draft' : t < 5600 ? 'Sent' : 'Confirmed';
@@ -337,12 +337,12 @@ const QueryDetail: React.FC<{ t: number }> = ({ t }) => {
         )}
         <div className="cr-acts">
           <h6>Activity</h6>
-          {([[200, 'Query created by Hannah AI', '10:38 am'], [1700, 'Itinerary added · 6 days', '10:41 am'], [3300, 'Quotation shared on WhatsApp', '10:42 am'], [5600, 'Approved online by Aarav', '11:05 am']] as Array<[number, string, string]>).map(([at, s, tm]) => t >= at && (
+          {([[200, 'Query created by Hannah AI', '10:38 am'], [1700, 'Itinerary added · 6 days', '10:41 am'], [3300, 'Quotation shared on WhatsApp', '10:42 am'], [5600, 'Quotation confirmed · Aarav said yes', '11:05 am']] as Array<[number, string, string]>).map(([at, s, tm]) => t >= at && (
             <div key={s} className="cr-act" style={show(t, at)}><i className={at === 5600 ? 'is-g' : ''} /><span>{s}<small>{tm}</small></span></div>
           ))}
         </div>
       </div>
-      <Toast t={t} at={5900} tone="ok" pos="bl">Customer approved · stage moved to Confirmed</Toast>
+      <Toast t={t} at={5900} tone="ok" pos="bl">Confirmed · confirmation sent on WhatsApp</Toast>
       <Cursor t={t} keys={[{ t: 400, to: [700, 620] }, { t: 1100, to: 'additin' }, { t: 1200, to: 'additin', click: true }, { t: 2900, to: 'share' }, { t: 3000, to: 'share', click: true }, { t: 4200, to: [1000, 600] }]} />
     </QueryPage>
   );
@@ -472,7 +472,7 @@ const AIBuilder: React.FC<{ t: number }> = ({ t }) => {
         </div>
       </div>
     </div>
-    <Toast t={t} at={4600} until={6300} tone="ai">Draft ready in seconds · edit any day</Toast>
+    <Toast t={t} at={4600} until={6300} tone="ai">Draft ready · edit any day</Toast>
     <Cursor t={t} keys={[{ t: 1300, to: [760, 420] }, { t: 2000, to: 'gen' }, { t: 2100, to: 'gen', click: true }, { t: 5600, to: 'mkq' }, { t: 6400, to: 'mkq', click: true }]} />
   </Shell>
   );

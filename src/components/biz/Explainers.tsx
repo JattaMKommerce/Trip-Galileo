@@ -17,8 +17,8 @@ function useCycle(n: number, ms: number, active: boolean): [number, (i: number) 
 const FLOW = [
   { icon: Store, t: 'Marketplace', d: 'Travellers find your packages on TripGalileo.' },
   { icon: Inbox, t: 'CRM', d: 'Every enquiry lands in one pipeline, assigned to your team.' },
-  { icon: Sparkles, t: 'AI', d: 'A day-by-day itinerary with hotels, drafted in seconds.' },
-  { icon: MessageCircle, t: 'Quote', d: 'Sent on WhatsApp. The customer approves online.' },
+  { icon: Sparkles, t: 'AI', d: 'A day-by-day itinerary with hotels, drafted by AI.' },
+  { icon: MessageCircle, t: 'Quote', d: 'Shared on WhatsApp or email, with GST.' },
   { icon: Wallet, t: 'Payment', d: 'Advance and instalments tracked, receipts sent.' },
   { icon: BarChart3, t: 'Dashboard', d: 'Bookings and money in, at a glance.' }
 ];

@@ -100,8 +100,8 @@ export const SkyRoute: React.FC = () => (
 const STOPS = [
   { icon: Store, t: 'Marketplace', d: 'Travellers discover your packages on TripGalileo.', c: '#5D5699' },
   { icon: Inbox, t: 'CRM', d: 'Every enquiry lands in one pipeline and reaches the right person.', c: '#5D5699' },
-  { icon: Sparkles, t: 'AI', d: 'A day-by-day itinerary with hotels, drafted in seconds.', c: '#5D5699' },
-  { icon: MessageCircle, t: 'Quote', d: 'Shared on WhatsApp. Your customer approves it online.', c: '#12A26B' },
+  { icon: Sparkles, t: 'AI', d: 'A day-by-day itinerary with hotels, drafted by AI.', c: '#5D5699' },
+  { icon: MessageCircle, t: 'Quote', d: 'Shared on WhatsApp. Confirm it the moment they say yes.', c: '#12A26B' },
   { icon: Wallet, t: 'Payments', d: 'Instalments, reminders and receipts in one place.', c: '#5D5699' },
   { icon: BarChart3, t: 'Dashboard', d: 'See leads, bookings and collections at a glance.', c: '#5D5699' }
 ];
