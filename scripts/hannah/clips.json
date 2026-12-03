@@ -39,7 +39,7 @@
   "key": "There's the marketplace, the travel CRM, AI itineraries, quotes and payments, and an owner dashboard. A staff mobile app is coming soon. Shall I show you how one booking moves through all of it?",
   "text": "There's the marketplace, the travel CRM, AI itineraries, quotes and payments, and an owner dashboard. A staff mobile app is coming soon. Shall I show you how one booking moves through all of it?",
   "say": "There's the marketplace, the travel CRM, AI itineraries, quotes and payments, and an owner dashboard. A staff mobile app is coming soon. Shall I show you how one booking moves through all of it?",
-  "have": false
+  "have": true
  },
  {
   "id": "c207",
@@ -53,35 +53,35 @@
   "key": "The TripGalileo CRM puts every enquiry in one pipeline, from the website, WhatsApp, email and calls, and an automation rule can assign each one to the right person in your team. Shall I help you book a demo?",
   "text": "The TripGalileo CRM puts every enquiry in one pipeline, from the website, WhatsApp, email and calls, and an automation rule can assign each one to the right person in your team. Shall I help you book a demo?",
   "say": "The TripGalileo CRM puts every enquiry in one pipeline, from the website, WhatsApp, email and calls, and an automation rule can assign each one to the right person in your team. Shall I help you book a demo?",
-  "have": false
+  "have": true
  },
  {
   "id": "c313",
   "key": "Our AI drafts a day-by-day itinerary with hotels and photos. Your team edits it and sends it as a quote. Would you like to see it in action?",
   "text": "Our AI drafts a day-by-day itinerary with hotels and photos. Your team edits it and sends it as a quote. Would you like to see it in action?",
   "say": "Our AI drafts a day-by-day itinerary with hotels and photos. Your team edits it and sends it as a quote. Would you like to see it in action?",
-  "have": false
+  "have": true
  },
  {
   "id": "c314",
   "key": "TripGalileo is WhatsApp-first. Your team shares quotes, trip updates and payment messages on WhatsApp, where your customers already are. Shall I help you book a demo?",
   "text": "TripGalileo is WhatsApp-first. Your team shares quotes, trip updates and payment messages on WhatsApp, where your customers already are. Shall I help you book a demo?",
   "say": "TripGalileo is WhatsApp-first. Your team shares quotes, trip updates and payment messages on WhatsApp, where your customers already are. Shall I help you book a demo?",
-  "have": false
+  "have": true
  },
  {
   "id": "c315",
   "key": "Your team builds branded quotes and shares them on WhatsApp or email. Quotes support GST, with IGST, CGST and SGST. Shall I help you book a demo?",
   "text": "Your team builds branded quotes and shares them on WhatsApp or email. Quotes support GST, with IGST, CGST and SGST. Shall I help you book a demo?",
   "say": "Your team builds branded quotes and shares them on WhatsApp or email. Quotes support GST, with IGST, CGST and SGST. Shall I help you book a demo?",
-  "have": false
+  "have": true
  },
  {
   "id": "c316",
   "key": "TripGalileo tracks a payment schedule for every booking: the advance, each instalment with its due date, and the balance. Your team is reminded before a payment is due, receipts go out by email, and customers can get the balance left to pay on WhatsApp and email. Shall I help you book a demo?",
   "text": "TripGalileo tracks a payment schedule for every booking: the advance, each instalment with its due date, and the balance. Your team is reminded before a payment is due, receipts go out by email, and customers can get the balance left to pay on WhatsApp and email. Shall I help you book a demo?",
   "say": "TripGalileo tracks a payment schedule for every booking: the advance, each instalment with its due date, and the balance. Your team is reminded before a payment is due, receipts go out by email, and customers can get the balance left to pay on WhatsApp and email. Shall I help you book a demo?",
-  "have": false
+  "have": true
  },
  {
   "id": "c213",
@@ -95,7 +95,7 @@
   "key": "A staff mobile app for leads, follow-ups and bookings is coming soon. Until then, your team can use TripGalileo in any browser, on a computer or phone. Would you like to see the app?",
   "text": "A staff mobile app for leads, follow-ups and bookings is coming soon. Until then, your team can use TripGalileo in any browser, on a computer or phone. Would you like to see the app?",
   "say": "A staff mobile app for leads, follow-ups and bookings is coming soon. Until then, your team can use TripGalileo in any browser, on a computer or phone. Would you like to see the app?",
-  "have": false
+  "have": true
  },
  {
   "id": "c215",
@@ -137,7 +137,7 @@
   "key": "TripGalileo is a product of Jatta M Kommerce, along with our marketplace, travel CRM and AI itineraries.",
   "text": "TripGalileo is a product of Jatta M Kommerce, along with our marketplace, travel CRM and AI itineraries.",
   "say": "TripGalileo is a product of Jatta M Kommerce, along with our marketplace, travel CRM and AI itineraries.",
-  "have": false
+  "have": true
  },
  {
   "id": "c221",
@@ -515,7 +515,7 @@
   "key": "This is TripGalileo AI. Pick a place and who's travelling, and it drafts a day by day itinerary for you.",
   "text": "This is TripGalileo AI. Pick a place and who's travelling, and it drafts a day by day itinerary for you.",
   "say": "This is TripGalileo AI. Pick a place and who's travelling, and it drafts a day by day itinerary for you.",
-  "have": false
+  "have": true
  },
  {
   "id": "c293",
@@ -529,7 +529,7 @@
   "key": "And soon, your whole team will be able to work on the go with the TripGalileo staff app.",
   "text": "And soon, your whole team will be able to work on the go with the TripGalileo staff app.",
   "say": "And soon, your whole team will be able to work on the go with the TripGalileo staff app.",
-  "have": false
+  "have": true
  },
  {
   "id": "c295",
