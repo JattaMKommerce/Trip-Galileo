@@ -1,22 +1,28 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Link2Off, RotateCcw } from 'lucide-react';
+import { AlertTriangle, Link2Off, RotateCcw } from 'lucide-react';
 import { SceneFrame, SceneKey, SCENE_MS } from '../components/biz/DemoScenes';
 import { BookDemo, DemoPrefill } from '../components/biz/BookDemo';
 import { navigate, usePageTitle } from '../router';
+import { submitLead } from '../services/leads';
 
 /**
  * Hannah's live product tour (/hannah): Hannah on the left (public/hannah, docked), the TripGalileo
- * portal filling the rest of the screen with sample data. Nothing else on the page.
+ * portal filling the rest of the screen. Nothing else on the page.
  *
  *  1. The tour starts as soon as the page opens: Hannah walks through the portal, one line per
  *     screen. A question pauses the tour; she answers and the matching screen shows; "Continue the
  *     tour" carries on. Until the visitor touches the page the browser keeps her silent, so she talks
  *     with her words on screen and "Tap to hear Hannah" turns the sound on.
- *  2. After 40 seconds: "Unlock the interactive experience" (first name, last name, email, kept in
- *     this browser so a returning visitor is not asked again). Hannah then thanks them by name and
- *     carries on from the screen she was on.
- *  3. After 3 minutes of tour (time spent on the form does not count) the session ends: "Looks like
- *     this session has expired"; Restart session reloads the page and everything starts again.
+ *  2. After 40 seconds: "Unlock the interactive experience" (first name, last name, email, mobile).
+ *     The details become a lead in the CRM (retried, and re-sent on the next visit if the network
+ *     failed) and are kept in this browser, so a returning visitor is not asked again. Hannah then
+ *     thanks them by name and carries on from the screen she was on.
+ *  3. After 3 minutes of tour (time on a form does not count) the session ends: "Looks like this
+ *     session has expired"; Restart session reloads the page and everything starts again.
+ *
+ * The portal shows sample data (labelled on screen). Hannah only claims what TripGalileo does
+ * today, in the same words as the business page: check with the team before adding a claim.
+ * If her scripts fail to load, the screens still move on by themselves.
  *
  * Her lines are matched to her talking clips by their exact text (hannah-knowledge.json → demoTour,
  * read by scripts/hannah/make_clip_list.py), so change them there and here together.
@@ -28,20 +34,22 @@ const TOUR: Step[] = [
   { scene: 'overview', line: 'This is your TripGalileo dashboard: revenue, bookings, and where every enquiry comes from, all in one place.' },
   { scene: 'queries', line: 'Every enquiry lands here automatically, from your website, WhatsApp, the marketplace, and from me.' },
   { scene: 'query', line: 'Open any enquiry, and the whole trip is in one place: the quote, the chats, the documents and the payments.' },
-  { scene: 'ai', line: 'Describe a trip, and our AI drafts every day of the itinerary in seconds. You just make it yours.' },
-  { scene: 'whatsapp', line: 'Share the quote on WhatsApp in one click, and every message is saved on the enquiry.' },
-  { scene: 'payments', line: 'Send payment links, track every instalment, and receipts go out automatically.' },
+  { scene: 'ai', line: 'Describe a trip, and our AI drafts every day of the itinerary for you. You just make it yours.' },
+  { scene: 'whatsapp', line: 'Share your quotes on WhatsApp, right where your customers already chat.' },
+  { scene: 'payments', line: "Keep track of every payment on the booking, so you always know what's paid and what's due." },
   { scene: 'marketplace', line: 'Put your packages on the TripGalileo marketplace, and reach travellers looking for their next holiday.' },
-  { scene: 'insights', line: "And sales insights show what's working: your best destinations, your top sellers, and what's still due." }
+  { scene: 'insights', line: 'And your reports show how the business is doing, from the first enquiry to the final booking.' }
 ];
 const OUTRO = "That's TripGalileo! Would you like a live demo for your own business?";
 const THANKS = "Thank you! Let's carry on with the tour.";
 const STEP_MS = 8600;              // each screen stays at least this long (its animation runs 8s)
-// the walkthrough ends after 3 minutes (?hannahsession=10 makes it 10 seconds, for testing)
-const SESSION_MS = (Number(new URLSearchParams(window.location.search).get('hannahsession')) || 180) * 1000;
-// the sign-up form comes after 40 seconds of tour (?hannahgate=5 makes it 5 seconds, for testing)
-const GATE_MS = (Number(new URLSearchParams(window.location.search).get('hannahgate')) || 40) * 1000;
+
+// for testing on a developer's machine only (never on the live site): ?hannahgate=5&hannahsession=30
+const devParam = (k: string) => (import.meta.env.DEV ? Number(new URLSearchParams(window.location.search).get(k)) || 0 : 0);
+const GATE_MS = (devParam('hannahgate') || 40) * 1000;          // the sign-up form, after 40 s of tour
+const SESSION_MS = (devParam('hannahsession') || 180) * 1000;   // the end, after 3 min of tour
 const VISITOR_KEY = 'tg-tour-visitor';
+const PENDING_KEY = 'tg-tour-lead-pending';
 
 const CHIPS_PLAYING = ['Show me the AI', 'How do payments work?', 'Where do enquiries come from?'];
 const CHIPS_PAUSED = ['Continue the tour', 'Show me the AI', 'How do payments work?'];
@@ -72,27 +80,78 @@ interface HannahApi {
 const hannah = () => (window as unknown as { NexoraHannah?: HannahApi }).NexoraHannah;
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-interface Visitor { first: string; last: string; email: string }
-function savedVisitor(): Visitor {
-  try { return { first: '', last: '', email: '', ...JSON.parse(localStorage.getItem(VISITOR_KEY) || '{}') }; } catch { return { first: '', last: '', email: '' }; }
+// Hannah says a line (true if uninterrupted). Without her (her scripts did not load) the screens still
+// move on, at about the pace she would have spoken.
+async function say(line: string, name?: string): Promise<boolean> {
+  const h = hannah();
+  if (h?.present) return h.present(line, name);
+  await wait(Math.min(6000, 1500 + line.length * 35));
+  return true;
 }
-const complete = (v: Visitor) => !!(v.first.trim() && v.last.trim() && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email.trim()));
+
+/* The visitor ------------------------------------------------------------------------------------ */
+interface Visitor { first: string; last: string; email: string; mobile: string }
+const EMPTY: Visitor = { first: '', last: '', email: '', mobile: '' };
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const mobileOk = (m: string) => { const d = m.replace(/\D/g, ''); return d.length >= 10 && d.length <= 13 && /^[+\d\s()-]+$/.test(m.trim()); };
+
+function readJson<T>(key: string): Partial<T> | null {
+  try { const v = JSON.parse(localStorage.getItem(key) || 'null'); return v && typeof v === 'object' ? v : null; } catch { return null; }
+}
+function savedVisitor(): Visitor {
+  const v = readJson<Visitor>(VISITOR_KEY) || {};
+  return {
+    first: String(v.first || ''), last: String(v.last || ''), email: String(v.email || ''), mobile: String(v.mobile || '')
+  };
+}
+const complete = (v: Visitor) => !!(v.first.trim() && v.last.trim() && EMAIL_RE.test(v.email.trim()) && mobileOk(v.mobile));
 const firstName = (v: Visitor | null) => (v ? v.first.trim().split(/\s+/)[0] : undefined);
 
-/* 2. The sign-up form ---------------------------------------------------------------------------------- */
+// the sign-up becomes a lead in the CRM. A failed send is kept and tried again (now, and on the next visit).
+let sending = '';   // the lead being sent (never the same one twice at once)
+async function sendLead(v: Visitor): Promise<void> {
+  const id = `${v.email}|${v.mobile}`;
+  if (sending === id) return;
+  sending = id;
+  try { await sendLeadNow(v); } finally { if (sending === id) sending = ''; }
+}
+async function sendLeadNow(v: Visitor): Promise<void> {
+  try { localStorage.setItem(PENDING_KEY, JSON.stringify(v)); } catch { /* private mode */ }
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      await submitLead({
+        source: 'demo-request',
+        name: `${v.first} ${v.last}`.trim(),
+        mobile: v.mobile,
+        email: v.email,
+        notes: "Signed up for Hannah's interactive product tour (tripgalileo.com/hannah)"
+      });
+      try { localStorage.removeItem(PENDING_KEY); } catch { /* private mode */ }
+      return;
+    } catch (e) {
+      // too many from this connection: trying again now would not help
+      if (e instanceof Error && /too many/i.test(e.message)) return;
+      await wait(2500 * (attempt + 1));
+    }
+  }
+}
+
+/* 2. The sign-up form ---------------------------------------------------------------------------- */
 const Gate: React.FC<{ onDone: (v: Visitor) => void }> = ({ onDone }) => {
-  const [v, setV] = useState<Visitor>(savedVisitor);
+  const [v, setV] = useState<Visitor>(() => ({ ...EMPTY, ...savedVisitor() }));
+  const [trap, setTrap] = useState('');   // hidden from people; bots fill it in
   const [tried, setTried] = useState(false);
   const errs = {
     first: !v.first.trim() ? 'First Name is required' : '',
     last: !v.last.trim() ? 'Last Name is required' : '',
-    email: !v.email.trim() ? 'Email is required' : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email.trim()) ? 'Please enter a valid email' : ''
+    email: !v.email.trim() ? 'Email is required' : !EMAIL_RE.test(v.email.trim()) ? 'Please enter a valid email' : '',
+    mobile: !v.mobile.trim() ? 'Mobile number is required' : !mobileOk(v.mobile) ? 'Please enter a valid mobile number' : ''
   };
-  const field = (k: keyof Visitor, label: string, ph: string, type = 'text', auto = '') => (
+  const field = (k: keyof Visitor, label: string, ph: string, type = 'text', auto = '', extra: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
     <label className={`tg-field ${tried && errs[k] ? 'is-bad' : ''}`}>
       <span>{label} <i aria-hidden="true">*</i></span>
-      <input type={type} value={v[k]} placeholder={ph} autoComplete={auto} required aria-invalid={tried && !!errs[k]}
-        onChange={(e) => setV({ ...v, [k]: e.target.value })} />
+      <input type={type} value={v[k]} placeholder={ph} autoComplete={auto} required aria-invalid={tried && !!errs[k]} maxLength={k === 'email' ? 120 : 60}
+        onChange={(e) => setV({ ...v, [k]: e.target.value })} {...extra} />
       {tried && errs[k] && <small role="alert">{errs[k]}</small>}
     </label>
   );
@@ -101,18 +160,25 @@ const Gate: React.FC<{ onDone: (v: Visitor) => void }> = ({ onDone }) => {
       <form className="tg-card tg-gate" noValidate onSubmit={(e) => {
         e.preventDefault();
         setTried(true);
-        if (errs.first || errs.last || errs.email) return;
-        const clean = { first: v.first.trim(), last: v.last.trim(), email: v.email.trim() };
+        if (errs.first || errs.last || errs.email || errs.mobile) {
+          const form = e.currentTarget;
+          setTimeout(() => form.querySelector<HTMLInputElement>('.is-bad input')?.focus(), 0);   // the first field to fix
+          return;
+        }
+        const clean = { first: v.first.trim(), last: v.last.trim(), email: v.email.trim(), mobile: v.mobile.trim() };
         try { localStorage.setItem(VISITOR_KEY, JSON.stringify(clean)); } catch { /* private mode */ }
+        if (!trap) void sendLead(clean);
         onDone(clean);
       }}>
         <h2 id="tg-gate-h">Unlock the interactive experience</h2>
-        <p className="tg-sub">No Spam. Email is only used to personalise your experience</p>
+        <p className="tg-sub">No spam. We use your details to personalise this tour, and our team may get in touch about TripGalileo.</p>
         <div className="tg-row">
-          {field('first', 'First Name', 'Type your answer…', 'text', 'given-name')}
+          {field('first', 'First Name', 'Type your answer…', 'text', 'given-name', { autoFocus: true })}
           {field('last', 'Last Name', 'Type your answer…', 'text', 'family-name')}
         </div>
         {field('email', 'Email', 'you@example.com', 'email', 'email')}
+        {field('mobile', 'Mobile number', '+91 98765 43210', 'tel', 'tel', { inputMode: 'tel' })}
+        <input className="tg-trap" tabIndex={-1} autoComplete="off" aria-hidden="true" value={trap} onChange={(e) => setTrap(e.target.value)} name="website" />
         <p className="tg-fine">Your information is safe with us. By clicking submit, you acknowledge your data will be processed according to our <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</p>
         <button type="submit" className="tg-go">Submit</button>
       </form>
@@ -120,22 +186,42 @@ const Gate: React.FC<{ onDone: (v: Visitor) => void }> = ({ onDone }) => {
   );
 };
 
-/* 3. Session over ------------------------------------------------------------------------------- */
+/* 3. Session over --------------------------------------------------------------------------------- */
 const Expired: React.FC = () => (
-  <div className="tg-veil is-dark" role="alertdialog" aria-modal="true" aria-labelledby="tg-exp-h">
+  <div className="tg-veil" role="alertdialog" aria-modal="true" aria-labelledby="tg-exp-h">
     <div className="tg-card tg-expired">
       <span className="tg-exp-ic"><Link2Off size={22} /></span>
       <h2 id="tg-exp-h">Looks like this session has expired</h2>
       <p className="tg-sub">No worries, you can restart the walkthrough.</p>
-      <button type="button" className="tg-go" onClick={() => window.location.reload()}><RotateCcw size={16} /> Restart session</button>
+      <button type="button" className="tg-go" autoFocus onClick={() => window.location.reload()}><RotateCcw size={16} /> Restart session</button>
     </div>
   </div>
 );
 
-/* The page -------------------------------------------------------------------------------------- */
+/* Anything unexpected: a calm message instead of a blank page */
+class TourBoundary extends React.Component<{ children: React.ReactNode }, { broken: boolean }> {
+  state = { broken: false };
+  static getDerivedStateFromError() { return { broken: true }; }
+  componentDidCatch(error: unknown) { console.error('[Product tour]', error); try { hannah()?.close?.(); } catch { /* ignore */ } }
+  render() {
+    if (!this.state.broken) return this.props.children;
+    return (
+      <div className="tg-veil" role="alertdialog" aria-modal="true" aria-labelledby="tg-err-h">
+        <div className="tg-card tg-expired">
+          <span className="tg-exp-ic"><AlertTriangle size={22} /></span>
+          <h2 id="tg-err-h">Something went wrong</h2>
+          <p className="tg-sub">Sorry about that. Restarting the tour usually fixes it.</p>
+          <button type="button" className="tg-go" onClick={() => window.location.reload()}><RotateCcw size={16} /> Restart the tour</button>
+        </div>
+      </div>
+    );
+  }
+}
+
+/* The page ---------------------------------------------------------------------------------------- */
 type Phase = 'tour' | 'gate' | 'expired';
 
-export const HannahDemoPage: React.FC<{ question?: string }> = ({ question }) => {
+const Tour: React.FC<{ question?: string }> = ({ question }) => {
   usePageTitle('TripGalileo · Interactive product tour');
   const [phase, setPhase] = useState<Phase>('tour');
   const visitor = useRef<Visitor | null>((() => { const v = savedVisitor(); return complete(v) ? v : null; })());
@@ -146,7 +232,7 @@ export const HannahDemoPage: React.FC<{ question?: string }> = ({ question }) =>
   const run = useRef(0);          // bumps to cancel a running tour
   const step = useRef(-1);        // -1 intro … TOUR.length the end
   const sceneAt = useRef(performance.now());
-  const used = useRef(0);         // ms of tour so far (the form's time does not count)
+  const used = useRef(0);         // ms of tour so far (time on a form does not count)
 
   // the screen's clock: restarts with each new screen and stops at its end state
   const show = useCallback((s: SceneKey) => {
@@ -157,9 +243,19 @@ export const HannahDemoPage: React.FC<{ question?: string }> = ({ question }) =>
   }, []);
   useEffect(() => {
     let raf = 0;
-    const tick = () => { setT(Math.min(SCENE_MS, performance.now() - sceneAt.current)); raf = requestAnimationFrame(tick); };
+    const tick = () => {
+      const k = Math.min(SCENE_MS, performance.now() - sceneAt.current);
+      setT((prev) => (prev === k ? prev : k));
+      raf = requestAnimationFrame(tick);
+    };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
+  }, []);
+
+  // a sign-up the network lost last time goes to the CRM now
+  useEffect(() => {
+    const pending = readJson<Visitor>(PENDING_KEY);
+    if (pending && complete({ ...EMPTY, ...pending } as Visitor)) void sendLead({ ...EMPTY, ...pending } as Visitor);
   }, []);
 
   // Hannah says `first` (to the visitor by name, if given), then walks the tour from `from`
@@ -167,7 +263,7 @@ export const HannahDemoPage: React.FC<{ question?: string }> = ({ question }) =>
     const id = ++run.current;
     hannah()?.chips?.(CHIPS_PLAYING);
     if (first) {
-      const ok = await (hannah()?.present?.(first, name) ?? Promise.resolve(false));
+      const ok = await say(first, name);
       if (id !== run.current) return;
       if (!ok) { run.current++; hannah()?.chips?.(CHIPS_PAUSED); return; }
       await wait(700);
@@ -178,7 +274,7 @@ export const HannahDemoPage: React.FC<{ question?: string }> = ({ question }) =>
       if (i >= 0 && i < TOUR.length) show(TOUR[i].scene);
       const started = performance.now();
       const line = i < 0 ? INTRO : i < TOUR.length ? TOUR[i].line : OUTRO;
-      const ok = await (hannah()?.present?.(line, i < 0 ? name : undefined) ?? Promise.resolve(false));
+      const ok = await say(line, i < 0 ? name : undefined);
       if (id !== run.current) return;
       if (!ok) { run.current++; hannah()?.chips?.(CHIPS_PAUSED); return; }
       if (i === TOUR.length) break;
@@ -191,10 +287,13 @@ export const HannahDemoPage: React.FC<{ question?: string }> = ({ question }) =>
   // 1. Hannah opens as the page does and leads the tour
   useEffect(() => {
     let off = false;
+    let started = false;
     const w = window as unknown as { HANNAH_CONTEXT?: { page: string; name: string } };
     w.HANNAH_CONTEXT = { page: 'demo', name: visitor.current?.first || '' };
     const onReady = () => {
-      if (question) { hannah()?.chips?.(CHIPS_PAUSED); hannah()?.ask?.(question); }
+      if (started) return;
+      started = true;
+      if (question && hannah()?.ask) { hannah()?.chips?.(CHIPS_PAUSED); hannah()?.ask?.(question); }
       else void tour(-1, undefined, firstName(visitor.current));
     };
     const onAsked = (e: Event) => {
@@ -214,7 +313,7 @@ export const HannahDemoPage: React.FC<{ question?: string }> = ({ question }) =>
       run.current++;
       const d = ((e as CustomEvent).detail || {}) as DemoPrefill;
       const v = visitor.current;
-      setPrefill(v ? { name: `${v.first} ${v.last}`.trim(), email: v.email, ...d } : d);
+      setPrefill(v ? { name: `${v.first} ${v.last}`.trim(), email: v.email, phone: v.mobile, ...d } : d);
       setDemo(true);
     };
     const onClosed = () => navigate('/');
@@ -224,11 +323,13 @@ export const HannahDemoPage: React.FC<{ question?: string }> = ({ question }) =>
     window.addEventListener('tg:hannah-show', onShow);
     window.addEventListener('tg:hannah-demo', onDemo);
     window.addEventListener('tg:hannah-closed', onClosed);
+    let tries = 0;
     (function openHer() {
       if (off) return;
       const h = hannah();
       if (h?.open) h.open();
-      else setTimeout(openHer, 100);   // her scripts load after the page
+      else if (++tries > 120) onReady();        // her scripts did not load in 12 s: the tour runs without her
+      else setTimeout(openHer, 100);            // her scripts load after the page
     })();
     return () => {
       off = true;
@@ -243,23 +344,35 @@ export const HannahDemoPage: React.FC<{ question?: string }> = ({ question }) =>
     };
   }, [question, tour, resume, show]);
 
-  // the clocks run only while the tour is on screen: the form at 40 seconds, the end at 3 minutes
+  // the clocks run only while the tour is on screen (not while a form is open):
+  // the sign-up form at 40 seconds, the end at 3 minutes
   useEffect(() => {
-    if (phase !== 'tour') return;
+    if (phase !== 'tour' || demo) return;
     const since = performance.now();
     const pause = (next: Phase) => {
       run.current++;
       hannah()?.stop?.();
-      setDemo(false);
       setPhase(next);
     };
-    const end = setTimeout(() => pause('expired'), Math.max(0, SESSION_MS - used.current));
-    const ask = visitor.current ? 0 : window.setTimeout(() => pause('gate'), Math.max(0, GATE_MS - used.current));
+    // not while the visitor is typing a question to Hannah: the form waits until they have sent it
+    const typing = () => !!document.querySelector<HTMLInputElement>('.hn input')?.value.trim();
+    let ask = 0;
+    const gate = () => { if (typing()) ask = window.setTimeout(gate, 3000); else pause('gate'); };
+    const end = window.setTimeout(() => pause('expired'), Math.max(0, SESSION_MS - used.current));
+    if (!visitor.current) ask = window.setTimeout(gate, Math.max(0, GATE_MS - used.current));
     return () => {
       used.current += performance.now() - since;
       clearTimeout(end);
       clearTimeout(ask);
     };
+  }, [phase, demo]);
+
+  // behind a popup nothing can be reached with the keyboard or a screen reader
+  useEffect(() => {
+    const blocked = phase !== 'tour';
+    document.querySelectorAll('.hn, .hd-portal').forEach((el) => {
+      if (blocked) el.setAttribute('inert', ''); else el.removeAttribute('inert');
+    });
   }, [phase]);
 
   const unlocked = (v: Visitor) => {
@@ -274,7 +387,10 @@ export const HannahDemoPage: React.FC<{ question?: string }> = ({ question }) =>
 
   useEffect(() => {
     document.documentElement.classList.add('hd-on');
-    return () => document.documentElement.classList.remove('hd-on');
+    return () => {
+      document.documentElement.classList.remove('hd-on');
+      document.querySelectorAll('.hn').forEach((el) => el.removeAttribute('inert'));
+    };
   }, []);
 
   return (
@@ -286,3 +402,7 @@ export const HannahDemoPage: React.FC<{ question?: string }> = ({ question }) =>
     </div>
   );
 };
+
+export const HannahDemoPage: React.FC<{ question?: string }> = ({ question }) => (
+  <TourBoundary><Tour question={question} /></TourBoundary>
+);

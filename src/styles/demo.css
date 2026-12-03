@@ -752,9 +752,14 @@ html.tg-demo-page .hn-launch, html.tg-demo-page .floating-whatsapp { display: no
 .hd { position: relative; height: 100vh; height: 100svh; background: #fff; font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif; color: #27243B; }
 .hd-portal.dm-fit { position: absolute; inset: 0; }
 .hd .cr-logo { display: none; }
+/* the portal's numbers are examples: always said on screen */
+.cr-sample { display: none; }
+.is-fill .cr-sample { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 999px; background: #F3F2F9; color: #504A84; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
 
 /* the two popups: unlock, and session expired; a solid backdrop, nothing shows behind them */
-.tg-veil { position: fixed; inset: 0; z-index: 10002; display: grid; place-items: center; padding: 20px; overflow-y: auto; background: #F5F4F9; animation: tg-in 0.35s ease both; }
+.tg-veil { position: fixed; inset: 0; z-index: 10002; display: flex; padding: 20px; overflow-y: auto; background: #F5F4F9; animation: tg-in 0.35s ease both; }
+.tg-veil > .tg-card { margin: auto; }   /* centred, and still scrollable on a short screen */
+.tg-trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 @keyframes tg-in { from { opacity: 0; } }
 .tg-card { width: min(440px, 100%); padding: 30px 30px 26px; border-radius: 18px; background: #fff; box-shadow: 0 0 0 1px rgba(39, 36, 59, 0.06), 0 30px 80px -30px rgba(39, 36, 59, 0.35); font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif; color: #27243B; animation: tg-up 0.4s cubic-bezier(0.215, 0.61, 0.355, 1) both; }
 @keyframes tg-up { from { opacity: 0; transform: translateY(10px); } }

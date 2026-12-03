@@ -120,6 +120,7 @@ const Shell: React.FC<{ active: RailKey; children: React.ReactNode; timer?: stri
     <header className="cr-head">
       <b className="cr-logo">Galileo</b>
       <div className="cr-find"><span>All <ChevronDown size={13} /></span><em>Search (ctrl + k)</em><Search size={17} /></div>
+      <span className="cr-sample" title="Example data, for this tour only">Sample data · for illustration</span>
       <div className="cr-head-r">
         <span className="cr-timer"><Clock size={15} /> {timer}</span>
         <StickyNote size={19} /><Globe size={19} /><Calculator size={19} />
@@ -375,7 +376,7 @@ const WhatsApp: React.FC<{ t: number }> = ({ t }) => {
           <b data-c="wasend"><Send size={16} /></b>
         </div>
       </div>
-      <Toast t={t} at={6000} tone="ok" pos="bl">Every message is saved on this query</Toast>
+      <Toast t={t} at={6000} tone="ok" pos="bl">Quote shared on WhatsApp</Toast>
       <Cursor t={t} keys={[{ t: 2700, to: [900, 640] }, { t: 3800, to: 'wasend' }, { t: 3900, to: 'wasend', click: true }]} />
     </QueryPage>
   );
@@ -401,7 +402,7 @@ const Payments: React.FC<{ t: number }> = ({ t }) => {
               <i>{ok ? <Check size={15} strokeWidth={3} /> : <Clock size={15} />}</i>
               <span><b>{a}</b><small>{b} · {d}</small></span>
               <em>{c}</em>
-              {ok ? <span className="cr-qs is-confirmed">Receipt sent</span> : i === 1 ? <span className="cr-btn is-line is-sm" data-c="paylink">Send payment link</span> : <span className="cr-qs is-draft">Reminder on</span>}
+              {ok ? <span className="cr-qs is-confirmed">Receipt sent</span> : i === 1 ? <span className="cr-btn is-line is-sm" data-c="paylink">Record payment</span> : <span className="cr-qs is-draft">Due</span>}
             </div>
           ))}
           <div className="cr-prog"><i style={{ width: `${pct}%` }} /></div>
@@ -411,7 +412,7 @@ const Payments: React.FC<{ t: number }> = ({ t }) => {
               <h6>Receipts</h6>
               {([['RC-0412', 'Advance', '02 Apr', '₹48,600', true], ['RC-0498', 'Second instalment', 'Today', '₹81,000', second]] as Array<[string, string, string, string, boolean]>).map(([no, what, when, amt, on]) => on && (
                 <div key={no} className="cr-rcpt" style={no === 'RC-0498' ? show(t, 4300) : undefined}>
-                  <FileText size={17} /><span><b>{no} · {what}</b><small>{when} · emailed and sent on WhatsApp</small></span><em>{amt}</em>
+                  <FileText size={17} /><span><b>{no} · {what}</b><small>{when} · shared with the customer</small></span><em>{amt}</em>
                 </div>
               ))}
             </div>
@@ -419,12 +420,12 @@ const Payments: React.FC<{ t: number }> = ({ t }) => {
         </div>
         <div className="cr-acts" data-c="pay-acts">
           <h6>Activity</h6>
-          {([[0, 'Advance received · receipt emailed'], [2100, 'Payment link sent on WhatsApp'], [4300, '₹81,000 received · receipt sent'], [5600, 'Balance reminder set for 01 Jun']] as Array<[number, string]>).map(([at, s]) => t >= at && (
+          {([[0, 'Advance received · receipt shared'], [2100, 'Second instalment due 21 May'], [4300, '₹81,000 received · receipt sent'], [5600, 'Balance of ₹32,400 due 05 Jun']] as Array<[number, string]>).map(([at, s]) => t >= at && (
             <div key={s} className="cr-act" style={show(t, at)}><i className={at === 4300 ? 'is-g' : ''} /><span>{s}</span></div>
           ))}
         </div>
       </div>
-      <Toast t={t} at={2200} until={4000} tone="ok" pos="bl">Payment link sent on WhatsApp</Toast>
+      <Toast t={t} at={4400} until={6200} tone="ok" pos="bl">Payment recorded · receipt sent</Toast>
       <Cursor t={t} keys={[{ t: 900, to: [760, 640] }, { t: 1900, to: 'paylink' }, { t: 2000, to: 'paylink', click: true }, { t: 3200, to: [900, 650] }]} />
     </QueryPage>
   );
@@ -1188,7 +1189,6 @@ const Insights: React.FC<{ t: number }> = ({ t }) => {
           )}
         </div>
       </div>
-      <Toast t={t} at={5900} tone="ok">Weekly report emailed to the owner</Toast>
       <Cursor t={t} keys={[{ t: 2300, to: [560, 280] }, { t: 3300, to: 'dest-top' }, { t: 5200, to: [900, 560] }]} />
     </Shell>
   );

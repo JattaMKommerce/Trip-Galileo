@@ -27,6 +27,13 @@ const LIMITS = [                          // per visitor IP: [per minute, per da
     'chat' => [15, 300],
     'tts' => [90, 2500],
 ];
+// for ALL visitors together, so a traffic spike can never run up an unlimited AI bill. Over the cap
+// Hannah answers from her knowledge base instead (the browser falls back by itself). Override with
+// the HANNAH_CHAT_PER_MIN / HANNAH_CHAT_PER_DAY (and _TTS_) environment variables.
+const GLOBAL_LIMITS = [
+    'chat' => [240, 20000],
+    'tts' => [240, 20000],
+];
 const KB_PATH = __DIR__ . '/../hannah/hannah-knowledge.json';
 // TripGalileo's own training script for the chat assistant (a PHP file, so it is never served as plain text)
 const SCRIPT_PATH = __DIR__ . '/assistant-script.php';
@@ -331,15 +338,28 @@ function system_prompt(array $ctx = []): string
 
 function rate_limit(string $action): void
 {
+    // everyone together first: over the site-wide cap the visitor gets her knowledge-base answer
+    $env = strtoupper($action);
+    $gMin = (int) (getenv('HANNAH_' . $env . '_PER_MIN') ?: GLOBAL_LIMITS[$action][0]);
+    $gDay = (int) (getenv('HANNAH_' . $env . '_PER_DAY') ?: GLOBAL_LIMITS[$action][1]);
+    if (!count_hit('ALL|' . $action, $gMin, $gDay))
+        fail(503, 'busy');
     [$perMin, $perDay] = LIMITS[$action];
+    $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? 'unknown');
+    if (!count_hit($ip . '|' . $action, $perMin, $perDay))
+        fail(429, 'rate_limited');
+}
+
+// one more hit on a counter (per minute and per day); false once either is over its limit
+function count_hit(string $who, int $perMin, int $perDay): bool
+{
     $dir = CACHE_DIR . '/rl';
     if (!is_dir($dir))
         @mkdir($dir, 0750, true);
-    $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? 'unknown');
-    $f = $dir . '/' . sha1($ip . '|' . $action) . '.json';
+    $f = $dir . '/' . sha1($who) . '.json';
     $fh = @fopen($f, 'c+');
     if (!$fh)
-        return;                 // never block visitors because the disk is unwritable
+        return true;            // never block visitors because the disk is unwritable
     flock($fh, LOCK_EX);
     $d = json_decode((string) stream_get_contents($fh), true) ?: [];
     $min = (int) floor(time() / 60);
@@ -359,6 +379,5 @@ function rate_limit(string $action): void
     fwrite($fh, json_encode($d));
     flock($fh, LOCK_UN);
     fclose($fh);
-    if ($d['mc'] > $perMin || $d['dc'] > $perDay)
-        fail(429, 'rate_limited');
+    return !($d['mc'] > $perMin || $d['dc'] > $perDay);
 }

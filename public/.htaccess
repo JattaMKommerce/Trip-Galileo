@@ -29,7 +29,7 @@ Options -Indexes
 
 # Let browsers cache built files (their names change on every build) but always re-check index.html.
 <IfModule mod_headers.c>
-  <FilesMatch "\.(js|css|woff2?|svg|png|jpe?g|webp)$">
+  <FilesMatch "\.(js|css|woff2?|svg|png|jpe?g|webp|mp4)$">
     Header set Cache-Control "public, max-age=2592000"
   </FilesMatch>
   <FilesMatch "^index\.html$">

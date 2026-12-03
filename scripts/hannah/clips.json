@@ -637,24 +637,24 @@
   "have": false
  },
  {
-  "id": "c301",
-  "key": "Describe a trip, and our AI drafts every day of the itinerary in seconds. You just make it yours.",
-  "text": "Describe a trip, and our AI drafts every day of the itinerary in seconds. You just make it yours.",
-  "say": "Describe a trip, and our AI drafts every day of the itinerary in seconds. You just make it yours.",
+  "id": "c307",
+  "key": "Describe a trip, and our AI drafts every day of the itinerary for you. You just make it yours.",
+  "text": "Describe a trip, and our AI drafts every day of the itinerary for you. You just make it yours.",
+  "say": "Describe a trip, and our AI drafts every day of the itinerary for you. You just make it yours.",
   "have": false
  },
  {
-  "id": "c302",
-  "key": "Share the quote on WhatsApp in one click, and every message is saved on the enquiry.",
-  "text": "Share the quote on WhatsApp in one click, and every message is saved on the enquiry.",
-  "say": "Share the quote on WhatsApp in one click, and every message is saved on the enquiry.",
+  "id": "c308",
+  "key": "Share your quotes on WhatsApp, right where your customers already chat.",
+  "text": "Share your quotes on WhatsApp, right where your customers already chat.",
+  "say": "Share your quotes on WhatsApp, right where your customers already chat.",
   "have": false
  },
  {
-  "id": "c303",
-  "key": "Send payment links, track every instalment, and receipts go out automatically.",
-  "text": "Send payment links, track every instalment, and receipts go out automatically.",
-  "say": "Send payment links, track every instalment, and receipts go out automatically.",
+  "id": "c309",
+  "key": "Keep track of every payment on the booking, so you always know what's paid and what's due.",
+  "text": "Keep track of every payment on the booking, so you always know what's paid and what's due.",
+  "say": "Keep track of every payment on the booking, so you always know what's paid and what's due.",
   "have": false
  },
  {
@@ -665,10 +665,10 @@
   "have": false
  },
  {
-  "id": "c305",
-  "key": "And sales insights show what's working: your best destinations, your top sellers, and what's still due.",
-  "text": "And sales insights show what's working: your best destinations, your top sellers, and what's still due.",
-  "say": "And sales insights show what's working: your best destinations, your top sellers, and what's still due.",
+  "id": "c310",
+  "key": "And your reports show how the business is doing, from the first enquiry to the final booking.",
+  "text": "And your reports show how the business is doing, from the first enquiry to the final booking.",
+  "say": "And your reports show how the business is doing, from the first enquiry to the final booking.",
   "have": false
  },
  {
