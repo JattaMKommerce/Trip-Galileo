@@ -219,6 +219,15 @@ export const PackageDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
                 </>
               )}
 
+              {pkg.hotelOptions && pkg.hotelOptions.length > 0 && (
+                <>
+                  <h3 className="detail-h3">Hotel options</h3>
+                  <ul className="highlight-grid">
+                    {pkg.hotelOptions.map((h) => <li key={h}><Hotel size={16} /> {h}</li>)}
+                  </ul>
+                </>
+              )}
+
               {pkg.galleryImages && pkg.galleryImages.length > 0 && (
                 <div className="detail-gallery">
                   {[pkg.imageUrl, ...pkg.galleryImages].slice(0, 3).map((src) => (

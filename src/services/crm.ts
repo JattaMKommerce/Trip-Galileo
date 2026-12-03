@@ -299,7 +299,7 @@ export async function fetchCrmPackageDetail(summary: CrmPackage): Promise<CrmPac
     startingPrice: summary.startingPrice || (optionPrices.length ? Math.min(...optionPrices) : 0),
     imageUrl: base.imageUrl !== img('plane') ? base.imageUrl : summary.imageUrl,
     overview: base.overview || summary.overview,
-    highlights: hotelsByOption,
+    hotelOptions: hotelsByOption,
     dayItinerary,
     inclusions: termOf(/inclu/i),
     exclusions: termOf(/exclu/i),

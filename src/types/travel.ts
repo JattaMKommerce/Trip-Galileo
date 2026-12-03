@@ -92,6 +92,8 @@ export interface HolidayPackage {
   /** Navbar destination slugs this package belongs to (e.g. ['kashmir'], ['singapore','malaysia']) */
   destinationSlugs?: string[];
   highlights?: string[];
+  /** Hotel categories offered for this package (from the CRM), e.g. "Deluxe – from ₹45,000 per adult". */
+  hotelOptions?: string[];
   agencyId?: number;
   agencyName?: string;
 }

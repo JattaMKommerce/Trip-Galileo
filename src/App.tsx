@@ -17,23 +17,47 @@ import { useRoute, matchPath, navigate } from './router';
 import { clientAuth, Client } from './services/clientAuth';
 import { SignInModal } from './components/auth/SignInModal';
 
-import { EnquiryPage } from './pages/EnquiryPage';
-import { HomePage } from './pages/HomePage';
 import { BusinessLanding } from './pages/BusinessLanding';
-import { InteractiveDemoPage } from './pages/InteractiveDemoPage';
-import { HannahDemoPage } from './pages/HannahDemoPage';
 import { SignupNudge } from './components/explore/SignupNudge';
 import { submitLead, resendPendingLeads } from './services/leads';
-import { PackagesListPage } from './pages/PackagesListPage';
-import { PackageDetailPage } from './pages/PackageDetailPage';
-import { GroupToursPage } from './pages/GroupToursPage';
-import { VisaPage } from './pages/VisaPage';
-import { MicePage, AboutPage, ContactPage, BlogListPage, BlogPostPage, LegalPage } from './pages/InfoPages';
 import { NotFoundPage } from './pages/NotFoundPage';
 
 // Loaded on demand so first-time visitors download less.
 const AgencyPortalModal = lazy(() => import('./components/saas/AgencyPortalModal').then((m) => ({ default: m.AgencyPortalModal })));
 const AccountPage = lazy(() => import('./pages/AccountPage').then((m) => ({ default: m.AccountPage })));
+// Pages other than the landing page load when first opened, so the first visit downloads less.
+const HomePage = lazy(() => import('./pages/HomePage').then((m) => ({ default: m.HomePage })));
+const EnquiryPage = lazy(() => import('./pages/EnquiryPage').then((m) => ({ default: m.EnquiryPage })));
+const InteractiveDemoPage = lazy(() => import('./pages/InteractiveDemoPage').then((m) => ({ default: m.InteractiveDemoPage })));
+const HannahDemoPage = lazy(() => import('./pages/HannahDemoPage').then((m) => ({ default: m.HannahDemoPage })));
+const PackagesListPage = lazy(() => import('./pages/PackagesListPage').then((m) => ({ default: m.PackagesListPage })));
+const PackageDetailPage = lazy(() => import('./pages/PackageDetailPage').then((m) => ({ default: m.PackageDetailPage })));
+const GroupToursPage = lazy(() => import('./pages/GroupToursPage').then((m) => ({ default: m.GroupToursPage })));
+const VisaPage = lazy(() => import('./pages/VisaPage').then((m) => ({ default: m.VisaPage })));
+const infoPages = () => import('./pages/InfoPages');
+const MicePage = lazy(() => infoPages().then((m) => ({ default: m.MicePage })));
+const AboutPage = lazy(() => infoPages().then((m) => ({ default: m.AboutPage })));
+const ContactPage = lazy(() => infoPages().then((m) => ({ default: m.ContactPage })));
+const BlogListPage = lazy(() => infoPages().then((m) => ({ default: m.BlogListPage })));
+const BlogPostPage = lazy(() => infoPages().then((m) => ({ default: m.BlogPostPage })));
+const LegalPage = lazy(() => infoPages().then((m) => ({ default: m.LegalPage })));
+// a page's code arrives in a moment (and is usually fetched in the background already): keep the space, no flash
+const PageLoading = () => <div className="page-chunk-loading" aria-busy="true" />;
+/** After the first page is up, fetch the other pages' code while the browser is idle. */
+function preloadPages() {
+  const load = () => {
+    void import('./pages/HomePage');
+    void import('./pages/PackagesListPage');
+    void import('./pages/PackageDetailPage');
+    void import('./pages/VisaPage');
+    void import('./pages/EnquiryPage');
+    void import('./pages/GroupToursPage');
+    void infoPages();
+  };
+  const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+  if (w.requestIdleCallback) w.requestIdleCallback(load, { timeout: 4000 });
+  else setTimeout(load, 2500);
+}
 
 const HOSTED_CRM_BASE = (import.meta.env.VITE_CRM_PORTAL_URL as string | undefined)?.replace(/\/+$/, '') || 'https://tripgalileo.com/crm';
 
@@ -169,6 +193,7 @@ export const App: React.FC = () => {
     };
     // enquiries that could not reach the CRM on an earlier visit
     void resendPendingLeads();
+    preloadPages();
     window.addEventListener('tg:hannah-lead', onLead);
     window.addEventListener('tg:hannah-navigate', onNavigate);
     return () => {
@@ -309,8 +334,8 @@ export const App: React.FC = () => {
     if (p === '/visa') return <VisaPage />;
     if ((m = matchPath('/visa/:slug', p))) return <VisaPage slug={m.slug} />;
     if (p === '/corporate-mice') return <MicePage />;
-    if (p === '/account') return <Suspense fallback={null}><AccountPage tab="bookings" /></Suspense>;
-    if (p === '/account/profile') return <Suspense fallback={null}><AccountPage tab="profile" /></Suspense>;
+    if (p === '/account') return <AccountPage tab="bookings" />;
+    if (p === '/account/profile') return <AccountPage tab="profile" />;
     if (p === '/about') return <AboutPage />;
     if (p === '/contact') return <ContactPage />;
     if (p === '/enquiry' || p === '/plan-my-trip') return <EnquiryPage />;
@@ -339,7 +364,7 @@ export const App: React.FC = () => {
           setActiveFilter={() => undefined}
         />}
 
-        <main key={`${route.path}#${catalogVersion}`} className="page-root">{page}</main>
+        <main key={`${route.path}#${catalogVersion}`} className="page-root"><Suspense fallback={<PageLoading />}>{page}</Suspense></main>
 
         {!route.path.startsWith('/interactive-demo') && route.path !== '/hannah' && <Footer
           tenant={siteTenant}
