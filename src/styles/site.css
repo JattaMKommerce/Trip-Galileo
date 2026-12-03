@@ -244,8 +244,8 @@ footer {
 .visa-chip span { font-size: 0.8rem; color: var(--text-muted); }
 .visa-toolbar { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; margin-bottom: 28px; }
 .visa-toolbar .search-input { flex: 1; min-width: 240px; max-width: 360px; }
-.visa-checked { display: flex; gap: 8px; align-items: flex-start; margin: 24px 0 0; font-size: .88rem; line-height: 1.5; }
-.visa-checked svg { flex: none; margin-top: 3px; }
+.visa-form-wrap { padding-top: 48px; padding-bottom: 80px; }
+.visa-form-wrap .enquiry-card { max-width: 640px; margin: 0 auto; }
 .visa-card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; }
 .visa-card { padding: 20px; display: flex; flex-direction: column; gap: 8px; }
 .visa-card > strong { font-size: 1.12rem; color: var(--text-dark); }

@@ -5,7 +5,6 @@ import {
 } from 'lucide-react';
 import { HolidayPackage } from '../../types/travel';
 import { destinationsWithPackages, allUpcomingDepartures, findDestination } from '../../data/catalog';
-import { VISA_GUIDES, visaFeeLabel } from '../../data/visaGuides';
 import { img, ImageKey, destinationImage } from '../../data/images';
 import { CrmDestinationPick, CrmTestimonial, CrmFaq } from '../../services/siteContent';
 import { Link, navigate } from '../../router';
@@ -162,17 +161,10 @@ export const ExploreBelow: React.FC<Props> = ({ tab, packages, onOpen, picks, te
       );
     }
     if (tab === 'visa') return (
-      <Card title={<><Stamp size={20} /> Visa guides</>} sub="Type, processing time, fee and documents for each country." right={<ViewAll to="/visa" />}>
-        <Rail>
-          {VISA_GUIDES.map((v) => (
-            <Link key={v.slug} to={`/visa/${v.slug}`} className="mx-visa">
-              <span className="mx-visa-flag">{v.flag}</span>
-              <b>{v.country}</b>
-              <small>{v.entryType} · {v.processingDays}</small>
-              <em>{visaFeeLabel(v)}</em>
-            </Link>
-          ))}
-        </Rail>
+      <Card title={<><Stamp size={20} /> Visa help</>} sub="Tell us the country and your dates. Our visa team calls you back and helps you apply.">
+        <div className="mx-empty">
+          <button type="button" className="bz-btn is-primary" onClick={() => navigate('/visa')}>Get visa help <ArrowRight size={16} /></button>
+        </div>
       </Card>
     );
     if (tab === 'groups') return (
@@ -205,7 +197,7 @@ export const ExploreBelow: React.FC<Props> = ({ tab, packages, onOpen, picks, te
     { icon: Headphones, t: 'Real travel experts', d: 'A person plans and checks every trip.' },
     { icon: MessageCircle, t: 'Quotes on WhatsApp', d: 'Approve or ask for changes online.' },
     { icon: FileCheck2, t: 'Everything in My Account', d: 'Enquiries, quotes, documents and receipts.' },
-    { icon: Stamp, t: `Visa help for ${VISA_GUIDES.length} countries`, d: 'Checklists and application support.' }
+    { icon: Stamp, t: 'Visa help', d: 'Our visa team helps you apply.' }
   ];
 
   return (

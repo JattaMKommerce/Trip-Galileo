@@ -127,7 +127,8 @@ if ($endpoint === 'lead.create') {
 
     $allowed = [
         'name', 'mobile', 'email', 'from_destination', 'destination', 'travel_date', 'nights', 'adults', 'children', 'budget', 'message',
-        'source', 'package_id', 'package_slug', 'package_title', 'page', 'utm_source', 'utm_medium', 'utm_campaign', 'gclid', 'fbclid'
+        'source', 'package_id', 'package_slug', 'package_title', 'page', 'utm_source', 'utm_medium', 'utm_campaign', 'gclid', 'fbclid',
+        'form_context', 'visa_type', 'purpose_of_visit', 'return_date'
     ];
     $body = [];
     foreach ($allowed as $k) if (isset($in[$k]) && $in[$k] !== '') $body[$k] = is_string($in[$k]) ? mb_substr(trim($in[$k]), 0, 2000) : $in[$k];

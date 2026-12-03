@@ -5,7 +5,6 @@ import {
 } from 'lucide-react';
 import { Link, navigate, usePageTitle } from '../router';
 import { ALL_PACKAGES, destinationsWithPackages } from '../data/catalog';
-import { VISA_GUIDES } from '../data/visaGuides';
 import { partnerApi } from '../services/crm';
 import { useSiteContent } from '../services/siteContent';
 import { useInView, CountUp } from '../components/voyage/motion';
@@ -71,8 +70,7 @@ export const BusinessLanding: React.FC = () => {
     () => [
       { n: ALL_PACKAGES.length, l: 'Packages live' },
       { n: destinationsWithPackages('domestic').length + destinationsWithPackages('international').length, l: 'Destinations' },
-      { n: partners >= 5 ? partners : 0, l: 'Partner agencies' },
-      { n: VISA_GUIDES.length, l: 'Visa countries' }
+      { n: partners >= 5 ? partners : 0, l: 'Partner agencies' }
     ].filter((s) => s.n > 0),
     [partners]
   );

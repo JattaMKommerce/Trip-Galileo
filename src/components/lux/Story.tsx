@@ -4,7 +4,7 @@ import { Link } from '../../router';
 import { useSite } from '../../context/SiteContext';
 import { InstantTripEstimator } from '../home/InstantTripEstimator';
 import { ALL_PACKAGES } from '../../data/catalog';
-import { VISA_GUIDES, visaFeeLabel } from '../../data/visaGuides';
+import { VISA_COUNTRIES } from '../../data/visaCountries';
 import { TESTIMONIALS, FAQS } from '../../data/siteContent';
 import { useBlogs } from '../../data/useBlogs';
 import { img } from '../../data/images';
@@ -66,7 +66,6 @@ export const PromiseSection: React.FC = () => (
       <div className="stats-band reveal">
         <div><strong>{ALL_PACKAGES.length}</strong><span>Curated journeys</span></div>
         <div><strong>72</strong><span>Destinations</span></div>
-        <div><strong>{VISA_GUIDES.length}</strong><span>Visa countries</span></div>
         <div><strong>24/7</strong><span>On-trip support</span></div>
       </div>
     </div>
@@ -132,23 +131,21 @@ export const VisaStampsSection: React.FC = () => (
           <h2 className="lux-title">Your passport, <em>sorted</em></h2>
         </div>
         <div className="lux-head-side">
-          <p className="lux-lead">Checklists, forms and appointments for {VISA_GUIDES.length} countries — handled by our visa team while you plan the fun part.</p>
-          <Link to="/visa" className="lux-link">Open the visa desk <ArrowRight size={15} /></Link>
+          <p className="lux-lead">Tell us where you're going and our visa team helps you apply, while you plan the fun part.</p>
+          <Link to="/visa" className="lux-link">Get visa help <ArrowRight size={15} /></Link>
         </div>
       </div>
       <div className="stamps-paper reveal reveal-d1">
         <div className="stamps">
-          {VISA_GUIDES.slice(0, 12).map((v, k) => (
+          {VISA_COUNTRIES.slice(0, 12).map((v, k) => (
             <Link
-              key={v.id}
-              to={`/visa/${v.slug}`}
+              key={v.slug}
+              to={`/visa?country=${encodeURIComponent(v.country)}`}
               className={`stamp ${k % 3 === 1 ? 'is-round' : ''}`}
               style={{ ['--c' as string]: INKS[k % INKS.length], ['--r' as string]: TILTS[k % TILTS.length] } as React.CSSProperties}
             >
               <span className="stamp-flag" aria-hidden>{v.flag}</span>
               <strong>{v.country.replace(/\s*\(.*\)/, '')}</strong>
-              <span>{v.entryType}</span>
-              <small>{visaFeeLabel(v)}</small>
             </Link>
           ))}
         </div>

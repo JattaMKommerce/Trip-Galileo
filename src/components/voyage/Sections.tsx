@@ -1,7 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowRight, ArrowUpRight, Palmtree, Users, Stamp, Briefcase, Plane, MessageCircle, Star, Phone } from 'lucide-react';
 import { ALL_PACKAGES, destinationsWithPackages, allUpcomingDepartures, findDestination } from '../../data/catalog';
-import { VISA_GUIDES } from '../../data/visaGuides';
 import { img, destinationImage } from '../../data/images';
 import { CrmDestinationPick, CrmTestimonial } from '../../services/siteContent';
 import { useSite } from '../../context/SiteContext';
@@ -24,7 +23,6 @@ export const Intro: React.FC = () => {
     () => [
       { n: ALL_PACKAGES.length, l: 'Holiday packages' },
       { n: destinationsWithPackages('domestic').length + destinationsWithPackages('international').length, l: 'Destinations' },
-      { n: VISA_GUIDES.length, l: 'Visa countries' },
       { n: allUpcomingDepartures().length, l: 'Group departures' }
     ].filter((s) => s.n > 0),
     []

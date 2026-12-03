@@ -143,6 +143,9 @@ export async function submitLead(lead: Lead, tenant?: string): Promise<StoredLea
       lead.estimatedAmount ? `Estimate shown: ₹${Math.round(lead.estimatedAmount).toLocaleString('en-IN')}` : '',
       lead.company ? `Company: ${lead.company}` : '',
       lead.extra?.groupSize ? `Group size: ${lead.extra.groupSize}` : '',
+      lead.source === 'visa' && lead.extra?.purpose ? `Purpose of trip: ${lead.extra.purpose}` : '',
+      lead.source === 'visa' && lead.extra?.returnDate ? `Return date: ${lead.extra.returnDate}` : '',
+      lead.source === 'visa' && lead.adults ? `Travellers: ${lead.adults}` : '',
       lead.notes ? `Notes: ${lead.notes}` : '',
       `Page: ${stored.page}`,
       stored.utm ? `Campaign: ${Object.entries(stored.utm).map(([k, v]) => `${k}=${v}`).join(', ')}` : ''
@@ -158,6 +161,11 @@ export async function submitLead(lead: Lead, tenant?: string): Promise<StoredLea
       children: lead.children,
       budget: lead.extra?.budget ? String(lead.extra.budget) : undefined,
       source: lead.source,
+      // the CRM files these as Visa queries (service type Visa, title "Name - Visa - Country")
+      form_context: lead.source === 'visa' ? 'visa' : undefined,
+      visa_type: lead.source === 'visa' && lead.extra?.visaType ? String(lead.extra.visaType) : undefined,
+      purpose_of_visit: lead.source === 'visa' && lead.extra?.purpose ? String(lead.extra.purpose) : undefined,
+      return_date: lead.source === 'visa' && lead.extra?.returnDate ? String(lead.extra.returnDate) : undefined,
       package_id: lead.packageSlug?.startsWith('crm-') ? lead.packageSlug.slice(4) : undefined,
       package_slug: lead.packageSlug || undefined,
       package_title: lead.packageTitle || undefined,
@@ -220,9 +228,9 @@ export function leadWhatsAppText(agencyName: string, lead: Lead): string {
   const lines = [
     `Hi ${agencyName}! 👋`,
     '',
-    lead.packageTitle ? `I'm interested in *${lead.packageTitle}*.` : `I'd like help planning a trip.`,
+    lead.packageTitle ? `I'm interested in *${lead.packageTitle}*.` : lead.source === 'visa' ? `I need help with a visa.` : `I'd like help planning a trip.`,
     `*Name:* ${lead.name || '-'}`,
-    lead.destination ? `*Destination:* ${lead.destination}` : '',
+    lead.destination ? `*${lead.source === 'visa' ? 'Country' : 'Destination'}:* ${lead.destination}` : '',
     lead.travelDate ? `*Travel date:* ${lead.travelDate}` : '',
     lead.adults !== undefined ? `*Travellers:* ${lead.adults} adults${lead.children ? `, ${lead.children} children` : ''}` : '',
     lead.notes ? `*Notes:* ${lead.notes}` : ''

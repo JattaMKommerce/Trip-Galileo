@@ -1,181 +1,173 @@
-import React, { useMemo, useState } from 'react';
-import { Search, FileCheck2, Clock, Wallet, Check, Info, ArrowRight, MessageCircle } from 'lucide-react';
+import React, { useState } from 'react';
+import { CheckCircle2, MessageCircle, Send } from 'lucide-react';
 import { PageHero } from '../components/site/PageHero';
-import { SectionHeader } from '../components/site/ui';
-import { EnquiryForm } from '../components/site/EnquiryForm';
-import { Link, usePageTitle } from '../router';
+import { usePageTitle } from '../router';
 import { useSite } from '../context/SiteContext';
-import { VISA_GUIDES, VISA_LAST_CHECKED, visaFeeLabel } from '../data/visaGuides';
+import { VISA_COUNTRIES, visaCountryFromSlug } from '../data/visaCountries';
 import { img } from '../data/images';
-import { generateWhatsAppLink, createVisaWhatsAppMessage } from '../utils/whatsapp';
-import { NotFoundPage } from './NotFoundPage';
+import { Lead, submitLead, validateLead, leadWhatsAppText } from '../services/leads';
+import { generateWhatsAppLink } from '../utils/whatsapp';
 
-const TYPES = ['All', 'E-Visa', 'Visa on Arrival', 'Visa Free', 'Sticker Visa'] as const;
-
-const STEPS = [
-  { t: 'Share your details', d: 'Tell us the country, dates and number of travellers.' },
-  { t: 'Get the checklist', d: 'We send a personalised document list on WhatsApp.' },
-  { t: 'We prepare the file', d: 'Forms, cover letter, itinerary and hotel bookings.' },
-  { t: 'Submit & track', d: 'We book the appointment and update you until it is approved.' }
+/** What the visitor picks → the CRM's purpose_of_visit and visa_type. */
+const PURPOSES: { l: string; visa: string }[] = [
+  { l: 'Tourism', visa: 'Tourist visa' },
+  { l: 'Business', visa: 'Business visa' },
+  { l: 'Visiting family or friends', visa: 'Visit visa' },
+  { l: 'Other', visa: '' }
 ];
 
-const shortName = (c: string) => c.replace(/\s*\(.*\)/, '');
-
+/**
+ * The visa page is only an enquiry form. Every enquiry goes to the CRM as a
+ * Visa query; the visa team calls back with the documents and the fee.
+ * (Old guide links such as /visa/dubai-visa open this form with the country filled in.)
+ */
 export const VisaPage: React.FC<{ slug?: string }> = ({ slug }) => {
-  const { tenant } = useSite();
-  const [q, setQ] = useState('');
-  const [type, setType] = useState<(typeof TYPES)[number]>('All');
+  const { tenant, client } = useSite();
+  usePageTitle(`Visa Assistance – Apply for Your Visa | ${tenant.agencyName}`, 'Tell us where you are travelling. Our visa team will call you back and help you apply.');
 
-  const guide = slug ? VISA_GUIDES.find((g) => g.slug === slug) : undefined;
-  usePageTitle(
-    guide ? `${shortName(guide.country)} Visa for Indians – Documents, Fees & Processing | ${tenant.agencyName}` : `Visa Desk – Tourist Visa Assistance | ${tenant.agencyName}`,
-    guide?.overview
-  );
+  const asked = new URLSearchParams(window.location.search).get('country') || visaCountryFromSlug(slug)?.country || '';
+  const [form, setForm] = useState({
+    name: client ? String(client.display_name || client.name || '') : '',
+    mobile: String(client?.mobile || ''),
+    email: String(client?.email || ''),
+    country: asked.slice(0, 60),
+    purpose: 'Tourism',
+    travelDate: '',
+    returnDate: '',
+    travellers: 1,
+    notes: ''
+  });
+  const [error, setError] = useState('');
+  const [status, setStatus] = useState<'idle' | 'sending' | 'done'>('idle');
+  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
+    setForm({ ...form, [k]: k === 'travellers' ? Number(e.target.value) : e.target.value });
 
-  const list = useMemo(
-    () =>
-      VISA_GUIDES.filter((g) => (type === 'All' || g.entryType === type) && g.country.toLowerCase().includes(q.trim().toLowerCase())),
-    [q, type]
-  );
+  const purpose = PURPOSES.find((p) => p.l === form.purpose) || PURPOSES[0];
+  const lead: Lead = {
+    source: 'visa',
+    name: form.name,
+    mobile: form.mobile,
+    email: form.email || undefined,
+    destination: form.country.trim(),
+    travelDate: form.travelDate || undefined,
+    adults: form.travellers,
+    children: 0,
+    notes: form.notes,
+    extra: { purpose: form.purpose, visaType: purpose.visa || undefined, returnDate: form.returnDate || undefined }
+  };
 
-  if (slug && !guide) return <NotFoundPage />;
+  const onSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const v = validateLead(lead) || (!lead.destination ? 'Please tell us which country you need a visa for.' : '')
+      || (form.returnDate && form.travelDate && form.returnDate < form.travelDate ? 'The return date is before the travel date.' : '');
+    if (v) return setError(v);
+    setError('');
+    setStatus('sending');
+    try {
+      await submitLead(lead, tenant.subdomain);
+      setStatus('done');
+    } catch (err) {
+      setError((err as Error).message);
+      setStatus('idle');
+    }
+  };
 
-  if (guide) {
-    const wa = generateWhatsAppLink(tenant.whatsappNumber, createVisaWhatsAppMessage(tenant.agencyName, guide.country, guide.entryType));
-    return (
-      <>
-        <PageHero
-          title={`${shortName(guide.country)} Visa`}
-          subtitle={guide.overview}
-          eyebrow={`${guide.flag}  ${guide.entryType}`}
-          image={img('planeTakeoff', 1800)}
-          crumbs={[{ label: 'Home', to: '/' }, { label: 'Visa Desk', to: '/visa' }, { label: shortName(guide.country) }]}
-        />
-        <div className="site-content-white">
-          <div className="container detail-layout" style={{ paddingTop: 48, paddingBottom: 80 }}>
-            <div className="detail-main">
-              <div className="fact-grid">
-                <div><FileCheck2 size={18} /><span>Visa type</span><strong>{guide.entryType}</strong></div>
-                <div><Clock size={18} /><span>Processing</span><strong>{guide.processingDays}</strong></div>
-                <div><Wallet size={18} /><span>{guide.feeNote ? 'Fee' : 'Fee from'}</span><strong>{visaFeeLabel(guide, false)}</strong></div>
-              </div>
-
-              <section className="detail-section">
-                <h2>Documents required</h2>
-                <ul className="doc-list">
-                  {guide.mandatoryDocuments.map((d) => <li key={d}><Check size={16} /> {d}</li>)}
-                </ul>
-              </section>
-
-              <section className="detail-section">
-                <h2>Good to know</h2>
-                <ul className="doc-list is-info">
-                  {guide.eligibilityNotes.map((d) => <li key={d}><Info size={16} /> {d}</li>)}
-                </ul>
-                <p className="detail-muted" style={{ marginTop: 16 }}>
-                  Visa rules and fees change often. This guide was last checked in {VISA_LAST_CHECKED}. Fees shown are indicative and
-                  include our service charge; we confirm the latest embassy rules and the final fee before you apply or pay.
-                </p>
-              </section>
-
-              <section className="detail-section">
-                <h2>How it works</h2>
-                <ol className="step-list">
-                  {STEPS.map((s, i) => <li key={s.t}><span>{i + 1}</span><div><strong>{s.t}</strong><p>{s.d}</p></div></li>)}
-                </ol>
-              </section>
-            </div>
-            <aside>
-              <EnquiryForm
-                source="visa"
-                idPrefix="visa"
-                title={`Apply for ${shortName(guide.country)} visa`}
-                subtitle="Our visa expert will call you with the checklist."
-                defaults={{ destination: `${guide.country} visa` }}
-                fields={['email', 'date', 'travellers', 'notes']}
-                submitLabel="Start My Visa"
-                notesPlaceholder="Passport city, previous travel history, any refusals…"
-              />
-              <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp" style={{ width: '100%', marginTop: 12 }}>
-                <MessageCircle size={16} /> Ask the visa desk on WhatsApp
-              </a>
-            </aside>
-          </div>
-        </div>
-      </>
-    );
-  }
+  const waUrl = generateWhatsAppLink(tenant.whatsappNumber, leadWhatsAppText(tenant.agencyName, lead));
+  const today = new Date().toISOString().slice(0, 10);
 
   return (
     <>
       <PageHero
-        title="Visa Desk"
-        subtitle="Tourist visa help for Indian passport holders — checklists, forms, appointments and follow-up, handled by our visa team."
+        title="Visa"
+        subtitle="Tell us where you're going. Our visa team will call you back and help you apply."
         image={img('planeTakeoff', 1800)}
-        crumbs={[{ label: 'Home', to: '/' }, { label: 'Visa Desk' }]}
+        crumbs={[{ label: 'Home', to: '/' }, { label: 'Visa' }]}
       />
       <div className="site-content-white">
-        <section className="section-wrapper" style={{ paddingTop: 48 }}>
+        <section className="section-wrapper visa-form-wrap">
           <div className="container">
-            <div className="visa-toolbar">
-              <div className="search-input">
-                <Search size={16} />
-                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search a country" aria-label="Search a country" />
+            {status === 'done' ? (
+              <div className="enquiry-card enquiry-success">
+                <CheckCircle2 size={44} className="enquiry-success-icon" />
+                <h3>Thank you, {form.name.trim().split(' ')[0]}!</h3>
+                <p>
+                  We've received your visa enquiry for <strong>{lead.destination}</strong>. Our visa team will call you on{' '}
+                  <strong>{form.mobile}</strong> with the documents you need.
+                </p>
+                <a href={waUrl} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp">
+                  <MessageCircle size={16} /> Continue on WhatsApp
+                </a>
               </div>
-              <div className="pill-tabs" role="tablist" aria-label="Visa type">
-                {TYPES.map((t) => (
-                  <button key={t} type="button" role="tab" aria-selected={type === t} className={`pill-tab ${type === t ? 'is-active' : ''}`} onClick={() => setType(t)}>
-                    {t}
-                  </button>
-                ))}
-              </div>
-            </div>
+            ) : (
+              <form className="enquiry-card" onSubmit={onSubmit} noValidate>
+                <h2 className="enquiry-title">Visa enquiry</h2>
 
-            <div className="visa-card-grid">
-              {list.map((g) => (
-                <Link key={g.id} to={`/visa/${g.slug}`} className="visa-card white-card">
-                  <div className="visa-card-top">
-                    <span className="visa-flag" aria-hidden>{g.flag}</span>
-                    <span className={`visa-type t-${g.entryType.replace(/\s+/g, '-').toLowerCase()}`}>{g.entryType}</span>
+                <div className="form-grid-2">
+                  <div className="form-group">
+                    <label className="form-label" htmlFor="visa-name">Full name *</label>
+                    <input id="visa-name" className="form-control" value={form.name} onChange={set('name')} placeholder="Your name" autoComplete="name" />
                   </div>
-                  <strong>{shortName(g.country)}</strong>
-                  <span className="visa-meta"><Clock size={13} /> {g.processingDays}</span>
-                  <div className="visa-card-foot">
-                    <span><b>{visaFeeLabel(g)}</b></span>
-                    <ArrowRight size={16} />
+                  <div className="form-group">
+                    <label className="form-label" htmlFor="visa-mobile">Mobile / WhatsApp *</label>
+                    <input id="visa-mobile" type="tel" inputMode="tel" className="form-control" value={form.mobile} onChange={set('mobile')} placeholder="98765 43210" autoComplete="tel" />
                   </div>
-                </Link>
-              ))}
-            </div>
-            <p className="detail-muted visa-checked">
-              <Info size={14} /> Visa rules change often. These guides were last checked in {VISA_LAST_CHECKED}; fees are indicative and include our
-              service charge. Our visa team confirms the latest rules and the final fee before you apply.
-            </p>
-            {list.length === 0 && (
-              <div className="empty-state">
-                <h3>We didn't find that country here</h3>
-                <p>We handle visas for most countries — send us an enquiry below.</p>
-              </div>
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label" htmlFor="visa-email">Email</label>
+                  <input id="visa-email" type="email" className="form-control" value={form.email} onChange={set('email')} placeholder="name@example.com" autoComplete="email" />
+                </div>
+
+                <div className="form-grid-2">
+                  <div className="form-group">
+                    <label className="form-label" htmlFor="visa-country">Country *</label>
+                    <input id="visa-country" className="form-control" list="visa-country-list" value={form.country} onChange={set('country')} placeholder="e.g. Dubai, Schengen, UK" maxLength={60} autoComplete="off" />
+                    <datalist id="visa-country-list">
+                      {VISA_COUNTRIES.map((c) => <option key={c.slug} value={c.country} />)}
+                    </datalist>
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label" htmlFor="visa-purpose">Purpose of trip</label>
+                    <select id="visa-purpose" className="form-control" value={form.purpose} onChange={set('purpose')}>
+                      {PURPOSES.map((p) => <option key={p.l}>{p.l}</option>)}
+                    </select>
+                  </div>
+                </div>
+
+                <div className="form-grid-2">
+                  <div className="form-group">
+                    <label className="form-label" htmlFor="visa-date">Travel date</label>
+                    <input id="visa-date" type="date" min={today} className="form-control" value={form.travelDate} onChange={set('travelDate')} />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label" htmlFor="visa-return">Return date</label>
+                    <input id="visa-return" type="date" min={form.travelDate || today} className="form-control" value={form.returnDate} onChange={set('returnDate')} />
+                  </div>
+                </div>
+
+                <div className="form-grid-2">
+                  <div className="form-group">
+                    <label className="form-label" htmlFor="visa-travellers">Number of travellers</label>
+                    <select id="visa-travellers" className="form-control" value={form.travellers} onChange={set('travellers')}>
+                      {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20].map((n) => <option key={n} value={n}>{n}</option>)}
+                    </select>
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label" htmlFor="visa-notes">Anything else?</label>
+                    <input id="visa-notes" className="form-control" value={form.notes} onChange={set('notes')} placeholder="Passport city, earlier refusals…" maxLength={500} />
+                  </div>
+                </div>
+
+                {error && <div className="form-error" role="alert">{error}</div>}
+
+                <button type="submit" className="btn btn-primary" style={{ width: '100%' }} disabled={status === 'sending'}>
+                  <Send size={16} /> {status === 'sending' ? 'Sending…' : 'Get visa help'}
+                </button>
+                <a href={waUrl} target="_blank" rel="noopener noreferrer" className="enquiry-wa-link">
+                  <MessageCircle size={14} /> Or chat with us on WhatsApp
+                </a>
+              </form>
             )}
-          </div>
-        </section>
-
-        <section className="section-wrapper section-wrapper-alt">
-          <div className="container listing-empty-dest">
-            <div>
-              <SectionHeader align="left" eyebrow="How it works" title="Visa in 4 simple steps" />
-              <ol className="step-list">
-                {STEPS.map((s, i) => <li key={s.t}><span>{i + 1}</span><div><strong>{s.t}</strong><p>{s.d}</p></div></li>)}
-              </ol>
-            </div>
-            <EnquiryForm
-              source="visa"
-              idPrefix="visa-gen"
-              title="Visa enquiry"
-              fields={['email', 'destination', 'date', 'travellers', 'notes']}
-              destinationOptions={[...VISA_GUIDES.map((g) => shortName(g.country)), 'Other country']}
-              submitLabel="Get Visa Help"
-            />
           </div>
         </section>
       </div>

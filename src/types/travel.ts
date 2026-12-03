@@ -111,18 +111,3 @@ export interface LeadFormData {
   totalEstimatedAmount?: number;
 }
 
-export interface VisaCountryGuide {
-  id: string;
-  country: string;
-  slug: string;
-  flag: string;
-  entryType: 'E-Visa' | 'Sticker Visa' | 'Visa on Arrival' | 'Visa Free';
-  processingDays: string;
-  feeStarting: number;
-  /** Shown instead of the fee when no fixed price can be quoted yet. */
-  feeNote?: string;
-  currency: string;
-  overview: string;
-  mandatoryDocuments: string[];
-  eligibilityNotes: string[];
-}

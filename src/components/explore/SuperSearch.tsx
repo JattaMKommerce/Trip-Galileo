@@ -7,7 +7,7 @@ import { useSite } from '../../context/SiteContext';
 import { navigate } from '../../router';
 import { ALL_AIRPORTS, AirportLocation, searchAirports } from '../../data/airportsData';
 import { DOMESTIC_DESTINATIONS, INTERNATIONAL_DESTINATIONS } from '../../data/navDestinations';
-import { VISA_GUIDES, visaFeeLabel } from '../../data/visaGuides';
+import { VISA_COUNTRIES } from '../../data/visaCountries';
 import { allUpcomingDepartures, packagesForDestination } from '../../data/catalog';
 import { submitLead, validateLead, leadWhatsAppText, Lead } from '../../services/leads';
 import { generateWhatsAppLink } from '../../utils/whatsapp';
@@ -266,7 +266,7 @@ export const SuperSearch: React.FC<{ tab?: Tab; onTabChange?: (t: Tab) => void }
   const [bType, setBType] = useState('Any');
 
   /* visa */
-  const [visa, setVisa] = useState(VISA_GUIDES.find((v) => /dubai|uae|emirates/i.test(v.country)) || VISA_GUIDES[0]);
+  const [visa, setVisa] = useState(VISA_COUNTRIES[0]);
   const [visaOpen, setVisaOpen] = useState(false);
 
   // fill the form from cards elsewhere on the page
@@ -283,7 +283,7 @@ export const SuperSearch: React.FC<{ tab?: Tab; onTabChange?: (t: Tab) => void }
       } else if (d.tab === 'hotels' && d.city) setHCity({ name: d.city, sub: PLACES.find((p) => p.name === d.city)?.sub || '' });
       else if (d.tab === 'trains') { if (d.from) setTFrom({ name: d.from, sub: '' }); if (d.to) setTTo({ name: d.to, sub: '' }); }
       else if (d.tab === 'buses') { if (d.from) setBFrom({ name: d.from, sub: '' }); if (d.to) setBTo({ name: d.to, sub: '' }); }
-      else if (d.tab === 'visa' && d.city) { const v = VISA_GUIDES.find((x) => x.slug === d.city); if (v) setVisa(v); }
+      else if (d.tab === 'visa' && d.city) { const v = VISA_COUNTRIES.find((x) => x.slug === d.city || x.country === d.city); if (v) setVisa(v); }
     };
     window.addEventListener('tg:search-set', on);
     return () => window.removeEventListener('tg:search-set', on);
@@ -326,13 +326,13 @@ export const SuperSearch: React.FC<{ tab?: Tab; onTabChange?: (t: Tab) => void }
       else if (hol.name) navigate(`/packages?q=${encodeURIComponent(hol.name)}`);
       else navigate('/packages');
     } else if (tab === 'visa') {
-      navigate(`/visa/${visa.slug}`);
+      navigate(`/visa?country=${encodeURIComponent(visa.country)}`);
     } else if (tab === 'groups') {
       navigate('/group-tours');
     }
   };
 
-  const cta = { flights: 'Search flights', hotels: 'Search hotels', holidays: 'Search holidays', trains: 'Search trains', buses: 'Search buses', visa: 'Check visa', groups: 'See all departures' }[tab];
+  const cta = { flights: 'Search flights', hotels: 'Search hotels', holidays: 'Search holidays', trains: 'Search trains', buses: 'Search buses', visa: 'Get visa help', groups: 'See all departures' }[tab];
   const placeOpts = (list: typeof PLACES) => (q: string) => findPlaces(list, q);
 
   return (
@@ -455,19 +455,13 @@ export const SuperSearch: React.FC<{ tab?: Tab; onTabChange?: (t: Tab) => void }
 
             {tab === 'visa' && (
               <div className="ss-row is-visa">
-                <Field label="Country" main={<>{visa.flag} {visa.country}</>} sub={visa.entryType} open={visaOpen} onClick={() => setVisaOpen(!visaOpen)} onClose={() => setVisaOpen(false)}>
+                <Field label="Country" main={<>{visa.flag} {visa.country}</>} sub="Visa enquiry" open={visaOpen} onClick={() => setVisaOpen(!visaOpen)} onClose={() => setVisaOpen(false)}>
                   <ul className="ss-list">
-                    {VISA_GUIDES.map((v) => (
-                      <li key={v.slug}><button type="button" onClick={() => { setVisa(v); setVisaOpen(false); }}><i className="ss-flag">{v.flag}</i><span><b>{v.country}</b><small>{v.entryType} · {v.processingDays}</small></span></button></li>
+                    {VISA_COUNTRIES.map((v) => (
+                      <li key={v.slug}><button type="button" onClick={() => { setVisa(v); setVisaOpen(false); }}><i className="ss-flag">{v.flag}</i><span><b>{v.country}</b></span></button></li>
                     ))}
                   </ul>
                 </Field>
-                <div className="ss-facts">
-                  <div><small>Visa type</small><b>{visa.entryType}</b></div>
-                  <div><small>Processing</small><b>{visa.processingDays}</b></div>
-                  <div><small>{visa.feeNote ? 'Fee' : 'Fee from'}</small><b>{visaFeeLabel(visa, false)}</b></div>
-                  <div><small>Documents</small><b>{visa.mandatoryDocuments.length} needed</b></div>
-                </div>
               </div>
             )}
 

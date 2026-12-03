@@ -6,7 +6,6 @@ import {
 import { HolidayPackage } from '../../types/travel';
 import { ALL_PACKAGES, updatePackage } from '../../data/catalog';
 import { CrmPackage, fetchCrmPackageDetail } from '../../services/crm';
-import { VISA_GUIDES } from '../../data/visaGuides';
 import { img } from '../../data/images';
 import { CrmFaq } from '../../services/siteContent';
 import { useSite } from '../../context/SiteContext';
@@ -459,9 +458,9 @@ export const WhatsNew: React.FC = () => {
       cta: 'See departures', go: () => navigate('/group-tours')
     },
     {
-      icon: Stamp, t: 'Visa help', d: `Guides for ${VISA_GUIDES.length} countries, and we handle the paperwork.`,
-      points: ['Documents checklist', 'Fees and processing time', 'Application support from our team'],
-      cta: 'Check a visa', go: () => navigate('/visa')
+      icon: Stamp, t: 'Visa help', d: 'Tell us the country and dates, and our visa team helps you apply.',
+      points: ['A short enquiry form', 'Our visa team calls you back', 'Help with the application'],
+      cta: 'Get visa help', go: () => navigate('/visa')
     },
     {
       icon: Store, t: 'For travel agencies', d: 'Partner agencies can list their packages on TripGalileo.',

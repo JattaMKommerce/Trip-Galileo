@@ -364,6 +364,10 @@ export interface CrmLead {
   budget?: string;
   message?: string;
   source?: string;
+  form_context?: string;
+  visa_type?: string;
+  purpose_of_visit?: string;
+  return_date?: string;
   package_id?: string;
   package_slug?: string;
   package_title?: string;
