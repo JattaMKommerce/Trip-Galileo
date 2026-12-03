@@ -4,6 +4,7 @@ import { TenantConfig } from '../../types/travel';
 import { generateWhatsAppLink } from '../../utils/whatsapp';
 import { useRoute, navigate } from '../../router';
 
+import { apiUrl } from '../../services/apiBase';
 /**
  * Bottom-right contact stack: Lexi, TripGalileo's AI chat assistant (plus WhatsApp, call and Gmail when SHOW_CONTACT is on).
  * Lexi's answers come from TripGalileo's trained bot on iamkratu.ai, through /api/lexi.php (which keeps
@@ -14,8 +15,8 @@ import { useRoute, navigate } from '../../router';
 type Msg = { role: 'user' | 'assistant'; content: string; offer?: boolean };
 const STORE = 'tg.lexi.v1';
 const SID = 'tg.lexi.sid';
-const API = '/api/hannah.php';
-const LEXI = '/api/lexi.php';
+const API = apiUrl('/api/hannah.php');
+const LEXI = apiUrl('/api/lexi.php');
 const WELCOME = "Hi! Welcome to TripGalileo 👋 I'm Lexi. Ask me anything about TripGalileo: our travel marketplace, CRM, AI itineraries, or how to send an enquiry.";
 const newSid = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, '0')).join('');
 const sid = () => {

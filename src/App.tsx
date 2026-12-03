@@ -31,6 +31,7 @@ import { VisaPage } from './pages/VisaPage';
 import { MicePage, AboutPage, ContactPage, BlogListPage, BlogPostPage, LegalPage } from './pages/InfoPages';
 import { NotFoundPage } from './pages/NotFoundPage';
 
+import { IS_APP } from './services/apiBase';
 // Loaded on demand so first-time visitors download less.
 const AgencyPortalModal = lazy(() => import('./components/saas/AgencyPortalModal').then((m) => ({ default: m.AgencyPortalModal })));
 const AccountPage = lazy(() => import('./pages/AccountPage').then((m) => ({ default: m.AccountPage })));
@@ -293,7 +294,8 @@ export const App: React.FC = () => {
   const page = (() => {
     const p = route.path;
     let m: Record<string, string> | null;
-    if (p === '/') return <BusinessLanding />;
+    // the mobile app is the traveller app: it opens on the marketplace, not the page for travel businesses
+    if (p === '/') return IS_APP ? <HomePage /> : <BusinessLanding />;
     if ((m = matchPath('/interactive-demo/:slug', p))) return <InteractiveDemoPage slug={m.slug} />;
     if (p === '/hannah') return <HannahDemoPage question={route.query.get('q') || undefined} />;
     if (p === '/explore' || p === '/marketplace') return <HomePage />;

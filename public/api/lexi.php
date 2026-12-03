@@ -38,9 +38,20 @@ $host = strtolower((string) preg_replace('/:\d+$/', '', (string) ($_SERVER['HTTP
 $from = (string) ($_SERVER['HTTP_ORIGIN'] ?? ($_SERVER['HTTP_REFERER'] ?? ''));
 $fromHost = strtolower((string) parse_url($from, PHP_URL_HOST));
 $local = ['localhost', '127.0.0.1'];
-$sameHost = ($host !== '' && $fromHost !== '' && ($fromHost === $host || (in_array($host, $local, true) && in_array($fromHost, $local, true))));
+// The TripGalileo mobile app (mobile/, Capacitor) runs the site from the phone, so its requests come from
+// these origins: Android https://localhost, iPhone capacitor://localhost.
+const APP_ORIGINS = ['https://localhost', 'capacitor://localhost'];
+$fromApp = in_array((string) ($_SERVER['HTTP_ORIGIN'] ?? ''), APP_ORIGINS, true);
+$sameHost = $fromApp || ($host !== '' && $fromHost !== '' && ($fromHost === $host || (in_array($host, $local, true) && in_array($fromHost, $local, true))));
 if (!$sameHost)
     out(403, ['error' => 'forbidden']);
+if ($fromApp) {
+    header('Vary: Origin');
+    header('Access-Control-Allow-Origin: ' . $_SERVER['HTTP_ORIGIN']);
+    header('Access-Control-Allow-Headers: Content-Type');
+    header('Access-Control-Allow-Methods: POST, OPTIONS');
+    if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') { http_response_code(204); exit; }
+}
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST')
     out(405, ['error' => 'method_not_allowed']);
 

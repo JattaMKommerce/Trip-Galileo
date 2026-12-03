@@ -11,6 +11,7 @@
     "crm:inspect": "node scripts/crm-inspect.mjs"
   },
   "dependencies": {
+    "@capacitor/core": "^9.0.0",
     "better-sqlite3": "^12.11.1",
     "lucide-react": "^0.344.0",
     "react": "^18.3.1",

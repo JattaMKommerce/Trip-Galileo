@@ -5,7 +5,9 @@
  * so the customer never leaves the new website.
  */
 
-const URL_ = import.meta.env.VITE_CLIENT_AUTH_URL || '/api/client-auth.php';
+
+import { apiUrl, IS_APP } from './apiBase';
+const URL_ = import.meta.env.VITE_CLIENT_AUTH_URL || apiUrl('/api/client-auth.php');
 
 export interface Client {
   id?: number | string;
@@ -32,7 +34,29 @@ export interface Booking {
   [k: string]: unknown;
 }
 
+// In the mobile app the site runs from the app itself, so tripgalileo.com's sign-in cookie would be a
+// third-party cookie (blocked on iPhone). The app sends these calls through the phone's own network
+// stack instead (Capacitor's native HTTP), which keeps the cookie like a browser on tripgalileo.com does.
+async function callNative(action: string, payload: Record<string, unknown>): Promise<AuthResponse> {
+  try {
+    const { CapacitorHttp } = await import('@capacitor/core');
+    const r = await CapacitorHttp.post({
+      url: URL_,
+      headers: { 'Content-Type': 'application/json; charset=utf-8', Accept: 'application/json', 'X-TripGalileo-App': '1' },
+      data: { ...payload, action },
+      responseType: 'json',
+      connectTimeout: 20000,
+      readTimeout: 35000
+    });
+    const json = (typeof r.data === 'string' ? JSON.parse(r.data) : r.data) as AuthResponse | null;
+    return json && typeof json === 'object' ? json : { status: 'error', message: 'Login service is not available right now. Please try again shortly.' };
+  } catch {
+    return { status: 'error', message: 'Network problem. Please check your connection and try again.' };
+  }
+}
+
 async function call(action: string, payload: Record<string, unknown> = {}): Promise<AuthResponse> {
+  if (IS_APP) return callNative(action, payload);
   let res: Response;
   try {
     res = await fetch(URL_, {

@@ -1,0 +1,30 @@
+{
+  "appId": "com.tripgalileo.app",
+  "appName": "TripGalileo",
+  "webDir": "www",
+  "backgroundColor": "#FFFFFF",
+  "appendUserAgent": "TripGalileoApp/1.0",
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "ios": {
+    "contentInset": "automatic",
+    "scheme": "TripGalileo"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "launchAutoHide": true,
+      "backgroundColor": "#5D5699",
+      "showSpinner": false
+    },
+    "SystemBars": {
+      "insetsHandling": "native",
+      "style": "LIGHT"
+    },
+    "CapacitorCookies": {
+      "enabled": true
+    }
+  }
+}

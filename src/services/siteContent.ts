@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react';
 import { CRM_ENABLED, resolveCrmImage, sanitizeHtml, stripHtml, destinationSlugsFor } from './crm';
 import { img, ImageKey } from '../data/images';
 
+import { apiUrl } from './apiBase';
 /**
  * Hero banners: CRM uploads have included wrong or broken photos (e.g. a "Maldives" banner with a plane wreck,
  * and images on the old vendor's dead server). When a banner title names a place we have a checked,
@@ -82,7 +83,7 @@ export interface SiteContent {
 
 export const EMPTY_CONTENT: SiteContent = { settings: {}, banners: [], destinations: [], testimonials: [], pages: {}, faqs: [] };
 
-const PROXY = '/api/crm.php';
+const PROXY = apiUrl('/api/crm.php');
 
 async function get(params: Record<string, string | number>): Promise<Row> {
   const qs = new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)]));
