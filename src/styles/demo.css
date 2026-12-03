@@ -633,7 +633,7 @@ html.tg-demo-page .hn-launch, html.tg-demo-page .floating-whatsapp { display: no
 .ov-kpis .cr-card { min-height: 92px; }
 .ov-kpis .cr-card b { font-size: 28px; }
 .ov-spark { position: absolute; right: 14px; bottom: 12px; }
-.ov-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.62fr 1fr; grid-template-rows: 1fr auto; gap: 14px; padding: 14px 24px 20px; }
+.ov-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.62fr 1fr; grid-template-rows: minmax(270px, auto) auto; align-content: start; gap: 14px; padding: 14px 24px 20px; }
 .ov-grid > .cr-card { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 .ov-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
 .ov-h h5 { margin: 0; }
@@ -682,7 +682,7 @@ html.tg-demo-page .hn-launch, html.tg-demo-page .floating-whatsapp { display: no
 .ov-status.is-critical { background: #FDECEC; color: #A42324; }
 .ov-status.is-critical svg { color: #dc3c3d; }
 
-.ov-grid.is-ins { grid-template-rows: auto 1fr; }
+.ov-grid.is-ins { grid-template-rows: auto minmax(210px, auto); }
 .ov-bar { position: relative; display: grid; grid-template-columns: 78px 1fr 58px; align-items: center; gap: 10px; height: 30px; font-size: 13.5px; border-radius: 8px; }
 .ov-bar.is-hi > i b { background: #4A4485; }
 .ov-bar.is-hi > span:first-child { font-weight: 700; color: #27243B; }
@@ -701,52 +701,46 @@ html.tg-demo-page .hn-launch, html.tg-demo-page .floating-whatsapp { display: no
 .ov-pay-r em { font-style: normal; font-weight: 700; color: #27243B; font-variant-numeric: tabular-nums; }
 .ov-pay-r small { color: #8A879A; text-align: right; font-variant-numeric: tabular-nums; }
 
-/* ── Hannah's live product tour page (/hannah): Hannah docked left, the product on the right ── */
-.hd { height: 100vh; height: 100svh; display: flex; flex-direction: column; gap: 14px; padding: 16px 28px 18px; background: #fff; font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif; color: #27243B; }
-.hd-top { flex: none; display: flex; align-items: center; gap: 16px; }
-.hd-logo img { height: 34px; display: block; }
-.hd-live { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: #F3F2F9; color: #4A4485; font-size: 13px; font-weight: 700; }
-.hd-live i { width: 8px; height: 8px; border-radius: 50%; background: #0aac23; box-shadow: 0 0 0 0 rgba(10, 172, 35, 0.5); animation: hd-pulse 1.8s infinite; }
-@keyframes hd-pulse { 70% { box-shadow: 0 0 0 7px rgba(10, 172, 35, 0); } 100% { box-shadow: 0 0 0 0 rgba(10, 172, 35, 0); } }
-.hd-actions { margin-left: auto; display: flex; gap: 10px; }
-.hd-btn { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 18px; border-radius: 12px; font: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer; transition: transform 0.15s, background 0.15s; }
-.hd-btn:hover { transform: translateY(-1px); }
-.hd-btn.is-solid { background: #27243B; color: #fff; border: 0; }
-.hd-btn.is-solid:hover { background: #3A3654; }
-.hd-btn.is-line { background: #fff; color: #27243B; border: 1.5px solid #E3E1EC; }
-.hd-btn.is-line:hover { border-color: #27243B; }
+/* ── Hannah's live product tour page (/hannah): Hannah docked left, the portal filling the rest ── */
+.hd { position: relative; height: 100vh; height: 100svh; background: #fff; font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif; color: #27243B; }
+.hd-portal.dm-fit { position: absolute; inset: 0; }
+.hd.is-gate .hd-portal { filter: blur(5px); transform: scale(1.01); pointer-events: none; }
 
-/* the product screen keeps its 16:9 shape and is as big as the space allows; the steps sit right under it */
-.hd-stage { flex: 1; min-height: 0; container-type: size; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 16px; padding-top: 6px; }
-.hd-stage > * { --hd-w: min(100cqw, calc((100cqh - 38px - 68px) * 16 / 9)); width: var(--hd-w); }
-.hd-frame.dm-browser { flex: none; height: calc(var(--hd-w) * 9 / 16 + 38px); box-shadow: 0 0 0 1px rgba(38, 35, 58, 0.08), 0 24px 60px -36px rgba(38, 35, 58, 0.4); }
+/* the two popups: unlock, and session expired */
+.tg-veil { position: fixed; inset: 0; z-index: 10002; display: grid; place-items: center; padding: 20px; background: rgba(255, 255, 255, 0.35); animation: tg-in 0.35s ease both; }
+.tg-veil.is-dark { background: rgba(28, 26, 40, 0.38); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+@keyframes tg-in { from { opacity: 0; } }
+.tg-card { width: min(440px, 100%); padding: 30px 30px 26px; border-radius: 18px; background: #fff; box-shadow: 0 0 0 1px rgba(39, 36, 59, 0.06), 0 30px 80px -30px rgba(39, 36, 59, 0.35); font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif; color: #27243B; animation: tg-up 0.4s cubic-bezier(0.215, 0.61, 0.355, 1) both; }
+@keyframes tg-up { from { opacity: 0; transform: translateY(10px); } }
+.tg-card h2 { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.3; }
+.tg-sub { margin: 6px 0 0; font-size: 13px; color: #77748A; line-height: 1.5; }
+.tg-gate .tg-sub { margin-bottom: 20px; }
+.tg-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.tg-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+.tg-field span { font-size: 12.5px; font-weight: 600; color: #3D3A4E; }
+.tg-field span i { font-style: normal; color: #C0392B; }
+.tg-field input { height: 40px; padding: 0 12px; border: 1px solid #E3E1EC; border-radius: 10px; background: #fff; font: inherit; font-size: 13.5px; color: #27243B; outline: none; transition: border-color 0.15s, box-shadow 0.15s; }
+.tg-field input::placeholder { color: #AFADBD; }
+.tg-field input:focus { border-color: #5D5699; box-shadow: 0 0 0 3px rgba(93, 86, 153, 0.12); }
+.tg-field.is-bad input { border-color: #D64545; }
+.tg-field small { font-size: 11.5px; color: #C0392B; }
+.tg-fine { margin: 2px 0 18px; font-size: 11.5px; line-height: 1.55; color: #8A879A; }
+.tg-fine a { color: #5D5699; text-decoration: underline; text-underline-offset: 2px; }
+.tg-go { width: 100%; height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 11px; background: #27243B; color: #fff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: background 0.15s; }
+.tg-go:hover { background: #3A3654; }
+.tg-expired { text-align: center; padding: 34px 32px 28px; }
+.tg-exp-ic { width: 56px; height: 56px; margin: 0 auto 18px; display: grid; place-items: center; border-radius: 50%; background: #F3F2F7; color: #3D3A4E; }
+.tg-expired .tg-sub { margin-bottom: 24px; }
 
-.hd-steps { flex: none; display: flex; align-items: center; gap: 14px; }
-.hd-play { flex: none; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px 0 14px; border-radius: 999px; border: 0; background: #5D5699; color: #fff; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
-.hd-play:hover { background: #4A4485; }
-.hd-steps ol { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
-.hd-steps li button { width: 100%; display: flex; flex-direction: column; gap: 7px; padding: 6px 2px 4px; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
-.hd-steps li button span { font-size: 13px; font-weight: 600; color: #8A879A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color 0.2s; }
-.hd-steps li button:hover span, .hd-steps li button.is-done span { color: #3D3A4E; }
-.hd-steps li button.is-on span { color: #27243B; font-weight: 700; }
-.hd-steps li button i { display: block; height: 4px; border-radius: 999px; background: #ECEAF6; overflow: hidden; }
-.hd-steps li button i b { display: block; height: 100%; border-radius: 999px; background: #5D5699; }
-
-/* the demo form opens over Hannah's panel */
+/* the demo form opens over Hannah's panel; when the session ends her panel blurs under the popup */
 html.hn-docked .bd-overlay { z-index: 10001; }
+body:has(.hd.is-expired) .hn.hn--dock, .hd.is-expired .hd-portal { filter: blur(5px); pointer-events: none; }
 
-/* tablets and phones: Hannah is a sheet at the bottom; the product shows above her */
-@media (max-width: 1099px) {
-  .hd { padding: 12px 16px 14px; }
-  .hd-steps ol { grid-template-columns: repeat(8, minmax(64px, 1fr)); overflow-x: auto; }
-}
+/* phones: Hannah is a sheet at the bottom; the portal shows above her */
 @media (max-width: 760px) {
-  /* on this page her sheet is shorter, so the product has room above it */
   html.hd-on .hn.hn--dock { height: 58svh; }
   html.hd-on .hn.hn--dock .hn__call { max-height: 22svh; }
-  .hd { height: 42svh; gap: 8px; padding: 10px 10px 8px; }
-  .hd-logo img { height: 26px; }
-  .hd-live, .hd-actions .is-line, .hd-steps { display: none; }
-  .hd-stage > * { --hd-w: min(100cqw, calc((100cqh - 38px) * 16 / 9)); }
-  .hd-btn { height: 34px; padding: 0 12px; font-size: 13px; }
+  .hd.is-live, .hd.is-expired { height: 42svh; }
+  .tg-card { padding: 24px 20px 20px; }
+  .tg-row { grid-template-columns: 1fr; gap: 0; }
 }

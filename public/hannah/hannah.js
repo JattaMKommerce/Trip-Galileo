@@ -77,7 +77,7 @@
     business: ['What is ' + BRAND + '?', 'Give me a tour', 'How does the AI work?', 'Book a demo'],
     marketplace: ['Plan a trip for me', 'Help with flights or hotels', 'Do I need a visa for Dubai?', 'Best time to visit Kashmir?'],
     customer: ['Where are my bookings?', 'What documents do I need?', 'Help me plan my next trip', 'Talk to the team'],
-    demo: ['Show me the AI', 'How do payments work?', 'Where do enquiries come from?', 'Book a demo'],
+    demo: ['Show me the AI', 'How do payments work?', 'Where do enquiries come from?'],
     crm: ['How do I add a new lead?', 'How do I make an itinerary with AI?', 'How do I send a quotation?', 'How do I track payments?']
   };
 
@@ -103,6 +103,7 @@
   var params = new URLSearchParams(location.search);
 
   var ui = null;
+  var customChips = null;   // suggestions set by the host page (NexoraHannah.chips)
   var inerted = [];
   var lenisWasRunning = false;
   var muted = params.has('hannahmute');
@@ -590,7 +591,7 @@
     var self = this, box = this.ui.chips;
     if (!box) return;
     box.innerHTML = '';
-    (CHIPS[ctx().page] || CHIPS.business || []).forEach(function (q) {
+    (customChips || CHIPS[ctx().page] || CHIPS.business || []).forEach(function (q) {
       var b = h('button', { type: 'button', class: 'hn__chip', text: q });
       b.addEventListener('click', function () { self.fromVisitor(q); });
       box.appendChild(b);
@@ -599,15 +600,17 @@
 
   // a line from the host page (the product tour): true when she said it all, false when the visitor
   // interrupted (asked something, switched the mic on) or she was closed
-  Conversation.prototype.present = function (text) {
+  Conversation.prototype.present = function (text, name) {
     var self = this;
+    // with the visitor's first name: her clip of their name, then the line ("Asha, hi, I'm Hannah…")
+    var shown = name ? name + ', ' + text.charAt(0).toLowerCase() + text.slice(1) : text;
     if (this.closed) return Promise.resolve(false);
     this.token++;
     var token = this.token, asked = this.asked || 0;
     this.hush();
     this.finishSaying();
     if (this.ui.chips) this.ui.chips.classList.remove('is-used');
-    return this.say(text, 'speaking', null, text).then(function () {
+    return this.say(shown, 'speaking', null, text, name || undefined).then(function () {
       var ok = token === self.token && (self.asked || 0) === asked && !self.closed;
       if (ok) self.afterReply();
       return ok;
@@ -635,7 +638,8 @@
     this.finishSaying();
     if (this.liveUser) { this.liveUser.remove(); this.liveUser = null; }
     this.bubble('user', text);
-    if (this.ui.chips) this.ui.chips.classList.add('is-used');
+    // suggestions go once used, unless the page keeps its own (the product tour's "Continue the tour")
+    if (this.ui.chips && !customChips) this.ui.chips.classList.add('is-used');
     this.hideNote();
     this.setState('thinking', 'Thinking');
     this.lastText = text;
@@ -1108,7 +1112,23 @@
   window.NexoraHannah = {
     open: function (q) { openOrGo(q); },
     // for the product-tour page: Hannah says a line; resolves true if she finished it uninterrupted
-    present: function (text) { return ui && ui.convo ? ui.convo.present(text) : Promise.resolve(false); },
+    present: function (text, name) { return ui && ui.convo ? ui.convo.present(text, name) : Promise.resolve(false); },
+    // the host page's suggestions under her words
+    chips: function (list) {
+      customChips = list && list.length ? list : null;
+      if (ui && ui.convo) { ui.convo.showChips(); ui.chips.classList.remove('is-used'); }
+    },
+    // stop talking and listening at once, but stay open (e.g. the page's session has ended)
+    stop: function () {
+      if (!ui || !ui.convo) return;
+      var c = ui.convo;
+      c.token++;
+      c.hush();
+      c.finishSaying();
+      c.handsFree = false;
+      c.syncMic();
+      c.stopListening(true);
+    },
     close: function () { leave(0); },
     enter: function (phase) { leave(phase || 0); },
     isOpen: function () { return !!ui; },

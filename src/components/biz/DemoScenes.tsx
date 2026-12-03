@@ -28,21 +28,29 @@ const show = (t: number, a: number, dur = 450): React.CSSProperties => {
 const typed = (text: string, t: number, a: number, cps = 28) => text.slice(0, Math.max(0, Math.floor(((t - a) / 1000) * cps)));
 
 /* ── scaled canvas ── */
-export const ScaledCanvas: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className = '' }) => {
+/** fill: the canvas keeps its 1280px width and grows taller to fill the whole box (a full-screen portal) */
+export const ScaledCanvas: React.FC<{ children: React.ReactNode; className?: string; fill?: boolean }> = ({ children, className = '', fill = false }) => {
   const box = useRef<HTMLDivElement>(null);
   const [s, setS] = useState(0.5);
+  const [h, setH] = useState(CANVAS_H);
   useEffect(() => {
     const el = box.current;
     if (!el) return;
-    const fit = () => setS(Math.min(el.clientWidth / CANVAS_W, el.clientHeight / CANVAS_H) || 0.5);
+    const fit = () => {
+      if (fill) {
+        const k = el.clientWidth / CANVAS_W || 0.5;
+        setS(k);
+        setH(Math.max(CANVAS_H, Math.round(el.clientHeight / k)));
+      } else setS(Math.min(el.clientWidth / CANVAS_W, el.clientHeight / CANVAS_H) || 0.5);
+    };
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [fill]);
   return (
     <div ref={box} className={`dm-fit ${className}`}>
-      <div className="dm-canvas" style={{ width: CANVAS_W, height: CANVAS_H, transform: `translate(-50%, -50%) scale(${s})` }}>{children}</div>
+      <div className="dm-canvas" style={{ width: CANVAS_W, height: fill ? h : CANVAS_H, transform: `translate(-50%, -50%) scale(${s})` }}>{children}</div>
     </div>
   );
 };
@@ -1123,8 +1131,10 @@ export const SCENES: Record<SceneKey, { url: string; C: React.FC<{ t: number }> 
 };
 
 /** One scene inside a browser frame, scaled to fit. */
-export const SceneFrame: React.FC<{ scene: SceneKey; t: number; className?: string }> = ({ scene, t, className = '' }) => {
+export const SceneFrame: React.FC<{ scene: SceneKey; t: number; className?: string; bare?: boolean }> = ({ scene, t, className = '', bare = false }) => {
   const S = SCENES[scene];
+  // bare: just the portal, edge to edge (no browser bar), filling the whole box
+  if (bare) return <ScaledCanvas className={className} fill><S.C t={t} /></ScaledCanvas>;
   return (
     <div className={`dm-browser ${className}`}>
       <div className="dm-browser-bar"><span className="dm-dots"><i /><i /><i /></span><span className="dm-url">{S.url}</span><span className="dm-sample">Sample data</span></div>
