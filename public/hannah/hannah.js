@@ -62,6 +62,8 @@
     langBase: BASE + 'lang/',
     // AI answers + her Groq voice, through our server (key stays there). ?hannahlocal turns it off.
     apiUrl: /[?&]hannahlocal\b/.test(location.search) ? null : '/api/hannah.php',
+    // every conversation is saved in the CRM as an enquiry with its transcript (api/chat-log.php)
+    chatLogUrl: '/api/chat-log.php',
     silentRestarts: 3          // hands-free listening stops after this many silent turns
   };
   Object.keys(USER).forEach(function (k) { if (USER[k] !== undefined) CONFIG[k] = USER[k]; });
@@ -454,6 +456,7 @@
 
   Conversation.prototype.bubble = function (who, text) {
     var u = this.ui;
+    chatLog.add(who, text);
     this.turn(who);
     var row = h('div', { class: 'hn__msg hn__msg--' + who });
     if (who === 'hannah') row.appendChild(h('img', { class: 'hn__avatar', src: CONFIG.avatarUrl, alt: '' }));
@@ -956,6 +959,7 @@
   };
 
   Conversation.prototype.close = function () {
+    chatLog.flush();
     this.closed = true;
     this.token++;
     this.hush();
@@ -1014,6 +1018,45 @@
   function savedLead() {
     try { return JSON.parse(sessionStorage.getItem(LEAD_KEY) || 'null'); } catch (e) { return null; }
   }
+
+  /* Every conversation goes to the CRM (api/chat-log.php) as an enquiry with the whole transcript.
+     It is sent when the visitor has been quiet for 2 minutes, closes Hannah or leaves the page;
+     whatever is said after that is sent later as the next part. Nothing is sent until the visitor
+     has said something. */
+  var chatLog = (function () {
+    var id = '', part = 1, turns = [], timer = 0;
+    function newId() {
+      var a = new Uint8Array(12);
+      if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(a);
+      else for (var i = 0; i < a.length; i++) a[i] = Math.floor(Math.random() * 256);
+      return Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+    }
+    function fromVisitor() { return turns.some(function (t) { return t.who === 'user'; }); }
+    function add(who, text) {
+      text = String(text || '').replace(/\s+/g, ' ').trim();
+      if (!CONFIG.chatLogUrl || !text) return;
+      if (!id) id = newId();
+      turns.push({ who: who === 'user' ? 'user' : 'bot', text: text.slice(0, 1500), at: new Date().toISOString() });
+      if (!fromVisitor() && turns.length > 40) turns.shift();   // a long tour with no questions: keep the latest lines
+      clearTimeout(timer);
+      timer = setTimeout(flush, 120000);
+      if (turns.length >= 100) flush();
+    }
+    function flush() {
+      clearTimeout(timer);
+      if (!CONFIG.chatLogUrl || !fromVisitor()) return;
+      var body = JSON.stringify({ bot: 'hannah', id: id, part: part, page: location.pathname, lead: savedLead() || undefined, turns: turns });
+      turns = [];
+      part++;
+      try {
+        fetch(CONFIG.chatLogUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, keepalive: body.length < 60000 })
+          .catch(function () { /* offline: this part is lost, the next one still goes */ });
+      } catch (e) { /* very old browser */ }
+    }
+    window.addEventListener('pagehide', flush);
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flush(); });
+    return { add: add, flush: flush };
+  })();
 
   /* The guided tour: Hannah in a small window while the page scrolls to each section ---------- */
 

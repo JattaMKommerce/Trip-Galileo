@@ -385,11 +385,15 @@ export async function createCrmLead(lead: CrmLead): Promise<void> {
   const json = await res.json().catch(() => ({}));
   if (!res.ok || json.status === 'error') {
     console.error('CRM lead.create failed:', res.status, json.message);
-    throw new Error(
-      res.status === 429 || res.status === 422
+    const refused = res.status === 429 || res.status === 422;
+    const err = new Error(
+      refused
         ? json.message
         : "We couldn't send your enquiry right now. Please message us on WhatsApp or call — we'll respond right away."
-    );
+    ) as Error & { retryable?: boolean };
+    // the server or CRM was down (not a refusal): leads.ts keeps it and sends it again later
+    err.retryable = !refused;
+    throw err;
   }
 }
 

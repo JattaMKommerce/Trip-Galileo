@@ -73,6 +73,49 @@ export function validateLead(lead: Pick<Lead, 'name' | 'mobile' | 'email'>): str
   return null;
 }
 
+/* Enquiries that could not reach the CRM (connection or server down) wait in the visitor's browser
+   and are sent again on their next page load, so none is lost to an outage. */
+type CrmPayload = Parameters<typeof createCrmLead>[0];
+type Pending = { key: string; payload: CrmPayload; at: number; tries: number };
+const PENDING = 'tg_leads_pending';
+const pendingKey = (p: CrmPayload) => [p.mobile.replace(/\D/g, ''), p.source, p.package_slug || p.destination || ''].join('|');
+function readPending(): Pending[] {
+  try { return JSON.parse(localStorage.getItem(PENDING) || '[]') as Pending[]; } catch { return []; }
+}
+function writePending(list: Pending[]) {
+  try { localStorage.setItem(PENDING, JSON.stringify(list.slice(0, 20))); } catch { /* private mode */ }
+}
+function queuePending(key: string, payload: CrmPayload) {
+  writePending([{ key, payload, at: Date.now(), tries: 0 }, ...readPending().filter((p) => p.key !== key)]);
+}
+function dropPending(key: string) {
+  const list = readPending();
+  if (list.some((p) => p.key === key)) writePending(list.filter((p) => p.key !== key));
+}
+let resending = false;
+/** Called once when the site loads (App.tsx). */
+export async function resendPendingLeads() {
+  if (resending || !CRM_ENABLED) return;
+  resending = true;
+  try {
+    for (const p of readPending()) {
+      // a week old, or refused 5 times: give up
+      if (Date.now() - p.at > 7 * 86400000 || p.tries >= 5) { dropPending(p.key); continue; }
+      try {
+        await createCrmLead({ ...p.payload, message: `${p.payload.message || ''}\n(Sent again automatically: the first attempt on ${new Date(p.at).toLocaleString('en-IN')} did not reach the CRM.)` });
+        dropPending(p.key);
+      } catch (e) {
+        const err = e as Error & { retryable?: boolean };
+        if (!(err instanceof TypeError) && !err.retryable) { dropPending(p.key); continue; }
+        writePending(readPending().map((x) => (x.key === p.key ? { ...x, tries: x.tries + 1 } : x)));
+        break;   // still down: try again next time
+      }
+    }
+  } finally {
+    resending = false;
+  }
+}
+
 export async function submitLead(lead: Lead, tenant?: string): Promise<StoredLead> {
   const stored: StoredLead = {
     ...lead,
@@ -104,7 +147,7 @@ export async function submitLead(lead: Lead, tenant?: string): Promise<StoredLea
       `Page: ${stored.page}`,
       stored.utm ? `Campaign: ${Object.entries(stored.utm).map(([k, v]) => `${k}=${v}`).join(', ')}` : ''
     ].filter(Boolean);
-    await createCrmLead({
+    const payload: Parameters<typeof createCrmLead>[0] = {
       name: lead.name.trim(),
       mobile: lead.mobile.trim(),
       email: lead.email?.trim() || undefined,
@@ -125,7 +168,17 @@ export async function submitLead(lead: Lead, tenant?: string): Promise<StoredLea
       gclid: stored.utm?.gclid,
       fbclid: stored.utm?.fbclid,
       message: details.join('\n')
-    });
+    };
+    const key = pendingKey(payload);
+    try {
+      await createCrmLead(payload);
+    } catch (e) {
+      // offline, or the server / CRM was down: keep it and send it again on the visitor's next page load
+      const err = e as Error & { retryable?: boolean };
+      if (err instanceof TypeError || err.retryable) queuePending(key, payload);
+      throw e;
+    }
+    dropPending(key);
     return stored;
   }
 

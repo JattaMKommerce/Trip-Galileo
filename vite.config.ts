@@ -198,6 +198,11 @@ export default defineConfig(({ mode }) => {
           target: `http://127.0.0.1:${env.HANNAH_PHP_PORT || '8096'}`,
           changeOrigin: false
         },
+        // chat transcripts → CRM enquiries, same PHP server as Hannah
+        '/api/chat-log.php': {
+          target: `http://127.0.0.1:${env.HANNAH_PHP_PORT || '8096'}`,
+          changeOrigin: false
+        },
         // Lexi chat bridge (iamkratu.ai), same PHP server as Hannah
         '/api/lexi.php': {
           target: `http://127.0.0.1:${env.HANNAH_PHP_PORT || '8096'}`,
