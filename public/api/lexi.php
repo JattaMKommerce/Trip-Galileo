@@ -8,7 +8,8 @@
  * Every reply is cleaned before it reaches a visitor:
  *  - any other brand name configured in the Kratu account is replaced with "TripGalileo";
  *  - phone numbers and email addresses are taken out (TripGalileo hasn't confirmed which to publish);
- *  - Kratu's "leave your contact details" fallback turns into our own "send an enquiry" offer.
+ *  - the welcome line is not repeated (the chat window already shows it).
+ * Kratu's error or "busy" replies return 502, and the chat falls back to its backup assistant.
  *
  * Protection: same-site requests only, POST + JSON only, size limits, and per-visitor rate limits.
  */
@@ -78,12 +79,9 @@ curl_close($ch);
 
 $j = json_decode($body, true);
 $reply = is_array($j) && !empty($j['success']) ? trim((string) ($j['reply'] ?? '')) : '';
-if ($status !== 200 || $reply === '' || preg_match('/System Configuration Error|temporarily unavailable|Invalid widget key/i', $reply))
+// Kratu's error and "busy, leave your contact details" replies: the site's backup assistant answers instead
+if ($status !== 200 || $reply === '' || preg_match('/System Configuration Error|temporarily unavailable|Invalid widget key|assisting many customers|leave your contact details/i', $reply))
     out(502, ['error' => 'assistant_unavailable']);
-
-// Kratu's own "busy / leave your details" answer: we offer the enquiry form instead
-if (preg_match('/assisting many customers|leave your contact details/i', $reply))
-    out(200, ['fallback' => true]);
 
 out(200, ['text' => clean($reply)]);
 
@@ -97,6 +95,10 @@ function clean(string $s): string
     $s = (string) preg_replace_callback('/\+?\d[\d\s().-]{8,}\d/', static function (array $m): string {
         return strlen((string) preg_replace('/\D/', '', $m[0])) >= 10 ? 'the Enquiry form on tripgalileo.com' : $m[0];
     }, $s);
+    // the chat window already greets; drop a repeated "Hi! Welcome to TripGalileo… I'm Lexi." opening
+    $rest = trim((string) preg_replace('/^\s*(Hi|Hello)!?\s*Welcome to TripGalileo[^\n.!]*[.!]?\s*(👋\s*)?(I.m Lexi[^\n.!]*[.!]?)?\s*/u', '', $s, 1));
+    if ($rest !== '')
+        $s = $rest;
     return trim(strip_tags($s));
 }
 
