@@ -41,6 +41,9 @@ const ContactPage = lazy(() => infoPages().then((m) => ({ default: m.ContactPage
 const BlogListPage = lazy(() => infoPages().then((m) => ({ default: m.BlogListPage })));
 const BlogPostPage = lazy(() => infoPages().then((m) => ({ default: m.BlogPostPage })));
 const LegalPage = lazy(() => infoPages().then((m) => ({ default: m.LegalPage })));
+// Pages showing packages are rebuilt when the live CRM catalogue arrives. These pages don't use it and
+// hold what the visitor is typing (or a notice), so they must never be rebuilt under them.
+const HOLDS_INPUT = /^\/(visa|enquiry|plan-my-trip|contact|account|hannah)(\/|$)/;
 // a page's code arrives in a moment (and is usually fetched in the background already): keep the space, no flash
 const PageLoading = () => <div className="page-chunk-loading" aria-busy="true" />;
 /** After the first page is up, fetch the other pages' code while the browser is idle. */
@@ -364,7 +367,7 @@ export const App: React.FC = () => {
           setActiveFilter={() => undefined}
         />}
 
-        <main key={`${route.path}#${catalogVersion}`} className="page-root"><Suspense fallback={<PageLoading />}>{page}</Suspense></main>
+        <main key={HOLDS_INPUT.test(route.path) ? route.path : `${route.path}#${catalogVersion}`} className="page-root"><Suspense fallback={<PageLoading />}>{page}</Suspense></main>
 
         {!route.path.startsWith('/interactive-demo') && route.path !== '/hannah' && <Footer
           tenant={siteTenant}
