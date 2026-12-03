@@ -607,5 +607,75 @@
   "text": "No problem at all. The Book a Demo button is at the top, whenever you're ready.",
   "say": "No problem at all. The Book a Demo button is at the top, whenever you're ready.",
   "have": true
+ },
+ {
+  "id": "c297",
+  "key": "Hi, I'm Hannah from TripGalileo! Let me show you how travel companies run their whole business here. It takes about a minute.",
+  "text": "Hi, I'm Hannah from TripGalileo! Let me show you how travel companies run their whole business here. It takes about a minute.",
+  "say": "Hi, I'm Hannah from TripGalileo! Let me show you how travel companies run their whole business here. It takes about a minute.",
+  "have": false
+ },
+ {
+  "id": "c298",
+  "key": "This is your TripGalileo dashboard: revenue, bookings, and where every enquiry comes from, all in one place.",
+  "text": "This is your TripGalileo dashboard: revenue, bookings, and where every enquiry comes from, all in one place.",
+  "say": "This is your TripGalileo dashboard: revenue, bookings, and where every enquiry comes from, all in one place.",
+  "have": false
+ },
+ {
+  "id": "c299",
+  "key": "Every enquiry lands here automatically, from your website, WhatsApp, the marketplace, and from me.",
+  "text": "Every enquiry lands here automatically, from your website, WhatsApp, the marketplace, and from me.",
+  "say": "Every enquiry lands here automatically, from your website, WhatsApp, the marketplace, and from me.",
+  "have": false
+ },
+ {
+  "id": "c300",
+  "key": "Open any enquiry, and the whole trip is in one place: the quote, the chats, the documents and the payments.",
+  "text": "Open any enquiry, and the whole trip is in one place: the quote, the chats, the documents and the payments.",
+  "say": "Open any enquiry, and the whole trip is in one place: the quote, the chats, the documents and the payments.",
+  "have": false
+ },
+ {
+  "id": "c301",
+  "key": "Describe a trip, and our AI drafts every day of the itinerary in seconds. You just make it yours.",
+  "text": "Describe a trip, and our AI drafts every day of the itinerary in seconds. You just make it yours.",
+  "say": "Describe a trip, and our AI drafts every day of the itinerary in seconds. You just make it yours.",
+  "have": false
+ },
+ {
+  "id": "c302",
+  "key": "Share the quote on WhatsApp in one click, and every message is saved on the enquiry.",
+  "text": "Share the quote on WhatsApp in one click, and every message is saved on the enquiry.",
+  "say": "Share the quote on WhatsApp in one click, and every message is saved on the enquiry.",
+  "have": false
+ },
+ {
+  "id": "c303",
+  "key": "Send payment links, track every instalment, and receipts go out automatically.",
+  "text": "Send payment links, track every instalment, and receipts go out automatically.",
+  "say": "Send payment links, track every instalment, and receipts go out automatically.",
+  "have": false
+ },
+ {
+  "id": "c304",
+  "key": "Put your packages on the TripGalileo marketplace, and reach travellers looking for their next holiday.",
+  "text": "Put your packages on the TripGalileo marketplace, and reach travellers looking for their next holiday.",
+  "say": "Put your packages on the TripGalileo marketplace, and reach travellers looking for their next holiday.",
+  "have": false
+ },
+ {
+  "id": "c305",
+  "key": "And sales insights show what's working: your best destinations, your top sellers, and what's still due.",
+  "text": "And sales insights show what's working: your best destinations, your top sellers, and what's still due.",
+  "say": "And sales insights show what's working: your best destinations, your top sellers, and what's still due.",
+  "have": false
+ },
+ {
+  "id": "c296",
+  "key": "That's TripGalileo! Would you like a live demo for your own business?",
+  "text": "That's TripGalileo! Would you like a live demo for your own business?",
+  "say": "That's TripGalileo! Would you like a live demo for your own business?",
+  "have": false
  }
 ]

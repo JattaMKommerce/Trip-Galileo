@@ -64,6 +64,12 @@ for k in ['finish', 'stopped']:
     add(tour.get(k))
 for k, v in kb.get('lead', {}).items():
     if not k.startswith('_'): add(v)
+# the live product tour page (/hannah)
+dt = kb.get('demoTour', {})
+add(dt.get('intro'))
+for line in dt.get('steps', []):
+    add(line)
+add(dt.get('outro'))
 
 def spoken(t):
     # same as spokenKey() in hannah-brain.js: a leading {name} is her separate name clip; anywhere

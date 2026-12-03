@@ -135,16 +135,15 @@ export const BusinessLanding: React.FC = () => {
               className="bz-yellow-bar"
               onSubmit={(e) => {
                 e.preventDefault();
-                const w = window as unknown as { NexoraHannah?: { open?: () => void; ask?: (t: string) => void } };
-                w.NexoraHannah?.open?.();
+                // Hannah opens on her own product-tour page (/hannah), with the visitor's question if they typed one
+                const w = window as unknown as { NexoraHannah?: { open?: (q?: string) => void } };
                 const q = heroAsk.trim();
-                if (q) {
-                  setHeroAsk('');
-                  setTimeout(() => w.NexoraHannah?.ask?.(q), 250);
-                }
+                setHeroAsk('');
+                if (w.NexoraHannah?.open) w.NexoraHannah.open(q || undefined);
+                else navigate(q ? `/hannah?q=${encodeURIComponent(q)}` : '/hannah');
               }}
             >
-              <div className="bz-yellow-thumb" onClick={() => (window as unknown as { NexoraHannah?: { open?: () => void } }).NexoraHannah?.open?.()}>
+              <div className="bz-yellow-thumb" onClick={() => navigate('/hannah')}>
                 <video src="/hannah/video/idle.mp4" poster="/hannah/video/profile.jpg" autoPlay loop muted playsInline />
               </div>
               <input

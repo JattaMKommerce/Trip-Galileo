@@ -875,8 +875,231 @@ const Roles: React.FC<{ t: number }> = ({ t }) => {
   );
 };
 
+/* ═════════ charts for Hannah's product tour (sample data) ═════════
+ * One brand hue for single-series charts; lead sources use the validated categorical order
+ * (blue, orange, aqua, yellow, magenta) and always carry a visible name + share; status colours
+ * (paid / due / overdue) only mean status and always come with an icon and a label. */
+const BRAND = '#5D5699';
+const GRID = '#EFEEF4';
+const SRC_COLORS = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac'];
+const STATUS = { good: '#0aac23', warning: '#fbb315', critical: '#dc3c3d' };
+const lakh = (v: number) => `₹${v.toFixed(1)}L`;
+
+/** a tiny line, for a KPI tile */
+const Spark: React.FC<{ d: number[]; k: number }> = ({ d, k }) => {
+  const w = 104, h = 34, lo = Math.min(...d), hi = Math.max(...d);
+  const pts = d.map((v, i) => [(i / (d.length - 1)) * w, h - 3 - ((v - lo) / (hi - lo || 1)) * (h - 8)]);
+  const path = pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join('');
+  const [lx, ly] = pts[pts.length - 1];
+  return (
+    <svg className="ov-spark" width={w} height={h} viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
+      <path d={path} fill="none" stroke={BRAND} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray="1" strokeDashoffset={1 - k} />
+      {k > 0.98 && <circle cx={lx} cy={ly} r={3.5} fill={BRAND} stroke="#fff" strokeWidth={2} />}
+    </svg>
+  );
+};
+
+/** line + soft area over 12 months, with a crosshair tooltip (scripted by the tour, or the visitor's mouse) */
+const AreaChart: React.FC<{ months: string[]; series: Array<{ name: string; d: number[]; color: string; area?: boolean; dash?: boolean }>; max: number; ticks: number[]; fmt: (v: number) => string; k: number; tip: number | null; w?: number; h?: number }> = ({ months, series, max, ticks, fmt, k, tip, w = 700, h = 236 }) => {
+  const [hover, setHover] = useState<number | null>(null);
+  const L = 50, R = 58, T = 12, B = 26;
+  const pw = w - L - R, ph = h - T - B;
+  const x = (i: number) => L + (i / (months.length - 1)) * pw;
+  const y = (v: number) => T + ph - (v / max) * ph;
+  const at = hover ?? tip;
+  return (
+    <svg viewBox={`0 0 ${w} ${h}`} className="ov-chart" onMouseLeave={() => setHover(null)}>
+      {ticks.map((v) => (
+        <g key={v}>
+          <line x1={L} x2={w - R} y1={y(v)} y2={y(v)} stroke={GRID} strokeWidth={1} />
+          <text x={L - 10} y={y(v) + 4} textAnchor="end" className="ov-axis">{fmt(v)}</text>
+        </g>
+      ))}
+      {months.map((m, i) => <text key={m} x={x(i)} y={h - 6} textAnchor="middle" className="ov-axis">{m}</text>)}
+      {series.map((s) => {
+        const pts = s.d.map((v, i) => [x(i), y(v)] as const);
+        const line = pts.map(([px, py], i) => `${i ? 'L' : 'M'}${px.toFixed(1)},${py.toFixed(1)}`).join('');
+        return (
+          <g key={s.name}>
+            {s.area && <path d={`${line}L${x(s.d.length - 1)},${y(0)}L${x(0)},${y(0)}Z`} fill={s.color} opacity={0.1 * k} />}
+            <path d={line} fill="none" stroke={s.color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={s.dash ? '5 5' : undefined}
+              pathLength={s.dash ? undefined : 1} {...(s.dash ? { opacity: k } : { strokeDasharray: '1', strokeDashoffset: 1 - k })} />
+            {k > 0.98 && (
+              <>
+                <circle cx={pts[pts.length - 1][0]} cy={pts[pts.length - 1][1]} r={4.5} fill={s.color} stroke="#fff" strokeWidth={2} />
+                <text x={pts[pts.length - 1][0] + 10} y={pts[pts.length - 1][1] + 4} className="ov-end">{series.length > 1 ? s.name : fmt(s.d[s.d.length - 1])}</text>
+              </>
+            )}
+          </g>
+        );
+      })}
+      {at != null && k > 0.98 && (
+        <g pointerEvents="none">
+          <line x1={x(at)} x2={x(at)} y1={T} y2={T + ph} stroke="#C9C6DA" strokeWidth={1} />
+          {series.map((s) => <circle key={s.name} cx={x(at)} cy={y(s.d[at])} r={4.5} fill={s.color} stroke="#fff" strokeWidth={2} />)}
+          <foreignObject x={Math.min(x(at) + 12, w - R - 150)} y={T + 4} width={150} height={24 + series.length * 22}>
+            <div className="ov-tip">
+              <b>{months[at]} 2026</b>
+              {series.map((s) => <span key={s.name}><i style={{ background: s.color }} />{s.name}<em>{fmt(s.d[at])}</em></span>)}
+            </div>
+          </foreignObject>
+        </g>
+      )}
+      {months.map((m, i) => (
+        <rect key={m} x={x(i) - pw / (months.length - 1) / 2} y={T} width={pw / (months.length - 1)} height={ph} fill="transparent" onMouseEnter={() => setHover(i)} />
+      ))}
+    </svg>
+  );
+};
+
+/** donut with a 2px surface gap between slices */
+const Donut: React.FC<{ parts: Array<[string, number]>; k: number; label: string; sub: string }> = ({ parts, k, label, sub }) => {
+  const r = 66, c = 2 * Math.PI * r, total = parts.reduce((a, [, v]) => a + v, 0);
+  let acc = 0;
+  return (
+    <svg width={176} height={176} viewBox="0 0 176 176" className="ov-donut">
+      <circle cx={88} cy={88} r={r} fill="none" stroke="#F4F3F8" strokeWidth={22} />
+      {parts.map(([name, v], i) => {
+        const len = Math.max(0, (v / total) * c * k - 2);
+        const off = -(acc / total) * c * k;
+        acc += v;
+        return <circle key={name} cx={88} cy={88} r={r} fill="none" stroke={SRC_COLORS[i]} strokeWidth={22} strokeDasharray={`${len} ${c}`} strokeDashoffset={off} transform="rotate(-90 88 88)"><title>{`${name}: ${v}%`}</title></circle>;
+      })}
+      <text x={88} y={86} textAnchor="middle" className="ov-donut-n">{label}</text>
+      <text x={88} y={106} textAnchor="middle" className="ov-axis">{sub}</text>
+    </svg>
+  );
+};
+
+/* 18. Business overview: revenue, bookings, where enquiries come from, upcoming trips */
+const REV_M = ['Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'];
+const REV = [18.2, 21.5, 19.8, 24.6, 28.1, 26.4, 31.2, 35.8, 33.9, 41.5, 46.2, 52.7];
+const SOURCES: Array<[string, number]> = [['Website', 31], ['Hannah AI', 27], ['WhatsApp', 22], ['Marketplace', 12], ['Phone', 8]];
+const FUNNEL: Array<[string, number]> = [['Enquiries', 530], ['Quoted', 312], ['Confirmed', 128], ['Fully paid', 96]];
+const TRIPS: Array<[string, string, string, string, 'good' | 'warning' | 'critical', string]> = [
+  ['Riya & Kabir', 'Bali · 5N', 'Departs 05 Dec', '₹1,24,000', 'good', 'Fully paid'],
+  ['Mehta family (6)', 'Kashmir · 5N', 'Departs 09 Dec', '₹1,62,000', 'warning', '80% paid'],
+  ['Sharma group (12)', 'Dubai · 4N', 'Departs 14 Dec', '₹5,40,000', 'critical', 'Visa docs due']
+];
+const StatusChip: React.FC<{ s: 'good' | 'warning' | 'critical'; children: React.ReactNode }> = ({ s, children }) => (
+  <span className={`ov-status is-${s}`}>{s === 'good' ? <Check size={13} strokeWidth={3} /> : s === 'warning' ? <Clock size={13} strokeWidth={2.5} /> : <Bell size={13} strokeWidth={2.5} />}{children}</span>
+);
+const Overview: React.FC<{ t: number }> = ({ t }) => {
+  const k = p(t, 200, 1600);
+  const kpis: Array<[string, string, string, number[]]> = [
+    ['Revenue this month', lakh(52.7 * k), '+14%', REV.slice(-8)],
+    ['Bookings confirmed', `${Math.round(128 * k)}`, '+11%', [84, 92, 88, 101, 97, 109, 118, 128]],
+    ['Conversion rate', `${Math.round(24 * k)}%`, '+3 pts', [18, 19, 21, 20, 22, 21, 23, 24]],
+    ['Avg. trip value', `₹${(1.42 * k).toFixed(2)}L`, '+6%', [1.21, 1.25, 1.3, 1.28, 1.33, 1.36, 1.39, 1.42]]
+  ];
+  return (
+    <Shell active="dash">
+      <div className="cr-ph"><div><h4>Good morning, Priya</h4><small>Here is how Himalayan Trails is doing · sample data</small></div><span className="cr-btn is-line"><CalendarDays size={15} /> Last 12 months</span></div>
+      <div className="cr-kpis ov-kpis" data-c="kpis">
+        {kpis.map(([l, v, d, sp]) => (
+          <div key={l} className="cr-card"><small>{l}</small><b>{v}</b><em>{d}</em><Spark d={sp} k={p(t, 600, 2000)} /></div>
+        ))}
+      </div>
+      <div className="ov-grid">
+        <div className="cr-card ov-rev" data-c="rev">
+          <div className="ov-h"><h5>Revenue by month</h5><span className="ov-total"><small>12 months</small><b>₹3.80 Cr</b></span></div>
+          <AreaChart months={REV_M} series={[{ name: 'Revenue', d: REV, color: BRAND, area: true }]} max={60} ticks={[0, 20, 40, 60]} fmt={(v) => (!v ? '0' : Number.isInteger(v) ? `₹${v}L` : lakh(v))} k={p(t, 700, 2600)} tip={t > 3300 && t < 5600 ? 7 : null} h={206} />
+        </div>
+        <div className="cr-card ov-src" data-c="src">
+          <h5>Where enquiries come from</h5>
+          <div className="ov-src-in">
+            <Donut parts={SOURCES} k={p(t, 1200, 2900)} label={`${Math.round(530 * p(t, 1200, 2900))}`} sub="enquiries" />
+            <ul className="ov-legend">
+              {SOURCES.map(([n, v], i) => (
+                <li key={n} className={i === 1 && t > 5600 ? 'is-hi' : ''} data-c={i === 1 ? 'src-hannah' : undefined} style={show(t, 1800 + i * 120)}><i style={{ background: SRC_COLORS[i] }} /><span>{n}</span><b>{v}%</b></li>
+              ))}
+            </ul>
+          </div>
+        </div>
+        <div className="cr-card ov-fun" data-c="funnel">
+          <h5>Sales funnel <small>this month</small></h5>
+          {FUNNEL.map(([n, v], i) => (
+            <div key={n} className="ov-fun-r" title={`${n}: ${v}`}>
+              <span>{n}</span>
+              <i><b style={{ width: `${(v / 530) * 100 * p(t, 2000 + i * 200, 2900 + i * 200)}%` }} /></i>
+              <em>{v}</em><small>{i ? `${Math.round((v / 530) * 100)}%` : ''}</small>
+            </div>
+          ))}
+        </div>
+        <div className="cr-card ov-trips" data-c="trips">
+          <h5>Upcoming trips</h5>
+          {TRIPS.map(([n, d, when, amt, s, label], i) => (
+            <div key={n} className="ov-trip" style={show(t, 2600 + i * 160)}>
+              <Av n={n[0]} c={['orange', 'green', 'blue'][i]} />
+              <span><b>{n}</b><small>{d} · {when}</small></span>
+              <em>{amt}</em>
+              <StatusChip s={s}>{label}</StatusChip>
+            </div>
+          ))}
+        </div>
+      </div>
+      <Toast t={t} at={5900} tone="ai">Hannah AI brought in 27% of this month’s enquiries</Toast>
+      <Cursor t={t} keys={[{ t: 2600, to: [640, 420] }, { t: 3300, to: [560, 360] }, { t: 5000, to: 'src-hannah' }, { t: 5600, to: 'src-hannah', click: true }]} />
+    </Shell>
+  );
+};
+
+/* 19. Sales insights: this year vs last, best destinations, team, payments due */
+const BK_25 = [22, 26, 24, 30, 35, 31, 38, 44, 41, 49, 57, 64];
+const BK_26 = [31, 36, 33, 42, 49, 45, 55, 63, 60, 74, 86, 98];
+const DESTS: Array<[string, number]> = [['Kashmir', 14.2], ['Bali', 11.8], ['Dubai', 9.6], ['Kerala', 7.1], ['Thailand', 5.4], ['Goa', 4.6]];
+const TEAM: Array<[string, number, number, number, string]> = [['Priya Sharma', 38, 15.6, 31, 'orange'], ['Rohan Gupta', 31, 12.9, 27, 'blue'], ['Arjun Nair', 27, 11.4, 24, 'green'], ['Kavya Iyer', 22, 8.8, 21, 'grey']];
+const PAY: Array<[keyof typeof STATUS, string, number, string]> = [['good', 'Collected', 78, '₹41.2L'], ['warning', 'Due this week', 14, '₹7.4L'], ['critical', 'Overdue', 8, '₹4.2L']];
+const Insights: React.FC<{ t: number }> = ({ t }) => {
+  const [hb, setHb] = useState<number | null>(null);
+  const bar = hb ?? (t > 3400 && t < 5400 ? 0 : null);
+  return (
+    <Shell active="reports">
+      <div className="cr-ph"><div><h4>Sales insights</h4><small>What is working, at a glance · sample data</small></div>
+        <span className="cr-seg is-sm"><i>Month</i><i>Quarter</i><i className="is-on">Year</i></span></div>
+      <div className="ov-grid is-ins">
+        <div className="cr-card" data-c="yoy">
+          <div className="ov-h"><h5>Bookings per month</h5>
+            <span className="ov-key"><i style={{ background: BRAND }} />2026<i className="is-dash" />2025</span></div>
+          <AreaChart months={REV_M} series={[{ name: '2025', d: BK_25, color: '#A9A6B8', dash: true }, { name: '2026', d: BK_26, color: BRAND, area: true }]} max={100} ticks={[0, 25, 50, 75, 100]} fmt={(v) => `${Math.round(v)}`} k={p(t, 300, 2200)} tip={t > 2400 && t < 3300 ? 11 : null} w={700} h={224} />
+        </div>
+        <div className="cr-card ov-dest" data-c="dest" onMouseLeave={() => setHb(null)}>
+          <div className="ov-h"><h5>Revenue by destination</h5><small className="cr-mute">this year</small></div>
+          {DESTS.map(([n, v], i) => (
+            <div key={n} className={`ov-bar ${bar === i ? 'is-hi' : ''}`} data-c={i === 0 ? 'dest-top' : undefined} onMouseEnter={() => setHb(i)}>
+              <span>{n}</span><i><b style={{ width: `${(v / 14.2) * 100 * p(t, 900 + i * 140, 1800 + i * 140)}%` }} /></i><em>{lakh(v)}</em>
+              {bar === i && <span className="ov-bar-tip">{n}: {lakh(v)} · {[46, 38, 31, 24, 19, 17][i]} trips</span>}
+            </div>
+          ))}
+        </div>
+        <div className="cr-card ov-team" data-c="team">
+          <div className="ov-h"><h5>Team leaderboard</h5><small className="cr-mute">bookings · revenue · conversion</small></div>
+          {TEAM.map(([n, b, rv, cv, col], i) => (
+            <div key={n} className="ov-tm" style={show(t, 1600 + i * 140)}>
+              <b className="ov-rank">{i + 1}</b><Av n={n[0]} c={col} /><span className="ov-tm-n">{n}</span>
+              <span>{b} trips</span><span>{lakh(rv)}</span>
+              <span className="ov-meter"><i><b style={{ width: `${(cv / 40) * 100 * p(t, 1800 + i * 140, 2600 + i * 140)}%` }} /></i>{cv}%</span>
+            </div>
+          ))}
+        </div>
+        <div className="cr-card ov-pay" data-c="pay">
+          <div className="ov-h"><h5>Payments this month</h5><small className="cr-mute">₹52.8L invoiced</small></div>
+          <div className="ov-seg" role="img" aria-label="Collected 78%, due this week 14%, overdue 8%">
+            {PAY.map(([s, l, v]) => <b key={l} title={`${l}: ${v}%`} style={{ width: `${v * p(t, 2200, 3200)}%`, background: STATUS[s] }}>{v >= 12 ? `${v}%` : ''}</b>)}
+          </div>
+          {PAY.map(([s, l, v, amt]) => (
+            <div key={l} className="ov-pay-r"><StatusChip s={s}>{l}</StatusChip><em>{amt}</em><small>{v}%</small></div>
+          ))}
+        </div>
+      </div>
+      <Toast t={t} at={5900} tone="ok">Weekly report emailed to the owner</Toast>
+      <Cursor t={t} keys={[{ t: 2300, to: [560, 280] }, { t: 3300, to: 'dest-top' }, { t: 5200, to: [900, 560] }]} />
+    </Shell>
+  );
+};
+
 export type SceneKey = 'website' | 'queries' | 'query' | 'whatsapp' | 'ai' | 'payments' | 'dashboard' | 'marketplace' | 'creative' | 'bookings'
-  | 'automation' | 'campaigns' | 'masters' | 'reports' | 'attendance' | 'flights' | 'roles';
+  | 'automation' | 'campaigns' | 'masters' | 'reports' | 'attendance' | 'flights' | 'roles' | 'overview' | 'insights';
 export const SCENES: Record<SceneKey, { url: string; C: React.FC<{ t: number }> }> = {
   website: { url: 'tripgalileo.com/explore', C: Website },
   queries: { url: 'tripgalileo.com/crm/queries', C: Queries },
@@ -894,7 +1117,9 @@ export const SCENES: Record<SceneKey, { url: string; C: React.FC<{ t: number }> 
   reports: { url: 'tripgalileo.com/crm/reports', C: Reports },
   attendance: { url: 'tripgalileo.com/crm/attendance/team', C: Attendance },
   flights: { url: 'tripgalileo.com/crm/flights/search', C: Flights },
-  roles: { url: 'tripgalileo.com/crm/settings/roles', C: Roles }
+  roles: { url: 'tripgalileo.com/crm/settings/roles', C: Roles },
+  overview: { url: 'tripgalileo.com/crm/dashboard', C: Overview },
+  insights: { url: 'tripgalileo.com/crm/reports/insights', C: Insights }
 };
 
 /** One scene inside a browser frame, scaled to fit. */

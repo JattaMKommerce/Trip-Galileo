@@ -21,6 +21,7 @@ import { EnquiryPage } from './pages/EnquiryPage';
 import { HomePage } from './pages/HomePage';
 import { BusinessLanding } from './pages/BusinessLanding';
 import { InteractiveDemoPage } from './pages/InteractiveDemoPage';
+import { HannahDemoPage } from './pages/HannahDemoPage';
 import { SignupNudge } from './components/explore/SignupNudge';
 import { submitLead } from './services/leads';
 import { PackagesListPage } from './pages/PackagesListPage';
@@ -164,7 +165,7 @@ export const App: React.FC = () => {
     };
     const onNavigate = (e: Event) => {
       const to = String(((e as CustomEvent).detail || {}).to || '');
-      if (/^\/[a-z0-9\-/]*$/i.test(to)) navigate(to);
+      if (/^\/[a-z0-9\-/]*(\?[^#]*)?$/i.test(to)) navigate(to);
     };
     window.addEventListener('tg:hannah-lead', onLead);
     window.addEventListener('tg:hannah-navigate', onNavigate);
@@ -220,7 +221,7 @@ export const App: React.FC = () => {
 
   // Keep Hannah aware of which part of TripGalileo the user is on + their name if signed in.
   useEffect(() => {
-    const page = route.path === '/' ? 'business' : route.path.startsWith('/account') ? 'customer' : 'marketplace';
+    const page = route.path === '/' ? 'business' : route.path === '/hannah' ? 'demo' : route.path.startsWith('/account') ? 'customer' : 'marketplace';
     const name = client ? String(client.first_name || client.display_name || client.name || '') : '';
     (window as unknown as { HANNAH_CONTEXT?: { page: string; name: string } }).HANNAH_CONTEXT = { page, name };
   }, [route.path, client]);
@@ -294,6 +295,7 @@ export const App: React.FC = () => {
     let m: Record<string, string> | null;
     if (p === '/') return <BusinessLanding />;
     if ((m = matchPath('/interactive-demo/:slug', p))) return <InteractiveDemoPage slug={m.slug} />;
+    if (p === '/hannah') return <HannahDemoPage question={route.query.get('q') || undefined} />;
     if (p === '/explore' || p === '/marketplace') return <HomePage />;
     if (p === '/packages') return <PackagesListPage query={route.query} />;
     if (p === '/domestic') return <PackagesListPage region="domestic" query={route.query} />;
@@ -324,7 +326,7 @@ export const App: React.FC = () => {
   return (
     <SiteContext.Provider value={siteValue}>
       <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-        {route.path !== '/' && !route.path.startsWith('/interactive-demo') && <Navbar
+        {route.path !== '/' && route.path !== '/hannah' && !route.path.startsWith('/interactive-demo') && <Navbar
           tenant={siteTenant}
           destinations={footerDestinations}
           onSelectDestination={goToDestination}
@@ -337,7 +339,7 @@ export const App: React.FC = () => {
 
         <main key={`${route.path}#${catalogVersion}`} className="page-root">{page}</main>
 
-        {!route.path.startsWith('/interactive-demo') && <Footer
+        {!route.path.startsWith('/interactive-demo') && route.path !== '/hannah' && <Footer
           tenant={siteTenant}
           destinations={footerDestinations}
           onSelectDestination={goToDestination}
@@ -354,9 +356,10 @@ export const App: React.FC = () => {
           />
         )}
 
-        <ContactDock tenant={siteTenant} />
-        <TripBoardDock />
-        <SignupNudge />
+        {/* Hannah's product tour is a page of its own: no other floating helpers there */}
+        {route.path !== '/hannah' && <ContactDock tenant={siteTenant} />}
+        {route.path !== '/hannah' && <TripBoardDock />}
+        {route.path !== '/hannah' && <SignupNudge />}
         {route.path === '/explore' && <CrmPopup settings={siteContent.settings} />}
 
         {leadOptions && (

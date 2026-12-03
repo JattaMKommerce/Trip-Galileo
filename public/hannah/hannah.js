@@ -46,8 +46,10 @@
     launcher: false,
     launcherLabel: 'Ask Hannah',
     launcherSub: 'AI travel assistant',
-    // where she is: { page: 'business' | 'marketplace' | 'customer' | 'crm', name } (also window.HANNAH_CONTEXT)
+    // where she is: { page: 'business' | 'marketplace' | 'customer' | 'crm' | 'demo', name } (also window.HANNAH_CONTEXT)
     context: null,
+    // her full-page product tour (the React page at this path drives it); opening Hannah anywhere else goes there
+    demoPath: '/hannah',
     knowledgeUrl: BASE + 'hannah-knowledge.json?v=' + V,
     plateUrl: BASE + 'video/poster.jpg?v=' + V,   // her still picture if the videos can't play
     rigUrl: null,
@@ -68,11 +70,14 @@
     var c = window.HANNAH_CONTEXT || CONFIG.context || {};
     return { page: c.page || 'business', name: c.name || '' };
   }
+  // on the product-tour page the page leads: it greets, runs the tour and shows the product screens
+  function onDemo() { return ctx().page === 'demo'; }
   // suggested questions under her video, for each place she can be
   var CHIPS = CONFIG.chips || {
     business: ['What is ' + BRAND + '?', 'Give me a tour', 'How does the AI work?', 'Book a demo'],
     marketplace: ['Plan a trip for me', 'Help with flights or hotels', 'Do I need a visa for Dubai?', 'Best time to visit Kashmir?'],
     customer: ['Where are my bookings?', 'What documents do I need?', 'Help me plan my next trip', 'Talk to the team'],
+    demo: ['Show me the AI', 'How do payments work?', 'Where do enquiries come from?', 'Book a demo'],
     crm: ['How do I add a new lead?', 'How do I make an itinerary with AI?', 'How do I send a quotation?', 'How do I track payments?']
   };
 
@@ -561,6 +566,11 @@
 
   Conversation.prototype.greet = function () {
     var self = this, c = ctx();
+    if (onDemo()) {
+      this.showChips();
+      emit(CONFIG.eventPrefix + 'hannah-ready', {});
+      return;
+    }
     var known = c.name ? String(c.name).trim().split(/\s+/)[0] : '';
     if (known && this.brain && this.brain.setName) this.brain.setName(known);
     var key = this.brain ? this.brain.greeting(known ? 'return' : this.ui.mode) : FALLBACK_KB.greeting.first;
@@ -587,6 +597,23 @@
     });
   };
 
+  // a line from the host page (the product tour): true when she said it all, false when the visitor
+  // interrupted (asked something, switched the mic on) or she was closed
+  Conversation.prototype.present = function (text) {
+    var self = this;
+    if (this.closed) return Promise.resolve(false);
+    this.token++;
+    var token = this.token, asked = this.asked || 0;
+    this.hush();
+    this.finishSaying();
+    if (this.ui.chips) this.ui.chips.classList.remove('is-used');
+    return this.say(text, 'speaking', null, text).then(function () {
+      var ok = token === self.token && (self.asked || 0) === asked && !self.closed;
+      if (ok) self.afterReply();
+      return ok;
+    });
+  };
+
   Conversation.prototype.replayGreeting = function () {
     var self = this;
     this.greetingBlocked = false;
@@ -599,6 +626,8 @@
 
   Conversation.prototype.fromVisitor = function (text) {
     var self = this, token = this.token;
+    this.asked = (this.asked || 0) + 1;
+    emit(CONFIG.eventPrefix + 'hannah-asked', { text: text });
     this.userSpoke = true;
     this.greetingBlocked = false;
     this.ui.tap.hidden = true;
@@ -611,6 +640,13 @@
     this.setState('thinking', 'Thinking');
     this.lastText = text;
     var local = this.brain ? this.brain.reply(text) : { text: FALLBACK_KB.replies.unknownNexora[0], mood: 'apologetic', fallback: true };
+    if (onDemo() && local && local.tour) {
+      // "give me a tour" on the tour page: the page runs its own product tour
+      if (this.brain && this.brain.state) this.brain.state.tour = -1;
+      this.setState('ready');
+      emit(CONFIG.eventPrefix + 'hannah-tour', {});
+      return;
+    }
     var t0 = performance.now();
     // the knowledge base answers what it knows (instant, exact, with navigation); anything else
     // goes to the AI on the server, grounded in the same knowledge base
@@ -932,6 +968,8 @@
   // Hannah acts on a request
   function act(action, lead) {
     if (!action) return;
+    if (onDemo() && action.type === 'phase') { emit(CONFIG.eventPrefix + 'hannah-show', { phase: action.phase || 0 }); return; }
+    if (onDemo() && action.type === 'panel') { emit(CONFIG.eventPrefix + 'hannah-demo', lead || savedLead() || {}); return; }
     if (action.type === 'phase') { if (CONFIG.dock) scrollToSection(action.phase || 0); else leave(action.phase || 0); }
     else if (action.type === 'panel') { leave(0); setTimeout(function () { emit(CONFIG.eventPrefix + 'hannah-demo', lead || savedLead() || {}); }, 450); }
     else if (action.type === 'page') {
@@ -1043,9 +1081,20 @@
     if (CONFIG.dock) setLauncher(true);
     closing.root.classList.add('is-leaving');
     ui = null;
+    emit(CONFIG.eventPrefix + 'hannah-closed', {});
     setTimeout(function () { closing.root.remove(); }, reduceMotion ? 0 : 650);
     if (phase) setTimeout(function () { scrollToSection(phase); }, 350);
     else if (!CONFIG.dock && closing.mode !== 'return' && !closing.pip) window.scrollTo(0, 0);
+  }
+
+  // outside her product-tour page, opening Hannah takes the visitor there (q: a question to ask her)
+  function openOrGo(q) {
+    if (CONFIG.demoPath && location.pathname !== CONFIG.demoPath) {
+      emit(CONFIG.eventPrefix + 'hannah-navigate', { to: CONFIG.demoPath + (q ? '?q=' + encodeURIComponent(q) : '') });
+      return;
+    }
+    open('return');
+    if (q) setTimeout(function () { if (ui && ui.convo) ui.convo.fromVisitor(q); }, 250);
   }
 
   // any element with the open attribute (data-tg-hannah by default) opens her again
@@ -1053,11 +1102,14 @@
     var b = e.target && e.target.closest && e.target.closest('[' + CONFIG.openAttr + ']');
     if (!b) return;
     e.preventDefault();
-    open('return');
+    openOrGo();
   });
 
   window.NexoraHannah = {
-    open: function () { open('return'); },
+    open: function (q) { openOrGo(q); },
+    // for the product-tour page: Hannah says a line; resolves true if she finished it uninterrupted
+    present: function (text) { return ui && ui.convo ? ui.convo.present(text) : Promise.resolve(false); },
+    close: function () { leave(0); },
     enter: function (phase) { leave(phase || 0); },
     isOpen: function () { return !!ui; },
     lead: savedLead,

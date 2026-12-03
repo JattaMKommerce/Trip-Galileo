@@ -1206,5 +1206,20 @@
         "ready": true
       }
     ]
+  },
+  "demoTour": {
+    "_note": "Hannah's live product tour page (/hannah, src/pages/HannahDemoPage.tsx). Keep these lines identical to that file: her clips are matched by exact text.",
+    "intro": "Hi, I'm Hannah from TripGalileo! Let me show you how travel companies run their whole business here. It takes about a minute.",
+    "steps": [
+      "This is your TripGalileo dashboard: revenue, bookings, and where every enquiry comes from, all in one place.",
+      "Every enquiry lands here automatically, from your website, WhatsApp, the marketplace, and from me.",
+      "Open any enquiry, and the whole trip is in one place: the quote, the chats, the documents and the payments.",
+      "Describe a trip, and our AI drafts every day of the itinerary in seconds. You just make it yours.",
+      "Share the quote on WhatsApp in one click, and every message is saved on the enquiry.",
+      "Send payment links, track every instalment, and receipts go out automatically.",
+      "Put your packages on the TripGalileo marketplace, and reach travellers looking for their next holiday.",
+      "And sales insights show what's working: your best destinations, your top sellers, and what's still due."
+    ],
+    "outro": "That's TripGalileo! Would you like a live demo for your own business?"
   }
 }
