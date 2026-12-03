@@ -5,6 +5,7 @@ import { generateWhatsAppLink } from '../../utils/whatsapp';
 import { useRoute, navigate } from '../../router';
 
 import { apiUrl } from '../../services/apiBase';
+import { sendChatLog } from '../../services/chatLog';
 /**
  * Bottom-right contact stack: Lexi, TripGalileo's AI chat assistant (plus WhatsApp, call and Gmail when SHOW_CONTACT is on).
  * Lexi's answers come from TripGalileo's trained bot on iamkratu.ai, through /api/lexi.php (which keeps
@@ -12,11 +13,13 @@ import { apiUrl } from '../../services/apiBase';
  * answers, then Hannah's knowledge base, and the visitor is offered the enquiry form.
  * Hannah hands questions over with the `tg:open-chat` event ({ question }).
  */
-type Msg = { role: 'user' | 'assistant'; content: string; offer?: boolean };
+type Msg = { role: 'user' | 'assistant'; content: string; offer?: boolean; at?: string; logged?: boolean };
 const STORE = 'tg.lexi.v1';
 const SID = 'tg.lexi.sid';
 const API = apiUrl('/api/hannah.php');
 const LEXI = apiUrl('/api/lexi.php');
+const CHAT_LOG = apiUrl('/api/chat-log.php');
+const PART = 'tg.lexi.part';
 const WELCOME = "Hi! Welcome to TripGalileo 👋 I'm Lexi. Ask me anything about TripGalileo: our travel marketplace, CRM, AI itineraries, or how to send an enquiry.";
 const newSid = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, '0')).join('');
 const sid = () => {
@@ -99,6 +102,38 @@ export const ContactDock: React.FC<{ tenant: TenantConfig }> = ({ tenant }) => {
   const wa = generateWhatsAppLink(tenant.whatsappNumber, `Hi ${tenant.agencyName}! I'm on tripgalileo.com and would like some help.`);
 
   useEffect(() => { try { sessionStorage.setItem(STORE, JSON.stringify(msgs.slice(-30))); } catch { /* private mode */ } }, [msgs]);
+
+  // Every conversation goes to the CRM as an enquiry with its transcript: sent after 2 quiet minutes,
+  // when the chat is closed or cleared, or when the visitor leaves; later messages follow as the next part.
+  const msgsRef = useRef(msgs);
+  msgsRef.current = msgs;
+  const flushLog = useCallback(() => {
+    const fresh = msgsRef.current.filter((m) => !m.logged);
+    if (!fresh.some((m) => m.role === 'user')) return;
+    let part = 1;
+    const id = sid();
+    try { const p = JSON.parse(sessionStorage.getItem(PART) || 'null'); if (p && p.id === id) part = Number(p.part) || 1; } catch { /* ignore */ }
+    sendChatLog(CHAT_LOG, {
+      bot: 'lexi', id, part, page: window.location.pathname,
+      turns: fresh.map((m) => ({ who: m.role === 'user' ? 'user' : 'bot', text: m.content, at: m.at }))
+    });
+    try { sessionStorage.setItem(PART, JSON.stringify({ id, part: part + 1 })); } catch { /* private mode */ }
+    const done = msgsRef.current.map((m) => (m.logged ? m : { ...m, logged: true }));
+    msgsRef.current = done;
+    setMsgs(done);
+    try { sessionStorage.setItem(STORE, JSON.stringify(done.slice(-30))); } catch { /* private mode */ }
+  }, []);
+  useEffect(() => {
+    if (!msgs.some((m) => !m.logged && m.role === 'user')) return;
+    const t = window.setTimeout(flushLog, 120000);
+    return () => window.clearTimeout(t);
+  }, [msgs, flushLog]);
+  useEffect(() => {
+    const hidden = () => { if (document.visibilityState === 'hidden') flushLog(); };
+    window.addEventListener('pagehide', flushLog);
+    document.addEventListener('visibilitychange', hidden);
+    return () => { window.removeEventListener('pagehide', flushLog); document.removeEventListener('visibilitychange', hidden); };
+  }, [flushLog]);
   useEffect(() => { log.current?.scrollTo({ top: log.current.scrollHeight, behavior: 'smooth' }); }, [msgs, busy, open]);
   useEffect(() => { if (open) setTimeout(() => field.current?.focus(), 250); }, [open]);
 
@@ -119,7 +154,7 @@ export const ContactDock: React.FC<{ tenant: TenantConfig }> = ({ tenant }) => {
     const text = q.trim();
     if (!text || busy) return;
     const history = msgs.slice(-8).map(({ role, content }) => ({ role, content }));
-    setMsgs((m) => [...m, { role: 'user', content: text }]);
+    setMsgs((m) => [...m, { role: 'user', content: text, at: new Date().toISOString() }]);
     setInput('');
     setBusy(true);
     let answer = '';
@@ -171,7 +206,7 @@ export const ContactDock: React.FC<{ tenant: TenantConfig }> = ({ tenant }) => {
           : "I couldn't find a good answer to that right now. Send us an enquiry and our travel team will get back to you.";
       offer = true;
     }
-    setMsgs((m) => [...m, { role: 'assistant', content: answer, offer }]);
+    setMsgs((m) => [...m, { role: 'assistant', content: answer, offer, at: new Date().toISOString() }]);
     setBusy(false);
   }, [busy, msgs, page]);
 
@@ -194,8 +229,8 @@ export const ContactDock: React.FC<{ tenant: TenantConfig }> = ({ tenant }) => {
           <header className="cdock-head">
             <span className="cdock-ic"><Sparkles size={18} /></span>
             <div><b>Lexi</b><small><i /> TripGalileo · AI assistant</small></div>
-            {msgs.length > 0 && <button type="button" onClick={() => { setMsgs([]); try { sessionStorage.setItem(SID, newSid()); } catch { /* ignore */ } }} aria-label="New chat" title="New chat"><RotateCcw size={16} /></button>}
-            <button type="button" onClick={() => setOpen(false)} aria-label="Close chat"><X size={18} /></button>
+            {msgs.length > 0 && <button type="button" onClick={() => { flushLog(); setMsgs([]); try { sessionStorage.setItem(SID, newSid()); } catch { /* ignore */ } }} aria-label="New chat" title="New chat"><RotateCcw size={16} /></button>}
+            <button type="button" onClick={() => { flushLog(); setOpen(false); }} aria-label="Close chat"><X size={18} /></button>
           </header>
           <div className="cdock-log" ref={log}>
             <div className="cdock-msg is-a"><Rich text={WELCOME} /></div>

@@ -23,7 +23,7 @@ import { BusinessLanding } from './pages/BusinessLanding';
 import { InteractiveDemoPage } from './pages/InteractiveDemoPage';
 import { HannahDemoPage } from './pages/HannahDemoPage';
 import { SignupNudge } from './components/explore/SignupNudge';
-import { submitLead } from './services/leads';
+import { submitLead, resendPendingLeads } from './services/leads';
 import { PackagesListPage } from './pages/PackagesListPage';
 import { PackageDetailPage } from './pages/PackageDetailPage';
 import { GroupToursPage } from './pages/GroupToursPage';
@@ -168,6 +168,8 @@ export const App: React.FC = () => {
       const to = String(((e as CustomEvent).detail || {}).to || '');
       if (/^\/[a-z0-9\-/]*(\?[^#]*)?$/i.test(to)) navigate(to);
     };
+    // enquiries that could not reach the CRM on an earlier visit
+    void resendPendingLeads();
     window.addEventListener('tg:hannah-lead', onLead);
     window.addEventListener('tg:hannah-navigate', onNavigate);
     return () => {

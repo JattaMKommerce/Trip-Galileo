@@ -182,7 +182,7 @@ function stripSecureCookie(proxyRes: import('http').IncomingMessage) {
  */
 function hannahRemote(origin: string): Plugin {
   const o = origin.replace(/\/+$/, '');
-  const cfg = { videoBase: `${o}/hannah/video/`, avatarUrl: `${o}/hannah/video/profile.jpg`, apiUrl: `${o}/api/hannah.php` };
+  const cfg = { videoBase: `${o}/hannah/video/`, avatarUrl: `${o}/hannah/video/profile.jpg`, apiUrl: `${o}/api/hannah.php`, chatLogUrl: `${o}/api/chat-log.php` };
   return {
     name: 'hannah-remote',
     transformIndexHtml: (html) => html.replace('</head>', `  <script>window.HANNAH_CONFIG = Object.assign(${JSON.stringify(cfg)}, window.HANNAH_CONFIG || {});</script>\n  </head>`)
@@ -208,6 +208,11 @@ export default defineConfig(({ mode }) => {
         // Hannah (AI + voice): public/api/hannah.php run by PHP's built-in server
         //   GROQ_API_KEY=gsk_... php -S 127.0.0.1:8096 -t public
         '/api/hannah.php': {
+          target: `http://127.0.0.1:${env.HANNAH_PHP_PORT || '8096'}`,
+          changeOrigin: false
+        },
+        // chat transcripts → CRM enquiries, same PHP server as Hannah
+        '/api/chat-log.php': {
           target: `http://127.0.0.1:${env.HANNAH_PHP_PORT || '8096'}`,
           changeOrigin: false
         },
