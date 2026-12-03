@@ -634,8 +634,8 @@ html.nx-hannah body > :not(.hn) { visibility: hidden !important; }
 body { transition: margin-left 0.35s cubic-bezier(0.215, 0.61, 0.355, 1); }
 /* wide screens: the page moves over to make room for her */
 @media (min-width: 1100px) {
-  html.hn-docked body { margin-left: 360px; }
-  html.hn-docked .vita-header { left: 360px; }
+  html.hn-docked body { margin-left: 300px; }
+  html.hn-docked .vita-header { left: 300px; }
   html.hn-docked .saas-floating-widget { left: 384px; }
 }
 
@@ -645,7 +645,7 @@ body { transition: margin-left 0.35s cubic-bezier(0.215, 0.61, 0.355, 1); }
   left: 0;
   bottom: 0;
   right: auto;
-  width: 360px;
+  width: 300px;
   height: auto;
   padding: 0;
   background: #FFFFFF;
@@ -687,7 +687,7 @@ body { transition: margin-left 0.35s cubic-bezier(0.215, 0.61, 0.355, 1); }
   width: 100%;
   height: auto;
   aspect-ratio: 4 / 3;
-  max-height: 42vh;
+  max-height: 32vh;
   border-radius: 0;
   box-shadow: none;
   background: #F4F3F7;
@@ -713,8 +713,8 @@ body { transition: margin-left 0.35s cubic-bezier(0.215, 0.61, 0.355, 1); }
   min-height: 0;
   height: auto;
   overflow-y: auto;
-  padding: 20px 22px 10px;
-  gap: 10px;
+  padding: 14px 18px 8px;
+  gap: 8px;
   -webkit-mask-image: none;
   mask-image: none;
 }
@@ -726,8 +726,8 @@ body { transition: margin-left 0.35s cubic-bezier(0.215, 0.61, 0.355, 1); }
   padding: 0;
   background: none;
   border-radius: 0;
-  font-size: 14px;
-  line-height: 1.65;
+  font-size: 13.5px;
+  line-height: 1.55;
   color: #3D3A4E;
   white-space: pre-line;
 }
@@ -816,15 +816,15 @@ body { transition: margin-left 0.35s cubic-bezier(0.215, 0.61, 0.355, 1); }
   .hn.hn--dock {
     top: auto;
     width: 100%;
-    height: min(600px, 74svh);
+    height: min(460px, 56svh);
     border-radius: 18px 18px 0 0;
     box-shadow: 0 -12px 40px rgba(39, 36, 59, 0.18);
     transform: translateY(100%);
   }
   .hn.hn--dock.is-leaving { transform: translateY(100%); }
-  .hn.hn--dock .hn__call { aspect-ratio: 16 / 9; max-height: 30svh; }
+  .hn.hn--dock .hn__call { aspect-ratio: 16 / 9; max-height: 22svh; }
   .hn.hn--dock .hn__log { padding: 16px 18px 8px; }
-  .hn.hn--dock .hn__msg--hannah .hn__bubble { font-size: 15.5px; }
+  .hn.hn--dock .hn__msg--hannah .hn__bubble { font-size: 14.5px; }
   .hn.hn--dock .hn__chips { padding: 0 18px 12px; }
   .hn.hn--dock .hn__ask { margin: 0 12px; }
   .hn.hn--dock .hn__pip { padding: 0 18px 10px; }

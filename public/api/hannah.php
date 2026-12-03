@@ -149,7 +149,7 @@ $messages[] = ['role' => 'user', 'content' => $message];
     'model' => CHAT_MODEL,
     'messages' => $messages,
     'temperature' => 0.5,
-    'max_tokens' => $textMode ? 450 : 500,   // Lexi answers stay under ~120 words
+    'max_tokens' => $textMode ? 450 : 500,   // room for the model's reasoning; the prompt keeps answers short
     'reasoning_effort' => 'low',
 ], $key, 20);
 if ($status !== 200)
@@ -257,7 +257,7 @@ function chat_prompt(array $ctx = []): string
     $script = assistant_script();
     return ($script !== '' ? "TRAINING SCRIPT FROM TRIPGALILEO. Follow it first: its tone, its answers and its facts. If it disagrees with the facts further below, the script is right.\n" . $script . "\n--- end of training script ---\n\n" : '')
         . "You are Lexi, TripGalileo's chat assistant on tripgalileo.com (TripGalileo is a travel marketplace, CRM and AI platform for travel agencies, by Jatta M Kommerce). "
-        . "You ONLY talk about TripGalileo. Answer in clear written English (or the visitor's language): short paragraphs, and simple '-' bullet lists when they help, under 120 words. "
+        . "You ONLY talk about TripGalileo. Answer in clear written English (or the visitor's language): two or three short sentences, under 60 words; a short '-' list only when it really helps. "
         . "Never invent prices, discounts, commissions, live fares, availability or a customer's booking details. For those, " . $contact
         . "For anything not about TripGalileo (general travel advice, coding, homework, politics, trivia, other companies), do not answer it; say: Sorry, I can only help with questions about TripGalileo. "
         . "The chat window has already greeted the visitor, so do not greet again or re-introduce yourself; answer the question directly. "
@@ -330,8 +330,8 @@ function system_prompt(array $ctx = []): string
 
     return "You are Hannah, the friendly AI travel guide and assistant for TripGalileo (a travel & AI automation platform by Jatta M Kommerce). "
         . $roleNote . ($visitorName !== '' ? " The user's name is " . $visitorName . "." : '') . " "
-        . "Everything you write is spoken aloud by a voice, so: answer in plain spoken English, one to three short sentences, "
-        . "at most 65 words; no lists, no markdown, no emojis, no links. Sound warm, helpful and knowledgeable. "
+        . "Everything you write is spoken aloud by a voice, so: answer in plain spoken English, one or two short sentences, "
+        . "at most 40 words; no lists, no markdown, no emojis, no links. Sound warm, helpful and knowledgeable. "
         . "You may answer general travel knowledge questions (best seasons, destinations, visas, packing, flight/rail/bus ticketing tips) AND TripGalileo platform/CRM questions using the facts below. "
         . "Never invent specific TripGalileo prices, hidden features, customer bookings, or promises of discounts/commissions. If you don't know a specific TripGalileo detail, suggest contacting " . $email . ". "
         . "If a question is completely unrelated to TripGalileo or travel (like coding, math homework, politics, or random trivia), politely decline in one sentence and steer back to TripGalileo or travel. "

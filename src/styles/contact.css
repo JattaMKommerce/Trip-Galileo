@@ -21,18 +21,18 @@
 .cdock-tease-x { position: absolute; right: 6px; top: 6px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; border: 0; background: transparent; color: #8A87A0; cursor: pointer; }
 .cdock-tease-x:hover { background: #F4F3F9; color: #2B2840; }
 
-.cdock-panel { position: absolute; right: 0; bottom: 74px; width: min(380px, calc(100vw - 32px)); height: min(600px, calc(100svh - 120px)); display: flex; flex-direction: column; border-radius: 22px; background: #fff; box-shadow: 0 0 0 1px #ECEAF5, 0 30px 60px -24px rgba(43, 40, 64, 0.45); overflow: hidden; animation: cdockIn 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+.cdock-panel { position: absolute; right: 0; bottom: 74px; width: min(340px, calc(100vw - 32px)); height: min(480px, calc(100svh - 120px)); display: flex; flex-direction: column; border-radius: 22px; background: #fff; box-shadow: 0 0 0 1px #ECEAF5, 0 30px 60px -24px rgba(43, 40, 64, 0.45); overflow: hidden; animation: cdockIn 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
 @keyframes cdockIn { from { opacity: 0; transform: translateY(12px) scale(0.98); } to { opacity: 1; transform: none; } }
-.cdock-head { flex: none; display: flex; align-items: center; gap: 10px; padding: 14px 14px 14px 16px; border-bottom: 1px solid #F1EFF7; }
+.cdock-head { flex: none; display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 14px; border-bottom: 1px solid #F1EFF7; }
 .cdock-head > div { flex: 1; min-width: 0; }
 .cdock-head b { display: block; font-size: 15px; color: #2B2840; }
 .cdock-head small { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #6A6880; }
 .cdock-head small i { width: 7px; height: 7px; border-radius: 50%; background: #12A26B; flex: none; }
 .cdock-ic { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: #EFEDF8; color: #5D5699; flex: none; }
-.cdock-head button { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: #6A6880; background: transparent; border: 0; cursor: pointer; }
+.cdock-head button { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; color: #6A6880; background: transparent; border: 0; cursor: pointer; }
 .cdock-head button:hover { background: #F4F3F9; color: #2B2840; }
-.cdock-log { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 16px; background: #FCFBFE; }
-.cdock-msg { max-width: 88%; padding: 10px 13px; border-radius: 16px; font-size: 14px; line-height: 1.5; color: #2B2840; overflow-wrap: anywhere; }
+.cdock-log { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 12px; background: #FCFBFE; }
+.cdock-msg { max-width: 88%; padding: 8px 11px; border-radius: 14px; font-size: 13.5px; line-height: 1.45; color: #2B2840; overflow-wrap: anywhere; }
 .cdock-msg p { margin: 0; }
 .cdock-msg p + p, .cdock-msg p + ul, .cdock-msg ul + p { margin-top: 8px; }
 .cdock-msg ul { margin: 4px 0 0; padding-left: 18px; }
@@ -49,15 +49,27 @@
 .cdock-offer { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .cdock-offer a, .cdock-offer button { border: 0; cursor: pointer; font-family: inherit; }
 .cdock-offer a, .cdock-offer button { display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px; border-radius: 999px; background: #FBF1D2; color: #4A3608; font-size: 12.5px; font-weight: 700; text-decoration: none; }
-.cdock-in { flex: none; display: flex; align-items: flex-end; gap: 8px; padding: 10px 12px; border-top: 1px solid #F1EFF7; }
-.cdock-in textarea { flex: 1; min-height: 42px; max-height: 120px; resize: none; padding: 11px 14px; border-radius: 14px; border: 1px solid #E3E0F0; font: 16px/1.3 'Inter', sans-serif; color: #2B2840; outline: none; background: #fff; }
+/* the enquiry form inside the chat */
+.cdock-enq { align-self: stretch; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 9px 10px 10px; border-radius: 14px; background: #fff; box-shadow: 0 0 0 1px #E3E0F0; animation: cdockIn 0.22s ease-out; }
+.cdock-enq-h { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; }
+.cdock-enq input:nth-of-type(3), .cdock-enq-err, .cdock-enq > button[type="submit"] { grid-column: 1 / -1; }
+.cdock-enq-h b { font-size: 13px; color: #2B2840; }
+.cdock-enq-h button { width: 24px; height: 24px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: #8A87A0; cursor: pointer; }
+.cdock-enq-h button:hover { background: #F4F3F9; color: #2B2840; }
+.cdock-enq input { width: 100%; min-width: 0; height: 34px; padding: 0 10px; border: 1px solid #E3E0F0; border-radius: 9px; font: 16px 'Inter', sans-serif; color: #2B2840; outline: none; background: #fff; }
+.cdock-enq input:focus { border-color: #5D5699; box-shadow: 0 0 0 3px rgba(93, 86, 153, 0.14); }
+.cdock-enq-err { font-size: 12px; color: #C2410C; }
+.cdock-enq > button[type="submit"] { height: 34px; border: 0; border-radius: 9px; background: #5D5699; color: #fff; font: 600 13.5px 'Inter', sans-serif; cursor: pointer; }
+.cdock-enq > button[type="submit"]:disabled { background: #CFCBE6; cursor: default; }
+.cdock-in { flex: none; display: flex; align-items: flex-end; gap: 8px; padding: 8px 10px; border-top: 1px solid #F1EFF7; }
+.cdock-in textarea { flex: 1; min-height: 38px; max-height: 96px; resize: none; padding: 9px 12px; border-radius: 14px; border: 1px solid #E3E0F0; font: 16px/1.3 'Inter', sans-serif; color: #2B2840; outline: none; background: #fff; }
 .cdock-in textarea:focus { border-color: #5D5699; box-shadow: 0 0 0 3px rgba(93, 86, 153, 0.14); }
-.cdock-in button { width: 42px; height: 42px; flex: none; border-radius: 50%; display: grid; place-items: center; background: #5D5699; color: #fff; border: 0; cursor: pointer; }
+.cdock-in button { width: 38px; height: 38px; flex: none; border-radius: 50%; display: grid; place-items: center; background: #5D5699; color: #fff; border: 0; cursor: pointer; }
 .cdock-in button:disabled { background: #CFCBE6; cursor: default; }
-.cdock-foot { flex: none; padding: 0 12px 10px; text-align: center; }
+.cdock-foot { flex: none; padding: 0 12px 6px; text-align: center; line-height: 1.2; }
 .cdock-foot a { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 600; color: #6A6880; text-decoration: none; }
 .cdock-foot a:hover { color: #0E7A4E; }
-.cdock-foot small { font-size: 11.5px; color: #8A87A0; }
+.cdock-foot small { font-size: 10.5px; color: #8A87A0; }
 
 html.tg-demo-page .cdock { display: none; }
 @media (max-width: 600px) {
@@ -66,13 +78,13 @@ html.tg-demo-page .cdock { display: none; }
   .cdock-tease { right: 64px; width: 210px; }
   .cdock-btn.is-ai { width: 54px; height: 54px; }
   .cdock-tip { display: none; }
-  .cdock-panel { position: fixed; left: 10px; right: 10px; bottom: 80px; width: auto; height: calc(100svh - 100px); }
+  .cdock-panel { position: fixed; left: auto; right: 10px; bottom: 80px; width: min(340px, calc(100vw - 20px)); height: min(440px, 62svh); }
 }
 
 /* stay clear of the package page's mobile "Book" bar */
 @media (max-width: 980px) {
   html:has(.mobile-book-bar) .cdock { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
-  html:has(.mobile-book-bar) .cdock-panel { bottom: 150px; height: calc(100svh - 170px); }
+  html:has(.mobile-book-bar) .cdock-panel { bottom: 150px; height: min(440px, calc(100svh - 170px), 62svh); }
 }
 /* the trip board pill moves to the bottom-left, so it never sits under the contact stack */
 .tb-pill { right: auto !important; left: 24px; bottom: 24px; }

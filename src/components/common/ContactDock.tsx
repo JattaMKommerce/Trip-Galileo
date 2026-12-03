@@ -2,10 +2,11 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { MessageCircle, Mail, Phone, Sparkles, X, Send, ArrowUpRight, RotateCcw } from 'lucide-react';
 import { TenantConfig } from '../../types/travel';
 import { generateWhatsAppLink } from '../../utils/whatsapp';
-import { useRoute, navigate } from '../../router';
+import { useRoute } from '../../router';
 
 import { apiUrl } from '../../services/apiBase';
 import { sendChatLog } from '../../services/chatLog';
+import { submitLead, validateLead } from '../../services/leads';
 /**
  * Bottom-right contact stack: Lexi, TripGalileo's AI chat assistant (plus WhatsApp, call and Gmail when SHOW_CONTACT is on).
  * Lexi's answers come from TripGalileo's trained bot on iamkratu.ai, through /api/lexi.php (which keeps
@@ -20,7 +21,14 @@ const API = apiUrl('/api/hannah.php');
 const LEXI = apiUrl('/api/lexi.php');
 const CHAT_LOG = apiUrl('/api/chat-log.php');
 const PART = 'tg.lexi.part';
-const WELCOME = "Hi! Welcome to TripGalileo 👋 I'm Lexi. Ask me anything about TripGalileo: our travel marketplace, CRM, AI itineraries, or how to send an enquiry.";
+const LEAD = 'tg.lexi.lead';
+// the visitor wants a price, a booking or a person: Lexi offers to take their number right in the chat
+const WANTS_TEAM = /\b(price|prices|pricing|cost|costs|how much|rate|rates|quote|quotation|book|booking|reserve|availab\w*|call me|call back|callback|contact|talk to|speak to|agent|human|person|someone|enquir\w*|inquir\w*|plan my|package for|budget)\b/i;
+type ChatLead = { name: string; phone: string };
+const savedLead = (): ChatLead | null => {
+  try { return JSON.parse(sessionStorage.getItem(LEAD) || 'null') as ChatLead | null; } catch { return null; }
+};
+const WELCOME = "Hi, I'm Lexi 👋 Ask me about trips, visas or TripGalileo.";
 const newSid = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, '0')).join('');
 const sid = () => {
   try { let v = sessionStorage.getItem(SID); if (!v) { v = newSid(); sessionStorage.setItem(SID, v); } return v; } catch { return newSid(); }
@@ -77,6 +85,33 @@ const Rich: React.FC<{ text: string }> = ({ text }) => {
   );
 };
 
+/* The enquiry form inside the chat: name and mobile, plus where and when if they like. It becomes a
+   CRM enquiry with the conversation so far, and later messages are filed under the same customer. */
+const ChatEnquiry: React.FC<{ onSend: (d: { name: string; mobile: string; trip: string }) => Promise<string | null>; onClose: () => void }> = ({ onSend, onClose }) => {
+  const [d, setD] = useState({ name: '', mobile: '', trip: '' });
+  const [err, setErr] = useState('');
+  const [sending, setSending] = useState(false);
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const bad = validateLead({ name: d.name, mobile: d.mobile });
+    if (bad) { setErr(bad); return; }
+    setSending(true);
+    const fail = await onSend(d);
+    setSending(false);
+    if (fail) setErr(fail);
+  };
+  return (
+    <form className="cdock-enq" onSubmit={submit} noValidate>
+      <div className="cdock-enq-h"><b>Talk to our travel team</b><button type="button" onClick={onClose} aria-label="Close the form"><X size={14} /></button></div>
+      <input value={d.name} onChange={(e) => setD({ ...d, name: e.target.value })} placeholder="Your name" autoComplete="name" aria-label="Your name" maxLength={80} />
+      <input value={d.mobile} onChange={(e) => setD({ ...d, mobile: e.target.value })} placeholder="Mobile number" type="tel" inputMode="tel" autoComplete="tel" aria-label="Mobile number" maxLength={20} />
+      <input value={d.trip} onChange={(e) => setD({ ...d, trip: e.target.value })} placeholder="Where & when? (optional)" aria-label="Where and when (optional)" maxLength={120} />
+      {err && <small className="cdock-enq-err" role="alert">{err}</small>}
+      <button type="submit" disabled={sending}>{sending ? 'Sending…' : 'Request a call back'}</button>
+    </form>
+  );
+};
+
 export const ContactDock: React.FC<{ tenant: TenantConfig }> = ({ tenant }) => {
   const { path } = useRoute();
   const page = path === '/' ? 'business' : path.startsWith('/account') ? 'customer' : 'marketplace';
@@ -86,6 +121,7 @@ export const ContactDock: React.FC<{ tenant: TenantConfig }> = ({ tenant }) => {
   });
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
+  const [enquiry, setEnquiry] = useState(false);
   const log = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
   const aiDown = useRef(false);
@@ -115,6 +151,7 @@ export const ContactDock: React.FC<{ tenant: TenantConfig }> = ({ tenant }) => {
     try { const p = JSON.parse(sessionStorage.getItem(PART) || 'null'); if (p && p.id === id) part = Number(p.part) || 1; } catch { /* ignore */ }
     sendChatLog(CHAT_LOG, {
       bot: 'lexi', id, part, page: window.location.pathname,
+      lead: savedLead() || undefined,
       turns: fresh.map((m) => ({ who: m.role === 'user' ? 'user' : 'bot', text: m.content, at: m.at }))
     });
     try { sessionStorage.setItem(PART, JSON.stringify({ id, part: part + 1 })); } catch { /* private mode */ }
@@ -123,6 +160,31 @@ export const ContactDock: React.FC<{ tenant: TenantConfig }> = ({ tenant }) => {
     setMsgs(done);
     try { sessionStorage.setItem(STORE, JSON.stringify(done.slice(-30))); } catch { /* private mode */ }
   }, []);
+  // the in-chat enquiry: a CRM enquiry with the conversation so far (those messages are then not sent again)
+  const sendEnquiry = useCallback(async (d: { name: string; mobile: string; trip: string }) => {
+    const convo = msgsRef.current.filter((m) => !m.logged).slice(-30)
+      .map((m) => `${m.role === 'user' ? 'Visitor' : 'Lexi'}: ${m.content.replace(/\s+/g, ' ').slice(0, 600)}`).join('\n');
+    try {
+      await submitLead({
+        source: 'general',
+        name: d.name.trim(),
+        mobile: d.mobile.trim(),
+        destination: d.trip.trim() || undefined,
+        notes: `CALL BACK REQUEST from the Lexi chat${d.trip.trim() ? ` · Trip: ${d.trip.trim()}` : ''}${convo ? `\nConversation so far:\n${convo}` : ''}`
+      });
+    } catch (e) {
+      return (e as Error).message || 'Could not send. Please try again.';
+    }
+    try { sessionStorage.setItem(LEAD, JSON.stringify({ name: d.name.trim(), phone: d.mobile.trim() })); } catch { /* private mode */ }
+    const first = d.name.trim().split(/\s+/)[0];
+    const done = [...msgsRef.current.map((m) => (m.logged ? m : { ...m, logged: true })),
+      { role: 'assistant' as const, content: `Thank you, ${first}! Our travel team will call you on ${d.mobile.trim()} soon.`, at: new Date().toISOString(), logged: true }];
+    msgsRef.current = done;
+    setMsgs(done);
+    setEnquiry(false);
+    return null;
+  }, []);
+
   useEffect(() => {
     if (!msgs.some((m) => !m.logged && m.role === 'user')) return;
     const t = window.setTimeout(flushLog, 120000);
@@ -134,7 +196,7 @@ export const ContactDock: React.FC<{ tenant: TenantConfig }> = ({ tenant }) => {
     document.addEventListener('visibilitychange', hidden);
     return () => { window.removeEventListener('pagehide', flushLog); document.removeEventListener('visibilitychange', hidden); };
   }, [flushLog]);
-  useEffect(() => { log.current?.scrollTo({ top: log.current.scrollHeight, behavior: 'smooth' }); }, [msgs, busy, open]);
+  useEffect(() => { log.current?.scrollTo({ top: log.current.scrollHeight, behavior: 'smooth' }); }, [msgs, busy, open, enquiry]);
   useEffect(() => { if (open) setTimeout(() => field.current?.focus(), 250); }, [open]);
 
   // a small "ask our AI" note, once per visit (not on the business page, where Hannah greets)
@@ -208,6 +270,7 @@ export const ContactDock: React.FC<{ tenant: TenantConfig }> = ({ tenant }) => {
     }
     setMsgs((m) => [...m, { role: 'assistant', content: answer, offer, at: new Date().toISOString() }]);
     setBusy(false);
+    if (!savedLead() && (offer || WANTS_TEAM.test(text))) setEnquiry(true);
   }, [busy, msgs, page]);
 
   // Hannah hands a question over
@@ -245,13 +308,14 @@ export const ContactDock: React.FC<{ tenant: TenantConfig }> = ({ tenant }) => {
                         <a href={mailto} onClick={openMail}><Mail size={14} /> {email}</a>
                       </>
                     ) : (
-                      <button type="button" onClick={() => { setOpen(false); navigate('/enquiry'); }}>Send an enquiry <ArrowUpRight size={13} /></button>
+                      !savedLead() && <button type="button" onClick={() => setEnquiry(true)}>Request a call back <ArrowUpRight size={13} /></button>
                     )}
                   </span>
                 )}
               </div>
             ))}
             {busy && <div className="cdock-msg is-a cdock-typing"><i /><i /><i /></div>}
+            {enquiry && !busy && <ChatEnquiry onSend={sendEnquiry} onClose={() => setEnquiry(false)} />}
             {msgs.length === 0 && (
               <div className="cdock-chips">
                 {(CHIPS[page] || CHIPS.business).map((c) => <button key={c} type="button" onClick={() => ask(c)}>{c}</button>)}
@@ -274,7 +338,7 @@ export const ContactDock: React.FC<{ tenant: TenantConfig }> = ({ tenant }) => {
           <footer className="cdock-foot">
             {SHOW_CONTACT
               ? <a href={wa} target="_blank" rel="noopener noreferrer">Talk to a person on WhatsApp <ArrowUpRight size={13} /></a>
-              : <small>AI answers can make mistakes. Please check important details with our team.</small>}
+              : <small>AI can make mistakes. Check important details with our team.</small>}
           </footer>
         </section>
       )}
