@@ -58,7 +58,7 @@
     // her real talking videos (Kokoro voice + Ditto video, made in the Kaggle notebook: scripts/hannah/).
     // A sentence without a clip yet is shown in writing beside her live video.
     videoBase: BASE + 'video/',
-    videoVersion: '2',
+    videoVersion: '3',
     langBase: BASE + 'lang/',
     // AI answers + her Groq voice, through our server (key stays there). ?hannahlocal turns it off.
     apiUrl: /[?&]hannahlocal\b/.test(location.search) ? null : '/api/hannah.php',
