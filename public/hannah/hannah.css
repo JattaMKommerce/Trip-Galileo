@@ -629,96 +629,218 @@ html.nx-hannah body > :not(.hn) { visibility: hidden !important; }
 .hn-launch__txt small { font-size: 11px; color: rgba(255, 255, 255, 0.72); }
 .hn-launch__ai { font-style: normal; font-size: 10px; font-weight: 800; letter-spacing: 0.06em; padding: 3px 7px; border-radius: 999px; background: #F1D486; color: #4A3608; }
 
+/* 12. The side panel (dock): Hannah on the left, the page beside her. White and simple. ---------- */
+
+body { transition: margin-left 0.35s cubic-bezier(0.215, 0.61, 0.355, 1); }
+/* wide screens: the page moves over to make room for her */
+@media (min-width: 1100px) {
+  html.hn-docked body { margin-left: 400px; }
+  html.hn-docked .vita-header { left: 400px; }
+  html.hn-docked .saas-floating-widget { left: 424px; }
+}
+
 .hn.hn--dock {
   position: fixed;
-  left: 16px;
-  bottom: 16px;
-  top: auto;
+  top: 0;
+  left: 0;
+  bottom: 0;
   right: auto;
-  width: min(370px, calc(100vw - 32px));
-  height: min(630px, calc(100vh - 32px));
+  width: 400px;
+  height: auto;
   padding: 0;
-  background: var(--hn-card);
-  border-radius: 20px;
-  border: 1px solid var(--hn-line);
-  box-shadow: 0 24px 60px rgba(39, 36, 59, 0.28), 0 4px 14px rgba(39, 36, 59, 0.12);
+  background: #FFFFFF;
+  border-right: 1px solid #ECEBF1;
+  border-radius: 0;
+  box-shadow: none;
   overflow: hidden;
   z-index: 9991;
   display: flex;
   flex-direction: column;
+  opacity: 1;
+  transform: translateX(-100%);
+  transition: transform 0.35s var(--hn-ease);
 }
-.hn.hn--dock .hn__bg { display: none; }
-.hn.hn--dock .hn__bar {
-  padding: 10px 14px;
-  border-bottom: 1px solid var(--hn-line);
-  background: #FFFFFF;
-  flex: none;
-}
-.hn.hn--dock .hn__logoImg { height: 28px; }
-.hn.hn--dock .hn__brandSub { font-size: 11px; }
-.hn.hn--dock .hn__close {
-  width: 30px;
-  height: 30px;
-  padding: 0;
-  border-radius: 50%;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 20px;
-  line-height: 1;
-}
+.hn.hn--dock.is-in { transform: none; }
+.hn.hn--dock.is-leaving { opacity: 1; transform: translateX(-100%); }
+.hn.hn--dock .hn__bg,
+.hn.hn--dock .hn__bar,
+.hn.hn--dock .hn__tag,
+.hn.hn--dock .hn__expand,
+.hn.hn--dock .hn__more,
+.hn.hn--dock .hn__menu { display: none !important; }
+.hn.hn--dock .hn__inner { flex: 1; min-height: 0; max-width: none; margin: 0; padding: 0; }
 .hn.hn--dock .hn__main {
   flex: 1;
   min-height: 0;
   width: 100%;
   max-width: none;
   margin: 0;
-  padding: 10px 12px 12px;
+  padding: 0 0 16px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 0;
 }
+
+/* her video, edge to edge, with mute and end on it */
 .hn.hn--dock .hn__call {
+  flex: none;
   width: 100%;
-  aspect-ratio: 16 / 9;
   height: auto;
-  max-height: 195px;
-  border-radius: 14px;
-  flex: none;
+  aspect-ratio: 4 / 3;
+  max-height: 42vh;
+  border-radius: 0;
+  box-shadow: none;
+  background: #F4F3F7;
 }
-.hn.hn--dock .hn__chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  flex: none;
-}
-.hn.hn--dock .hn__chips.is-used { display: none; }
-.hn.hn--dock .hn__chip {
-  font: inherit;
-  font-size: 12px;
-  font-weight: 500;
-  padding: 6px 11px;
-  border-radius: 999px;
-  border: 1px solid var(--hn-line);
-  background: #F9F8FC;
+.hn.hn--dock .hn__call::before,
+.hn.hn--dock .hn__call::after { display: none; }
+.hn.hn--dock .hn__callBtns { top: 14px; right: 14px; bottom: auto; left: auto; transform: none; gap: 10px; }
+.hn.hn--dock .hn__round {
+  width: 44px;
+  height: 44px;
+  background: #FFFFFF;
   color: var(--hn-ink);
-  cursor: pointer;
-  text-align: left;
-  transition: background 0.15s ease, border-color 0.15s ease;
+  box-shadow: 0 2px 10px rgba(39, 36, 59, 0.16);
 }
-.hn.hn--dock .hn__chip:hover { background: #F2F1F9; border-color: #5D5699; }
+.hn.hn--dock .hn__round svg { width: 22px; height: 22px; }
+.hn.hn--dock .hn__end { color: var(--hn-red); }
+.hn.hn--dock .hn__end svg { width: 24px; height: 24px; }
+.hn.hn--dock .hn__tap { top: auto; bottom: 14px; height: 36px; font-size: 13.5px; }
+
+/* what she is saying (and the visitor's question above it) */
 .hn.hn--dock .hn__log {
   flex: 1;
   min-height: 0;
+  height: auto;
   overflow-y: auto;
-  padding-right: 4px;
+  padding: 22px 24px 10px;
+  gap: 12px;
+  -webkit-mask-image: none;
+  mask-image: none;
 }
-.hn.hn--dock .hn__ask { flex: none; margin-top: 0; }
-.hn.hn--dock .hn__note { flex: none; }
-.hn.hn--dock.is-touring .hn__pip { display: block; padding: 8px 10px; border-radius: 12px; background: #F3F2FA; border: 1px solid #C7C2E6; }
-@media (max-width: 560px) {
-  .hn-launch { left: 12px; bottom: 12px; }
-  .hn.hn--dock { left: 10px; bottom: 10px; width: calc(100vw - 20px); height: min(560px, calc(100vh - 20px)); }
+.hn.hn--dock .hn__log > .is-past { display: none; }
+.hn.hn--dock .hn__msg { max-width: 100%; gap: 0; }
+.hn.hn--dock .hn__avatar,
+.hn.hn--dock .hn__time { display: none; }
+.hn.hn--dock .hn__msg--hannah .hn__bubble {
+  padding: 0;
+  background: none;
+  border-radius: 0;
+  font-size: 16.5px;
+  line-height: 1.6;
+  color: var(--hn-ink);
+  white-space: pre-line;
+}
+.hn.hn--dock .hn__msg--user { max-width: 85%; }
+.hn.hn--dock .hn__msg--user .hn__bubble {
+  padding: 8px 14px;
+  border-radius: 14px;
+  background: #F3F2F7;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--hn-ink-soft);
+}
+.hn.hn--dock .hn__msg--action { padding-left: 0; }
+.hn.hn--dock .hn__langs { margin: 0; }
+
+/* the guided tour's Next / End tour (her words are already shown above) */
+.hn.hn--dock.is-touring .hn__pip { display: block; flex: none; padding: 0 24px 12px; background: none; border: 0; }
+.hn.hn--dock .hn__pipCap { display: none; }
+.hn.hn--dock .hn__pipBtns { justify-content: flex-start; }
+
+/* suggested questions */
+.hn.hn--dock .hn__chips { flex: none; display: flex; flex-wrap: wrap; gap: 8px; padding: 0 24px 14px; }
+.hn.hn--dock .hn__chips.is-used { display: none; }
+.hn.hn--dock .hn__chip {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid #E3E1EC;
+  background: #FFFFFF;
+  color: var(--hn-ink);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+.hn.hn--dock .hn__chip:hover { border-color: #5D5699; color: #5D5699; }
+
+/* message box with send inside, the microphone beside it */
+.hn.hn--dock .hn__ask {
+  flex: none;
+  height: auto;
+  margin: 0 16px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  gap: 10px;
+}
+.hn.hn--dock .hn__ask:focus-within { box-shadow: none; }
+.hn.hn--dock .hn__field {
+  flex: 1;
+  min-width: 0;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  padding: 0 6px 0 16px;
+  border: 1.5px solid var(--hn-ink);
+  border-radius: 14px;
+  background: #FFFFFF;
+  transition: box-shadow 0.2s ease;
+}
+.hn.hn--dock .hn__field:focus-within { box-shadow: 0 0 0 3px rgba(93, 86, 153, 0.18); }
+.hn.hn--dock .hn__input { height: 100%; font-size: 15px; }
+.hn.hn--dock .hn__send { width: 38px; height: 38px; background: none; box-shadow: none; color: #A5A3B3; }
+.hn.hn--dock .hn__send:hover { background: none; color: #5D5699; transform: none; }
+.hn.hn--dock .hn__send svg { width: 22px; height: 22px; transform: none; color: inherit; }
+.hn.hn--dock .hn__send svg path + path { stroke: #FFFFFF; }
+.hn.hn--dock .hn__askMic {
+  width: 52px;
+  height: 52px;
+  border: 1.5px solid #E3E1EC;
+  box-shadow: none;
+}
+.hn.hn--dock .hn__askMic svg { width: 22px; height: 22px; }
+.hn.hn--dock .hn__note { flex: none; margin: 0; padding: 8px 24px 0; font-size: 13px; text-align: left; }
+
+/* narrower screens: she covers the left of the page instead of moving it */
+@media (max-width: 1099px) {
+  .hn.hn--dock { box-shadow: 12px 0 40px rgba(39, 36, 59, 0.14); border-right: 0; }
+}
+/* phones: a sheet from the bottom, the page still visible above */
+@media (max-width: 760px) {
+  .hn.hn--dock {
+    top: auto;
+    width: 100%;
+    height: min(600px, 74svh);
+    border-radius: 18px 18px 0 0;
+    box-shadow: 0 -12px 40px rgba(39, 36, 59, 0.18);
+    transform: translateY(100%);
+  }
+  .hn.hn--dock.is-leaving { transform: translateY(100%); }
+  .hn.hn--dock .hn__call { aspect-ratio: 16 / 9; max-height: 30svh; }
+  .hn.hn--dock .hn__log { padding: 16px 18px 8px; }
+  .hn.hn--dock .hn__msg--hannah .hn__bubble { font-size: 15.5px; }
+  .hn.hn--dock .hn__chips { padding: 0 18px 12px; }
+  .hn.hn--dock .hn__ask { margin: 0 12px; }
+  .hn.hn--dock .hn__pip { padding: 0 18px 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body, .hn.hn--dock { transition: none; }
+}
+
+/* the tour scrolls each section in below the site's sticky menu */
+html.hn-docked section[id] { scroll-margin-top: 72px; }
+
+/* the part of the page she is talking about, briefly highlighted */
+.hn-spot { animation: hn-spot 2.6s ease-out; border-radius: 16px; }
+@keyframes hn-spot {
+  0% { box-shadow: 0 0 0 0 rgba(93, 86, 153, 0); }
+  15% { box-shadow: 0 0 0 10px rgba(93, 86, 153, 0.16); background-color: rgba(93, 86, 153, 0.05); }
+  100% { box-shadow: 0 0 0 10px rgba(93, 86, 153, 0); background-color: rgba(93, 86, 153, 0); }
 }
 
 /* hand-off to the website's chat assistant */

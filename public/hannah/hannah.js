@@ -56,7 +56,7 @@
     // her real talking videos (Kokoro voice + Ditto video, made in the Kaggle notebook: scripts/hannah/).
     // A sentence without a clip yet is shown in writing beside her live video.
     videoBase: BASE + 'video/',
-    videoVersion: '1',
+    videoVersion: '2',
     langBase: BASE + 'lang/',
     // AI answers + her Groq voice, through our server (key stays there). ?hannahlocal turns it off.
     apiUrl: /[?&]hannahlocal\b/.test(location.search) ? null : '/api/hannah.php',
@@ -133,7 +133,8 @@
     collapse: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 10h-5V5M5 14h5v5M14 10l6-6M10 14l-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     more: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="6" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="18" cy="12" r="1.7" fill="currentColor"/></svg>',
     spark: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5c.4 3.1 1.9 5.2 5.5 6.5-3.6 1.3-5.1 3.4-5.5 6.5-.4-3.1-1.9-5.2-5.5-6.5 3.6-1.3 5.1-3.4 5.5-6.5Z" fill="currentColor"/></svg>',
-    sound: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19V5Z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
+    sound: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19V5Z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    soundOff: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19V5Z" fill="currentColor"/><path d="m15.5 9.5 5 5M20.5 9.5l-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
   };
   var LOGO = CONFIG.logoUrl ? '<img class="hn__logoImg" src="' + CONFIG.logoUrl + '" alt="' + BRAND + '">' : '<span class="hn__brandName">' + BRAND + '</span>';
   var WAVES = '<svg class="hn__waves" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true">' +
@@ -172,8 +173,10 @@
       h('button', { type: 'button', role: 'menuitem', 'data-do': 'enter', text: returning ? 'Back to ' + BRAND : 'Enter ' + BRAND })
     ]);
     var tap = h('button', { type: 'button', class: 'hn__tap', hidden: true, html: ICON.sound + '<span>Tap to hear Hannah</span>' });
+    var mute = h('button', { type: 'button', class: 'hn__round hn__mute', 'aria-pressed': muted ? 'true' : 'false',
+      'aria-label': 'Mute Hannah', title: 'Mute', html: muted ? ICON.soundOff : ICON.sound });
     var call = h('section', { class: 'hn__call', 'aria-label': 'Hannah, ' + BRAND + '’s virtual receptionist' }, [
-      video, tag, expand, tap, h('div', { class: 'hn__callBtns' }, [callMic, end]), more, menu
+      video, tag, expand, tap, h('div', { class: 'hn__callBtns' }, CONFIG.dock ? [mute, end] : [callMic, end]), more, menu
     ]);
 
     var log = h('section', { class: 'hn__log', 'aria-label': 'Conversation', 'aria-live': 'polite', 'aria-relevant': 'additions' });
@@ -183,7 +186,8 @@
       'aria-label': 'Message Hannah', maxlength: '400', placeholder: 'Ask me about ' + BRAND + ', or book a demo...' });
     var askMic = h('button', { type: 'button', class: 'hn__askMic', 'aria-pressed': 'false', 'aria-label': 'Speak instead of typing', title: 'Speak', html: ICON.mic });
     var send = h('button', { type: 'submit', class: 'hn__send', 'aria-label': 'Send', title: 'Send', html: ICON.send });
-    var form = h('form', { class: 'hn__ask', autocomplete: 'off' }, [askMic, input, send]);
+    var form = h('form', { class: 'hn__ask', autocomplete: 'off' },
+      CONFIG.dock ? [h('div', { class: 'hn__field' }, [input, send]), askMic] : [askMic, input, send]);
     var note = h('p', { class: 'hn__note', role: 'status', hidden: true });
 
     var skip = CONFIG.dock
@@ -202,11 +206,12 @@
     }, [
       h('div', { class: 'hn__bg', html: WAVES }),
       h('div', { class: 'hn__inner' }, [
-        h('header', { class: 'hn__bar' }, [
+        CONFIG.dock ? null : h('header', { class: 'hn__bar' }, [
           h('div', { class: 'hn__brand', html: LOGO + '<span class="hn__brandText"><span class="hn__brandSub">' + (CONFIG.brandSub || '') + '</span></span>' }),
           skip
         ]),
-        h('main', { class: 'hn__main' }, [call, pipBar, chips, log, form, note])
+        // side panel: her video, what she is saying, the tour buttons, suggestions, the message box
+        h('main', { class: 'hn__main' }, CONFIG.dock ? [call, log, pipBar, chips, form, note] : [call, pipBar, chips, log, form, note])
       ])
     ]);
 
@@ -218,7 +223,7 @@
 
     return {
       mode: mode, root: root, call: call, video: video, role: tag.querySelector('.hn__role'), state: state,
-      expand: expand, callMic: callMic, end: end, more: more, menu: menu, tap: tap, log: log,
+      expand: expand, callMic: callMic, end: end, mute: mute, more: more, menu: menu, tap: tap, log: log,
       form: form, input: input, askMic: askMic, send: send, note: note, skip: skip, chips: chips,
       pipCap: pipCap, pipNext: pipNext, pipEnd: pipEnd, pip: false, siteStarted: false,
       leaving: false, convo: null
@@ -334,6 +339,11 @@
       b.addEventListener('click', function () { self.toggleMic(); });
     });
     u.end.addEventListener('click', function () { leave(0); });
+    u.mute.addEventListener('click', function () {
+      muted = !muted;
+      self.syncMute();
+      if (muted && self.voice) self.voice.cancel();   // on video she keeps talking, silently
+    });
     u.pipNext.addEventListener('click', function () { self.tourButton(true); });
     u.pipEnd.addEventListener('click', function () { self.tourButton(false); });
     u.skip.addEventListener('click', function () { leave(0); });
@@ -402,6 +412,11 @@
     if (this.player) this.player.setMuted(muted);
     if (this.voice) this.voice.muted = muted;
     this.ui.call.classList.toggle('is-muted', muted);
+    var m = this.ui.mute;
+    m.innerHTML = muted ? ICON.soundOff : ICON.sound;
+    m.setAttribute('aria-pressed', muted ? 'true' : 'false');
+    m.setAttribute('aria-label', muted ? 'Unmute Hannah' : 'Mute Hannah');
+    m.title = muted ? 'Unmute' : 'Mute';
   };
 
   Conversation.prototype.setState = function (state, label) {
@@ -413,8 +428,27 @@
 
   /* Messages */
 
+  // In the side panel only the current exchange shows (the visitor's question and her answer), like a
+  // caption under her video. Earlier lines are hidden first and removed at the next turn, so a
+  // microphone attempt that hears nothing can bring her last sentence back (unturn).
+  Conversation.prototype.turn = function (who) {
+    if (!CONFIG.dock) return;
+    if (who === 'user' || this.lastWho === 'hannah') {
+      Array.prototype.slice.call(this.ui.log.children).forEach(function (el) {
+        if (el.classList.contains('is-past')) el.remove(); else el.classList.add('is-past');
+      });
+    }
+    this.lastWho = who;
+  };
+  Conversation.prototype.unturn = function () {
+    if (!CONFIG.dock) return;
+    Array.prototype.forEach.call(this.ui.log.querySelectorAll('.is-past'), function (el) { el.classList.remove('is-past'); });
+    this.lastWho = 'hannah';
+  };
+
   Conversation.prototype.bubble = function (who, text) {
     var u = this.ui;
+    this.turn(who);
     var row = h('div', { class: 'hn__msg hn__msg--' + who });
     if (who === 'hannah') row.appendChild(h('img', { class: 'hn__avatar', src: CONFIG.avatarUrl, alt: '' }));
     var body = h('div', { class: 'hn__msgBody' });
@@ -834,7 +868,7 @@
       },
       onEnd: function (heard) {
         if (token !== self.token) return;
-        if (self.liveUser && !heard) { self.liveUser.remove(); self.liveUser = null; }
+        if (self.liveUser && !heard) { self.liveUser.remove(); self.liveUser = null; self.unturn(); }
         if (heard || !self.handsFree || self.closed) return;
         if (self.saying) return;
         if (++self.silent >= CONFIG.silentRestarts) {
@@ -851,7 +885,7 @@
 
   Conversation.prototype.stopListening = function (discard) {
     if (this.voice) this.voice.listener.stop(discard);
-    if (this.liveUser && discard) { this.liveUser.remove(); this.liveUser = null; }
+    if (this.liveUser && discard) { this.liveUser.remove(); this.liveUser = null; this.unturn(); }
   };
 
   Conversation.prototype.showNote = function (t) { this.ui.note.textContent = t; this.ui.note.hidden = false; };
@@ -866,6 +900,7 @@
     this.syncMic();
     this.userSpoke = false;
     this.ui.log.innerHTML = '';
+    this.lastWho = null;
     this.hideNote();
     if (this.brain) this.brain = window.NexoraHannahBrain(this.kb);
     this.greet();
@@ -948,9 +983,16 @@
     }
     (function go() {
       var el = id && document.getElementById(id);
-      if (el) { el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' }); return; }
+      if (el) { el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' }); spotlight(el); return; }
       if (++tries < 40) setTimeout(go, 150);
     })();
+  }
+  function spotlight(el) {
+    var t = el.querySelector('.bz-head') || el;
+    t.classList.remove('hn-spot');
+    void t.offsetWidth;   // restart the animation if it is already showing
+    t.classList.add('hn-spot');
+    setTimeout(function () { t.classList.remove('hn-spot'); }, 2600);
   }
   function showPhase(phase) { if (ui && phase) scrollToSection(phase); }
   function setPipButtons(enabled, last) {
