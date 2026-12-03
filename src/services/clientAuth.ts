@@ -109,36 +109,6 @@ export interface BillingSchedule {
   payment_mode?: string;
 }
 
-export interface Traveller {
-  id: number;
-  query_id: number;
-  traveller_name: string;
-  traveller_type?: string;
-  age?: string;
-  gender?: string;
-  date_of_birth?: string;
-  nationality?: string;
-  passport_number?: string;
-  passport_expiry?: string;
-  passport_issue_country?: string;
-  mobile?: string;
-  email?: string;
-}
-
-export interface QueryDocument {
-  id: number;
-  query_id: number;
-  traveller_id: number;
-  document_title: string;
-  file_name: string;
-  file_size: number;
-  file_type: string;
-  uploaded_by_client: number;
-  verification_status: 'pending' | 'verified' | 'rejected';
-  review_note?: string;
-  created_at?: string;
-}
-
 export const clientAuth = {
   session: () => call('session'),
   requestOtp: (p: { country_code: string; mobile: string; name?: string; email?: string }) => call('request_otp', p),
@@ -150,33 +120,6 @@ export const clientAuth = {
   profile: () => call('profile'),
   updateProfile: (p: Record<string, unknown>) => call('update_profile', p),
   bookings: (category: 'all' | 'package' | 'flight' | 'hotel') => call('bookings', { category }),
-  quotation: (quotation_id: number) => call('quotation', { quotation_id }) as Promise<AuthResponse & { quotation?: Quotation }>,
-  quotationAction: (quotation_id: number, decision: 'approve' | 'request_revision', note = '') =>
-    call('quotation_action', { quotation_id, decision, note }),
-  quotationTokenView: (token: string) =>
-    call('quotation_token_view', { token }) as Promise<AuthResponse & { quotation?: Quotation }>,
-  quotationTokenAction: (token: string, decision: 'approve' | 'request_revision', note = '') =>
-    call('quotation_token_action', { token, decision, note }),
-  travellers: (query_id: number) =>
-    call('travellers', { query_id }) as Promise<AuthResponse & { travellers?: Traveller[] }>,
-  saveTraveller: (p: Partial<Traveller> & { query_id: number; traveller_name: string }) =>
-    call('save_traveller', p as Record<string, unknown>),
-  deleteTraveller: (query_id: number, traveller_id: number) =>
-    call('delete_traveller', { query_id, traveller_id }),
-  documents: (query_id: number) =>
-    call('documents', { query_id }) as Promise<AuthResponse & { documents?: QueryDocument[] }>,
-  uploadDocument: (p: { query_id: number; traveller_id: number; document_title: string; file_name: string; content_base64: string }) =>
-    call('upload_document', p),
-  deleteDocument: (query_id: number, document_id: number) =>
-    call('delete_document', { query_id, document_id }),
-  downloadQueryDocument: (query_id: number, document_id: number) =>
-    call('download_query_document', { query_id, document_id }) as Promise<AuthResponse & { filename?: string; mime?: string; content_base64?: string }>,
-  confirmSandboxPayment: (billing_id: number) =>
-    call('confirm_sandbox_payment', { billing_id }),
-  receipt: (billing_id: number) =>
-    call('receipt', { billing_id }),
-  submitReview: (p: { query_id: number; rating: number; title: string; review_text: string }) =>
-    call('submit_review', p),
   logout: () => call('logout')
 };
 

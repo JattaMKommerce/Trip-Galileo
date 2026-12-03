@@ -195,7 +195,7 @@ export const ExploreBelow: React.FC<Props> = ({ tab, packages, onOpen, picks, te
 
   const why = [
     { icon: Headphones, t: 'Real travel experts', d: 'A person plans and checks every trip.' },
-    { icon: MessageCircle, t: 'Quotes on WhatsApp', d: 'Approve or ask for changes online.' },
+    { icon: MessageCircle, t: 'Quotes on WhatsApp', d: 'Reply on WhatsApp to approve or ask for changes.' },
     { icon: FileCheck2, t: 'Everything in My Account', d: 'Enquiries, quotes, documents and receipts.' },
     { icon: Stamp, t: 'Visa help', d: 'Our visa team helps you apply.' }
   ];

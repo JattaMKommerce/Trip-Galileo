@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { Briefcase, Plane, Hotel, User, LogOut, FileText, Map, Ticket, CalendarDays, Users, CalendarX, Lock, Mail, MapPin, ShieldCheck, Check, ArrowRight, Upload, X } from 'lucide-react';
+import { Briefcase, Plane, Hotel, User, LogOut, FileText, Map, Ticket, CalendarDays, Users, CalendarX, Lock, Mail, MapPin, ShieldCheck, Check, ArrowRight, Upload, X, MessageCircle } from 'lucide-react';
 import { useSite } from '../context/SiteContext';
 import { usePageTitle, navigate, useRoute } from '../router';
-import { clientAuth, clientDisplayName, Booking, Client, Quotation, BillingSchedule, Traveller, QueryDocument } from '../services/clientAuth';
+import { clientAuth, clientDisplayName, Booking, Client, Quotation, BillingSchedule } from '../services/clientAuth';
+import { generateWhatsAppLink } from '../utils/whatsapp';
 
 type Cat = 'all' | 'package' | 'flight' | 'hotel';
 const CATS: Array<{ key: Cat; label: string; icon: React.ReactNode; idLabel: string }> = [
@@ -63,9 +64,9 @@ function readAvatarFile(file: File): Promise<string> {
 const BookingCard: React.FC<{
   b: Booking;
   cat: Cat;
-  onReviewQuotation: (qt: Quotation) => void;
-  onManageTravellers: (b: Booking) => void;
-}> = ({ b, cat, onReviewQuotation, onManageTravellers }) => {
+  /** WhatsApp link with a prepared message, e.g. to approve a quotation */
+  waLink: (text: string) => string;
+}> = ({ b, cat, waLink }) => {
   const route = [b.from_destination, b.to_destination].filter(Boolean).join(' → ');
   const dest = String(b.destination || route || 'Travel booking');
   const pax = [
@@ -121,32 +122,28 @@ const BookingCard: React.FC<{
           )}
           {Array.isArray(b.quotations) && (b.quotations as Quotation[]).length > 0 && (
             <div className="booking-history-actions" style={{ marginTop: 8 }}>
-              {(b.quotations as Quotation[]).map((qt) => (
-                <button key={`qt-${qt.id}`} type="button" className="btn btn-outline btn-sm" onClick={() => onReviewQuotation(qt)}>
-                  <FileText size={14} /> {qt.quotation_no}: {qt.client_action_status === 'approved' ? 'Approved' : qt.client_action_status === 'revision_requested' ? 'Revision Requested' : 'Review & Approve'}
-                </button>
-              ))}
-            </div>
-          )}
-          {cat === 'package' && Number(b.query_id || b.id) > 0 && (
-            <div className="booking-history-actions" style={{ marginTop: 8 }}>
-              <button type="button" className="btn btn-outline btn-sm" onClick={() => onManageTravellers(b)}>
-                <Users size={14} /> Travellers & Documents
-              </button>
+              {(b.quotations as Quotation[]).map((qt) =>
+                qt.client_action_status === 'approved' || qt.status === 'confirmed' ? (
+                  <span key={`qt-${qt.id}`} className="status-badge is-confirmed"><Check size={13} /> Quotation {qt.quotation_no} approved</span>
+                ) : (
+                  <a
+                    key={`qt-${qt.id}`}
+                    href={waLink(`Hi! About my quotation ${qt.quotation_no} (${dest}): `)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-outline btn-sm"
+                  >
+                    <MessageCircle size={14} /> Quotation {qt.quotation_no}: approve or ask for changes on WhatsApp
+                  </a>
+                )
+              )}
             </div>
           )}
           {Array.isArray(b.billing_schedules) && (b.billing_schedules as BillingSchedule[]).length > 0 && (
             <div className="booking-history-meta" style={{ marginTop: 8 }}>
               {(b.billing_schedules as BillingSchedule[]).map((bs) => (
-                <span key={`bs-${bs.id}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                <span key={`bs-${bs.id}`}>
                   {bs.payment_title}: {money(Number(bs.amount) || 0, cur)} ({bs.status}{bs.due_date ? `, due ${fmtDate(bs.due_date)}` : ''})
-                  {String(bs.status).toLowerCase() !== 'paid' && (
-                    <button type="button" className="btn btn-outline btn-sm" style={{ padding: '2px 8px', fontSize: 11 }} onClick={async () => {
-                      const r = await clientAuth.confirmSandboxPayment(bs.id);
-                      if (r.status === 'success') window.location.reload();
-                      else alert(r.message || 'Payment failed');
-                    }}>Pay (Sandbox)</button>
-                  )}
                 </span>
               ))}
             </div>
@@ -219,179 +216,21 @@ export const AccountPage: React.FC<{ tab?: 'bookings' | 'profile' }> = ({ tab = 
   const [avatarDrag, setAvatarDrag] = useState(false);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<{ kind: 'error' | 'success'; text: string } | null>(null);
-  const [activeQuotation, setActiveQuotation] = useState<Quotation | null>(null);
-  const [qtToken, setQtToken] = useState<string | null>(null);
-  const [qtNote, setQtNote] = useState('');
-  const [qtBusy, setQtBusy] = useState(false);
-  const [qtMsg, setQtMsg] = useState<{ kind: 'error' | 'success'; text: string } | null>(null);
-  const [selfQueryId, setSelfQueryId] = useState<number | null>(null);
-  const [selfTitle, setSelfTitle] = useState('');
-  const [travellers, setTravellers] = useState<Traveller[]>([]);
-  const [docs, setDocs] = useState<QueryDocument[]>([]);
-  const [travForm, setTravForm] = useState<{ traveller_name: string; traveller_type: string; age: string; passport_number: string; passport_expiry: string; nationality: string }>({
-    traveller_name: '', traveller_type: 'Adult', age: '', passport_number: '', passport_expiry: '', nationality: 'Indian'
-  });
-  const [docTravId, setDocTravId] = useState<number>(0);
-  const [docTitle, setDocTitle] = useState('');
-  const [selfBusy, setSelfBusy] = useState(false);
-  const [selfMsg, setSelfMsg] = useState<{ kind: 'error' | 'success'; text: string } | null>(null);
+  // opened from an old quotation link (…/account#qtoken=…): the CRM can't take online approvals yet
+  const [quoteLinkNotice, setQuoteLinkNotice] = useState(false);
+  const waLink = (text: string) => generateWhatsAppLink(tenant.whatsappNumber, text);
 
-  const openTravellersDocs = async (b: Booking) => {
-    const qid = Number(b.query_id || b.id || 0);
-    if (!qid) return;
-    setSelfQueryId(qid);
-    setSelfTitle(String(b.destination || b.title || `Booking #${qid}`));
-    setSelfMsg(null);
-    setSelfBusy(true);
-    const [tr, dr] = await Promise.all([clientAuth.travellers(qid), clientAuth.documents(qid)]);
-    setSelfBusy(false);
-    setTravellers(tr.status === 'success' && tr.travellers ? tr.travellers : []);
-    setDocs(dr.status === 'success' && dr.documents ? dr.documents : []);
-  };
-
-  const handleAddTraveller = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!selfQueryId || !travForm.traveller_name.trim()) return;
-    setSelfBusy(true);
-    setSelfMsg(null);
-    const r = await clientAuth.saveTraveller({ query_id: selfQueryId, ...travForm });
-    if (r.status === 'success') {
-      setTravForm({ traveller_name: '', traveller_type: 'Adult', age: '', passport_number: '', passport_expiry: '', nationality: 'Indian' });
-      const tr = await clientAuth.travellers(selfQueryId);
-      setTravellers(tr.status === 'success' && tr.travellers ? tr.travellers : []);
-      setSelfMsg({ kind: 'success', text: 'Traveller saved.' });
-    } else {
-      setSelfMsg({ kind: 'error', text: r.message || 'Unable to save traveller.' });
-    }
-    setSelfBusy(false);
-  };
-
-  const handleDeleteTraveller = async (tid: number) => {
-    if (!selfQueryId) return;
-    setSelfBusy(true);
-    await clientAuth.deleteTraveller(selfQueryId, tid);
-    const [tr, dr] = await Promise.all([clientAuth.travellers(selfQueryId), clientAuth.documents(selfQueryId)]);
-    setTravellers(tr.status === 'success' && tr.travellers ? tr.travellers : []);
-    setDocs(dr.status === 'success' && dr.documents ? dr.documents : []);
-    setSelfBusy(false);
-  };
-
-  const handleUploadDoc = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file || !selfQueryId) return;
-    if (file.size > 5 * 1024 * 1024) {
-      setSelfMsg({ kind: 'error', text: 'File size must not exceed 5 MB.' });
-      return;
-    }
-    setSelfBusy(true);
-    setSelfMsg(null);
-    const b64 = await new Promise<string>((resolve) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(String(reader.result || ''));
-      reader.readAsDataURL(file);
-    });
-    const r = await clientAuth.uploadDocument({
-      query_id: selfQueryId,
-      traveller_id: docTravId,
-      document_title: docTitle.trim() || file.name.replace(/\.[^.]+$/, ''),
-      file_name: file.name,
-      content_base64: b64
-    });
-    if (r.status === 'success') {
-      setDocTitle('');
-      const dr = await clientAuth.documents(selfQueryId);
-      setDocs(dr.status === 'success' && dr.documents ? dr.documents : []);
-      setSelfMsg({ kind: 'success', text: 'Document uploaded for verification.' });
-    } else {
-      setSelfMsg({ kind: 'error', text: r.message || 'Upload failed.' });
-    }
-    setSelfBusy(false);
-  };
-
-  const handleDeleteDoc = async (docId: number) => {
-    if (!selfQueryId) return;
-    setSelfBusy(true);
-    const r = await clientAuth.deleteDocument(selfQueryId, docId);
-    if (r.status === 'success') {
-      const dr = await clientAuth.documents(selfQueryId);
-      setDocs(dr.status === 'success' && dr.documents ? dr.documents : []);
-    } else {
-      setSelfMsg({ kind: 'error', text: r.message || 'Unable to delete document.' });
-    }
-    setSelfBusy(false);
-  };
-
-  const handleDownloadDoc = async (docId: number) => {
-    if (!selfQueryId) return;
-    const r = await clientAuth.downloadQueryDocument(selfQueryId, docId);
-    if (r.status === 'success' && r.content_base64) {
-      const a = document.createElement('a');
-      a.href = `data:${r.mime || 'application/octet-stream'};base64,${r.content_base64}`;
-      a.download = r.filename || `document-${docId}`;
-      a.click();
-    } else {
-      setSelfMsg({ kind: 'error', text: r.message || 'Unable to download document.' });
-    }
-  };
 
   useEffect(() => {
-    const hash = window.location.hash || '';
-    const m = hash.match(/qtoken=([a-f0-9]{32,128})/i);
-    if (!m) return;
-    const raw = m[1];
-    window.history.replaceState(null, '', window.location.pathname + window.location.search);
-    setQtToken(raw);
-    setQtMsg(null);
-    clientAuth.quotationTokenView(raw).then((r) => {
-      if (r.status === 'success' && r.quotation) {
-        setActiveQuotation(r.quotation);
-      } else {
-        setQtMsg({ kind: 'error', text: r.message || 'Approval link is invalid or expired.' });
-      }
-    });
+    const check = () => {
+      if (!/qtoken=/i.test(window.location.hash || '')) return;
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      setQuoteLinkNotice(true);
+    };
+    check();
+    window.addEventListener('hashchange', check);
+    return () => window.removeEventListener('hashchange', check);
   }, []);
-
-  const openPortalQuotation = async (qt: Quotation) => {
-    setQtToken(null);
-    setQtNote('');
-    setQtMsg(null);
-    setActiveQuotation(qt);
-    const r = await clientAuth.quotation(qt.id);
-    if (r.status === 'success' && r.quotation) setActiveQuotation(r.quotation);
-  };
-
-  const submitQuotationDecision = async (decision: 'approve' | 'request_revision') => {
-    if (!activeQuotation) return;
-    if (decision === 'request_revision' && !qtNote.trim()) {
-      setQtMsg({ kind: 'error', text: 'Please enter what changes you would like.' });
-      return;
-    }
-    setQtBusy(true);
-    setQtMsg(null);
-    const r = qtToken
-      ? await clientAuth.quotationTokenAction(qtToken, decision, qtNote.trim())
-      : await clientAuth.quotationAction(activeQuotation.id, decision, qtNote.trim());
-    setQtBusy(false);
-    if (r.status === 'success') {
-      const nextStatus = decision === 'approve' ? 'approved' : 'revision_requested';
-      setActiveQuotation({ ...activeQuotation, client_action_status: nextStatus, client_action_note: qtNote.trim() });
-      setQtToken(null);
-      setQtMsg({
-        kind: 'success',
-        text: decision === 'approve'
-          ? 'Quotation approved. Our travel advisor has been notified to confirm your booking.'
-          : 'Revision request sent to your travel advisor.'
-      });
-      if (client) {
-        clientAuth.bookings(cat).then((br) => {
-          if (br.status === 'success') setBookings(br.bookings || []);
-        });
-      }
-    } else {
-      setQtMsg({ kind: 'error', text: r.message || 'Unable to submit your response.' });
-    }
-  };
 
   // Fresh profile when signed in
   useEffect(() => {
@@ -475,132 +314,22 @@ export const AccountPage: React.FC<{ tab?: 'bookings' | 'profile' }> = ({ tab = 
       <div className="container account-banner-inner">
         <span className="account-eyebrow">Customer Portal</span>
         <h1>{tab === 'profile' ? 'Your Travel Profile' : (client ? `Hi, ${clientDisplayName(client).split(' ')[0]}` : 'My Account')}</h1>
-        <p>{tab === 'profile' ? 'Manage your personal information, contact details and travel documents.' : 'Your bookings, quotations, documents and travel profile in one place.'}</p>
+        <p>{tab === 'profile' ? 'Manage your personal information, contact details and travel documents.' : 'Your bookings, payments, documents and travel profile in one place.'}</p>
       </div>
     </div>
   );
 
-  const selfServiceModal = selfQueryId ? (
-    <div style={{ position: 'fixed', inset: 0, background: 'rgba(39, 36, 59, 0.55)', zIndex: 1200, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
-      <div className="white-card" style={{ maxWidth: 740, width: '100%', maxHeight: '88vh', overflowY: 'auto', padding: 24 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-          <h3 style={{ margin: 0 }}>Travellers & Documents — {selfTitle}</h3>
-          <button type="button" className="btn btn-outline btn-sm" onClick={() => setSelfQueryId(null)}>Close</button>
+  const quoteNotice = quoteLinkNotice ? (
+    <div className="quote-notice-backdrop" role="dialog" aria-modal="true" aria-labelledby="quote-notice-title">
+      <div className="white-card quote-notice">
+        <h3 id="quote-notice-title">Your quotation</h3>
+        <p>To approve your quotation or ask for changes, message your travel advisor on WhatsApp. They will confirm your booking.</p>
+        <div className="quote-notice-actions">
+          <a href={waLink('Hi! I would like to talk about my quotation.')} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp">
+            <MessageCircle size={16} /> Message us on WhatsApp
+          </a>
+          <button type="button" className="btn btn-outline" onClick={() => setQuoteLinkNotice(false)}>Close</button>
         </div>
-        {selfMsg && <div className={selfMsg.kind === 'error' ? 'form-error' : 'form-success'} style={{ marginBottom: 12 }}>{selfMsg.text}</div>}
-
-        <h4 style={{ marginTop: 8, marginBottom: 8 }}>Co-Travellers ({travellers.length})</h4>
-        {travellers.length > 0 && (
-          <div style={{ display: 'grid', gap: 8, marginBottom: 14 }}>
-            {travellers.map((t) => (
-              <div key={t.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: 10, border: '1px solid #E4E2F0', borderRadius: 8 }}>
-                <div>
-                  <strong>{t.traveller_name}</strong> ({t.traveller_type || 'Traveller'}{t.age ? `, Age ${t.age}` : ''})
-                  <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-                    {t.nationality || ''}{t.passport_number ? ` · Passport: ${t.passport_number}` : ''}{t.passport_expiry ? ` (Exp ${t.passport_expiry})` : ''}
-                  </div>
-                </div>
-                <button type="button" className="btn btn-outline btn-sm" disabled={selfBusy} onClick={() => handleDeleteTraveller(t.id)}>Remove</button>
-              </div>
-            ))}
-          </div>
-        )}
-        <form onSubmit={handleAddTraveller} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 8, marginBottom: 20 }}>
-          <input className="form-control" placeholder="Full Name *" value={travForm.traveller_name} onChange={(e) => setTravForm({ ...travForm, traveller_name: e.target.value })} required />
-          <select className="form-control" value={travForm.traveller_type} onChange={(e) => setTravForm({ ...travForm, traveller_type: e.target.value })}>
-            <option value="Adult">Adult</option>
-            <option value="Child">Child</option>
-            <option value="Infant">Infant</option>
-          </select>
-          <input className="form-control" placeholder="Age" value={travForm.age} onChange={(e) => setTravForm({ ...travForm, age: e.target.value })} />
-          <input className="form-control" placeholder="Passport No." value={travForm.passport_number} onChange={(e) => setTravForm({ ...travForm, passport_number: e.target.value })} />
-          <input className="form-control" type="date" title="Passport Expiry" value={travForm.passport_expiry} onChange={(e) => setTravForm({ ...travForm, passport_expiry: e.target.value })} />
-          <button type="submit" className="btn btn-primary btn-sm" disabled={selfBusy}>{selfBusy ? 'Saving…' : '+ Add Traveller'}</button>
-        </form>
-
-        <h4 style={{ marginTop: 8, marginBottom: 8 }}>Documents ({docs.length})</h4>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 14 }}>
-          <select className="form-control" style={{ maxWidth: 200 }} value={docTravId} onChange={(e) => setDocTravId(Number(e.target.value))}>
-            <option value={0}>Primary Traveller</option>
-            {travellers.map((t) => <option key={t.id} value={t.id}>{t.traveller_name}</option>)}
-          </select>
-          <input className="form-control" style={{ maxWidth: 200 }} placeholder="Document title (e.g. Passport)" value={docTitle} onChange={(e) => setDocTitle(e.target.value)} />
-          <label className="btn btn-outline btn-sm" style={{ cursor: 'pointer', margin: 0 }}>
-            Upload PDF/JPG/PNG (max 5MB)
-            <input type="file" accept=".pdf,.jpg,.jpeg,.png" style={{ display: 'none' }} disabled={selfBusy} onChange={handleUploadDoc} />
-          </label>
-        </div>
-        {docs.length > 0 && (
-          <div style={{ display: 'grid', gap: 8 }}>
-            {docs.map((d) => (
-              <div key={d.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: 10, border: '1px solid #E4E2F0', borderRadius: 8 }}>
-                <div>
-                  <strong>{d.document_title}</strong> <span style={{ fontSize: 12, padding: '2px 6px', borderRadius: 6, background: d.verification_status === 'verified' ? '#dcfce7' : d.verification_status === 'rejected' ? '#fee2e2' : '#FBF0D0' }}>{d.verification_status}</span>
-                  <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{d.file_name}</div>
-                </div>
-                <div style={{ display: 'flex', gap: 6 }}>
-                  <button type="button" className="btn btn-outline btn-sm" onClick={() => handleDownloadDoc(d.id)}>Download</button>
-                  {d.uploaded_by_client === 1 && d.verification_status !== 'verified' && (
-                    <button type="button" className="btn btn-outline btn-sm" disabled={selfBusy} onClick={() => handleDeleteDoc(d.id)}>Delete</button>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-    </div>
-  ) : null;
-
-  const quotationModal = (activeQuotation || qtMsg) ? (
-    <div style={{ position: 'fixed', inset: 0, background: 'rgba(39, 36, 59, 0.55)', zIndex: 1200, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
-      <div className="white-card" style={{ maxWidth: 680, width: '100%', maxHeight: '88vh', overflowY: 'auto', padding: 24 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-          <div>
-            <h3 style={{ margin: 0 }}>{activeQuotation ? `${activeQuotation.quotation_title || 'Quotation'} (${activeQuotation.quotation_no})` : 'Quotation Link'}</h3>
-            {activeQuotation && <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>Status: {activeQuotation.client_action_status.replace(/_/g, ' ')}</span>}
-          </div>
-          <button type="button" className="btn btn-outline btn-sm" onClick={() => { setActiveQuotation(null); setQtMsg(null); setQtToken(null); }}>Close</button>
-        </div>
-        {qtMsg && <div className={qtMsg.kind === 'error' ? 'form-error' : 'form-success'} style={{ marginBottom: 12 }}>{qtMsg.text}</div>}
-        {activeQuotation && (
-          <>
-            {Array.isArray(activeQuotation.items) && activeQuotation.items.length > 0 && (
-              <div style={{ border: '1px solid #E4E2F0', borderRadius: 10, padding: 12, marginBottom: 14 }}>
-                {activeQuotation.items.map((it) => (
-                  <div key={it.id} style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderBottom: '1px solid #F2F1F9' }}>
-                    <div>
-                      <strong>{it.item_title}</strong>
-                      {it.description && <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{it.description}</div>}
-                    </div>
-                    <strong>{money(it.total_cost, activeQuotation.currency_code)}</strong>
-                  </div>
-                ))}
-              </div>
-            )}
-            <div style={{ display: 'grid', gap: 4, fontSize: 14, marginBottom: 14 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Subtotal</span><span>{money(activeQuotation.subtotal, activeQuotation.currency_code)}</span></div>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Taxes & TCS</span><span>{money(activeQuotation.tax_total, activeQuotation.currency_code)}</span></div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, fontSize: 16 }}><span>Grand Total</span><span>{money(activeQuotation.total_amount, activeQuotation.currency_code)}</span></div>
-            </div>
-            {activeQuotation.client_action_status !== 'approved' && activeQuotation.status !== 'confirmed' && (
-              <>
-                <div className="form-group" style={{ marginBottom: 12 }}>
-                  <label className="form-label" htmlFor="qt-note">Notes / Revision Request (required for revision)</label>
-                  <textarea id="qt-note" className="form-control" rows={2} value={qtNote} onChange={(e) => setQtNote(e.target.value)} placeholder="Optional approval note or requested changes..." />
-                </div>
-                <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                  <button type="button" className="btn btn-primary" disabled={qtBusy} onClick={() => submitQuotationDecision('approve')}>
-                    {qtBusy ? 'Submitting…' : 'Approve Quotation'}
-                  </button>
-                  <button type="button" className="btn btn-outline" disabled={qtBusy} onClick={() => submitQuotationDecision('request_revision')}>
-                    Request Revision
-                  </button>
-                </div>
-              </>
-            )}
-          </>
-        )}
       </div>
     </div>
   ) : null;
@@ -617,7 +346,7 @@ export const AccountPage: React.FC<{ tab?: 'bookings' | 'profile' }> = ({ tab = 
   if (!client) {
     return (
       <>
-        {quotationModal}
+        {quoteNotice}
         {hero}
         <div className="site-content-white">
           <section className="section-wrapper">
@@ -635,8 +364,7 @@ export const AccountPage: React.FC<{ tab?: 'bookings' | 'profile' }> = ({ tab = 
 
   return (
     <>
-      {quotationModal}
-      {selfServiceModal}
+      {quoteNotice}
       {hero}
       <div className="account-shell">
         <div className="container account-layout">
@@ -677,7 +405,7 @@ export const AccountPage: React.FC<{ tab?: 'bookings' | 'profile' }> = ({ tab = 
                     <div className="account-card-icon"><Briefcase size={20} /></div>
                     <div>
                       <h3 className="enquiry-title" style={{ margin: 0 }}>My Bookings</h3>
-                      <p className="enquiry-subtitle" style={{ margin: 0 }}>Track enquiries, approve quotations, manage travellers and download invoices.</p>
+                      <p className="enquiry-subtitle" style={{ margin: 0 }}>Track your trips and payments, and download invoices and vouchers.</p>
                     </div>
                   </div>
                 </div>
@@ -697,7 +425,7 @@ export const AccountPage: React.FC<{ tab?: 'bookings' | 'profile' }> = ({ tab = 
                     <p>Your bookings appear here once our team links them to your account.</p>
                   </div>
                 ) : (
-                  <div className="booking-history-list">{bookings.map((b, i) => <BookingCard key={String(b.id ?? i)} b={b} cat={cat} onReviewQuotation={openPortalQuotation} onManageTravellers={openTravellersDocs} />)}</div>
+                  <div className="booking-history-list">{bookings.map((b, i) => <BookingCard key={String(b.id ?? i)} b={b} cat={cat} waLink={waLink} />)}</div>
                 )}
               </>
             ) : (

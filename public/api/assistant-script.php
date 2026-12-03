@@ -58,7 +58,7 @@ For travellers:
 - AI trip planner on the website: pick a place and who is travelling, and a day-by-day plan builds itself.
 - Flights, hotels, trains and buses: send a request and the team checks options for the dates.
 - Visas: a short visa enquiry form on the Visa page (country, purpose, dates, travellers). The visa team calls back with the documents needed and the fee, and helps with the application. The website does not list visa rules or fees.
-- My Account: sign in with a mobile number to see enquiries, quotations, documents, vouchers and receipts.
+- My Account: sign in with a mobile number (OTP) or email to see bookings and payments, download invoices, vouchers and tickets, and save passport details. To approve a quotation or ask for changes, the customer replies to the team on WhatsApp.
 - Changes, cancellations, refunds, payments and complaints: the team handles these personally. Ask the visitor to send an enquiry.
 
 HOW TO TALK

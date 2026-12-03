@@ -212,7 +212,7 @@ export const TripFinder: React.FC<{ packages: HolidayPackage[]; onOpen: Open }> 
 const DEMO_STEPS = [
   { t: 'Pick a trip', d: 'Browse packages, or start from your own idea.' },
   { t: 'Send your plan', d: 'Dates, travellers and budget. Takes a minute.' },
-  { t: 'Get your quote', d: 'On WhatsApp and email. Approve it, or ask for changes.' },
+  { t: 'Get your quote', d: 'On WhatsApp and email. Reply to approve it, or ask for changes.' },
   { t: 'Pay in parts', d: 'An advance to confirm, the rest closer to travel.' },
   { t: 'Travel ready', d: 'Vouchers, tickets and itinerary in My Account.' }
 ];
@@ -302,7 +302,7 @@ export const BookingDemo: React.FC = () => {
                     <li><Check size={13} /> Airport transfers</li>
                     <li><Check size={13} /> Day-by-day plan</li>
                   </ul>
-                  <div className="xp-quote-btns"><span className="is-ok">Approve</span><span>Ask for changes</span></div>
+                  <div className="xp-quote-btns"><span className="is-ok">Reply "Yes" to book</span><span>Ask for changes</span></div>
                 </div>
                 <div className="xp-tap" style={{ top: '78%', left: '30%' }} />
               </div>
@@ -438,8 +438,8 @@ export const WhatsNew: React.FC = () => {
   const [active, setActive] = useState(0);
   const features = [
     {
-      icon: UserRound, t: 'My Account', d: 'Every enquiry, quote and booking in one place.',
-      points: ['Approve a quote or ask for changes', 'Download vouchers, tickets and receipts', 'Save traveller and passport details once'],
+      icon: UserRound, t: 'My Account', d: 'Your bookings and payments in one place.',
+      points: ['See every booking and what is paid', 'Download invoices, vouchers and tickets', 'Save your passport details once'],
       cta: client ? 'Open My Account' : 'Sign in with your mobile', go: () => (client ? navigate('/account') : openSignIn())
     },
     {

@@ -608,6 +608,8 @@ footer {
 .account-user span { display: block; font-size: 0.8rem; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
 .account-avatar { width: 64px; height: 64px; flex-shrink: 0; border-radius: 50%; background: #28253D; color: #FFFFFF; font-size: 1.4rem; font-weight: 800; display: flex; align-items: center; justify-content: center; border: 4px solid #FFFFFF; box-shadow: 0 6px 16px rgba(40, 37, 61, 0.2); overflow: hidden; }
 .account-avatar-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* the avatar sits inside .account-user, whose plain-text span style must not apply to it */
+.account-user .account-avatar { display: flex; font-size: 1.4rem; color: #FFFFFF; max-width: none; white-space: normal; overflow: hidden; }
 .avatar-dropzone { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border: 1.5px dashed #D1CFDD; border-radius: 10px; background: #F9F8FC; transition: border-color 0.15s ease, background 0.15s ease; }
 .avatar-dropzone:hover, .avatar-dropzone.is-drag { border-color: #3E3A67; background: #F0FDFA; }
 .avatar-dropzone-label { display: flex; align-items: center; gap: 12px; cursor: pointer; flex: 1; min-width: 0; }
@@ -669,6 +671,12 @@ footer {
 .status-badge.is-confirmed, .status-badge.is-completed, .status-badge.is-paid { background: #DCFCE7; color: #166534; }
 .status-badge.is-cancelled, .status-badge.is-failed { background: #FEE2E2; color: #991B1B; }
 .status-badge.is-pending { background: #FBF0D0; color: #3E3A66; }
+.booking-history-actions .status-badge { display: inline-flex; align-items: center; gap: 5px; text-transform: none; }
+.quote-notice-backdrop { position: fixed; inset: 0; background: rgba(39, 36, 59, 0.55); z-index: 1200; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.quote-notice { max-width: 460px; width: 100%; padding: 24px; }
+.quote-notice h3 { margin: 0 0 8px; }
+.quote-notice p { margin: 0 0 18px; color: var(--text-body); line-height: 1.55; }
+.quote-notice-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 .status-badge.is-payment { background: #EAE9F5; color: #3B3762; }
 .booking-history-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .booking-history-price { text-align: right; flex-shrink: 0; display: flex; flex-direction: column; gap: 2px; min-width: 150px; }

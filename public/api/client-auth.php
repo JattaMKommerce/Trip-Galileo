@@ -12,11 +12,10 @@ header('X-Content-Type-Options: nosniff');
 header('Cache-Control: no-store');
 
 $UPSTREAM = getenv('CLIENT_AUTH_UPSTREAM') ?: 'https://tripgalileo.com/ajax/client-auth.php';
+// only what the website uses and the CRM supports (quotation approval, travellers, document uploads,
+// receipts, reviews and sandbox payments are not offered: the CRM has no endpoints for them)
 $ALLOWED = ['session', 'request_otp', 'verify_otp', 'email_login', 'signup_password', 'forgot_password',
-            'reset_password', 'profile', 'update_profile', 'bookings', 'quotation', 'quotation_action',
-            'quotation_token_view', 'quotation_token_action', 'travellers', 'save_traveller',
-            'delete_traveller', 'documents', 'upload_document', 'delete_document',
-            'download_query_document', 'confirm_sandbox_payment', 'receipt', 'submit_review', 'logout'];
+            'reset_password', 'profile', 'update_profile', 'bookings', 'logout'];
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
