@@ -562,14 +562,16 @@
         "visa help",
         "do you do visas",
         "visa guide",
-        "visa assistance"
+        "visa assistance",
+        "apply for visa",
+        "visa form"
       ],
-      "answer": "Yes. The marketplace has visa guides for many countries, with documents, fees and processing times, and our team helps with the application.",
+      "answer": "Yes. Our visa team helps you apply. Just fill in the short visa form with the country and your dates, and they will call you back.",
       "followUp": {
-        "ask": "Shall I open the marketplace?",
+        "ask": "Shall I open the visa form?",
         "action": {
           "type": "page",
-          "to": "/explore"
+          "to": "/visa"
         }
       },
       "aiFirst": true
