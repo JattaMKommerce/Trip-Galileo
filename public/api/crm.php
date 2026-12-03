@@ -13,6 +13,8 @@
  *   2. A file one level ABOVE public_html:  crm-config.php  →  <?php return ['api_key' => 'tbz_...'];
  */
 
+require_once __DIR__ . '/client-ip.php';
+
 header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 header('Cache-Control: no-store');
@@ -80,7 +82,7 @@ $endpoint = $_GET['endpoint'] ?? '';
 
 /** Simple per-IP, per-bucket hourly limit stored in the temp dir. */
 function rate_limit(string $bucket, int $max) {
-    $ip = $_SERVER['REMOTE_ADDR'] ?? 'x';
+    $ip = tg_client_ip();
     $rl = sys_get_temp_dir() . '/tg_rl_' . $bucket . '_' . md5($ip);
     $hits = array_filter(is_file($rl) ? (array)json_decode(file_get_contents($rl), true) : [], fn($t) => $t > time() - 3600);
     if (count($hits) >= $max) fail(429, 'Too many attempts. Please try again later.');
@@ -109,7 +111,7 @@ if (in_array($endpoint, $AGENCY_POST_ENDPOINTS, true)) {
 /* ---------------- Enquiries ---------------- */
 if ($endpoint === 'lead.create') {
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') fail(405, 'POST required');
-    $in = json_decode(file_get_contents('php://input'), true);
+    $in = json_decode((string) file_get_contents('php://input', false, null, 0, 64000), true);
     if (!is_array($in)) fail(400, 'Invalid JSON');
     if (!empty($in['website'])) { echo json_encode(['status' => 'success']); exit; } // honeypot
 
@@ -118,7 +120,7 @@ if ($endpoint === 'lead.create') {
     if ($name === '' || strlen(preg_replace('/\D/', '', $mobile)) < 10) fail(422, 'Name and a valid mobile number are required');
 
     // simple per-IP rate limit
-    $ip = $_SERVER['REMOTE_ADDR'] ?? 'x';
+    $ip = tg_client_ip();
     $rl = sys_get_temp_dir() . '/tg_rl_' . md5($ip);
     $hits = array_filter(is_file($rl) ? (array)json_decode(file_get_contents($rl), true) : [], fn($t) => $t > time() - 3600);
     if (count($hits) >= LEADS_PER_IP_PER_HOUR) fail(429, 'Too many enquiries. Please call or WhatsApp us.');
@@ -131,7 +133,12 @@ if ($endpoint === 'lead.create') {
         'form_context', 'visa_type', 'purpose_of_visit', 'return_date'
     ];
     $body = [];
-    foreach ($allowed as $k) if (isset($in[$k]) && $in[$k] !== '') $body[$k] = is_string($in[$k]) ? mb_substr(trim($in[$k]), 0, 2000) : $in[$k];
+    // plain text and numbers only (no arrays or objects reach the CRM)
+    foreach ($allowed as $k) {
+        $v = $in[$k] ?? null;
+        if (is_string($v) && trim($v) !== '') $body[$k] = mb_substr(trim($v), 0, 2000);
+        elseif (is_int($v) || is_float($v)) $body[$k] = $v;
+    }
     $body['name'] = $name;
     $body['mobile'] = $mobile;
 
@@ -143,13 +150,19 @@ if ($endpoint === 'lead.create') {
 
 /* ---------------- Read-only website data ---------------- */
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') fail(405, 'GET required');
-$query = $_GET;
+// only the parameters the website uses (the CRM also filters by any column name it is given)
+$query = ['endpoint' => $endpoint];
+foreach (['table', 'slug', 'item_type'] as $k)
+    if (isset($_GET[$k]) && is_string($_GET[$k]) && $_GET[$k] !== '') $query[$k] = mb_substr($_GET[$k], 0, 120);
+foreach (['id', 'itinerary_id'] as $k)
+    if (isset($_GET[$k]) && is_string($_GET[$k]) && ctype_digit($_GET[$k])) $query[$k] = (int) $_GET[$k];
+$query['page'] = max(1, min(100, (int) ($_GET['page'] ?? 1)));
+$query['limit'] = max(1, min(200, (int) ($_GET['limit'] ?? 50)));
 if ($endpoint === 'select') {
     if (!in_array($query['table'] ?? '', $READ_TABLES, true)) fail(403, 'Table not allowed');
 } elseif (!in_array($endpoint, $READ_ENDPOINTS, true)) {
     fail(403, 'Endpoint not allowed');
 }
-$query['limit'] = min((int)($query['limit'] ?? 50), 200);
 
 $cacheFile = sys_get_temp_dir() . '/tg_crm_' . md5(json_encode($query));
 if (is_file($cacheFile) && filemtime($cacheFile) > time() - CACHE_SECONDS) {

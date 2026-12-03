@@ -15,6 +15,8 @@
  */
 declare(strict_types=1);
 
+require_once __DIR__ . '/client-ip.php';
+
 const KRATU_URL = 'https://iamkratu.ai/customer-chat/?key=9a23bf7d8e0d1eac024ca2d5231e9c75'; // TripGalileo bot, public embed key
 const MAX_MESSAGE = 1000;
 const LIMIT_PER_MIN = 12;
@@ -108,7 +110,7 @@ function rate_limit(): void
     $dir = ($root !== '' ? dirname($root) : sys_get_temp_dir()) . '/.tripgalileo-hannah-cache/rl';
     if (!is_dir($dir) && !@mkdir($dir, 0750, true))
         return;                 // never block visitors because the disk is unwritable
-    $f = $dir . '/' . sha1((string) ($_SERVER['REMOTE_ADDR'] ?? 'unknown') . '|lexi') . '.json';
+    $f = $dir . '/' . sha1(tg_client_ip() . '|lexi') . '.json';
     $fh = @fopen($f, 'c+');
     if (!$fh)
         return;

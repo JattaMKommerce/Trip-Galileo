@@ -4,9 +4,7 @@
  *
  *   POST /api/hannah.php  {"action":"chat","message":"...","history":[{"role":"user"|"assistant","content":"..."}]}
  *        → {"text":"..."}            her answer, grounded in hannah/hannah-knowledge.json
- *   POST /api/hannah.php  {"action":"tts","text":"..."}
- *        → audio/wav                 her voice (Groq Orpheus, voice "hannah"); cached on disk, so a
- *                                    sentence she has said before costs nothing the second time
+ *   (Her voice comes from the pre-made video clips in hannah/video/; there is no server voice.)
  *
  * Where the key comes from, first match wins:
  *   1. the GROQ_API_KEY environment variable
@@ -19,20 +17,17 @@
  */
 declare(strict_types=1);
 
+require_once __DIR__ . '/client-ip.php';
+
 const CHAT_MODEL = 'openai/gpt-oss-20b';
-const TTS_MODEL = 'canopylabs/orpheus-v1-english';
-const TTS_VOICE = 'hannah';
-const TTS_MAX = 200;                       // Groq Orpheus accepts at most 200 characters
 const LIMITS = [                          // per visitor IP: [per minute, per day]
     'chat' => [15, 300],
-    'tts' => [90, 2500],
 ];
 // for ALL visitors together, so a traffic spike can never run up an unlimited AI bill. Over the cap
 // Hannah answers from her knowledge base instead (the browser falls back by itself). Override with
-// the HANNAH_CHAT_PER_MIN / HANNAH_CHAT_PER_DAY (and _TTS_) environment variables.
+// the HANNAH_CHAT_PER_MIN / HANNAH_CHAT_PER_DAY environment variables.
 const GLOBAL_LIMITS = [
     'chat' => [240, 20000],
-    'tts' => [240, 20000],
 ];
 const KB_PATH = __DIR__ . '/../hannah/hannah-knowledge.json';
 // TripGalileo's own training script for the chat assistant (a PHP file, so it is never served as plain text)
@@ -88,37 +83,6 @@ if ($key === '')
     fail(500, 'not_configured', 'GROQ_API_KEY is not set on the server');
 
 /* ---- actions ------------------------------------------------------------------------------- */
-
-if ($action === 'tts') {
-    $text = clean_text((string) ($req['text'] ?? ''));
-    if ($text === '')
-        fail(400, 'empty_text');
-    if (mb_strlen($text) > TTS_MAX)
-        fail(400, 'text_too_long');
-
-    $file = CACHE_DIR . '/tts/' . sha1(TTS_MODEL . '|' . TTS_VOICE . '|' . $text) . '.wav';
-    if (!is_file($file)) {
-        rate_limit('tts');
-        [$status, $body, $type] = groq('/audio/speech', [
-            'model' => TTS_MODEL,
-            'voice' => TTS_VOICE,
-            'input' => $text,
-            'response_format' => 'wav',
-        ], $key, 25);
-        if ($status !== 200 || strpos($type, 'audio') === false)
-            fail(502, 'tts_failed', groq_error($body, $status));
-        if (!is_dir(dirname($file)))
-            @mkdir(dirname($file), 0750, true);
-        @file_put_contents($file . '.tmp', $body);
-        @rename($file . '.tmp', $file);
-    } else {
-        $body = (string) file_get_contents($file);
-    }
-    header('Content-Type: audio/wav');
-    header('Content-Length: ' . strlen($body));
-    echo $body;
-    exit;
-}
 
 // chat
 rate_limit('chat');
@@ -189,7 +153,7 @@ function groq_key(): string
     return '';
 }
 
-// Cache (voice files + rate limits): outside public_html when possible; otherwise a folder here
+// Cache (rate limits): outside public_html when possible; otherwise a folder here
 // that the web server refuses to serve.
 function cache_dir(): string
 {
@@ -347,8 +311,7 @@ function rate_limit(string $action): void
     if (!count_hit('ALL|' . $action, $gMin, $gDay))
         fail(503, 'busy');
     [$perMin, $perDay] = LIMITS[$action];
-    $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? 'unknown');
-    if (!count_hit($ip . '|' . $action, $perMin, $perDay))
+    if (!count_hit(tg_client_ip() . '|' . $action, $perMin, $perDay))
         fail(429, 'rate_limited');
 }
 

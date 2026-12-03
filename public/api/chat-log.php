@@ -23,11 +23,14 @@
  */
 declare(strict_types=1);
 
+require_once __DIR__ . '/client-ip.php';
+
 const MAX_BODY = 64000;
 const MAX_TURNS = 120;
 const MAX_TEXT = 1500;
 const PER_IP_HOUR = 40;
 const PER_IP_DAY = 200;
+const CRM_PAUSE = 120;                       // seconds without CRM calls after it was unreachable
 const ALL_PER_DAY = 30000;                   // the most chat enquiries the CRM gets in one day
 const ANON_NAME = 'Website chats (no contact details)';
 const ANON_EMAIL = 'website-chats@tripgalileo.com';  // only groups the anonymous chats under one customer
@@ -157,7 +160,18 @@ function crm_lead(array $lead): bool
     $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
     curl_close($ch);
     $json = is_string($res) ? json_decode($res, true) : null;
-    return $code >= 200 && $code < 300 && is_array($json) && ($json['status'] ?? '') === 'success';
+    $ok = $code >= 200 && $code < 300 && is_array($json) && ($json['status'] ?? '') === 'success';
+    if (!$ok && ($res === false || $code === 0 || $code >= 500))
+        @touch(data_dir() . '/crm-down');   // unreachable or erroring: pause CRM calls for a while
+    return $ok;
+}
+
+// After the CRM was unreachable, wait CRM_PAUSE seconds before calling it again. Meanwhile transcripts
+// are only queued, so a CRM outage can never tie up the website's PHP workers with slow calls.
+function crm_paused(): bool
+{
+    $f = data_dir() . '/crm-down';
+    return is_file($f) && (int) @filemtime($f) > time() - CRM_PAUSE;
 }
 
 /* ---- the transcript ------------------------------------------------------------------------- */
@@ -198,8 +212,7 @@ $seen = $seenDir . '/' . sha1($bot . '|' . $id . '|' . $part);
 if (is_file($seen))
     out(200, ['ok' => true, 'duplicate' => true]);
 
-$ip = (string) ($_SERVER['REMOTE_ADDR'] ?? 'unknown');
-if (!count_hit('ip|' . $ip, PER_IP_HOUR, PER_IP_DAY))
+if (!count_hit('ip|' . tg_client_ip(), PER_IP_HOUR, PER_IP_DAY))
     out(429, ['error' => 'rate_limited']);
 if (!count_hit('all', PHP_INT_MAX, ALL_PER_DAY))
     out(503, ['error' => 'busy']);
@@ -247,14 +260,36 @@ if ($crmLead['mobile'] === '')
 $spool = data_dir() . '/spool';
 if (!is_dir($spool))
     @mkdir($spool, 0750, true);
-foreach (array_slice(glob($spool . '/*.json') ?: [], 0, 3) as $f) {
-    $old = json_decode((string) @file_get_contents($f), true);
-    if (!is_array($old) || filemtime($f) < time() - 30 * 86400 || crm_lead($old))
-        @unlink($f);
+if (!crm_paused()) {
+    foreach (array_slice(glob($spool . '/*.json') ?: [], 0, 2) as $f) {
+        $old = json_decode((string) @file_get_contents($f), true);
+        if (!is_array($old) || filemtime($f) < time() - 30 * 86400) {
+            @unlink($f);
+            continue;
+        }
+        if (crm_lead($old)) {
+            @unlink($f);
+            continue;
+        }
+        if (crm_paused())
+            break;              // the CRM is down again: leave the rest for later
+        @unlink($f);            // the CRM refused this one, so it would never be accepted
+    }
+}
+
+// now and then, forget which conversation parts were sent more than two months ago
+if (mt_rand(1, 500) === 1) {
+    $keep = [date('Ym'), date('Ym', strtotime('first day of last month'))];
+    foreach (glob(data_dir() . '/seen/*', GLOB_ONLYDIR) ?: [] as $d) {
+        if (in_array(basename($d), $keep, true))
+            continue;
+        array_map('unlink', glob($d . '/*') ?: []);
+        @rmdir($d);
+    }
 }
 
 @touch($seen);
-if (crm_lead($crmLead))
+if (!crm_paused() && crm_lead($crmLead))
     out(200, ['ok' => true]);
 @file_put_contents($spool . '/' . sha1($bot . '|' . $id . '|' . $part) . '.json', json_encode($crmLead, JSON_UNESCAPED_UNICODE));
 out(202, ['ok' => true, 'queued' => true]);

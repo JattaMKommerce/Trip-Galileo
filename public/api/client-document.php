@@ -26,5 +26,6 @@ curl_close($ch);
 if ($body === false) { http_response_code(502); exit('Document service unavailable'); }
 foreach ($headers as $h) header($h);
 header('Cache-Control: private, no-store');
+header('X-Content-Type-Options: nosniff');
 http_response_code($code);
 echo $body;

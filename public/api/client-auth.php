@@ -7,6 +7,8 @@
  * If the new site is hosted on the same server as the old one and /ajax/client-auth.php still exists,
  * you can instead build with VITE_CLIENT_AUTH_URL=/ajax/client-auth.php and skip this file.
  */
+require_once __DIR__ . '/client-ip.php';
+
 header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 header('Cache-Control: no-store');
@@ -41,7 +43,7 @@ curl_setopt_array($ch, [
         'Content-Type: application/json; charset=utf-8',
         'Accept: application/json',
         !empty($_SERVER['HTTP_COOKIE']) ? 'Cookie: ' . $_SERVER['HTTP_COOKIE'] : null,
-        'X-Forwarded-For: ' . ($_SERVER['REMOTE_ADDR'] ?? ''),
+        'X-Forwarded-For: ' . tg_client_ip(),
     ]),
     CURLOPT_HEADERFUNCTION => function ($ch, $line) use (&$respHeaders) {
         if (stripos($line, 'Set-Cookie:') === 0) $respHeaders[] = trim($line);
