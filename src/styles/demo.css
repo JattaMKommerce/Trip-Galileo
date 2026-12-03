@@ -701,14 +701,60 @@ html.tg-demo-page .hn-launch, html.tg-demo-page .floating-whatsapp { display: no
 .ov-pay-r em { font-style: normal; font-weight: 700; color: #27243B; font-variant-numeric: tabular-nums; }
 .ov-pay-r small { color: #8A879A; text-align: right; font-variant-numeric: tabular-nums; }
 
+/* ── a full-height portal (.is-fill): every screen stretches to the bottom instead of leaving space ── */
+.ov-chart-box { position: relative; flex: 1; min-height: 0; }
+.ov-chart-box > .ov-chart { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ov-dues { margin-top: 14px; padding-top: 12px; border-top: 1px solid #F1F0F5; }
+.ov-dues > small { display: block; margin-bottom: 4px; font-size: 12.5px; }
+.cr-own .cr-kv b { display: inline-flex; align-items: center; gap: 7px; }
+.cr-own .cr-kv b .cr-av { width: 22px; height: 22px; font-size: 11px; }
+.cr-ai-day span small { display: block; margin-top: 3px; font-size: 12.5px; color: #8A879A; }
+.cr-field.is-area small { display: flex; align-items: center; justify-content: space-between; }
+.cr-field.is-area small em { font-style: normal; display: inline-flex; align-items: center; gap: 5px; color: #5D5699; font-size: 12px; font-weight: 600; }
+.cr-field.is-area span { height: auto; min-height: 96px; align-items: flex-start; padding: 12px 14px; line-height: 1.6; color: #3D3A4E; }
+
+.is-fill .ov-grid { grid-template-rows: minmax(270px, 1.3fr) minmax(0, 1fr); align-content: stretch; }
+.is-fill .ov-grid.is-ins { grid-template-rows: minmax(250px, 1.15fr) minmax(0, 1fr); }
+.is-fill .ov-fun, .is-fill .ov-trips, .is-fill .ov-dest, .is-fill .ov-team { justify-content: flex-start; }
+.is-fill .ov-fun-r { flex: 1; height: auto; min-height: 30px; max-height: 52px; }
+.is-fill .ov-trips .ov-trip { flex: 1; height: auto; min-height: 40px; max-height: 58px; }
+.is-fill .ov-bar { flex: 1; height: auto; min-height: 30px; max-height: 42px; }
+.is-fill .ov-tm { flex: 1; height: auto; min-height: 36px; max-height: 50px; }
+.is-fill .ov-src-in { justify-content: center; }
+.is-fill .ov-pay-r { height: 38px; }
+
+.cr-rcpts { margin-top: 22px; padding-top: 16px; border-top: 1px solid #F3F2F7; }
+.cr-rcpts h6 { margin: 0 0 6px; font-size: 15px; font-weight: 600; letter-spacing: 0; color: #27243B; }
+.cr-rcpt { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #F3F2F7; color: #5D5699; }
+.cr-rcpt span { flex: 1; }
+.cr-rcpt b { display: block; font-size: 14px; font-weight: 600; color: #27243B; }
+.cr-rcpt small { font-size: 12.5px; color: #6F6C7F; }
+.cr-rcpt em { font-style: normal; font-weight: 700; color: #27243B; }
+.is-fill .cr-panel { display: flex; flex-direction: column; }
+.is-fill .cr-panel > .cr-qt { flex: 1; min-height: 0; align-items: stretch; }
+.is-fill .cr-quote { display: flex; flex-direction: column; }
+.is-fill .cr-quote-img { flex: 1; min-height: 120px; max-height: 340px; }
+.is-fill .cr-acts .cr-act { padding: 14px 0; }
+
+.is-fill .cr-ai-days .cr-ai-day { flex: 1; height: auto; min-height: 56px; max-height: 84px; }
+.is-fill .cr-ai-sum { align-self: stretch; display: flex; flex-direction: column; }
+.is-fill .cr-ai-sum .cr-btn.is-wide { margin-top: auto; }
+
+.is-fill .cr-mk { align-items: stretch; }
+.is-fill .cr-mk > .cr-card { display: flex; flex-direction: column; }
+.is-fill .cr-mk .cr-field.is-area { flex: 1; display: flex; flex-direction: column; max-height: 220px; }
+.is-fill .cr-mk .cr-field.is-area span { flex: 1; }
+.is-fill .cr-mk .cr-btn.is-wide { margin-top: 18px; }
+.is-fill .cr-live { flex: 1; display: flex; flex-direction: column; max-height: 520px; }
+.is-fill .cr-live > div { flex: 1; min-height: 130px; }
+
 /* ── Hannah's live product tour page (/hannah): Hannah docked left, the portal filling the rest ── */
 .hd { position: relative; height: 100vh; height: 100svh; background: #fff; font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif; color: #27243B; }
 .hd-portal.dm-fit { position: absolute; inset: 0; }
-.hd.is-gate .hd-portal { filter: blur(5px); transform: scale(1.01); pointer-events: none; }
+.hd .cr-logo { display: none; }
 
-/* the two popups: unlock, and session expired */
-.tg-veil { position: fixed; inset: 0; z-index: 10002; display: grid; place-items: center; padding: 20px; background: rgba(255, 255, 255, 0.35); animation: tg-in 0.35s ease both; }
-.tg-veil.is-dark { background: rgba(28, 26, 40, 0.38); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+/* the two popups: unlock, and session expired; a solid backdrop, nothing shows behind them */
+.tg-veil { position: fixed; inset: 0; z-index: 10002; display: grid; place-items: center; padding: 20px; overflow-y: auto; background: #F5F4F9; animation: tg-in 0.35s ease both; }
 @keyframes tg-in { from { opacity: 0; } }
 .tg-card { width: min(440px, 100%); padding: 30px 30px 26px; border-radius: 18px; background: #fff; box-shadow: 0 0 0 1px rgba(39, 36, 59, 0.06), 0 30px 80px -30px rgba(39, 36, 59, 0.35); font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif; color: #27243B; animation: tg-up 0.4s cubic-bezier(0.215, 0.61, 0.355, 1) both; }
 @keyframes tg-up { from { opacity: 0; transform: translateY(10px); } }
@@ -732,15 +778,14 @@ html.tg-demo-page .hn-launch, html.tg-demo-page .floating-whatsapp { display: no
 .tg-exp-ic { width: 56px; height: 56px; margin: 0 auto 18px; display: grid; place-items: center; border-radius: 50%; background: #F3F2F7; color: #3D3A4E; }
 .tg-expired .tg-sub { margin-bottom: 24px; }
 
-/* the demo form opens over Hannah's panel; when the session ends her panel blurs under the popup */
+/* the demo form opens over Hannah's panel */
 html.hn-docked .bd-overlay { z-index: 10001; }
-body:has(.hd.is-expired) .hn.hn--dock, .hd.is-expired .hd-portal { filter: blur(5px); pointer-events: none; }
 
 /* phones: Hannah is a sheet at the bottom; the portal shows above her */
 @media (max-width: 760px) {
   html.hd-on .hn.hn--dock { height: 58svh; }
   html.hd-on .hn.hn--dock .hn__call { max-height: 22svh; }
-  .hd.is-live, .hd.is-expired { height: 42svh; }
+  .hd { height: 42svh; }
   .tg-card { padding: 24px 20px 20px; }
   .tg-row { grid-template-columns: 1fr; gap: 0; }
 }

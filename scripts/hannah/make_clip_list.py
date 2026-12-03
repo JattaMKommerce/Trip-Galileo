@@ -70,6 +70,7 @@ add(dt.get('intro'))
 for line in dt.get('steps', []):
     add(line)
 add(dt.get('outro'))
+add(dt.get('thanks'))
 
 def spoken(t):
     # same as spokenKey() in hannah-brain.js: a leading {name} is her separate name clip; anywhere

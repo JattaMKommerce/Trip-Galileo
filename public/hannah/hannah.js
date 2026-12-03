@@ -353,9 +353,9 @@
     u.pipNext.addEventListener('click', function () { self.tourButton(true); });
     u.pipEnd.addEventListener('click', function () { self.tourButton(false); });
     u.skip.addEventListener('click', function () { leave(0); });
-    u.tap.addEventListener('click', function () { self.replayGreeting(); });
+    u.tap.addEventListener('click', function () { if (!self.soundOn()) self.replayGreeting(); });
     // the browser lets her speak only after the visitor has interacted with the page
-    u.video.addEventListener('click', function () { if (self.greetingBlocked) self.replayGreeting(); });
+    u.video.addEventListener('click', function () { if (self.greetingBlocked && !self.soundOn()) self.replayGreeting(); });
 
     u.more.addEventListener('click', function (e) {
       e.stopPropagation();
@@ -615,6 +615,15 @@
       if (ok) self.afterReply();
       return ok;
     });
+  };
+
+  // her video kept talking silently because the browser held back the sound: the visitor's first
+  // touch anywhere turns it on, mid-sentence (true if it did)
+  Conversation.prototype.soundOn = function () {
+    if (!this.player || !this.player.unblock || !this.player.unblock()) return false;
+    this.greetingBlocked = false;
+    this.ui.tap.hidden = true;
+    return true;
   };
 
   Conversation.prototype.replayGreeting = function () {
@@ -1100,6 +1109,10 @@
     open('return');
     if (q) setTimeout(function () { if (ui && ui.convo) ui.convo.fromVisitor(q); }, 250);
   }
+
+  ['pointerdown', 'keydown'].forEach(function (t) {
+    document.addEventListener(t, function () { if (ui && ui.convo) ui.convo.soundOn(); }, true);
+  });
 
   // any element with the open attribute (data-tg-hannah by default) opens her again
   document.addEventListener('click', function (e) {

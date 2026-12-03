@@ -705,7 +705,7 @@ body { transition: margin-left 0.35s cubic-bezier(0.215, 0.61, 0.355, 1); }
 .hn.hn--dock .hn__round svg { width: 17px; height: 17px; }
 .hn.hn--dock .hn__end { color: var(--hn-red); }
 .hn.hn--dock .hn__end svg { width: 19px; height: 19px; }
-.hn.hn--dock .hn__tap { top: auto; bottom: 14px; height: 36px; font-size: 13.5px; }
+.hn.hn--dock .hn__tap { top: auto; bottom: 14px; width: auto; height: 36px; padding: 0 16px; gap: 8px; font-size: 13px; white-space: nowrap; }
 
 /* what she is saying (and the visitor's question above it) */
 .hn.hn--dock .hn__log {

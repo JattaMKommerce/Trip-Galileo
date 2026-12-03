@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   Gauge, MessageSquareText, Map as MapIcon, Contact, Building2, CreditCard, MessageCircle, CalendarCheck, BarChart3, Clock3,
   Megaphone, StickyNote, Globe, Calculator, Settings, Bell, Plus, Search, ChevronDown, ArrowLeft, Pencil, MoreVertical, Mail,
@@ -28,6 +28,9 @@ const show = (t: number, a: number, dur = 450): React.CSSProperties => {
 const typed = (text: string, t: number, a: number, cps = 28) => text.slice(0, Math.max(0, Math.floor(((t - a) / 1000) * cps)));
 
 /* ── scaled canvas ── */
+/** the extra height (canvas px above 720) of a full-screen portal: screens stretch into it and show more rows */
+const Room = createContext(0);
+
 /** fill: the canvas keeps its 1280px width and grows taller to fill the whole box (a full-screen portal) */
 export const ScaledCanvas: React.FC<{ children: React.ReactNode; className?: string; fill?: boolean }> = ({ children, className = '', fill = false }) => {
   const box = useRef<HTMLDivElement>(null);
@@ -50,7 +53,9 @@ export const ScaledCanvas: React.FC<{ children: React.ReactNode; className?: str
   }, [fill]);
   return (
     <div ref={box} className={`dm-fit ${className}`}>
-      <div className="dm-canvas" style={{ width: CANVAS_W, height: fill ? h : CANVAS_H, transform: `translate(-50%, -50%) scale(${s})` }}>{children}</div>
+      <div className={`dm-canvas ${fill ? 'is-fill' : ''}`} style={{ width: CANVAS_W, height: fill ? h : CANVAS_H, transform: `translate(-50%, -50%) scale(${s})` }}>
+        <Room.Provider value={fill ? h - CANVAS_H : 0}>{children}</Room.Provider>
+      </div>
     </div>
   );
 };
@@ -172,10 +177,21 @@ const Q_ROWS: Array<[string, string, string, string, string, string, string]> = 
   ['Kavya Iyer', 'Full Package', 'Thailand', 'to Bangkok, Phuket', '09 Apr 2026', 'Hot Lead', 'Marketplace'],
   ['Vikram Singh', 'Hotel', 'Goa', 'Goa to Goa', '14 Feb 2026', 'Confirmed', 'Phone'],
   ['Neha Kapoor', 'Full Package', 'Singapore', 'to Singapore, Malaysia', '18 May 2026', 'Follow Up', 'Website'],
-  ['Meera Joshi', 'Group Tour', 'Ladakh', 'Delhi to Leh', '25 Jun 2026', 'New', 'Marketplace']
+  ['Meera Joshi', 'Group Tour', 'Ladakh', 'Delhi to Leh', '25 Jun 2026', 'New', 'Marketplace'],
+  ['Arjun Malhotra', 'Honeymoon', 'Maldives', 'Delhi to Malé', '12 Feb 2027', 'Proposal Sent', 'Hannah AI'],
+  ['Pooja Nair', 'Full Package', 'Kerala', 'to Munnar, Alleppey', '28 Dec 2026', 'Confirmed', 'Marketplace'],
+  ['Sanjay Gupta', 'Flight', 'London', 'Delhi to London', '08 Jan 2027', 'Follow Up', 'Phone'],
+  ['Ananya Reddy', 'Group Tour', 'Rajasthan', 'to Jaipur, Udaipur', '20 Jan 2027', 'Hot Lead', 'WhatsApp'],
+  ['Karan Shah', 'Hotel', 'Shimla', 'Shimla to Shimla', '15 Jan 2027', 'New', 'Website'],
+  ['Divya Menon', 'Full Package', 'Vietnam', 'to Hanoi, Ha Long', '02 Mar 2027', 'Follow Up', 'Hannah AI'],
+  ['Rohit Bansal', 'Honeymoon', 'Bali', 'Mumbai to Bali', '14 Feb 2027', 'New', 'Website'],
+  ['Farah Ali', 'Flight', 'Singapore', 'Delhi to Singapore', '03 Jan 2027', 'Confirmed', 'Phone'],
+  ['Nikhil Rao', 'Full Package', 'Ladakh', 'Delhi to Leh', '11 Jun 2027', 'Follow Up', 'Marketplace']
 ];
 const SERVICE_IC: Record<string, LucideIcon> = { Flight: Plane, Hotel: Hotel, Honeymoon: Heart, 'Group Tour': Users, 'Full Package': Briefcase };
-const OWNER: Record<string, [string, string]> = { 'Sneha Rao': ['R', 'blue'], 'Rahul Verma': ['A', 'green'], 'Kavya Iyer': ['P', 'orange'], 'Vikram Singh': ['R', 'blue'], 'Neha Kapoor': ['A', 'green'], 'Meera Joshi': ['P', 'orange'] };
+const OWNER: Record<string, [string, string]> = { 'Sneha Rao': ['R', 'blue'], 'Rahul Verma': ['A', 'green'], 'Kavya Iyer': ['P', 'orange'], 'Vikram Singh': ['R', 'blue'], 'Neha Kapoor': ['A', 'green'], 'Meera Joshi': ['P', 'orange'],
+  'Arjun Malhotra': ['P', 'orange'], 'Pooja Nair': ['A', 'green'], 'Sanjay Gupta': ['R', 'blue'], 'Ananya Reddy': ['P', 'orange'], 'Karan Shah': ['A', 'green'], 'Divya Menon': ['R', 'blue'],
+  'Rohit Bansal': ['A', 'green'], 'Farah Ali': ['P', 'orange'], 'Nikhil Rao': ['R', 'blue'] };
 
 const Queries: React.FC<{ t: number }> = ({ t }) => {
   const kIn = p(t, 700, 1300);
@@ -229,7 +245,9 @@ const Queries: React.FC<{ t: number }> = ({ t }) => {
 /* Query detail page (as in the CRM): title bar, stage timeline, stats + travel info, tabs */
 const STAGES: Array<[string, string]> = [['New', 'blue'], ['No Connect', 'orange'], ['Follow Up', 'teal'], ['Proposal Sent', 'green'], ['Proposal Confirmed', 'green'], ['Hot Lead', 'red'], ['Confirmed', 'green'], ['Lost', 'grey']];
 const TABS = ['Quotation', 'Activity', 'WhatsApp', 'Notes', 'Invoice', 'Billing', 'Check-list', 'Document', 'Timeline'];
-const QueryPage: React.FC<{ stage: number; tab: string; counts?: Record<string, number>; children: React.ReactNode }> = ({ stage, tab, counts = {}, children }) => (
+const QueryPage: React.FC<{ stage: number; tab: string; counts?: Record<string, number>; children: React.ReactNode }> = ({ stage, tab, counts = {}, children }) => {
+  const room = useContext(Room);
+  return (
   <Shell active="queries" timer="00h 14m">
     <div className="cr-qhead">
       <ArrowLeft size={20} />
@@ -270,6 +288,15 @@ const QueryPage: React.FC<{ stage: number; tab: string; counts?: Record<string, 
           </div>
           <p className="cr-pax">4 Adults – 2 Children – 0 Infant</p>
         </div>
+        {room >= 230 && (
+          <div className="cr-card cr-own">
+            <h5>Owner &amp; source</h5>
+            <div className="cr-kv"><small>Owner</small><b><Av n="P" c="orange" /> Priya Sharma</b></div>
+            <div className="cr-kv"><small>Source</small><b><Sparkles size={13} /> Hannah AI</b></div>
+            <div className="cr-kv"><small>Created</small><b>Today · 10:38 am</b></div>
+            <div className="cr-kv"><small>Next follow-up</small><b>Tomorrow · 11:00 am</b></div>
+          </div>
+        )}
       </div>
       <div className="cr-qmain">
         <div className="cr-tabs" data-c="tabs">
@@ -281,7 +308,8 @@ const QueryPage: React.FC<{ stage: number; tab: string; counts?: Record<string, 
       </div>
     </div>
   </Shell>
-);
+  );
+};
 
 /* 3. Quotation: add itinerary → share → customer approves, stage moves to Confirmed */
 const QueryDetail: React.FC<{ t: number }> = ({ t }) => {
@@ -355,6 +383,7 @@ const WhatsApp: React.FC<{ t: number }> = ({ t }) => {
 
 /* 5. Billing tab: schedule, payment link, receipts */
 const Payments: React.FC<{ t: number }> = ({ t }) => {
+  const room = useContext(Room);
   const second = t > 4300;
   const pct = second ? 80 : 30;
   const rows: Array<[string, string, string, string, boolean]> = [
@@ -377,6 +406,16 @@ const Payments: React.FC<{ t: number }> = ({ t }) => {
           ))}
           <div className="cr-prog"><i style={{ width: `${pct}%` }} /></div>
           <small className="cr-mute">Collected {pct}% · ₹{second ? '1,29,600' : '48,600'} of ₹1,62,000</small>
+          {room > 0 && (
+            <div className="cr-rcpts">
+              <h6>Receipts</h6>
+              {([['RC-0412', 'Advance', '02 Apr', '₹48,600', true], ['RC-0498', 'Second instalment', 'Today', '₹81,000', second]] as Array<[string, string, string, string, boolean]>).map(([no, what, when, amt, on]) => on && (
+                <div key={no} className="cr-rcpt" style={no === 'RC-0498' ? show(t, 4300) : undefined}>
+                  <FileText size={17} /><span><b>{no} · {what}</b><small>{when} · emailed and sent on WhatsApp</small></span><em>{amt}</em>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
         <div className="cr-acts" data-c="pay-acts">
           <h6>Activity</h6>
@@ -392,15 +431,17 @@ const Payments: React.FC<{ t: number }> = ({ t }) => {
 };
 
 /* 6. AI itinerary builder */
-const AI_DAYS: Array<[string, string, string]> = [
-  ['Srinagar', 'Arrival · Shikara ride on Dal Lake', 'Houseboat'],
-  ['Gulmarg', 'Gondola ride · Snow point', '4★ Hotel'],
-  ['Pahalgam', 'Betaab & Aru valley', '4★ Hotel'],
-  ['Sonmarg', 'Day trip · Thajiwas glacier', '4★ Hotel'],
-  ['Srinagar', 'Mughal gardens · Local market', 'Houseboat'],
-  ['Srinagar', 'Departure', 'Transfer']
+const AI_DAYS: Array<[string, string, string, string]> = [
+  ['Srinagar', 'Arrival · Shikara ride on Dal Lake', 'Houseboat', 'Royal Palace Houseboat · Dinner'],
+  ['Gulmarg', 'Gondola ride · Snow point', '4★ Hotel', 'The Pine Retreat · Breakfast & dinner'],
+  ['Pahalgam', 'Betaab & Aru valley', '4★ Hotel', 'River View Resort · Breakfast & dinner'],
+  ['Sonmarg', 'Day trip · Thajiwas glacier', '4★ Hotel', 'River View Resort · Breakfast & dinner'],
+  ['Srinagar', 'Mughal gardens · Local market', 'Houseboat', 'Royal Palace Houseboat · Breakfast & dinner'],
+  ['Srinagar', 'Departure', 'Transfer', 'Airport drop · Breakfast']
 ];
-const AIBuilder: React.FC<{ t: number }> = ({ t }) => (
+const AIBuilder: React.FC<{ t: number }> = ({ t }) => {
+  const room = useContext(Room);
+  return (
   <Shell active="itin">
     <div className="cr-ph"><div><h4>Itinerary Designer</h4><small>Describe the trip. AI drafts every day, then you edit.</small></div><span className="cr-btn is-line">Templates</span></div>
     <div className="cr-ai">
@@ -411,18 +452,19 @@ const AIBuilder: React.FC<{ t: number }> = ({ t }) => (
       </div>
       <div className="cr-ai-grid">
         <div className="cr-ai-days" data-c="days">
-          {AI_DAYS.map(([city, d, tag], i) => (t < 2600 + i * 260 ? (
+          {AI_DAYS.map(([city, d, tag, stay], i) => (t < 2600 + i * 260 ? (
             <div key={i} className="cr-ai-day is-ghost"><b>Day {i + 1}</b><span><i className="cr-sk" style={{ width: `${46 + ((i * 17) % 30)}%` }} /></span><i className="cr-sk is-pill" /></div>
           ) : (
             <div key={i} className="cr-ai-day" style={show(t, 2600 + i * 260, 300)}>
-              <b>Day {i + 1}</b><span><strong>{city}</strong>{d}</span><em className={tag === 'Houseboat' ? 'is-o' : ''}>{tag}</em>
+              <b>Day {i + 1}</b><span><strong>{city}</strong>{d}{room > 0 && <small>{stay}</small>}</span><em className={tag === 'Houseboat' ? 'is-o' : ''}>{tag}</em>
             </div>
           )))}
         </div>
         <div className="cr-card cr-ai-sum" data-c="sum" style={show(t, 4300)}>
           <h5>Kashmir Family Escape</h5>
           <small className="cr-mute">5 Nights / 6 Days · 6 travellers</small>
-          {[['Hotels', '3 picked from your masters'], ['Transfers', 'Private SUV, all days'], ['Photos', 'Added for every day']].map(([a, b]) => (
+          {[['Hotels', '3 picked from your masters'], ['Transfers', 'Private SUV, all days'], ['Photos', 'Added for every day'],
+            ...(room > 0 ? [['Meals', 'Breakfast & dinner daily'], ['Sightseeing', '9 places, entry tickets included'], ['Price', '₹27,000 per person'], ['Total', '₹1,62,000 for 6']] : [])].map(([a, b]) => (
             <div key={a} className="cr-kv"><small>{a}</small><b>{b}</b></div>
           ))}
           <span className={`cr-btn is-solid is-wide ${t > 6400 && t < 6700 ? 'is-pressed' : ''}`} data-c="mkq">Create Quotation</span>
@@ -432,7 +474,8 @@ const AIBuilder: React.FC<{ t: number }> = ({ t }) => (
     <Toast t={t} at={4600} until={6300} tone="ai">Draft ready in seconds · edit any day</Toast>
     <Cursor t={t} keys={[{ t: 1300, to: [760, 420] }, { t: 2000, to: 'gen' }, { t: 2100, to: 'gen', click: true }, { t: 5600, to: 'mkq' }, { t: 6400, to: 'mkq', click: true }]} />
   </Shell>
-);
+  );
+};
 
 /* 7. Owner dashboard */
 const Dashboard: React.FC<{ t: number }> = ({ t }) => {
@@ -474,6 +517,7 @@ const Dashboard: React.FC<{ t: number }> = ({ t }) => {
 
 /* 8. Partner marketplace: add a package, review, live */
 const Marketplace: React.FC<{ t: number }> = ({ t }) => {
+  const room = useContext(Room);
   const status = t < 3800 ? 0 : t < 5200 ? 1 : 2;
   return (
     <Shell active="none">
@@ -483,6 +527,10 @@ const Marketplace: React.FC<{ t: number }> = ({ t }) => {
           {([['Package title', 'Kerala Backwaters · 4N / 5D', 300], ['Destinations', 'Kochi, Munnar, Alleppey', 1100], ['Starting price', '₹24,999 per person', 1800], ['Inclusions', 'Houseboat, 3★ hotels, transfers, breakfast', 2400]] as Array<[string, string, number]>).map(([l, v, at]) => (
             <label key={l} className="cr-field"><small>{l}</small><span>{typed(v, t, at, 45)}{t > at && t < at + 900 && <i className="dm-caret" />}</span></label>
           ))}
+          {room > 0 && (
+            <label className="cr-field is-area" style={show(t, 2900)}><small>About this package <em><Sparkles size={12} /> Written by AI</em></small>
+              <span>Four slow days in God’s own country: tea estates and misty hills in Munnar, then a private houseboat on the Alleppey backwaters, with sunset on the deck and Kerala meals cooked on board.</span></label>
+          )}
           <div className="cr-photos">{[1, 2, 3].map((i) => <i key={i} style={show(t, 3000 + i * 120)}><Upload size={16} /></i>)}<small>3 photos</small></div>
           <span className={`cr-btn is-solid is-wide ${t > 3600 && t < 3900 ? 'is-pressed' : ''}`} data-c="submit">Submit for review</span>
         </div>
@@ -908,14 +956,29 @@ const Spark: React.FC<{ d: number[]; k: number }> = ({ d, k }) => {
 };
 
 /** line + soft area over 12 months, with a crosshair tooltip (scripted by the tour, or the visitor's mouse) */
-const AreaChart: React.FC<{ months: string[]; series: Array<{ name: string; d: number[]; color: string; area?: boolean; dash?: boolean }>; max: number; ticks: number[]; fmt: (v: number) => string; k: number; tip: number | null; w?: number; h?: number }> = ({ months, series, max, ticks, fmt, k, tip, w = 700, h = 236 }) => {
+const AreaChart: React.FC<{ months: string[]; series: Array<{ name: string; d: number[]; color: string; area?: boolean; dash?: boolean }>; max: number; ticks: number[]; fmt: (v: number) => string; k: number; tip: number | null; w?: number; h?: number }> = ({ months, series, max, ticks, fmt, k, tip, w: w0 = 700, h: h0 = 236 }) => {
   const [hover, setHover] = useState<number | null>(null);
+  // in a full-height portal the chart takes its card's whole size (the card's box is measured)
+  const fit = useContext(Room) > 0;
+  const boxRef = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState<[number, number] | null>(null);
+  useEffect(() => {
+    const el = boxRef.current;
+    if (!fit || !el) return;
+    const measure = () => setSize([Math.max(320, el.clientWidth), Math.max(h0, el.clientHeight)]);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [fit, h0]);
+  const [w, h] = fit && size ? size : [w0, h0];
   const L = 50, R = 58, T = 12, B = 26;
   const pw = w - L - R, ph = h - T - B;
   const x = (i: number) => L + (i / (months.length - 1)) * pw;
   const y = (v: number) => T + ph - (v / max) * ph;
   const at = hover ?? tip;
   return (
+    <div ref={boxRef} className={fit ? 'ov-chart-box' : undefined} style={fit ? { minHeight: h0 } : undefined}>
     <svg viewBox={`0 0 ${w} ${h}`} className="ov-chart" onMouseLeave={() => setHover(null)}>
       {ticks.map((v) => (
         <g key={v}>
@@ -957,6 +1020,7 @@ const AreaChart: React.FC<{ months: string[]; series: Array<{ name: string; d: n
         <rect key={m} x={x(i) - pw / (months.length - 1) / 2} y={T} width={pw / (months.length - 1)} height={ph} fill="transparent" onMouseEnter={() => setHover(i)} />
       ))}
     </svg>
+    </div>
   );
 };
 
@@ -987,18 +1051,21 @@ const FUNNEL: Array<[string, number]> = [['Enquiries', 530], ['Quoted', 312], ['
 const TRIPS: Array<[string, string, string, string, 'good' | 'warning' | 'critical', string]> = [
   ['Riya & Kabir', 'Bali · 5N', 'Departs 05 Dec', '₹1,24,000', 'good', 'Fully paid'],
   ['Mehta family (6)', 'Kashmir · 5N', 'Departs 09 Dec', '₹1,62,000', 'warning', '80% paid'],
-  ['Sharma group (12)', 'Dubai · 4N', 'Departs 14 Dec', '₹5,40,000', 'critical', 'Visa docs due']
+  ['Sharma group (12)', 'Dubai · 4N', 'Departs 14 Dec', '₹5,40,000', 'critical', 'Visa docs due'],
+  ['Nair couple', 'Goa · 3N', 'Departs 18 Dec', '₹46,000', 'warning', 'Balance due'],
+  ['Iyer family (4)', 'Kerala · 4N', 'Departs 22 Dec', '₹99,996', 'good', 'Fully paid']
 ];
 const StatusChip: React.FC<{ s: 'good' | 'warning' | 'critical'; children: React.ReactNode }> = ({ s, children }) => (
   <span className={`ov-status is-${s}`}>{s === 'good' ? <Check size={13} strokeWidth={3} /> : s === 'warning' ? <Clock size={13} strokeWidth={2.5} /> : <Bell size={13} strokeWidth={2.5} />}{children}</span>
 );
 const Overview: React.FC<{ t: number }> = ({ t }) => {
+  const room = useContext(Room);
   const k = p(t, 200, 1600);
   const kpis: Array<[string, string, string, number[]]> = [
     ['Revenue this month', lakh(52.7 * k), '+14%', REV.slice(-8)],
     ['Bookings confirmed', `${Math.round(128 * k)}`, '+11%', [84, 92, 88, 101, 97, 109, 118, 128]],
     ['Conversion rate', `${Math.round(24 * k)}%`, '+3 pts', [18, 19, 21, 20, 22, 21, 23, 24]],
-    ['Avg. trip value', `₹${(1.42 * k).toFixed(2)}L`, '+6%', [1.21, 1.25, 1.3, 1.28, 1.33, 1.36, 1.39, 1.42]]
+    ['Avg. trip value', `₹${Math.round(41170 * k).toLocaleString('en-IN')}`, '+6%', [36.1, 37.0, 38.2, 37.6, 39.0, 39.8, 40.5, 41.2]]
   ];
   return (
     <Shell active="dash">
@@ -1036,9 +1103,9 @@ const Overview: React.FC<{ t: number }> = ({ t }) => {
         </div>
         <div className="cr-card ov-trips" data-c="trips">
           <h5>Upcoming trips</h5>
-          {TRIPS.map(([n, d, when, amt, s, label], i) => (
+          {TRIPS.slice(0, room > 120 ? 5 : 3).map(([n, d, when, amt, s, label], i) => (
             <div key={n} className="ov-trip" style={show(t, 2600 + i * 160)}>
-              <Av n={n[0]} c={['orange', 'green', 'blue'][i]} />
+              <Av n={n[0]} c={['orange', 'green', 'blue', 'orange', 'green'][i]} />
               <span><b>{n}</b><small>{d} · {when}</small></span>
               <em>{amt}</em>
               <StatusChip s={s}>{label}</StatusChip>
@@ -1053,12 +1120,20 @@ const Overview: React.FC<{ t: number }> = ({ t }) => {
 };
 
 /* 19. Sales insights: this year vs last, best destinations, team, payments due */
-const BK_25 = [22, 26, 24, 30, 35, 31, 38, 44, 41, 49, 57, 64];
-const BK_26 = [31, 36, 33, 42, 49, 45, 55, 63, 60, 74, 86, 98];
-const DESTS: Array<[string, number]> = [['Kashmir', 14.2], ['Bali', 11.8], ['Dubai', 9.6], ['Kerala', 7.1], ['Thailand', 5.4], ['Goa', 4.6]];
-const TEAM: Array<[string, number, number, number, string]> = [['Priya Sharma', 38, 15.6, 31, 'orange'], ['Rohan Gupta', 31, 12.9, 27, 'blue'], ['Arjun Nair', 27, 11.4, 24, 'green'], ['Kavya Iyer', 22, 8.8, 21, 'grey']];
-const PAY: Array<[keyof typeof STATUS, string, number, string]> = [['good', 'Collected', 78, '₹41.2L'], ['warning', 'Due this week', 14, '₹7.4L'], ['critical', 'Overdue', 8, '₹4.2L']];
+const BK_25 = [29, 34, 31, 39, 46, 40, 49, 57, 53, 64, 74, 83];
+const BK_26 = [40, 47, 43, 55, 64, 59, 72, 82, 78, 96, 112, 128];
+// this month: ₹52.7L across 128 bookings
+const DESTS: Array<[string, number, number]> = [['Kashmir', 13.1, 31], ['Bali', 10.9, 26], ['Dubai', 8.8, 21], ['Kerala', 6.6, 16], ['Thailand', 5.0, 12], ['Goa', 4.3, 10], ['Andaman', 2.3, 7], ['Rajasthan', 1.7, 5]];
+const TEAM: Array<[string, number, number, number, string]> = [['Priya Sharma', 38, 15.6, 31, 'orange'], ['Rohan Gupta', 31, 12.9, 27, 'blue'], ['Arjun Nair', 27, 11.4, 24, 'green'], ['Kavya Iyer', 22, 8.8, 21, 'grey'], ['Sana Khan', 6, 2.4, 18, 'blue'], ['Dev Patel', 4, 1.6, 15, 'green']];
+const PAY: Array<[keyof typeof STATUS, string, number, string]> = [['good', 'Collected', 78, '₹41.1L'], ['warning', 'Due this week', 14, '₹7.4L'], ['critical', 'Overdue', 8, '₹4.2L']];
+const DUES: Array<[string, string, string, 'warning' | 'critical', string]> = [
+  ['Sharma group (12)', 'Dubai · invoice 0119', '₹1,80,000', 'critical', '4 days late'],
+  ['Mehta family (6)', 'Kashmir · balance', '₹32,400', 'warning', 'Due Fri'],
+  ['Nair couple', 'Goa · balance', '₹46,000', 'warning', 'Due Mon']
+];
 const Insights: React.FC<{ t: number }> = ({ t }) => {
+  const room = useContext(Room);
+  const more = room > 120;
   const [hb, setHb] = useState<number | null>(null);
   const bar = hb ?? (t > 3400 && t < 5400 ? 0 : null);
   return (
@@ -1069,20 +1144,20 @@ const Insights: React.FC<{ t: number }> = ({ t }) => {
         <div className="cr-card" data-c="yoy">
           <div className="ov-h"><h5>Bookings per month</h5>
             <span className="ov-key"><i style={{ background: BRAND }} />2026<i className="is-dash" />2025</span></div>
-          <AreaChart months={REV_M} series={[{ name: '2025', d: BK_25, color: '#A9A6B8', dash: true }, { name: '2026', d: BK_26, color: BRAND, area: true }]} max={100} ticks={[0, 25, 50, 75, 100]} fmt={(v) => `${Math.round(v)}`} k={p(t, 300, 2200)} tip={t > 2400 && t < 3300 ? 11 : null} w={700} h={224} />
+          <AreaChart months={REV_M} series={[{ name: '2025', d: BK_25, color: '#A9A6B8', dash: true }, { name: '2026', d: BK_26, color: BRAND, area: true }]} max={140} ticks={[0, 40, 80, 120]} fmt={(v) => `${Math.round(v)}`} k={p(t, 300, 2200)} tip={t > 2400 && t < 3300 ? 11 : null} w={700} h={224} />
         </div>
         <div className="cr-card ov-dest" data-c="dest" onMouseLeave={() => setHb(null)}>
-          <div className="ov-h"><h5>Revenue by destination</h5><small className="cr-mute">this year</small></div>
-          {DESTS.map(([n, v], i) => (
+          <div className="ov-h"><h5>Revenue by destination</h5><small className="cr-mute">this month</small></div>
+          {DESTS.slice(0, more ? 8 : 6).map(([n, v, trips], i) => (
             <div key={n} className={`ov-bar ${bar === i ? 'is-hi' : ''}`} data-c={i === 0 ? 'dest-top' : undefined} onMouseEnter={() => setHb(i)}>
-              <span>{n}</span><i><b style={{ width: `${(v / 14.2) * 100 * p(t, 900 + i * 140, 1800 + i * 140)}%` }} /></i><em>{lakh(v)}</em>
-              {bar === i && <span className="ov-bar-tip">{n}: {lakh(v)} · {[46, 38, 31, 24, 19, 17][i]} trips</span>}
+              <span>{n}</span><i><b style={{ width: `${(v / DESTS[0][1]) * 100 * p(t, 900 + i * 140, 1800 + i * 140)}%` }} /></i><em>{lakh(v)}</em>
+              {bar === i && <span className="ov-bar-tip">{n}: {lakh(v)} · {trips} trips</span>}
             </div>
           ))}
         </div>
         <div className="cr-card ov-team" data-c="team">
           <div className="ov-h"><h5>Team leaderboard</h5><small className="cr-mute">bookings · revenue · conversion</small></div>
-          {TEAM.map(([n, b, rv, cv, col], i) => (
+          {TEAM.slice(0, more ? 6 : 4).map(([n, b, rv, cv, col], i) => (
             <div key={n} className="ov-tm" style={show(t, 1600 + i * 140)}>
               <b className="ov-rank">{i + 1}</b><Av n={n[0]} c={col} /><span className="ov-tm-n">{n}</span>
               <span>{b} trips</span><span>{lakh(rv)}</span>
@@ -1091,13 +1166,26 @@ const Insights: React.FC<{ t: number }> = ({ t }) => {
           ))}
         </div>
         <div className="cr-card ov-pay" data-c="pay">
-          <div className="ov-h"><h5>Payments this month</h5><small className="cr-mute">₹52.8L invoiced</small></div>
+          <div className="ov-h"><h5>Payments this month</h5><small className="cr-mute">₹52.7L invoiced</small></div>
           <div className="ov-seg" role="img" aria-label="Collected 78%, due this week 14%, overdue 8%">
             {PAY.map(([s, l, v]) => <b key={l} title={`${l}: ${v}%`} style={{ width: `${v * p(t, 2200, 3200)}%`, background: STATUS[s] }}>{v >= 12 ? `${v}%` : ''}</b>)}
           </div>
           {PAY.map(([s, l, v, amt]) => (
             <div key={l} className="ov-pay-r"><StatusChip s={s}>{l}</StatusChip><em>{amt}</em><small>{v}%</small></div>
           ))}
+          {more && (
+            <div className="ov-dues">
+              <small className="cr-mute">Follow up first</small>
+              {DUES.map(([n, d, amt, st, label], i) => (
+                <div key={n} className="ov-trip" style={show(t, 3000 + i * 160)}>
+                  <Av n={n[0]} c={['blue', 'green', 'orange'][i]} />
+                  <span><b>{n}</b><small>{d}</small></span>
+                  <em>{amt}</em>
+                  <StatusChip s={st}>{label}</StatusChip>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
       <Toast t={t} at={5900} tone="ok">Weekly report emailed to the owner</Toast>

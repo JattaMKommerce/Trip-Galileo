@@ -8,12 +8,15 @@ import { navigate, usePageTitle } from '../router';
  * Hannah's live product tour (/hannah): Hannah on the left (public/hannah, docked), the TripGalileo
  * portal filling the rest of the screen with sample data. Nothing else on the page.
  *
- *  1. "Unlock the interactive experience": first name, last name, email (kept in this browser and
- *     filled in next time). The portal shows blurred behind it.
- *  2. Hannah greets the visitor by name and walks through the portal, one line per screen. A question
- *     pauses the tour; she answers and the matching screen shows; "Continue the tour" carries on.
- *  3. After 3 minutes the session ends: "Looks like this session has expired"; Restart session
- *     reloads the page and everything starts again from step 1.
+ *  1. The tour starts as soon as the page opens: Hannah walks through the portal, one line per
+ *     screen. A question pauses the tour; she answers and the matching screen shows; "Continue the
+ *     tour" carries on. Until the visitor touches the page the browser keeps her silent, so she talks
+ *     with her words on screen and "Tap to hear Hannah" turns the sound on.
+ *  2. After 40 seconds: "Unlock the interactive experience" (first name, last name, email, kept in
+ *     this browser so a returning visitor is not asked again). Hannah then thanks them by name and
+ *     carries on from the screen she was on.
+ *  3. After 3 minutes of tour (time spent on the form does not count) the session ends: "Looks like
+ *     this session has expired"; Restart session reloads the page and everything starts again.
  *
  * Her lines are matched to her talking clips by their exact text (hannah-knowledge.json → demoTour,
  * read by scripts/hannah/make_clip_list.py), so change them there and here together.
@@ -32,9 +35,12 @@ const TOUR: Step[] = [
   { scene: 'insights', line: "And sales insights show what's working: your best destinations, your top sellers, and what's still due." }
 ];
 const OUTRO = "That's TripGalileo! Would you like a live demo for your own business?";
+const THANKS = "Thank you! Let's carry on with the tour.";
 const STEP_MS = 8600;              // each screen stays at least this long (its animation runs 8s)
 // the walkthrough ends after 3 minutes (?hannahsession=10 makes it 10 seconds, for testing)
 const SESSION_MS = (Number(new URLSearchParams(window.location.search).get('hannahsession')) || 180) * 1000;
+// the sign-up form comes after 40 seconds of tour (?hannahgate=5 makes it 5 seconds, for testing)
+const GATE_MS = (Number(new URLSearchParams(window.location.search).get('hannahgate')) || 40) * 1000;
 const VISITOR_KEY = 'tg-tour-visitor';
 
 const CHIPS_PLAYING = ['Show me the AI', 'How do payments work?', 'Where do enquiries come from?'];
@@ -70,8 +76,10 @@ interface Visitor { first: string; last: string; email: string }
 function savedVisitor(): Visitor {
   try { return { first: '', last: '', email: '', ...JSON.parse(localStorage.getItem(VISITOR_KEY) || '{}') }; } catch { return { first: '', last: '', email: '' }; }
 }
+const complete = (v: Visitor) => !!(v.first.trim() && v.last.trim() && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email.trim()));
+const firstName = (v: Visitor | null) => (v ? v.first.trim().split(/\s+/)[0] : undefined);
 
-/* 1. The gate ---------------------------------------------------------------------------------- */
+/* 2. The sign-up form ---------------------------------------------------------------------------------- */
 const Gate: React.FC<{ onDone: (v: Visitor) => void }> = ({ onDone }) => {
   const [v, setV] = useState<Visitor>(savedVisitor);
   const [tried, setTried] = useState(false);
@@ -125,10 +133,12 @@ const Expired: React.FC = () => (
 );
 
 /* The page -------------------------------------------------------------------------------------- */
+type Phase = 'tour' | 'gate' | 'expired';
+
 export const HannahDemoPage: React.FC<{ question?: string }> = ({ question }) => {
   usePageTitle('TripGalileo · Interactive product tour');
-  const [phase, setPhase] = useState<'gate' | 'live' | 'expired'>('gate');
-  const [visitor, setVisitor] = useState<Visitor | null>(null);
+  const [phase, setPhase] = useState<Phase>('tour');
+  const visitor = useRef<Visitor | null>((() => { const v = savedVisitor(); return complete(v) ? v : null; })());
   const [scene, setScene] = useState<SceneKey>('overview');
   const [t, setT] = useState(0);
   const [demo, setDemo] = useState(false);
@@ -136,7 +146,7 @@ export const HannahDemoPage: React.FC<{ question?: string }> = ({ question }) =>
   const run = useRef(0);          // bumps to cancel a running tour
   const step = useRef(-1);        // -1 intro … TOUR.length the end
   const sceneAt = useRef(performance.now());
-  const expired = useRef(false);
+  const used = useRef(0);         // ms of tour so far (the form's time does not count)
 
   // the screen's clock: restarts with each new screen and stops at its end state
   const show = useCallback((s: SceneKey) => {
@@ -152,9 +162,16 @@ export const HannahDemoPage: React.FC<{ question?: string }> = ({ question }) =>
     return () => cancelAnimationFrame(raf);
   }, []);
 
-  const tour = useCallback(async (from: number, name?: string) => {
+  // Hannah says `first` (to the visitor by name, if given), then walks the tour from `from`
+  const tour = useCallback(async (from: number, first?: string, name?: string) => {
     const id = ++run.current;
     hannah()?.chips?.(CHIPS_PLAYING);
+    if (first) {
+      const ok = await (hannah()?.present?.(first, name) ?? Promise.resolve(false));
+      if (id !== run.current) return;
+      if (!ok) { run.current++; hannah()?.chips?.(CHIPS_PAUSED); return; }
+      await wait(700);
+    }
     for (let i = from; i <= TOUR.length; i++) {
       if (id !== run.current) return;
       step.current = i;
@@ -171,15 +188,14 @@ export const HannahDemoPage: React.FC<{ question?: string }> = ({ question }) =>
   }, [show]);
   const resume = useCallback(() => { void tour(step.current >= TOUR.length ? 0 : Math.max(0, step.current)); }, [tour]);
 
-  // 2. once unlocked: Hannah opens and leads; after 3 minutes the session ends
+  // 1. Hannah opens as the page does and leads the tour
   useEffect(() => {
-    if (phase !== 'live' || !visitor) return;
     let off = false;
     const w = window as unknown as { HANNAH_CONTEXT?: { page: string; name: string } };
-    w.HANNAH_CONTEXT = { page: 'demo', name: visitor.first };
+    w.HANNAH_CONTEXT = { page: 'demo', name: visitor.current?.first || '' };
     const onReady = () => {
       if (question) { hannah()?.chips?.(CHIPS_PAUSED); hannah()?.ask?.(question); }
-      else void tour(-1, visitor.first.split(/\s+/)[0]);
+      else void tour(-1, undefined, firstName(visitor.current));
     };
     const onAsked = (e: Event) => {
       const text = String(((e as CustomEvent).detail || {}).text || '');
@@ -197,7 +213,8 @@ export const HannahDemoPage: React.FC<{ question?: string }> = ({ question }) =>
     const onDemo = (e: Event) => {
       run.current++;
       const d = ((e as CustomEvent).detail || {}) as DemoPrefill;
-      setPrefill({ name: `${visitor.first} ${visitor.last}`.trim(), email: visitor.email, ...d });
+      const v = visitor.current;
+      setPrefill(v ? { name: `${v.first} ${v.last}`.trim(), email: v.email, ...d } : d);
       setDemo(true);
     };
     const onClosed = () => navigate('/');
@@ -213,37 +230,57 @@ export const HannahDemoPage: React.FC<{ question?: string }> = ({ question }) =>
       if (h?.open) h.open();
       else setTimeout(openHer, 100);   // her scripts load after the page
     })();
-    const expire = setTimeout(() => {
-      expired.current = true;
-      run.current++;
-      hannah()?.stop?.();
-      setDemo(false);
-      setPhase('expired');
-    }, SESSION_MS);
     return () => {
       off = true;
       run.current++;
-      clearTimeout(expire);
       window.removeEventListener('tg:hannah-ready', onReady);
       window.removeEventListener('tg:hannah-asked', onAsked);
       window.removeEventListener('tg:hannah-tour', resume);
       window.removeEventListener('tg:hannah-show', onShow);
       window.removeEventListener('tg:hannah-demo', onDemo);
       window.removeEventListener('tg:hannah-closed', onClosed);
-      // the session ending keeps her panel (blurred under the popup); anything else closes her
-      if (!expired.current) hannah()?.close?.();
+      hannah()?.close?.();
     };
-  }, [phase, visitor, question, tour, resume, show]);
+  }, [question, tour, resume, show]);
+
+  // the clocks run only while the tour is on screen: the form at 40 seconds, the end at 3 minutes
+  useEffect(() => {
+    if (phase !== 'tour') return;
+    const since = performance.now();
+    const pause = (next: Phase) => {
+      run.current++;
+      hannah()?.stop?.();
+      setDemo(false);
+      setPhase(next);
+    };
+    const end = setTimeout(() => pause('expired'), Math.max(0, SESSION_MS - used.current));
+    const ask = visitor.current ? 0 : window.setTimeout(() => pause('gate'), Math.max(0, GATE_MS - used.current));
+    return () => {
+      used.current += performance.now() - since;
+      clearTimeout(end);
+      clearTimeout(ask);
+    };
+  }, [phase]);
+
+  const unlocked = (v: Visitor) => {
+    visitor.current = v;
+    const w = window as unknown as { HANNAH_CONTEXT?: { page: string; name: string } };
+    w.HANNAH_CONTEXT = { page: 'demo', name: v.first };
+    setPhase('tour');
+    // she thanks them by name and picks up from the screen she was on
+    const from = step.current >= TOUR.length ? TOUR.length : Math.max(0, step.current);
+    void tour(from, THANKS, firstName(v));
+  };
 
   useEffect(() => {
     document.documentElement.classList.add('hd-on');
-    return () => { document.documentElement.classList.remove('hd-on'); hannah()?.close?.(); };
+    return () => document.documentElement.classList.remove('hd-on');
   }, []);
 
   return (
     <div className={`hd is-${phase}`}>
-      <SceneFrame scene={scene} t={phase === 'gate' ? SCENE_MS : t} className="hd-portal" bare />
-      {phase === 'gate' && <Gate onDone={(v) => { setVisitor(v); sceneAt.current = performance.now(); setPhase('live'); }} />}
+      <SceneFrame scene={scene} t={t} className="hd-portal" bare />
+      {phase === 'gate' && <Gate onDone={unlocked} />}
       {phase === 'expired' && <Expired />}
       <BookDemo open={demo} onClose={() => setDemo(false)} prefill={prefill} />
     </div>

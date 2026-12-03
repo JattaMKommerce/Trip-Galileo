@@ -32,6 +32,12 @@
     return String(s || '').trim().toLowerCase().normalize('NFC').replace(/\u093C/g, '').replace(/\u0901/g, '\u0902');
   }
 
+  // browsers allow sound only after the visitor has clicked, tapped or typed on the page
+  var touched = false;
+  ['pointerdown', 'keydown', 'touchend'].forEach(function (t) {
+    document.addEventListener(t, function () { touched = true; }, true);
+  });
+
   function Player(container, opts) {
     var self = this;
     this.el = container;
@@ -164,7 +170,8 @@
     return new Promise(function (resolve) {
       job.resolve = resolve;
       if (!list) { finish(false); return; }
-      talk.muted = self.muted;
+      // the browser held her sound back before: stay silent until the visitor has touched the page
+      talk.muted = self.muted || (self.autoMuted && !touched);
       talk.onerror = function () { finish(false); };
       // each clip ends in her resting pose and the next starts in it, so they join without a seam
       talk.onended = function () {
@@ -181,6 +188,15 @@
           p.then(started, function (err) {
             if (job.ended) return;
             var blocked = err && err.name === 'NotAllowedError';
+            // no sound allowed yet (nobody has touched the page): she carries on silently, with her
+            // words on screen, and the page offers "Tap to hear Hannah"
+            if (blocked && !talk.muted) {
+              self.autoMuted = true;
+              talk.muted = true;
+              if (cb.onBlocked) cb.onBlocked();
+              play();
+              return;
+            }
             finish(false);
             if (blocked && cb.onBlocked) cb.onBlocked();
           });
@@ -190,6 +206,7 @@
       }
       function started() {
         if (job.ended || self.job !== job) return;
+        if (!talk.muted) self.autoMuted = false;
         clearTimeout(job.watch);
         job.watch = setTimeout(function () { finish(true); }, ((talk.duration || 30) + 4) * 1000);
         if (job.started) return;
@@ -242,6 +259,14 @@
       if (job.cb.onEnd) job.cb.onEnd(false);
       job.resolve(false);
     }
+  };
+
+  // the visitor touched the page: her sound comes on, mid-sentence if she is talking (true if it was held back)
+  Player.prototype.unblock = function () {
+    if (!this.autoMuted) return false;
+    this.autoMuted = false;
+    this.talk.muted = this.muted;
+    return true;
   };
 
   // muted: she still talks on screen, without sound

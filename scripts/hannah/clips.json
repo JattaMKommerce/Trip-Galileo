@@ -677,5 +677,12 @@
   "text": "That's TripGalileo! Would you like a live demo for your own business?",
   "say": "That's TripGalileo! Would you like a live demo for your own business?",
   "have": false
+ },
+ {
+  "id": "c306",
+  "key": "Thank you! Let's carry on with the tour.",
+  "text": "Thank you! Let's carry on with the tour.",
+  "say": "Thank you! Let's carry on with the tour.",
+  "have": false
  }
 ]
