@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 import { X, CheckCircle, Clock, ShieldAlert, MessageCircle, FileText, ArrowRight } from 'lucide-react';
 import { VisaCountryGuide, TenantConfig } from '../../types/travel';
-import { VISA_GUIDES } from '../../data/visaGuides';
-import { formatPrice } from '../../utils/currency';
+import { VISA_GUIDES, visaFeeLabel } from '../../data/visaGuides';
 import { generateWhatsAppLink, createVisaWhatsAppMessage } from '../../utils/whatsapp';
 
 interface VisaAssistanceModalProps {
@@ -128,9 +127,9 @@ export const VisaAssistanceModal: React.FC<VisaAssistanceModalProps> = ({
               borderRadius: 'var(--radius-md)',
               padding: '16px'
             }}>
-              <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: '4px' }}>Assistance Fee From</div>
+              <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: '4px' }}>{activeGuide.feeNote ? 'Fee' : 'Fee from'}</div>
               <div style={{ fontSize: '1.1rem', fontWeight: 700, color: '#34D399' }}>
-                {activeGuide.feeStarting > 0 ? formatPrice(activeGuide.feeStarting, activeGuide.currency) : 'Zero Fee (Visa Free)'}
+                {visaFeeLabel(activeGuide, false)}
               </div>
             </div>
           </div>

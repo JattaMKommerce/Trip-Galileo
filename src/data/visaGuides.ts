@@ -1,4 +1,12 @@
 import { VisaCountryGuide } from '../types/travel';
+import { formatPrice } from '../utils/currency';
+
+/** When the rules below were last checked. Update it whenever the guides are reviewed. */
+export const VISA_LAST_CHECKED = 'December 2026';
+
+/** Fee text for cards and fact boxes: "from ₹6,499", "No visa fee", or the guide's own note. */
+export const visaFeeLabel = (g: VisaCountryGuide, withFrom = true): string =>
+  g.feeNote ?? (g.feeStarting > 0 ? `${withFrom ? 'from ' : ''}${formatPrice(g.feeStarting, g.currency)}` : 'No visa fee');
 
 export const VISA_GUIDES: VisaCountryGuide[] = [
   {
@@ -10,7 +18,7 @@ export const VISA_GUIDES: VisaCountryGuide[] = [
     processingDays: '2 - 4 Working Days',
     feeStarting: 6499,
     currency: 'INR',
-    overview: 'TripGalileo provides fast-track 30-day and 60-day single/multiple entry tourist E-Visas for UAE with mandatory COVID-covered medical insurance.',
+    overview: 'Tourist e-visas for the UAE for 30 or 60 days, single or multiple entry, applied online. We check your documents and file the application.',
     mandatoryDocuments: [
       'Colored clear scan of Passport first & last page (valid 6+ months)',
       'Passport size photograph with white background (3.5 x 4.5 cm)',
@@ -19,7 +27,7 @@ export const VISA_GUIDES: VisaCountryGuide[] = [
     ],
     eligibilityNotes: [
       'OK TO BOARD assistance included if required by airline.',
-      'Express 24-hour visa processing available on request.'
+      'Express processing may be available on request — ask our visa team.'
     ]
   },
   {
@@ -31,15 +39,16 @@ export const VISA_GUIDES: VisaCountryGuide[] = [
     processingDays: 'Instant (Visa Free Entry)',
     feeStarting: 0,
     currency: 'INR',
-    overview: 'Indian passport holders currently enjoy Visa-Free entry into Thailand for tourism stays up to 60 days. Our team assists with TM6 digital arrivals and documentation checks.',
+    overview: 'Indian passport holders can visit Thailand visa-free for up to 30 days per entry (it was 60 days until 15 September 2026). Every traveller must file the free Thailand Digital Arrival Card (TDAC) online before landing.',
     mandatoryDocuments: [
       'Original passport valid for minimum 6 months from arrival date',
-      'Confirmed return or onward air tickets within 60 days',
+      'Confirmed return or onward air tickets within 30 days',
       'Hotel voucher / proof of accommodation',
-      'Proof of adequate finances (min 10,000 THB per person / 20,000 THB per family in cash/card)'
+      'Thailand Digital Arrival Card (TDAC), filed online before arrival',
+      'Proof of funds (immigration may ask for it)'
     ],
     eligibilityNotes: [
-      'No consulate or embassy submission required.',
+      'No embassy submission needed for stays up to 30 days; one 30-day extension can be requested at an immigration office in Thailand.',
       'Our team prepares your complete entry documentation pack.'
     ]
   },
@@ -81,7 +90,7 @@ export const VISA_GUIDES: VisaCountryGuide[] = [
       'Last 3 months bank statements showing healthy balance (signed & stamped by bank)'
     ],
     eligibilityNotes: [
-      'Singapore Arrival Card (SGAC) with health declaration must be submitted 3 days before departure.',
+      'Every traveller must file the free SG Arrival Card online within 3 days before arriving.',
       'Our team provides complete document vetting and slot tracking.'
     ]
   },
@@ -133,11 +142,12 @@ export const VISA_GUIDES: VisaCountryGuide[] = [
     country: 'Malaysia',
     slug: 'malaysia-visa',
     flag: '🇲🇾',
-    entryType: 'Visa Free',
-    processingDays: 'Digital Arrival Card only',
+    entryType: 'E-Visa',
+    processingDays: 'Apply online before you fly',
     feeStarting: 0,
+    feeNote: 'Ask for the latest fee',
     currency: 'INR',
-    overview: 'Visa-free entry for Indian nationals for short tourist stays under the current exemption; a Malaysia Digital Arrival Card (MDAC) must be filed before arrival.',
+    overview: 'Visa-free entry for Indians ends on 31 December 2026. From 1 January 2027 Indian passport holders need a visa before arriving (applications open online from 1 December 2026). A Malaysia Digital Arrival Card (MDAC) is also required.',
     mandatoryDocuments: [
       'Passport valid for 6+ months with 2 blank pages',
       'Confirmed return flight tickets',
@@ -145,7 +155,8 @@ export const VISA_GUIDES: VisaCountryGuide[] = [
       'Malaysia Digital Arrival Card (MDAC)'
     ],
     eligibilityNotes: [
-      'Exemption periods are reviewed by the government — we confirm the latest rule before you book.'
+      'Arriving on or before 31 December 2026? You can still enter visa-free.',
+      'Malaysia may still change this rule — we confirm the latest position before you book.'
     ]
   },
   {
@@ -154,16 +165,17 @@ export const VISA_GUIDES: VisaCountryGuide[] = [
     slug: 'srilanka-visa',
     flag: '🇱🇰',
     entryType: 'E-Visa',
-    processingDays: '1–2 Working Days',
-    feeStarting: 2499,
+    processingDays: 'Usually 1–2 days',
+    feeStarting: 0,
     currency: 'INR',
-    overview: 'Online ETA for tourist visits up to 30 days, approved electronically and linked to your passport.',
+    overview: 'Since 25 May 2026 the 30-day tourist ETA is free for Indian passport holders, but you still must apply online and be approved before you fly.',
     mandatoryDocuments: [
       'Passport valid for 6+ months with 2 blank pages',
       'Confirmed return flight tickets',
       'Hotel booking for the full stay'
     ],
     eligibilityNotes: [
+      'Airlines can refuse boarding without an approved ETA.',
       'Keep a printout of the ETA approval for immigration.'
     ]
   },
@@ -379,7 +391,8 @@ export const VISA_GUIDES: VisaCountryGuide[] = [
       'Employment proof'
     ],
     eligibilityNotes: [
-      'Interview wait times vary by city — we help with the earliest available slot and interview preparation.'
+      'Interview wait times vary by city — we help with the earliest available slot and interview preparation.',
+      'A US visa integrity fee of $250 may be charged when the visa is issued; we confirm the current fees before you pay.'
     ]
   },
   {

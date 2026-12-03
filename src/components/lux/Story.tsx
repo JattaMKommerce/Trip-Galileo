@@ -4,11 +4,10 @@ import { Link } from '../../router';
 import { useSite } from '../../context/SiteContext';
 import { InstantTripEstimator } from '../home/InstantTripEstimator';
 import { ALL_PACKAGES } from '../../data/catalog';
-import { VISA_GUIDES } from '../../data/visaGuides';
+import { VISA_GUIDES, visaFeeLabel } from '../../data/visaGuides';
 import { TESTIMONIALS, FAQS } from '../../data/siteContent';
 import { useBlogs } from '../../data/useBlogs';
 import { img } from '../../data/images';
-import { formatPrice } from '../../utils/currency';
 import { generateWhatsAppLink } from '../../utils/whatsapp';
 import { pad2 } from './util';
 
@@ -149,7 +148,7 @@ export const VisaStampsSection: React.FC = () => (
               <span className="stamp-flag" aria-hidden>{v.flag}</span>
               <strong>{v.country.replace(/\s*\(.*\)/, '')}</strong>
               <span>{v.entryType}</span>
-              <small>{v.feeStarting > 0 ? `from ${formatPrice(v.feeStarting)}` : 'No visa fee'}</small>
+              <small>{visaFeeLabel(v)}</small>
             </Link>
           ))}
         </div>

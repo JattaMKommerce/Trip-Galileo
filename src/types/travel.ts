@@ -119,6 +119,8 @@ export interface VisaCountryGuide {
   entryType: 'E-Visa' | 'Sticker Visa' | 'Visa on Arrival' | 'Visa Free';
   processingDays: string;
   feeStarting: number;
+  /** Shown instead of the fee when no fixed price can be quoted yet. */
+  feeNote?: string;
   currency: string;
   overview: string;
   mandatoryDocuments: string[];

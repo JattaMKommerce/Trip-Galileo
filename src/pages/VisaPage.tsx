@@ -5,9 +5,8 @@ import { SectionHeader } from '../components/site/ui';
 import { EnquiryForm } from '../components/site/EnquiryForm';
 import { Link, usePageTitle } from '../router';
 import { useSite } from '../context/SiteContext';
-import { VISA_GUIDES } from '../data/visaGuides';
+import { VISA_GUIDES, VISA_LAST_CHECKED, visaFeeLabel } from '../data/visaGuides';
 import { img } from '../data/images';
-import { formatPrice } from '../utils/currency';
 import { generateWhatsAppLink, createVisaWhatsAppMessage } from '../utils/whatsapp';
 import { NotFoundPage } from './NotFoundPage';
 
@@ -58,7 +57,7 @@ export const VisaPage: React.FC<{ slug?: string }> = ({ slug }) => {
               <div className="fact-grid">
                 <div><FileCheck2 size={18} /><span>Visa type</span><strong>{guide.entryType}</strong></div>
                 <div><Clock size={18} /><span>Processing</span><strong>{guide.processingDays}</strong></div>
-                <div><Wallet size={18} /><span>Fee from</span><strong>{guide.feeStarting > 0 ? formatPrice(guide.feeStarting) : 'No fee'}</strong></div>
+                <div><Wallet size={18} /><span>{guide.feeNote ? 'Fee' : 'Fee from'}</span><strong>{visaFeeLabel(guide, false)}</strong></div>
               </div>
 
               <section className="detail-section">
@@ -74,8 +73,8 @@ export const VisaPage: React.FC<{ slug?: string }> = ({ slug }) => {
                   {guide.eligibilityNotes.map((d) => <li key={d}><Info size={16} /> {d}</li>)}
                 </ul>
                 <p className="detail-muted" style={{ marginTop: 16 }}>
-                  Visa rules and fees change often. Fees shown are indicative and include our service charge; we confirm the latest
-                  embassy requirements before you apply.
+                  Visa rules and fees change often. This guide was last checked in {VISA_LAST_CHECKED}. Fees shown are indicative and
+                  include our service charge; we confirm the latest embassy rules and the final fee before you apply or pay.
                 </p>
               </section>
 
@@ -142,12 +141,16 @@ export const VisaPage: React.FC<{ slug?: string }> = ({ slug }) => {
                   <strong>{shortName(g.country)}</strong>
                   <span className="visa-meta"><Clock size={13} /> {g.processingDays}</span>
                   <div className="visa-card-foot">
-                    <span>{g.feeStarting > 0 ? <>from <b>{formatPrice(g.feeStarting)}</b></> : <b>No visa fee</b>}</span>
+                    <span><b>{visaFeeLabel(g)}</b></span>
                     <ArrowRight size={16} />
                   </div>
                 </Link>
               ))}
             </div>
+            <p className="detail-muted visa-checked">
+              <Info size={14} /> Visa rules change often. These guides were last checked in {VISA_LAST_CHECKED}; fees are indicative and include our
+              service charge. Our visa team confirms the latest rules and the final fee before you apply.
+            </p>
             {list.length === 0 && (
               <div className="empty-state">
                 <h3>We didn't find that country here</h3>

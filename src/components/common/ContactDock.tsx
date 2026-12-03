@@ -22,7 +22,7 @@ const CHAT_LOG = '/api/chat-log.php';
 const PART = 'tg.lexi.part';
 const LEAD = 'tg.lexi.lead';
 // the visitor wants a price, a booking or a person: Lexi offers to take their number right in the chat
-const WANTS_TEAM = /\b(price|prices|pricing|cost|costs|how much|rate|rates|quote|quotation|book|booking|reserve|availab\w*|call me|call back|callback|contact|talk to|speak to|agent|human|person|someone|enquir\w*|inquir\w*|plan my|package for|budget)\b/i;
+const WANTS_TEAM = /\b(price|prices|pricing|cost|costs|how much|rate|rates|quote|quotation|book|booking|reserve|availab\w*|call me|call back|callback|contact|talk to|speak to|agent|human|person|someone|enquir\w*|inquir\w*|plan my|package for|budget|visa|visas)\b/i;
 type ChatLead = { name: string; phone: string };
 const savedLead = (): ChatLead | null => {
   try { return JSON.parse(sessionStorage.getItem(LEAD) || 'null') as ChatLead | null; } catch { return null; }

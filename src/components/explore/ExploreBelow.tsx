@@ -5,7 +5,7 @@ import {
 } from 'lucide-react';
 import { HolidayPackage } from '../../types/travel';
 import { destinationsWithPackages, allUpcomingDepartures, findDestination } from '../../data/catalog';
-import { VISA_GUIDES } from '../../data/visaGuides';
+import { VISA_GUIDES, visaFeeLabel } from '../../data/visaGuides';
 import { img, ImageKey, destinationImage } from '../../data/images';
 import { CrmDestinationPick, CrmTestimonial, CrmFaq } from '../../services/siteContent';
 import { Link, navigate } from '../../router';
@@ -169,7 +169,7 @@ export const ExploreBelow: React.FC<Props> = ({ tab, packages, onOpen, picks, te
               <span className="mx-visa-flag">{v.flag}</span>
               <b>{v.country}</b>
               <small>{v.entryType} · {v.processingDays}</small>
-              <em>{v.feeStarting > 0 ? `from ${formatPrice(v.feeStarting, v.currency)}` : 'No visa fee'}</em>
+              <em>{visaFeeLabel(v)}</em>
             </Link>
           ))}
         </Rail>

@@ -7,7 +7,7 @@ import { useSite } from '../../context/SiteContext';
 import { navigate } from '../../router';
 import { ALL_AIRPORTS, AirportLocation, searchAirports } from '../../data/airportsData';
 import { DOMESTIC_DESTINATIONS, INTERNATIONAL_DESTINATIONS } from '../../data/navDestinations';
-import { VISA_GUIDES } from '../../data/visaGuides';
+import { VISA_GUIDES, visaFeeLabel } from '../../data/visaGuides';
 import { allUpcomingDepartures, packagesForDestination } from '../../data/catalog';
 import { submitLead, validateLead, leadWhatsAppText, Lead } from '../../services/leads';
 import { generateWhatsAppLink } from '../../utils/whatsapp';
@@ -465,7 +465,7 @@ export const SuperSearch: React.FC<{ tab?: Tab; onTabChange?: (t: Tab) => void }
                 <div className="ss-facts">
                   <div><small>Visa type</small><b>{visa.entryType}</b></div>
                   <div><small>Processing</small><b>{visa.processingDays}</b></div>
-                  <div><small>Fee from</small><b>{visa.feeStarting > 0 ? formatPrice(visa.feeStarting, visa.currency) : 'No fee'}</b></div>
+                  <div><small>{visa.feeNote ? 'Fee' : 'Fee from'}</small><b>{visaFeeLabel(visa, false)}</b></div>
                   <div><small>Documents</small><b>{visa.mandatoryDocuments.length} needed</b></div>
                 </div>
               </div>
