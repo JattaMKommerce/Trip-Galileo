@@ -8,7 +8,7 @@ Template: Nexora's notebook in ~/Desktop/Hannah video test/hannah_make_clips_kag
 """
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
-TEMPLATE = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser('~/Desktop/Hannah video test/hannah_make_clips_kaggle.ipynb')
+TEMPLATE = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, 'notebook_template.ipynb')   # Hannah's picture and the Kokoro + Ditto steps
 OUT = os.path.join(HERE, 'tripgalileo_hannah_clips_kaggle.ipynb')
 
 clips = [c for c in json.load(open(os.path.join(HERE, 'clips.json'))) if not c.get('have')]
