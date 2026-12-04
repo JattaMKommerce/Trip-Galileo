@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { ArrowRight } from 'lucide-react';
 import { TenantConfig } from '../../types/travel';
 import { CrmBanner } from '../../services/siteContent';
 import { navigate } from '../../router';
@@ -187,7 +188,6 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
           {slides[currentSlide].subtitle}
         </p>
 
-        {/* Single Pure White Pill Button (Vita Travel Screenshot 1) */}
         <div>
           <button
             type="button"
@@ -196,7 +196,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             className="btn-vita-pill"
           >
             <span>{slides[currentSlide].buttonText}</span>
-            <span className="icon-box" />
+            <ArrowRight size={18} className="icon-box" aria-hidden="true" />
           </button>
         </div>
       </div>

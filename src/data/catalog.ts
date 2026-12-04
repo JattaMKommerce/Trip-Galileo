@@ -2,7 +2,7 @@ import { HolidayPackage, GITSlot } from '../types/travel';
 import { HOLIDAY_PACKAGES } from './packages';
 import { EXTRA_PACKAGES } from './morePackages';
 import { DOMESTIC_DESTINATIONS, INTERNATIONAL_DESTINATIONS } from './navDestinations';
-import { img, ImageKey, destinationImage } from './images';
+import { ImageKey, destinationImage } from './images';
 
 /** Theme / trip-style taxonomy used for filters and the "Shop by theme" section. */
 export const THEMES: Array<{ key: string; label: string; blurb: string; image: ImageKey }> = [
@@ -111,9 +111,4 @@ export function allUpcomingDepartures() {
   return ALL_PACKAGES.flatMap((pkg) => upcomingSlots(pkg).map((slot) => ({ pkg, slot }))).sort((a, b) =>
     a.slot.startDate.localeCompare(b.slot.startDate)
   );
-}
-
-export function themeImage(key: string, width = 700): string {
-  const t = THEMES.find((x) => x.key === key);
-  return img(t ? t.image : 'plane', width);
 }

@@ -19,6 +19,10 @@ Options -Indexes
   # Short link to the owner portal
   RewriteRule ^owner/?$ /crm/owner [R=302,L]
 
+  # /hannah is Hannah's tour page, never a folder (her files are in hannah-ai/). Without this, an old
+  # hannah/ folder on the server turned /hannah into /hannah/ and "403 Forbidden".
+  RewriteRule ^hannah/?$ /index.html [L]
+
   # Real files and folders (crm/, ajax/, api/, images/ …) are served as they are.
   RewriteRule ^index\.html$ - [L]
   RewriteCond %{REQUEST_FILENAME} !-f

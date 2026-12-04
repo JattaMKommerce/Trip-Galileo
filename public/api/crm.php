@@ -170,6 +170,11 @@ if (is_file($cacheFile) && filemtime($cacheFile) > time() - CACHE_SECONDS) {
     exit;
 }
 [$code, $res] = crm_request('GET', $query);
+// a CRM without partner accounts: say so plainly (the website then offers a partner request form)
+if ($endpoint === 'agency.list' && $code === 404) {
+    $code = 200;
+    $res = json_encode(['status' => 'success', 'agencies' => [], 'available' => false]);
+}
 if ($code === 200) file_put_contents($cacheFile, $res);
 http_response_code($code);
 echo $res;

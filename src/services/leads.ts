@@ -18,7 +18,8 @@ export type LeadSource =
   | 'trip-planner'
   | 'transit'
   | 'general'
-  | 'demo-request';
+  | 'demo-request'
+  | 'partner-request';
 
 export interface Lead {
   source: LeadSource;

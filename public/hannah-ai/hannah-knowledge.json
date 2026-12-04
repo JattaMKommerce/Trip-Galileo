@@ -42,7 +42,7 @@
   "greeting": {
     "first": "Hi, and welcome to TripGalileo! I'm Hannah. I can give you a quick tour, answer your questions, or help you plan a trip. What's your name?",
     "returning": "Welcome back! Lovely to see you again. Shall I give you the tour, or is there something I can help with?",
-    "placeholder": "Ask me anything about TripGalileo or travel..."
+    "placeholder": "Ask about the tour, or say \"continue\"…"
   },
   "topics": [
     {

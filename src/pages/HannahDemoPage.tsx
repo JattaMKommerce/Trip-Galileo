@@ -6,7 +6,7 @@ import { navigate, usePageTitle } from '../router';
 import { submitLead } from '../services/leads';
 
 /**
- * Hannah's live product tour (/hannah): Hannah on the left (public/hannah, docked), the TripGalileo
+ * Hannah's live product tour (/hannah): Hannah on the left (public/hannah-ai, docked), the TripGalileo
  * portal filling the rest of the screen. Nothing else on the page.
  *
  *  1. The tour starts as soon as the page opens: Hannah walks through the portal, one line per
@@ -17,8 +17,9 @@ import { submitLead } from '../services/leads';
  *     The details become a lead in the CRM (retried, and re-sent on the next visit if the network
  *     failed) and are kept in this browser, so a returning visitor is not asked again. Hannah then
  *     thanks them by name and carries on from the screen she was on.
- *  3. After 3 minutes of tour (time on a form does not count) the session ends: "Looks like this
- *     session has expired"; Restart session reloads the page and everything starts again.
+ *  3. Only when the visitor has done nothing for 8 minutes (no mouse movement, touch, typing or
+ *     scrolling) does the session end: "Are you still there?"; Restart reloads the page and the tour
+ *     starts again. Any activity resets the clock, so someone using the page is never interrupted.
  *
  * The portal shows sample data (labelled on screen). Hannah only claims what TripGalileo does
  * today, in the same words as the business page: check with the team before adding a claim.
@@ -44,10 +45,11 @@ const OUTRO = "That's TripGalileo! Would you like a live demo for your own busin
 const THANKS = "Thank you! Let's carry on with the tour.";
 const STEP_MS = 8600;              // each screen stays at least this long (its animation runs 8s)
 
-// for testing on a developer's machine only (never on the live site): ?hannahgate=5&hannahsession=30
+// for testing on a developer's machine only (never on the live site): ?hannahgate=5&hannahidle=30
 const devParam = (k: string) => (import.meta.env.DEV ? Number(new URLSearchParams(window.location.search).get(k)) || 0 : 0);
 const GATE_MS = (devParam('hannahgate') || 40) * 1000;          // the sign-up form, after 40 s of tour
-const SESSION_MS = (devParam('hannahsession') || 180) * 1000;   // the end, after 3 min of tour
+const IDLE_MS = (devParam('hannahidle') || 480) * 1000;         // the end, after 8 minutes with no activity
+const ACTIVITY = ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll', 'tg:hannah-asked'];
 const VISITOR_KEY = 'tg-tour-visitor';
 const PENDING_KEY = 'tg-tour-lead-pending';
 
@@ -191,9 +193,9 @@ const Expired: React.FC = () => (
   <div className="tg-veil" role="alertdialog" aria-modal="true" aria-labelledby="tg-exp-h">
     <div className="tg-card tg-expired">
       <span className="tg-exp-ic"><Link2Off size={22} /></span>
-      <h2 id="tg-exp-h">Looks like this session has expired</h2>
-      <p className="tg-sub">No worries, you can restart the walkthrough.</p>
-      <button type="button" className="tg-go" autoFocus onClick={() => window.location.reload()}><RotateCcw size={16} /> Restart session</button>
+      <h2 id="tg-exp-h">Are you still there?</h2>
+      <p className="tg-sub">The tour paused because nothing happened for 8 minutes. Start it again whenever you are ready.</p>
+      <button type="button" className="tg-go" autoFocus onClick={() => window.location.reload()}><RotateCcw size={16} /> Restart the tour</button>
     </div>
   </div>
 );
@@ -233,6 +235,7 @@ const Tour: React.FC<{ question?: string }> = ({ question }) => {
   const step = useRef(-1);        // -1 intro … TOUR.length the end
   const sceneAt = useRef(performance.now());
   const used = useRef(0);         // ms of tour so far (time on a form does not count)
+  const active = useRef(Date.now());   // the visitor's last mouse movement, touch, key press or scroll
 
   // the screen's clock: restarts with each new screen and stops at its end state
   const show = useCallback((s: SceneKey) => {
@@ -344,28 +347,39 @@ const Tour: React.FC<{ question?: string }> = ({ question }) => {
     };
   }, [question, tour, resume, show]);
 
-  // the clocks run only while the tour is on screen (not while a form is open):
-  // the sign-up form at 40 seconds, the end at 3 minutes
+  const pause = useCallback((next: Phase) => {
+    run.current++;
+    hannah()?.stop?.();
+    setPhase(next);
+  }, []);
+
+  // the sign-up form after 40 seconds of tour (the clock stops while a form is open)
   useEffect(() => {
-    if (phase !== 'tour' || demo) return;
+    if (phase !== 'tour' || demo || visitor.current) return;
     const since = performance.now();
-    const pause = (next: Phase) => {
-      run.current++;
-      hannah()?.stop?.();
-      setPhase(next);
-    };
     // not while the visitor is typing a question to Hannah: the form waits until they have sent it
     const typing = () => !!document.querySelector<HTMLInputElement>('.hn input')?.value.trim();
     let ask = 0;
     const gate = () => { if (typing()) ask = window.setTimeout(gate, 3000); else pause('gate'); };
-    const end = window.setTimeout(() => pause('expired'), Math.max(0, SESSION_MS - used.current));
-    if (!visitor.current) ask = window.setTimeout(gate, Math.max(0, GATE_MS - used.current));
+    ask = window.setTimeout(gate, Math.max(0, GATE_MS - used.current));
     return () => {
       used.current += performance.now() - since;
-      clearTimeout(end);
       clearTimeout(ask);
     };
-  }, [phase, demo]);
+  }, [phase, demo, pause]);
+
+  // the session ends only after 8 minutes without any activity (on the tour, a form or Hannah)
+  useEffect(() => {
+    if (phase === 'expired') return;
+    const touch = () => { active.current = Date.now(); };
+    touch();
+    ACTIVITY.forEach((e) => window.addEventListener(e, touch, { capture: true, passive: true }));
+    const check = window.setInterval(() => { if (Date.now() - active.current >= IDLE_MS) pause('expired'); }, 5000);
+    return () => {
+      ACTIVITY.forEach((e) => window.removeEventListener(e, touch, { capture: true }));
+      clearInterval(check);
+    };
+  }, [phase, pause]);
 
   // behind a popup nothing can be reached with the keyboard or a screen reader
   useEffect(() => {

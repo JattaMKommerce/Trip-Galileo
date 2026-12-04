@@ -806,10 +806,11 @@ body { transition: margin-left 0.35s cubic-bezier(0.215, 0.61, 0.355, 1); }
 }
 .hn.hn--dock .hn__askMic svg { width: 18px; height: 18px; }
 .hn.hn--dock .hn__note { flex: none; margin: 0; padding: 8px 24px 0; font-size: 13px; text-align: left; }
-.hn__recNote { font-size: 12.5px; line-height: 1.45; }
+.hn__recNote, .hn__about { font-size: 12.5px; line-height: 1.45; }
 .hn__recNote a, .hn__recNo { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.hn__about .hn__recNo { font-weight: 600; }
 .hn__recNo { padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
-.hn.is-pip .hn__recNote { display: none !important; }
+.hn.is-pip .hn__recNote, .hn.is-pip .hn__about { display: none !important; }
 
 /* narrower screens: she covers the left of the page instead of moving it */
 @media (max-width: 1099px) {

@@ -25,11 +25,3 @@ export function createPackageWhatsAppMessage(
   msg += `\n\nPlease share the detailed itinerary, inclusions, and best available quotes. Thanks!`;
   return msg;
 }
-
-export function createVisaWhatsAppMessage(
-  agencyName: string,
-  country: string,
-  entryType: string
-): string {
-  return `Hi ${agencyName}! 👋\n\nI need visa assistance for *${country}* (${entryType}).\nPlease guide me on the required documents, appointment slots, and processing fees.`;
-}

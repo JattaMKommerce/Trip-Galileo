@@ -31,17 +31,22 @@ const typed = (text: string, t: number, a: number, cps = 28) => text.slice(0, Ma
 /** the extra height (canvas px above 720) of a full-screen portal: screens stretch into it and show more rows */
 const Room = createContext(0);
 
-/** fill: the canvas keeps its 1280px width and grows taller to fill the whole box (a full-screen portal) */
+/** fill: the canvas grows taller to fill the whole box (a full-screen portal). It is 1280px wide, or
+ *  PHONE_W on a phone, so the screen is drawn larger there and stays readable. */
+const PHONE_W = 860;
 export const ScaledCanvas: React.FC<{ children: React.ReactNode; className?: string; fill?: boolean }> = ({ children, className = '', fill = false }) => {
   const box = useRef<HTMLDivElement>(null);
   const [s, setS] = useState(0.5);
   const [h, setH] = useState(CANVAS_H);
+  const [w, setW] = useState(CANVAS_W);
   useEffect(() => {
     const el = box.current;
     if (!el) return;
     const fit = () => {
       if (fill) {
-        const k = el.clientWidth / CANVAS_W || 0.5;
+        const cw = el.clientWidth < 640 ? PHONE_W : CANVAS_W;
+        const k = el.clientWidth / cw || 0.5;
+        setW(cw);
         setS(k);
         setH(Math.max(CANVAS_H, Math.round(el.clientHeight / k)));
       } else setS(Math.min(el.clientWidth / CANVAS_W, el.clientHeight / CANVAS_H) || 0.5);
@@ -53,7 +58,7 @@ export const ScaledCanvas: React.FC<{ children: React.ReactNode; className?: str
   }, [fill]);
   return (
     <div ref={box} className={`dm-fit ${className}`}>
-      <div className={`dm-canvas ${fill ? 'is-fill' : ''}`} style={{ width: CANVAS_W, height: fill ? h : CANVAS_H, transform: `translate(-50%, -50%) scale(${s})` }}>
+      <div className={`dm-canvas ${fill ? 'is-fill' : ''}`} style={{ width: fill ? w : CANVAS_W, height: fill ? h : CANVAS_H, transform: `translate(-50%, -50%) scale(${s})` }}>
         <Room.Provider value={fill ? h - CANVAS_H : 0}>{children}</Room.Provider>
       </div>
     </div>
@@ -70,15 +75,16 @@ const Cursor: React.FC<{ t: number; keys: CursorKey[] }> = ({ t, keys }) => {
     const canvas = me?.closest('.dm-canvas') as HTMLElement | null;
     if (!me || !canvas) return;
     const cr = canvas.getBoundingClientRect();
-    const k = cr.width / CANVAS_W || 1;
+    const w = canvas.offsetWidth || CANVAS_W;   // narrower than 1280 on phones (see ScaledCanvas)
+    const k = cr.width / w || 1;
     const at = (to: string | [number, number]): [number, number] => {
-      if (typeof to !== 'string') return to;
+      if (typeof to !== 'string') return [Math.min(to[0], w - 40), to[1]];
       const n = canvas.querySelector(`[data-c="${to}"]`);
       if (n) {
         const r = n.getBoundingClientRect();
         pos.current[to] = [(r.left - cr.left + r.width * 0.5) / k, (r.top - cr.top + r.height * 0.55) / k];
       }
-      return pos.current[to] || [CANVAS_W / 2, CANVAS_H / 2];
+      return pos.current[to] || [w / 2, CANVAS_H / 2];
     };
     let x = 0, y = 0;
     for (let i = 0; i < keys.length; i++) {
@@ -157,7 +163,7 @@ const Website: React.FC<{ t: number }> = ({ t }) => {
         <div><small>Kashmir · Gulmarg · Pahalgam</small><h3>Paradise on Earth</h3></div>
       </div>
       <div className="dm-chat" data-c="chat">
-        <div className="dm-chat-head"><img src="/hannah/video/profile.jpg" alt="" /><span><b>Hannah</b><small><i /> AI travel assistant</small></span></div>
+        <div className="dm-chat-head"><img src="/hannah-ai/video/profile.jpg" alt="" /><span><b>Hannah</b><small><i /> AI travel assistant</small></span></div>
         <div className="dm-chat-log">
           {msgs.map(([at, who, text]) => t >= at && (
             <div key={at} data-c={`msg-${msgs.findIndex((m) => m[0] === at)}`} className={`dm-msg is-${who}`} style={show(t, at)}>{who === 'h' ? typed(text, t, at, 60) : text}</div>

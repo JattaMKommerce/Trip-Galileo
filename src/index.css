@@ -136,21 +136,8 @@ img {
   }
 }
 
-@keyframes kenBurnsZoom2 {
-  0% {
-    transform: scale(1.14) translate(-0.8%, 0);
-  }
-  100% {
-    transform: scale(1.0) translate(0, 0);
-  }
-}
-
 .ken-burns-active {
   animation: kenBurnsZoom1 9s ease-out forwards;
-}
-
-.ken-burns-alt-active {
-  animation: kenBurnsZoom2 9s ease-out forwards;
 }
 
 /* ==========================================================================
@@ -377,11 +364,7 @@ img {
 }
 
 .btn-vita-pill .icon-box {
-  width: 10px;
-  height: 10px;
-  background: #28253D;
-  border-radius: 2px;
-  display: inline-block;
+  flex-shrink: 0;
   transition: transform 0.2s ease;
 }
 
@@ -498,18 +481,6 @@ img {
   transform: translateY(-2px);
   box-shadow: 0 6px 20px rgba(40, 37, 61, 0.35);
 }
-
-.btn-accent {
-  background: var(--accent);
-  color: #252238;
-  box-shadow: 0 4px 14px rgba(93, 86, 153, 0.3);
-}
-
-.btn-accent:hover {
-  background: var(--accent-hover);
-  transform: translateY(-2px);
-}
-
 .btn-outline {
   background: #FFFFFF;
   border: 1px solid var(--border-light);
@@ -681,29 +652,6 @@ img {
     transform: translateY(0) scale(1);
   }
 }
-
-/* Floating WhatsApp Button */
-.floating-whatsapp {
-  position: fixed;
-  bottom: 24px;
-  right: 24px;
-  width: 58px;
-  height: 58px;
-  border-radius: 50%;
-  background: #25D366;
-  color: #FFFFFF;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 6px 24px rgba(37, 211, 102, 0.4);
-  z-index: 900;
-  transition: transform var(--transition-fast);
-}
-
-.floating-whatsapp:hover {
-  transform: scale(1.1);
-}
-
 /* Responsive adjustments */
 @media (max-width: 900px) {
   .vita-header-container {
@@ -734,14 +682,7 @@ img {
   .container {
     padding-left: 18px;
     padding-right: 18px;
-  }
-  .floating-whatsapp {
-    bottom: 18px;
-    right: 18px;
-    width: 50px;
-    height: 50px;
-  }
-  .saas-floating-widget {
+  }  .saas-floating-widget {
     bottom: 18px;
     left: 18px;
   }

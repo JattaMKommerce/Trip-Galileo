@@ -287,6 +287,16 @@ export const AccountPage: React.FC<{ tab?: 'bookings' | 'profile' }> = ({ tab = 
     clientAuth.bookings(cat).then((r) => setBookings(r.status === 'success' ? r.bookings || [] : []));
   }, [client?.id, cat, tab]);
 
+  // back to the page the customer signed up from (set when sign-in finished), else their account
+  const finishOnboarding = () => {
+    let to = '/account';
+    try {
+      to = sessionStorage.getItem('tg-after-profile') || '/account';
+      sessionStorage.removeItem('tg-after-profile');
+    } catch { /* private mode */ }
+    navigate(to.startsWith('/') && !to.startsWith('//') ? to : '/account');
+  };
+
   const saveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
@@ -303,7 +313,7 @@ export const AccountPage: React.FC<{ tab?: 'bookings' | 'profile' }> = ({ tab = 
         setSavedSnapshot(form);
       }
       setMsg({ kind: 'success', text: r.message || 'Profile updated.' });
-      if (isOnboarding) navigate('/packages');
+      if (isOnboarding) finishOnboarding();
     } else setMsg({ kind: 'error', text: r.message || 'Unable to update profile.' });
   };
 
@@ -445,8 +455,9 @@ export const AccountPage: React.FC<{ tab?: 'bookings' | 'profile' }> = ({ tab = 
                 </div>
 
                 {isOnboarding && (
-                  <div className="form-success" style={{ marginBottom: 16 }}>
-                    Welcome! Please fill in your travel details below and click <strong>Save Changes</strong> to continue to packages.
+                  <div className="form-success account-welcome">
+                    <span>Welcome! Add your travel details below and tap <strong>Save Changes</strong>. They fill in your bookings for you.</span>
+                    <button type="button" className="account-skip" onClick={finishOnboarding}>Skip for now</button>
                   </div>
                 )}
 

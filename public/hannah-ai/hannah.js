@@ -26,7 +26,7 @@
   'use strict';
 
   var USER = window.HANNAH_CONFIG || {};
-  var BASE = USER.base || '/hannah/';
+  var BASE = USER.base || '/hannah-ai/';
   var V = '2';
   var CONFIG = {
     brandName: 'TripGalileo',
@@ -64,6 +64,10 @@
     apiUrl: /[?&]hannahlocal\b/.test(location.search) ? null : '/api/hannah.php',
     // every conversation is saved in the CRM as an enquiry with its transcript (api/chat-log.php)
     chatLogUrl: '/api/chat-log.php',
+    // Hannah is a guide: she presents TripGalileo and answers what her presentation covers. Any other
+    // question goes to Lexi, the website's chat assistant (she says so and hands it over).
+    guideOnly: true,
+    guideOnlyReply: 'I’m your guide for this presentation, so Lexi, our chat assistant, is the best one to answer that. Tap below and she’ll help you.',
     // each spoken question is also recorded and saved in the CRM (api/hannah-audio.php), after the
     // visitor has been told; null = never record
     audioUrl: '/api/hannah-audio.php',
@@ -89,7 +93,7 @@
 
   // used only if hannah-knowledge.json cannot be loaded
   var FALLBACK_KB = {
-    assistant: { name: 'Hannah', role: 'Virtual Receptionist' },
+    assistant: { name: 'Hannah', role: 'AI guide' },
     company: { contactEmail: CONFIG.contactEmail },
     greeting: { first: 'Hello and welcome to ' + BRAND + '! I’m Hannah, your virtual receptionist. How can I help you today?',
       placeholder: 'Ask me about ' + BRAND + ', or book a demo...' },
@@ -173,7 +177,7 @@
     var state = h('span', { class: 'hn__state', text: '' });
     var tag = h('div', { class: 'hn__tag' }, [
       h('p', { class: 'hn__name', html: ICON.spark + '<span>Hannah</span>' }),
-      h('p', { class: 'hn__role', 'data-state': 'ready' }, [h('i', { 'aria-hidden': 'true' }), h('span', { text: 'Virtual Receptionist' }), state])
+      h('p', { class: 'hn__role', 'data-state': 'ready' }, [h('i', { 'aria-hidden': 'true' }), h('span', { text: 'AI guide' }), state])
     ]);
     var expand = h('button', { type: 'button', class: 'hn__icon hn__expand', 'aria-label': 'Full screen', title: 'Full screen', html: ICON.expand });
     var callMic = h('button', { type: 'button', class: 'hn__round hn__callMic', 'aria-pressed': 'false', 'aria-label': 'Talk to Hannah with your microphone', title: 'Talk with your voice', html: ICON.mic });
@@ -187,7 +191,7 @@
     var tap = h('button', { type: 'button', class: 'hn__tap', hidden: true, html: ICON.sound + '<span>Tap to hear Hannah</span>' });
     var mute = h('button', { type: 'button', class: 'hn__round hn__mute', 'aria-pressed': muted ? 'true' : 'false',
       'aria-label': 'Mute Hannah', title: 'Mute', html: muted ? ICON.soundOff : ICON.sound });
-    var call = h('section', { class: 'hn__call', 'aria-label': 'Hannah, ' + BRAND + '’s virtual receptionist' }, [
+    var call = h('section', { class: 'hn__call', 'aria-label': 'Hannah, ' + BRAND + '’s AI guide' }, [
       video, tag, expand, tap, h('div', { class: 'hn__callBtns' }, CONFIG.dock ? [mute, end] : [callMic, end]), more, menu
     ]);
 
@@ -201,6 +205,13 @@
     var form = h('form', { class: 'hn__ask', autocomplete: 'off' },
       CONFIG.dock ? [h('div', { class: 'hn__field' }, [input, send]), askMic] : [askMic, input, send]);
     var note = h('p', { class: 'hn__note', role: 'status', hidden: true });
+    var askLexi = h('button', { type: 'button', class: 'hn__recNo', text: 'Ask Lexi' });
+    askLexi.addEventListener('click', function () { emit(CONFIG.eventPrefix + 'open-chat', {}); });
+    var about = h('p', { class: 'hn__note hn__about' }, [
+      h('span', { text: 'Hannah is an AI guide who presents ' + BRAND + '. For any other question, ' }),
+      askLexi,
+      h('span', { text: ', our chat assistant.' })
+    ]);
     // told once per visit, when the microphone is first turned on
     var recNo = h('button', { type: 'button', class: 'hn__recNo', text: 'Don\u2019t record my voice' });
     var recNote = h('p', { class: 'hn__note hn__recNote', role: 'status', hidden: true }, [
@@ -222,7 +233,7 @@
 
     var root = h('div', {
       id: 'hannah', class: 'hn' + (CONFIG.dock ? ' hn--dock' : ''), role: 'dialog', 'aria-modal': CONFIG.dock ? 'false' : 'true',
-      'aria-label': 'Hannah, ' + BRAND + '’s virtual receptionist', tabindex: '-1', 'data-lenis-prevent': true
+      'aria-label': 'Hannah, ' + BRAND + '’s AI guide', tabindex: '-1', 'data-lenis-prevent': true
     }, [
       h('div', { class: 'hn__bg', html: WAVES }),
       h('div', { class: 'hn__inner' }, [
@@ -231,7 +242,7 @@
           skip
         ]),
         // side panel: her video, what she is saying, the tour buttons, suggestions, the message box
-        h('main', { class: 'hn__main' }, CONFIG.dock ? [call, log, pipBar, chips, form, note, recNote] : [call, pipBar, chips, log, form, note, recNote])
+        h('main', { class: 'hn__main' }, CONFIG.dock ? [call, log, pipBar, chips, form, note, recNote, about] : [call, pipBar, chips, log, form, note, recNote, about])
       ])
     ]);
 
@@ -682,6 +693,10 @@
     var t0 = performance.now();
     // the knowledge base answers what it knows (instant, exact, with navigation); anything else
     // goes to the AI on the server, grounded in the same knowledge base
+    if (local && local.fallback && CONFIG.guideOnly) {
+      if (line) line.unsure = true;
+      local = { text: CONFIG.guideOnlyReply, mood: 'speaking', action: { type: 'chat', q: text } };
+    }
     var answer = local && local.fallback ? this.askAI(text).then(function (ai) {
       // she could not really answer: "Hannah learning" in the CRM shows these first
       if (line && (!ai || ai.handoff)) line.unsure = true;
@@ -1097,7 +1112,7 @@
   // "Continue in chat": hands the question to the website's AI chat assistant (it listens for tg:open-chat)
   function chatButton(q) {
     if (!ui || !ui.log || CONFIG.chatHandoff === false) return;
-    var b = h('button', { type: 'button', class: 'hn__chip hn__handoff', text: 'Continue in chat assistant \u2192' });
+    var b = h('button', { type: 'button', class: 'hn__chip hn__handoff', text: 'Ask Lexi, our chat assistant \u2192' });
     b.addEventListener('click', function () { emit(CONFIG.eventPrefix + 'open-chat', { question: q }); });
     var row = h('div', { class: 'hn__msg hn__msg--hannah hn__msg--action' }, [b]);
     ui.log.appendChild(row);

@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight, Inbox, Sparkles, BarChart3, Smartphone, MessageCircle, ShieldCheck, Plane,
-  Users, Check, Bell, CalendarCheck, Globe2, AudioLines
+  Users, Check, Bell, CalendarCheck, Globe2, Play
 } from 'lucide-react';
 import { Link, navigate, usePageTitle } from '../router';
 import { ALL_PACKAGES, destinationsWithPackages } from '../data/catalog';
@@ -53,7 +53,6 @@ export const BusinessLanding: React.FC = () => {
   usePageTitle('TripGalileo for Business | Travel marketplace, CRM & AI for travel companies', 'List holiday packages on the TripGalileo marketplace and run your travel business with our CRM and AI itineraries.');
 
   const [demo, setDemo] = useState(false);
-  const [heroAsk, setHeroAsk] = useState('');
   const [demoPrefill, setDemoPrefill] = useState<DemoPrefill | null>(null);
   useEffect(() => {
     const on = (e: Event) => { setDemoPrefill(((e as CustomEvent).detail || null) as DemoPrefill | null); setDemo(true); };
@@ -127,35 +126,18 @@ export const BusinessLanding: React.FC = () => {
         <div className="bz-wrap">
           <div className="bz-yellow-agent">
             <div className="bz-yellow-bubble">
-              Hi, I&apos;m Hannah, TripGalileo&apos;s travel &amp; AI guide. How can I help you today?
+              Hi, I&apos;m Hannah, TripGalileo&apos;s AI guide. I&apos;ll walk you through TripGalileo in a short presentation.
             </div>
-            <form
-              className="bz-yellow-bar"
-              onSubmit={(e) => {
-                e.preventDefault();
-                // Hannah opens on her own product-tour page (/hannah), with the visitor's question if they typed one
-                const w = window as unknown as { NexoraHannah?: { open?: (q?: string) => void } };
-                const q = heroAsk.trim();
-                setHeroAsk('');
-                if (w.NexoraHannah?.open) w.NexoraHannah.open(q || undefined);
-                else navigate(q ? `/hannah?q=${encodeURIComponent(q)}` : '/hannah');
-              }}
-            >
-              <div className="bz-yellow-thumb" onClick={() => navigate('/hannah')}>
-                <video src="/hannah/video/idle.mp4" poster="/hannah/video/profile.jpg" autoPlay loop muted playsInline />
-              </div>
-              <input
-                type="text"
-                className="bz-yellow-input"
-                value={heroAsk}
-                onChange={(e) => setHeroAsk(e.target.value)}
-                placeholder="Talk to our agent Hannah"
-                aria-label="Talk to our agent Hannah"
-              />
-              <button type="submit" className="bz-yellow-mic" aria-label="Talk to Hannah">
-                <AudioLines size={18} />
-              </button>
-            </form>
+            <button type="button" className="bz-yellow-bar" onClick={() => navigate('/hannah')}>
+              <span className="bz-yellow-thumb">
+                <video src="/hannah-ai/video/idle.mp4" poster="/hannah-ai/video/profile.jpg" autoPlay loop muted playsInline />
+              </span>
+              <span className="bz-yellow-input">Watch Hannah&apos;s guided tour</span>
+              <span className="bz-yellow-mic" aria-hidden="true"><Play size={18} /></span>
+            </button>
+            <p className="bz-yellow-note">
+              Have a question? <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('tg:open-chat', { detail: {} }))}>Ask Lexi</button>, our chat assistant.
+            </p>
           </div>
         </div>
 

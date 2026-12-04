@@ -1,6 +1,6 @@
 /**
  * Sends a chat conversation to the CRM (public/api/chat-log.php), where it becomes an enquiry with
- * the whole transcript. Used by Lexi (ContactDock); Hannah (public/hannah/hannah.js) does the same.
+ * the whole transcript. Used by Lexi (ContactDock); Hannah (public/hannah-ai/hannah.js) does the same.
  */
 export type ChatTurn = { who: 'user' | 'bot'; text: string; at?: string };
 

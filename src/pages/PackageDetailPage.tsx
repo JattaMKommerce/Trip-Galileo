@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   CalendarDays, MapPin, Hotel, Utensils, Check, X, ChevronDown, MessageCircle, PhoneCall,
-  ShieldCheck, Clock, Users, Minus, Plus, Star, ArrowRight
+  ShieldCheck, Clock, Users, Minus, Plus, Star, ArrowRight, Heart
 } from 'lucide-react';
+import { useTripBoard, openTripBoard } from '../components/voyage/tripBoard';
 import { PageHero } from '../components/site/PageHero';
 import { PackageGrid, SectionHeader } from '../components/site/ui';
 import { GitSlotCalculator } from '../components/packages/GitSlotCalculator';
@@ -38,7 +39,8 @@ const Stepper: React.FC<{ label: string; hint: string; value: number; min: numbe
 );
 
 export const PackageDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
-  const { tenant, openLead, catalogStatus } = useSite();
+  const { tenant, openLead, catalogStatus, client } = useSite();
+  const board = useTripBoard();
   const summary = getPackage(slug);
   const [detail, setDetail] = useState<HolidayPackage | null>(null);
   const [detailState, setDetailState] = useState<'idle' | 'loading' | 'error'>('idle');
@@ -154,6 +156,13 @@ export const PackageDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
   const requestTrip = () => openLead({ pkg, travelDate, adults, children });
 
   const allOpen = openDays.length === pkg.dayItinerary.length;
+  const savedHere = board.has(pkg.slug);
+  const toggleSave = () => {
+    const first = !savedHere && board.ids.length === 0;
+    board.toggle(pkg.slug);
+    if (first && !client) window.dispatchEvent(new CustomEvent('tg:signup-nudge'));
+    else if (first) setTimeout(openTripBoard, 350);
+  };
 
   return (
     <>
@@ -382,6 +391,9 @@ export const PackageDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
             <a href={waUrl} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp" style={{ width: '100%', marginTop: 10 }}>
               <MessageCircle size={16} /> Ask on WhatsApp
             </a>
+            <button type="button" className={`btn pd-save ${savedHere ? 'is-on' : ''}`} aria-pressed={savedHere} onClick={toggleSave}>
+              <Heart size={16} fill={savedHere ? 'currentColor' : 'none'} /> {savedHere ? 'Saved to wishlist' : 'Save to wishlist'}
+            </button>
             <a href={`tel:${tenant.contactPhone.replace(/\s/g, '')}`} className="booking-call">
               <PhoneCall size={14} /> Call {tenant.contactPhone}
             </a>
@@ -411,6 +423,9 @@ export const PackageDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
           <span>{hasPrice ? 'from' : 'price'}</span>
           <strong>{hasPrice ? formatPrice(pkg.startingPrice) : 'On request'}</strong>
         </div>
+        <button type="button" className={`btn pd-save-m ${savedHere ? 'is-on' : ''}`} aria-pressed={savedHere} aria-label={savedHere ? 'Remove from wishlist' : 'Save to wishlist'} onClick={toggleSave}>
+          <Heart size={16} fill={savedHere ? 'currentColor' : 'none'} />
+        </button>
         <a href={waUrl} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp" aria-label="WhatsApp"><MessageCircle size={16} /></a>
         <button type="button" className="btn btn-primary" onClick={requestTrip}>Get quote</button>
       </div>

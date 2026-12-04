@@ -72,7 +72,6 @@
 .xp-chip.is-on em { color: var(--glass-accent) !important; }
 .eq-months button.is-on b { color: var(--glass-accent) !important; }
 .eq-months button.is-on small { color: #A09DAE !important; }
-.hs-seg button { border: 1px solid transparent; }
 .pg-chips button.is-on img { box-shadow: 0 0 0 2px rgba(93, 86, 153, 0.5); }
 
 /* enquiry page: current step marker */

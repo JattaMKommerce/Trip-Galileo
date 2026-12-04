@@ -160,7 +160,3 @@ export const BLOG_POSTS: BlogPost[] = [
     ]
   }
 ];
-
-export function getPost(slug: string) {
-  return BLOG_POSTS.find((p) => p.slug === slug);
-}

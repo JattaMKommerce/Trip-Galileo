@@ -148,7 +148,61 @@ const NAV_H = 68; // the sticky business navbar
  * Scroll-driven carousel: the section pins under the navbar and each stretch of scrolling brings the next demo
  * to the front. Arrows, dots and side cards scroll the page to that demo, so scroll and cards never disagree.
  */
-export const InteractiveDemos: React.FC<{ onBookDemo?: () => void; head?: React.ReactNode }> = ({ head }) => {
+/** Phones: no pinned scrolling, just a row of demo cards to swipe through (tap one to open it). */
+const DemoSwipe: React.FC<{ head?: React.ReactNode }> = ({ head }) => {
+  const row = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(0);
+  const onScroll = () => {
+    const el = row.current;
+    if (!el) return;
+    const w = (el.firstElementChild as HTMLElement | null)?.offsetWidth || el.clientWidth;
+    setActive(Math.max(0, Math.min(TOURS.length - 1, Math.round(el.scrollLeft / (w + 14)))));
+  };
+  const go = (i: number) => {
+    const el = row.current;
+    const card = el?.children[i] as HTMLElement | undefined;
+    if (el && card) el.scrollTo({ left: card.offsetLeft - el.offsetLeft - 20, behavior: 'smooth' });
+  };
+  return (
+    <div className="tgc-m">
+      {head}
+      <div className="tgc-m-row" ref={row} onScroll={onScroll}>
+        {TOURS.map((d) => (
+          <button key={d.slug} type="button" className="tgc-m-card" onClick={() => navigate(`/interactive-demo/${d.slug}`)} aria-label={`Open the ${d.module} demo`}>
+            <SceneFrame scene={d.steps[0].scene} t={d.steps[0].t} className="is-card" />
+            <span className="tgc-m-cap">
+              <b><Headline tour={d} /></b>
+              <small>{d.blurb}</small>
+              <span className="tgc-m-go"><Play size={13} fill="currentColor" /> Try this demo</span>
+            </span>
+          </button>
+        ))}
+      </div>
+      <div className="tgc-dots" role="tablist" aria-label="Demos">
+        {TOURS.map((d, i) => (
+          <button key={d.slug} type="button" role="tab" aria-selected={i === active} aria-label={d.module} className={i === active ? 'is-on is-full' : i < active ? 'is-done' : ''} onClick={() => go(i)} />
+        ))}
+      </div>
+    </div>
+  );
+};
+
+const usePhone = () => {
+  const q = '(max-width: 760px)';
+  const [phone, setPhone] = useState(() => typeof window !== 'undefined' && window.matchMedia(q).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(q);
+    const on = () => setPhone(mq.matches);
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
+  return phone;
+};
+
+export const InteractiveDemos: React.FC<{ onBookDemo?: () => void; head?: React.ReactNode }> = ({ head }) =>
+  usePhone() ? <DemoSwipe head={head} /> : <PinnedDemos head={head} />;
+
+const PinnedDemos: React.FC<{ head?: React.ReactNode }> = ({ head }) => {
   const outer = useRef<HTMLDivElement>(null);
   const [p, setP] = useState(0);          // 0..1 through the pinned stretch
   const [seen, setSeen] = useState(false);

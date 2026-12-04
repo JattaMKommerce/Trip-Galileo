@@ -506,6 +506,15 @@ export const partnerApi = {
     agencyPost<{ message: string }>('agency.booking.update', { token, ...p }),
   updateProfile: (token: string, p: Record<string, unknown>) =>
     agencyPost<{ agency: PartnerAgency; message: string }>('agency.profile.update', { token, ...p }),
-  listAgencies: () => crmGet<{ agencies: PartnerAgency[] }>({ endpoint: 'agency.list' })
+  listAgencies: () => agencyList()
   // Approving agencies, packages and payouts is done in CRM → Settings → Partner Agencies (admins only).
 };
+
+/* Partner accounts need agency.* endpoints in the CRM. Until it has them, api/crm.php answers agency.list
+   with { available: false } and the site offers a partner request form instead of a sign-in. */
+let agencies: Promise<{ agencies: PartnerAgency[]; available?: boolean }> | null = null;
+function agencyList() {
+  if (!agencies) agencies = crmGet<{ agencies: PartnerAgency[]; available?: boolean }>({ endpoint: 'agency.list' }).catch(() => ({ agencies: [], available: false }));
+  return agencies;
+}
+export const partnerPortalAvailable = () => agencyList().then((r) => r.available !== false);

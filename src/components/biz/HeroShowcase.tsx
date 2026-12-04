@@ -132,7 +132,7 @@ export const HeroShowcase: React.FC = () => {
           <span className="hx-tag is-trav">Your traveller</span>
           <div className="hx-phone">
             <i className="hx-notch" />
-            <div className="hx-pbar"><img src="/hannah/video/profile.jpg" alt="" /><span><b>Hannah</b><small>TripGalileo · online</small></span></div>
+            <div className="hx-pbar"><img src="/hannah-ai/video/profile.jpg" alt="" /><span><b>Hannah</b><small>TripGalileo · online</small></span></div>
             <div className="hx-chat">
               {on(t, 300) && <div className="hx-msg is-me" style={fade(t, 300)}>Bali honeymoon in June? 5 nights 🌴</div>}
               {t > 900 && t < 1500 && <div className="hx-typing"><i /><i /><i /></div>}

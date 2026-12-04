@@ -4,7 +4,7 @@
  *
  *   POST /api/hannah.php  {"action":"chat","message":"...","history":[{"role":"user"|"assistant","content":"..."}]}
  *        → {"text":"..."}            her answer, grounded in hannah/hannah-knowledge.json
- *   (Her voice comes from the pre-made video clips in hannah/video/; there is no server voice.)
+ *   (Her voice comes from the pre-made video clips in hannah-ai/video/; there is no server voice.)
  *
  * Where the key comes from, first match wins:
  *   1. the GROQ_API_KEY environment variable
@@ -34,7 +34,7 @@ const LIMITS = [                          // per visitor IP: [per minute, per da
 const GLOBAL_LIMITS = [
     'chat' => [240, 20000],
 ];
-const KB_PATH = __DIR__ . '/../hannah/hannah-knowledge.json';
+const KB_PATH = __DIR__ . '/../hannah-ai/hannah-knowledge.json';
 // TripGalileo's own training script for the chat assistant (a PHP file, so it is never served as plain text)
 const SCRIPT_PATH = __DIR__ . '/assistant-script.php';
 // phone number and email are not published until TripGalileo confirms them

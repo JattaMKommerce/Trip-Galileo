@@ -10,7 +10,7 @@ import { useSiteContent } from './services/siteContent';
 
 import { DEMO_TENANTS } from './data/tenants';
 import { destinationsWithPackages, findDestination, setCatalog } from './data/catalog';
-import { CRM_ENABLED, fetchCrmPackages } from './services/crm';
+import { CRM_ENABLED, fetchCrmPackages, partnerPortalAvailable } from './services/crm';
 import { TenantConfig, Destination } from './types/travel';
 import { SiteContext, LeadModalOptions } from './context/SiteContext';
 import { useRoute, matchPath, navigate } from './router';
@@ -23,6 +23,7 @@ import { submitLead, resendPendingLeads } from './services/leads';
 import { NotFoundPage } from './pages/NotFoundPage';
 
 // Loaded on demand so first-time visitors download less.
+const BookDemo = lazy(() => import('./components/biz/BookDemo').then((m) => ({ default: m.BookDemo })));
 const AgencyPortalModal = lazy(() => import('./components/saas/AgencyPortalModal').then((m) => ({ default: m.AgencyPortalModal })));
 const AccountPage = lazy(() => import('./pages/AccountPage').then((m) => ({ default: m.AccountPage })));
 // Pages other than the landing page load when first opened, so the first visit downloads less.
@@ -158,6 +159,12 @@ export const App: React.FC = () => {
 
   const [leadOptions, setLeadOptions] = useState<LeadModalOptions | null>(null);
   const [isAgencyPortalOpen, setIsAgencyPortalOpen] = useState(false);
+  const [partnerForm, setPartnerForm] = useState(false);
+  // "Partner sign in": the partner portal when the CRM offers partner accounts, otherwise a request form
+  // (a lead in the CRM) so an agency is never sent to a sign-in that cannot work
+  const openAgencyPortal = useCallback(() => {
+    void partnerPortalAvailable().then((yes) => (yes ? setIsAgencyPortalOpen(true) : setPartnerForm(true)));
+  }, []);
 
   // Dynamic theme tokens per tenant
   useEffect(() => {
@@ -168,7 +175,7 @@ export const App: React.FC = () => {
     root.style.setProperty('--primary-light', currentTenant.brandColors.primaryLight);
   }, [currentTenant]);
 
-  // Hannah (public/hannah, plain JS) talks to the React site through window events.
+  // Hannah (public/hannah-ai, plain JS) talks to the React site through window events.
   useEffect(() => {
     const sent = new Set<string>();
     const onLead = (e: Event) => {
@@ -249,6 +256,27 @@ export const App: React.FC = () => {
     });
   }, []);
 
+  // A signed-in customer who is using the site is never signed out by the server: while they have
+  // moved, touched, typed or scrolled in the last 8 minutes, their login is refreshed every 4 minutes.
+  const signedIn = !!client;
+  useEffect(() => {
+    if (!signedIn) return;
+    let last = Date.now();
+    const touch = () => { last = Date.now(); };
+    const events = ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'];
+    events.forEach((e) => window.addEventListener(e, touch, { capture: true, passive: true }));
+    const keep = window.setInterval(() => {
+      if (Date.now() - last > 8 * 60 * 1000 || document.visibilityState !== 'visible') return;
+      clientAuth.session().then((r) => {
+        if (r.status === 'success' && r.authenticated === false) setClient(null);
+      }).catch(() => { /* offline: try again next time */ });
+    }, 4 * 60 * 1000);
+    return () => {
+      events.forEach((e) => window.removeEventListener(e, touch, { capture: true }));
+      clearInterval(keep);
+    };
+  }, [signedIn]);
+
   // Keep Hannah aware of which part of TripGalileo the user is on + their name if signed in.
   useEffect(() => {
     const page = route.path === '/' ? 'business' : route.path === '/hannah' ? 'demo' : route.path.startsWith('/account') ? 'customer' : 'marketplace';
@@ -279,7 +307,7 @@ export const App: React.FC = () => {
     () => ({
       tenant: siteTenant,
       openLead,
-      openAgencyPortal: () => setIsAgencyPortalOpen(true),
+      openAgencyPortal,
       catalogStatus,
       client,
       clientReady,
@@ -382,12 +410,12 @@ export const App: React.FC = () => {
           <TenantSwitcherBar
             currentTenant={currentTenant}
             onSelectTenant={(t) => setCurrentTenant(t)}
-            onOpenAgencyPortal={() => setIsAgencyPortalOpen(true)}
+            onOpenAgencyPortal={openAgencyPortal}
           />
         )}
 
         {/* Hannah's product tour is a page of its own: no other floating helpers there */}
-        {route.path !== '/hannah' && <ContactDock tenant={siteTenant} />}
+        <ContactDock tenant={siteTenant} launcher={route.path !== '/hannah'} />
         {route.path !== '/hannah' && <TripBoardDock />}
         {route.path !== '/hannah' && <SignupNudge />}
         {route.path === '/explore' && <CrmPopup settings={siteContent.settings} />}
@@ -409,9 +437,9 @@ export const App: React.FC = () => {
         {signIn && (
           <SignInModal
             onClose={() => setSignIn(null)}
-            onPartnerSuccess={() => {
+            onPartner={() => {
               setSignIn(null);
-              setIsAgencyPortalOpen(true);
+              openAgencyPortal();
             }}
             onSuccess={(c) => {
               setClient(c);
@@ -423,8 +451,12 @@ export const App: React.FC = () => {
                 String(c.email || '').trim()
               );
               if (signIn.onDone) signIn.onDone(c);
-              else if (needsDetails) navigate('/account/profile?complete=1');
-              else if (window.location.pathname.startsWith('/account')) navigate('/packages');
+              else if (needsDetails) {
+                // after the profile is saved (or skipped) the customer goes back to the page they were on
+                const here = window.location.pathname + window.location.search;
+                try { sessionStorage.setItem('tg-after-profile', here.startsWith('/account') ? '/account' : here); } catch { /* private mode */ }
+                navigate('/account/profile?complete=1');
+              }
             }}
           />
         )}
@@ -435,6 +467,7 @@ export const App: React.FC = () => {
         )}
 
         {isAgencyPortalOpen && <Suspense fallback={null}><AgencyPortalModal tenant={siteTenant} onClose={() => setIsAgencyPortalOpen(false)} /></Suspense>}
+        {partnerForm && <Suspense fallback={null}><BookDemo open partner onClose={() => setPartnerForm(false)} /></Suspense>}
       </div>
     </SiteContext.Provider>
   );

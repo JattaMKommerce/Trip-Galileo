@@ -97,19 +97,3 @@ export interface HolidayPackage {
   agencyId?: number;
   agencyName?: string;
 }
-
-export interface LeadFormData {
-  name: string;
-  mobile: string;
-  email: string;
-  destination: string;
-  travelDate?: string;
-  adults: number;
-  children: number;
-  notes?: string;
-  packageId?: string;
-  packageTitle?: string;
-  slotId?: string;
-  totalEstimatedAmount?: number;
-}
-

@@ -1,6 +1,6 @@
 """
 Builds the Kaggle notebook that makes Hannah's NEW TripGalileo talking clips (Kokoro voice af_bella + Ditto
-video, same picture and settings as Nexora). Only sentences without a clip in public/hannah/video/manifest.json.
+video, same picture and settings as Nexora). Only sentences without a clip in public/hannah-ai/video/manifest.json.
 
   python3 scripts/hannah/make_clip_list.py      # every sentence she can say → clips.json
   python3 scripts/hannah/make_notebook.py       # → tripgalileo_hannah_clips_kaggle.ipynb

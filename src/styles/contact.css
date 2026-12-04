@@ -90,3 +90,12 @@ html.tg-demo-page .cdock { display: none; }
 .tb-pill { right: auto !important; left: 24px; bottom: 24px; }
 .page-root:has(.mobile-book-bar) ~ .tb-pill { bottom: 96px; }
 @media (max-width: 600px) { .tb-pill { left: 14px; bottom: 14px; } }
+/* while a dialog or drawer is open (sign-in, wishlist, enquiry, quick view…), Lexi's button and
+   greeting step out of the way instead of sitting on top of it */
+html:has([aria-modal="true"]:not(.cdock-panel), .modal-backdrop, .tb-backdrop) .cdock:not(.is-open) { display: none; }
+/* on phones the greeting bubble would cover the page; the round button alone is enough */
+@media (max-width: 600px) { .cdock-tease { display: none; } }
+/* the profile form's Save bar sticks to the bottom on phones: Lexi's button sits above it */
+@media (max-width: 600px) { html:has(.profile-actions-bar) .cdock:not(.is-open) { bottom: calc(80px + env(safe-area-inset-bottom, 0px)); } }
+/* the "Saved to your wishlist" note sits where Lexi's button is on phones: the button waits until it goes */
+@media (max-width: 600px) { html:has(.sn-toast) .cdock:not(.is-open) { display: none; } }

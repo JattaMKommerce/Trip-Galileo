@@ -45,7 +45,7 @@ const localBrain = () => {
   if (!brainPromise) {
     const make = (window as unknown as { NexoraHannahBrain?: (kb: unknown) => BrainLike }).NexoraHannahBrain;
     brainPromise = make
-      ? fetch('/hannah/hannah-knowledge.json').then((r) => r.json()).then((kb) => make(kb)).catch(() => null)
+      ? fetch('/hannah-ai/hannah-knowledge.json').then((r) => r.json()).then((kb) => make(kb)).catch(() => null)
       : Promise.resolve(null);
   }
   return brainPromise;
@@ -111,7 +111,8 @@ const ChatEnquiry: React.FC<{ onSend: (d: { name: string; mobile: string; trip: 
   );
 };
 
-export const ContactDock: React.FC<{ tenant: TenantConfig }> = ({ tenant }) => {
+/** launcher={false}: no floating button or greeting; the chat opens only when Hannah hands a question over (her tour page). */
+export const ContactDock: React.FC<{ tenant: TenantConfig; launcher?: boolean }> = ({ tenant, launcher = true }) => {
   const { path } = useRoute();
   const page = path === '/' ? 'business' : path.startsWith('/account') ? 'customer' : 'marketplace';
   const [open, setOpen] = useState(false);
@@ -200,11 +201,11 @@ export const ContactDock: React.FC<{ tenant: TenantConfig }> = ({ tenant }) => {
 
   // a small "ask our AI" note, once per visit (not on the business page, where Hannah greets)
   useEffect(() => {
-    if (page === 'business' || open) { setTease(false); return; }
+    if (page === 'business' || open || !launcher) { setTease(false); return; }
     try { if (sessionStorage.getItem(TEASE)) return; } catch { return; }
     const show = window.setTimeout(() => { setTease(true); try { sessionStorage.setItem(TEASE, '1'); } catch { /* ignore */ } }, 6000);
     return () => window.clearTimeout(show);
-  }, [page, open]);
+  }, [page, open, launcher]);
   useEffect(() => {
     if (!tease) return;
     const hide = window.setTimeout(() => setTease(false), 12000);
@@ -352,7 +353,7 @@ export const ContactDock: React.FC<{ tenant: TenantConfig }> = ({ tenant }) => {
         </div>
       )}
 
-      <div className="cdock-stack">
+      {launcher && <div className="cdock-stack">
         <button type="button" className="cdock-btn is-ai" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={open ? 'Close chat with Lexi' : 'Chat with Lexi, TripGalileo AI assistant'}>
           {open ? <X size={24} /> : <Sparkles size={24} />}
           <span className="cdock-tip">{open ? 'Close chat' : 'Chat with Lexi'}</span>
@@ -371,7 +372,7 @@ export const ContactDock: React.FC<{ tenant: TenantConfig }> = ({ tenant }) => {
           <span className="cdock-tip">Gmail · {email}</span>
         </a>
         </>}
-      </div>
+      </div>}
     </div>
   );
 };

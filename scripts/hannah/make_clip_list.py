@@ -16,7 +16,7 @@ import json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 # python3 make_clip_list.py [knowledge.json]   (default: the site's hannah-knowledge.json)
-KB = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '..', '..', 'public', 'hannah', 'hannah-knowledge.json')
+KB = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '..', '..', 'public', 'hannah-ai', 'hannah-knowledge.json')
 OUT = os.path.join(HERE, 'clips.json')
 
 kb = json.load(open(KB))
@@ -86,7 +86,7 @@ def sayable(t):
     return re.sub(r'(\d)\+', r'\1 plus', t)
 
 # keep ids stable across runs; sentences that already have a clip in the site's manifest are skipped
-MANIFEST = os.path.join(HERE, '..', '..', 'public', 'hannah', 'video', 'manifest.json')
+MANIFEST = os.path.join(HERE, '..', '..', 'public', 'hannah-ai', 'video', 'manifest.json')
 have = set(json.load(open(MANIFEST)).get('clips', {}).keys()) if os.path.exists(MANIFEST) else set()
 old = {}
 if os.path.exists(OUT):

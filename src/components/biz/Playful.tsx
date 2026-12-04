@@ -1,5 +1,5 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Store, Inbox, Sparkles, MessageCircle, Wallet, BarChart3, Plane, Bell, Check, RotateCcw, Wand2 } from 'lucide-react';
+import { Store, Inbox, Sparkles, MessageCircle, Wallet, BarChart3, Plane, Check, RotateCcw, Wand2 } from 'lucide-react';
 import { img, ImageKey } from '../../data/images';
 import { useInView } from '../voyage/motion';
 
@@ -71,16 +71,6 @@ export const Tilt: React.FC<{ className?: string; children: React.ReactNode; max
 };
 
 /* ───────── Floating stickers around the hero demo ───────── */
-export const HeroStickers: React.FC = () => (
-  <div className="stk" aria-hidden>
-    <figure className="stk-photo s1"><img src={img('maldives2', 400)} alt="" /><figcaption>Maldives</figcaption></figure>
-    <figure className="stk-photo s2"><img src={img('kashmir', 400)} alt="" /><figcaption>Kashmir</figcaption></figure>
-    <div className="stk-pill s3"><Bell size={14} /> New lead · Bali, 2 adults</div>
-    <div className="stk-bubble s4">Quote approved ✅</div>
-    <div className="stk-pill s5 is-ai"><Sparkles size={14} /> Itinerary ready</div>
-  </div>
-);
-
 /* ───────── Flight path drawn across the hero ───────── */
 export const SkyRoute: React.FC = () => (
   <svg className="sky" viewBox="0 0 1440 420" preserveAspectRatio="none" aria-hidden>

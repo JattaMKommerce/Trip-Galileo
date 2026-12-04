@@ -2,7 +2,7 @@
 /**
  * Chat transcripts → the TripGalileo CRM.
  *
- * Every conversation with Hannah (public/hannah/hannah.js) or Lexi (src/components/common/ContactDock.tsx)
+ * Every conversation with Hannah (public/hannah-ai/hannah.js) or Lexi (src/components/common/ContactDock.tsx)
  * is sent here when the visitor goes quiet or leaves, and becomes an enquiry in the CRM with the whole
  * conversation in its description:
  *   - the visitor shared a mobile number or email (in the chat, or Hannah captured it) → filed under

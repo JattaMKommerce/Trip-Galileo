@@ -28,35 +28,6 @@ export function useInView<T extends Element>(threshold = 0.18): [React.RefObject
   return [ref, seen];
 }
 
-/** Wrapper that adds `.is-in` when scrolled into view; children animate via CSS. */
-export const Reveal: React.FC<{ className?: string; as?: keyof JSX.IntrinsicElements; children: React.ReactNode; id?: string }> = ({
-  className = '',
-  as = 'div',
-  children,
-  id
-}) => {
-  const [ref, seen] = useInView<HTMLElement>();
-  const Tag = as as React.ElementType;
-  return (
-    <Tag ref={ref} id={id} className={`mo ${seen ? 'is-in' : ''} ${className}`}>
-      {children}
-    </Tag>
-  );
-};
-
-/** Headline whose words rise into place one after another. */
-export const SplitWords: React.FC<{ text: string; className?: string; accent?: string[] }> = ({ text, className = '', accent = [] }) => (
-  <span className={`mo-words ${className}`} aria-label={text}>
-    {text.split(' ').map((w, i) => (
-      <span key={i} className="mo-word" aria-hidden>
-        <span style={{ ['--i' as string]: i } as React.CSSProperties} className={accent.includes(w.replace(/[.,]/g, '')) ? 'is-accent' : ''}>
-          {w}
-        </span>
-      </span>
-    ))}
-  </span>
-);
-
 /** Number that counts up from 0 when `start` becomes true. */
 export const CountUp: React.FC<{ to: number; start: boolean; ms?: number }> = ({ to, start, ms = 1400 }) => {
   const [n, setN] = useState(0);

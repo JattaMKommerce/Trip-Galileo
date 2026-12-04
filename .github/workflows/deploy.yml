@@ -75,6 +75,9 @@ jobs:
           rsync -rlz --checksum --exclude 'assets/' -e "$SSH" dist/ "$DEST:$TARGET/"
           # 2) the build's own assets folder: replace exactly (old hashed files removed)
           rsync -rlz --checksum --delete -e "$SSH" dist/assets/ "$DEST:$TARGET/assets/"
+          # Hannah's files moved from hannah/ to hannah-ai/: the old folder made the /hannah page "403
+          # Forbidden". Once the new folder is there, the old one is moved out of public_html (kept as a backup).
+          $SSH "$DEST" "cd '$TARGET' && if [ -f hannah-ai/hannah.js ] && [ -d hannah ]; then mkdir -p ~/tg-deploy && rm -rf ~/tg-deploy/old-hannah-folder && mv hannah ~/tg-deploy/old-hannah-folder && echo 'moved the old hannah/ folder to ~/tg-deploy/old-hannah-folder'; fi"
           echo "Deployed $(git rev-parse --short HEAD) to $TARGET"
 
       - name: CRM - Hannah page, Visa and Hannah menu items
