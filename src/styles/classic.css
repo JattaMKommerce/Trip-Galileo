@@ -1,0 +1,277 @@
+/* ==========================================================================
+   TripGalileo — classic layer (loaded last)
+   The look of the /explore globe, carried to every card and page:
+   ivory and white, hairline edges, long soft shadows, serif headings,
+   small gold eyebrows, ink pill buttons and quiet text links.
+   ========================================================================== */
+:root {
+  --tg-ink: #1E2130;
+  --tg-ink-2: #2E3246;
+  --tg-body: #3B3D4A;
+  --tg-soft: #5E5D68;
+  --tg-mute: #8A8893;
+  --tg-line: rgba(30, 33, 48, 0.12);
+  --tg-line-2: rgba(30, 33, 48, 0.07);
+  --tg-gold: #A47F2E;
+  --tg-gold-soft: #E2B95A;
+  --tg-ivory: #F7F4EE;
+  --tg-ivory-2: #FBF9F5;
+  --tg-hover: #F6F3EC;
+  --tg-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --tg-shadow: 0 0 0 1px rgba(30, 33, 48, 0.07), 0 30px 60px -42px rgba(30, 33, 48, 0.45);
+  --tg-shadow-hover: 0 0 0 1px rgba(30, 33, 48, 0.1), 0 40px 70px -40px rgba(30, 33, 48, 0.55);
+  --tg-band: radial-gradient(70% 140% at 78% 0%, #FFFFFF 0%, #F7F4EE 58%, #EFEAE1 100%);
+
+  /* older tokens, re-pointed */
+  --font-display: var(--tg-serif);
+  --gold: var(--tg-gold);
+  --gold-2: var(--tg-gold);
+  --gold-line: rgba(164, 127, 46, 0.35);
+  --ink: var(--tg-ink);
+  --ink-2: var(--tg-ink-2);
+  --hairline: var(--tg-line);
+  --vy-ink: var(--tg-ink);
+  --vy-ink-2: var(--tg-ink-2);
+  --vy-coral: var(--tg-gold);
+  --vy-sun: var(--tg-ink);
+  --vy-grad: linear-gradient(90deg, var(--tg-ink), var(--tg-ink));
+  --vy-sky: var(--tg-ivory);
+  --vy-sand: var(--tg-hover);
+  --vy-muted: var(--tg-soft);
+  --vy-line: var(--tg-line-2);
+  --hs-ink: var(--tg-ink);
+  --hs-muted: var(--tg-soft);
+  --hs-line: var(--tg-line-2);
+  --hs-accent: var(--tg-gold);
+  --hs-accent-2: var(--tg-gold);
+  --hs-shadow: var(--tg-shadow);
+  --hs-shadow-lg: var(--tg-shadow-hover);
+  --glass-accent: var(--tg-gold);
+  --text-dark: var(--tg-ink);
+  --text-body: var(--tg-body);
+  --text-muted: var(--tg-soft);
+  --border-card: var(--tg-line-2);
+  --border-light: var(--tg-line);
+  --shadow-subtle: var(--tg-shadow);
+  --shadow-card: var(--tg-shadow);
+  --shadow-hover: var(--tg-shadow-hover);
+}
+/* the serif's old-style figures read "11" as "II": use lining figures everywhere */
+:where(*, *::before, *::after) { font-variant-numeric: lining-nums; }   /* zero specificity: tabular-nums rules still win */
+
+/* the agency product and its demos keep their own type */
+.bz, .tp, .dm-browser { --font-display: 'Bricolage Grotesque', 'Outfit', system-ui, sans-serif; }
+
+/* ---------- headings ---------- */
+.page-hero-title, .section-title, .vy-title, .eq-hero h1, .eq-done h1, .enquiry-title, .signin-title,
+.detail-section h2, .article h2, .empty-state h3, .mx-head h2, .tb-head h3, .cp-body h3, .eq-step h2 {
+  font-family: var(--tg-serif);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--tg-ink);
+}
+.page-hero-title { font-size: clamp(2.8rem, 5.4vw, 4.4rem); line-height: 1; }
+.section-title, .vy-title { font-size: clamp(2.2rem, 3.8vw, 3.2rem); line-height: 1.04; }
+.section-header-left .section-title { font-size: clamp(2.1rem, 3.4vw, 2.9rem); }
+.detail-section h2 { font-size: 2.2rem; line-height: 1.05; }
+.enquiry-title { font-size: 2rem; line-height: 1.05; }
+.eq-hero h1 { font-size: clamp(2.6rem, 5vw, 4rem); }
+.eq-step h2 { font-size: 2rem; }
+.empty-state h3 { font-size: 1.8rem; }
+
+/* eyebrows: small gold capitals, no rules or boxes */
+.section-eyebrow, .page-hero-eyebrow, .vy-kicker, .ss-kicker {
+  display: inline-flex; align-items: center; gap: 0;
+  padding: 0; border: 0; border-radius: 0; background: none; backdrop-filter: none;
+  font-family: var(--font-body); font-size: 0.7rem; font-weight: 600; letter-spacing: 0.24em; text-transform: uppercase;
+  color: var(--tg-gold);
+}
+.section-eyebrow::before, .section-eyebrow::after, .page-hero-eyebrow::before { display: none; }
+.section-eyebrow svg { display: none; }
+
+/* ---------- the band at the top of inner pages: the globe's ivory ---------- */
+.page-hero { background: var(--tg-band); border-bottom: 1px solid var(--tg-line-2); }
+.page-hero-subtitle { color: var(--tg-soft); }
+.breadcrumbs, .breadcrumbs a { color: var(--tg-mute); }
+.breadcrumbs span[aria-current] { color: var(--tg-ink); }
+.eq-page { background: linear-gradient(180deg, var(--tg-ivory) 0, #fff 460px); }
+
+/* ---------- cards: white, a hairline, a long soft shadow ---------- */
+.white-card, .enquiry-card, .booking-card, .filter-panel, .account-main-card, .account-nav, .account-promo,
+.departure-row, .eq-form, .eq-summary, .mx-card, .service-card, .blog-card, .contact-item, .itinerary-day,
+.profile-section-box, .article-cta, .cp, .tb {
+  background: #fff;
+  border: 0;
+  box-shadow: var(--tg-shadow);
+}
+.white-card, .enquiry-card, .booking-card, .account-main-card, .eq-form, .eq-summary, .mx-card { border-radius: 20px; }
+.white-card:hover, .departure-row:not(.is-static):hover { border-color: transparent; box-shadow: var(--tg-shadow-hover); transform: translateY(-3px); }
+.account-promo { background: var(--tg-ivory); box-shadow: inset 0 0 0 1px var(--tg-line-2); }
+.article-cta { background: var(--tg-ivory); box-shadow: inset 0 0 0 1px var(--tg-line-2); }
+.empty-state { background: var(--tg-ivory-2); border: 1px dashed var(--tg-line); border-radius: 20px; }
+.itinerary-day.is-open { box-shadow: var(--tg-shadow-hover); }
+.day-badge, .departure-date, .step-list li > span { background: var(--tg-ink); }
+.departure-date span { color: var(--tg-gold-soft); opacity: 1; }
+.account-card-icon, .service-icon, .booking-history-icon { background: var(--tg-hover); color: var(--tg-gold); }
+.account-avatar { background: var(--tg-ink); }
+.contact-item svg, .fact-grid svg, .usp-row svg, .tc-meta svg, .eq-summary dl > div.is-set dt svg { color: var(--tg-gold); }
+.status-pill-unsaved, .status-badge.is-pending { background: #F4EEDF; color: #6B5220; }
+.chip, .tc-tags span { background: transparent; border: 1px solid var(--tg-line); color: var(--tg-soft); }
+
+/* label / value rows, like the globe's facts */
+.booking-card .booking-from, .tc-price small, .eq-summary dt, .ss-label, .ss-fares > span {
+  font-size: 0.66rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--tg-mute);
+}
+
+/* ---------- buttons: ink pills and quiet outlines ---------- */
+.btn { border-radius: 999px; }
+.btn-primary, .lux-btn-ink, .vy-btn.is-ink, .pcard-enquire,
+.mx .bz-btn.is-primary, .ss-wrap .bz-btn.is-primary, .ss-overlay .bz-btn.is-primary {
+  background: var(--tg-ink) !important;
+  color: #fff !important;
+  border: 0 !important;
+  box-shadow: 0 10px 24px -12px rgba(30, 33, 48, 0.6) !important;
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+.btn-primary:hover, .lux-btn-ink:hover, .vy-btn.is-ink:hover, .pcard-enquire:hover,
+.mx .bz-btn.is-primary:hover, .ss-wrap .bz-btn.is-primary:hover, .ss-overlay .bz-btn.is-primary:hover {
+  background: var(--tg-ink-2) !important;
+  color: #fff !important;
+  box-shadow: 0 14px 28px -12px rgba(30, 33, 48, 0.65) !important;
+}
+.btn-primary svg, .lux-btn-ink svg, .vy-btn.is-ink svg, .mx .bz-btn.is-primary svg, .ss-wrap .bz-btn.is-primary svg, .ss-overlay .bz-btn.is-primary svg { color: currentColor !important; }
+.btn-outline, .lux-btn-line, .tc-view { background: #fff; border: 1px solid var(--tg-line); color: var(--tg-ink); }
+.btn-outline:hover, .lux-btn-line:hover, .tc-view:hover { background: var(--tg-hover); border-color: var(--tg-ink); transform: none; }
+.link-btn, .mx-viewall, .ss-link { color: var(--tg-ink); font-weight: 600; text-decoration: none; border-bottom: 1px solid transparent; }
+.link-btn:hover, .mx-viewall:hover, .ss-link:hover { border-color: var(--tg-ink); text-decoration: none; }
+
+/* selected options: ink, like the globe's pins and pills */
+.pill-tabs, .vy-seg, .mx-chips { background: transparent; box-shadow: inset 0 0 0 1px var(--tg-line); padding: 3px; }
+.pill-tab.is-active, .vy-seg button.is-on, .mx-chips button.is-on { background: var(--tg-ink); color: #fff; border-color: transparent; box-shadow: none; }
+.xp-chip.is-on, .eq-months button.is-on, .ss-chips button.is-on, .ss-fares button.is-on, .ss-opts label.is-on {
+  background: var(--tg-ink) !important; color: #fff !important; border-color: var(--tg-ink) !important; box-shadow: none !important;
+}
+.xp-chip.is-on svg, .xp-chip.is-on em, .eq-months button.is-on b, .eq-months button.is-on small { color: #fff !important; }
+.ss-opts label.is-on input { accent-color: var(--tg-gold-soft); }
+
+/* form fields: hairline, ink focus */
+.form-control, .eq-field input, .eq-field textarea, .ss-form input, .search-input {
+  border: 1px solid var(--tg-line); border-radius: 12px; background: #fff; color: var(--tg-ink);
+}
+.form-control:focus, .eq-field input:focus, .eq-field textarea:focus, .ss-form input:focus, .search-input:focus-within {
+  border-color: var(--tg-ink); box-shadow: 0 0 0 3px rgba(30, 33, 48, 0.08);
+}
+
+/* ---------- trip cards ---------- */
+.tc { border: 0; border-radius: 20px; box-shadow: var(--tg-shadow); }
+.tc:hover { transform: translateY(-4px); box-shadow: var(--tg-shadow-hover); }
+.tc-dur, .mx-pkg-dur { background: rgba(255, 255, 255, 0.94); color: var(--tg-ink); font-weight: 600; box-shadow: 0 6px 18px -8px rgba(20, 24, 40, 0.4); }
+.tc-dur svg, .mx-pkg-dur svg { color: var(--tg-gold); }
+.tc-tag { background: var(--tg-ink); color: #fff; }
+.tc-tag::first-letter { color: var(--tg-gold-soft); }
+.tc-heart.is-on, .mx-pkg-heart.is-on { background: #fff; color: #C2416B; }
+.tc-meta { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--tg-mute); }
+.tc-title { font-family: var(--tg-serif); font-weight: 500; font-size: 1.65rem; line-height: 1.08; letter-spacing: -0.005em; color: var(--tg-ink); }
+.tc-title:hover { color: var(--tg-gold); }
+.tc-foot { border-top: 1px solid var(--tg-line-2); }
+.tc-price b { font-weight: 600; font-size: 1.05rem; color: var(--tg-ink); }
+.tc-enquire { background: var(--tg-ink) !important; color: #fff !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none; }
+.tc-enquire:hover { background: var(--tg-ink-2) !important; color: #fff !important; box-shadow: 0 10px 22px -12px rgba(30, 33, 48, 0.6) !important; }
+.tc-enquire svg { color: var(--tg-gold-soft) !important; }
+@container (max-width: 330px) { .tc-title { font-size: 1.45rem; } }
+
+/* ---------- /explore: search card ---------- */
+.ss { border: 0; box-shadow: 0 0 0 1px rgba(30, 33, 48, 0.06), 0 40px 80px -44px rgba(30, 33, 48, 0.5); }
+.ss-tabs button.is-on svg { color: var(--tg-gold); }
+.ss-tabs button::after { height: 2px; background: var(--tg-ink); }
+.ss-row { border-color: var(--tg-line); }
+.ss-field-btn:hover, .ss-field.is-open .ss-field-btn { background: var(--tg-hover); }
+.ss-main { font-family: var(--tg-serif); font-weight: 600; font-size: 1.85rem; letter-spacing: -0.005em; }
+.ss-main small, .ss-main em { font-family: var(--font-body); }
+.ss-select select, .ss-dep-date b { font-family: var(--tg-serif); font-weight: 600; }
+.ss-swap { color: var(--tg-ink); }
+.ss-code { color: var(--tg-gold); background: #F4EEDF; }
+.ss-go { height: 54px; padding: 0 34px; color: #fff; background: var(--tg-ink); border: 0; backdrop-filter: none; font-weight: 600; box-shadow: 0 0 0 6px #fff, 0 18px 34px -14px rgba(30, 33, 48, 0.6); }
+.ss-go svg { color: var(--tg-gold-soft); }
+.ss-go:hover { background: var(--tg-ink-2); box-shadow: 0 0 0 6px #fff, 0 22px 40px -14px rgba(30, 33, 48, 0.7); }
+.ss-sheet h3 { font-family: var(--tg-serif); font-weight: 500; font-size: 2rem; letter-spacing: -0.01em; }
+.ss-summary { background: var(--tg-ivory); }
+
+/* ---------- /explore: the sections below ---------- */
+.mx-card { padding: 30px 32px 30px; }
+.mx-head { align-items: flex-end; margin-bottom: 22px; }
+.mx-head h2 { font-size: 2.1rem; line-height: 1.05; display: block; }
+.mx-head h2 svg { display: none; }
+.mx-head p { color: var(--tg-soft); }
+.mx-eyebrow { display: block; margin: 0 0 8px; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.24em; text-transform: uppercase; color: var(--tg-gold); }
+.mx-chips button { color: var(--tg-soft); font-weight: 600; }
+.mx-pkg, .mx-route, .mx-dep, .mx-quote { border: 0; box-shadow: 0 0 0 1px var(--tg-line-2); border-radius: 16px; }
+.mx-pkg:hover, .mx-route:hover { transform: translateY(-3px); box-shadow: var(--tg-shadow-hover); border-color: transparent; }
+.mx-pkg-body b { font-family: var(--tg-serif); font-weight: 600; font-size: 1.3rem; line-height: 1.15; }
+.mx-pkg-body small, .mx-route small { font-size: 0.66rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--tg-mute); }
+.mx-pkg-price em { font-weight: 600; }
+.mx-route b { font-weight: 600; }
+.mx-tile b, .mx-dest b { font-family: var(--tg-serif); font-weight: 500; font-size: 1.6rem; line-height: 1.05; }
+.mx-tile::after, .mx-dest::after { background: linear-gradient(180deg, transparent 40%, rgba(20, 22, 32, 0.78)); }
+.mx-dep-date { color: var(--tg-gold); }
+.mx-dep-date b { font-family: var(--tg-serif); font-weight: 600; font-size: 1.4rem; }
+.mx-dep-b small { color: var(--tg-soft); }
+.mx-routes button { border-color: var(--tg-line-2); }
+.mx-routes button svg { color: var(--tg-gold); }
+.mx-routes button:hover { border-color: var(--tg-ink); background: var(--tg-hover); }
+.mx-empty { background: var(--tg-ivory); }
+/* why us: an open row with hairlines, no boxes */
+.mx-why { gap: 0 32px; padding: 8px 4px; }
+.mx-why > div { background: none; box-shadow: none; border-radius: 0; border-top: 1px solid var(--tg-line); padding: 20px 0 4px; }
+.mx-why span { width: auto; height: auto; display: block; background: none; color: var(--tg-gold); margin-bottom: 12px; }
+.mx-why b { font-family: var(--tg-serif); font-weight: 500; font-size: 1.45rem; line-height: 1.1; }
+.mx-why small { color: var(--tg-soft); }
+.mx-stars { color: var(--tg-gold-soft); }
+.mx-quote blockquote { font-family: var(--tg-serif); font-style: italic; font-size: 1.2rem; line-height: 1.4; color: var(--tg-ink); }
+.mx-quote figcaption small { color: var(--tg-mute); }
+.mx-faq li { border-color: var(--tg-line-2); }
+.mx-faq li > button { font-weight: 600; }
+.mx-faq li > button svg { color: var(--tg-mute); }
+.mx-faq-a p { color: var(--tg-soft); }
+/* the last call: ivory, a serif line, an ink button */
+.mx-cta { padding: 34px 36px; border-radius: 20px; background: var(--tg-band); box-shadow: inset 0 0 0 1px var(--tg-line-2); }
+.mx-cta b { font-family: var(--tg-serif); font-weight: 500; font-size: 2rem; line-height: 1.1; margin-bottom: 6px; }
+.mx-cta small { color: var(--tg-soft); }
+
+/* ---------- account ---------- */
+.account-banner { background: var(--tg-band); border-bottom: 1px solid var(--tg-line-2); }
+.account-eyebrow { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.24em; color: var(--tg-gold); margin-bottom: 10px; }
+.account-banner h1, .account-locked h2, .account-card-head h2, .account-card-head h3 { font-family: var(--tg-serif); font-weight: 500; letter-spacing: -0.01em; color: var(--tg-ink); }
+.account-banner h1 { font-size: clamp(2.2rem, 4vw, 3rem); line-height: 1.05; }
+.account-locked h2 { font-size: 2rem; }
+.account-locked > svg { color: var(--tg-gold); }
+
+/* ---------- package page, quick view, enquiry ---------- */
+.detail-subnav a.is-active { color: var(--tg-ink); border-bottom-color: var(--tg-ink); }
+.booking-price { font-family: var(--tg-serif); font-weight: 600; font-size: 2.5rem; letter-spacing: -0.01em; line-height: 1.05; }
+.booking-price small { font-family: var(--font-body); }
+.booking-total strong { font-family: var(--tg-serif); font-weight: 600; font-size: 1.6rem; }
+.incl-box { border-radius: 18px; }
+.incl-box.is-yes { background: #F3F7F2; border-color: #D9E7D6; }
+.incl-box.is-yes svg { color: #2F6B4C; }
+.incl-box.is-no { background: #FAF5F2; border-color: #EEDFD8; }
+.incl-box.is-no svg { color: #9B4A3A; }
+.eq-progress li.is-on::before, .eq-progress li.is-done::before { background: var(--tg-ink); }
+.eq-progress li.is-done button, .eq-progress li.is-done button span { color: #2F6B4C; }
+.eq-progress li.is-done button span { background: #E7F1EA; }
+.eq-summary-img span { font-family: var(--tg-serif); font-weight: 500; font-size: 1.7rem; }
+.tb-head h3 { font-weight: 500; font-size: 2rem; }
+.tb-pill { background: var(--tg-ink); }
+.tb-pill svg { color: var(--tg-gold-soft); }
+
+@media (max-width: 640px) {
+  .page-hero-title { font-size: clamp(2.4rem, 10vw, 2.9rem); }
+  .section-title, .vy-title { font-size: clamp(2rem, 8.5vw, 2.4rem); }
+  .mx-card { padding: 22px 18px; }
+  .mx-head h2 { font-size: 1.75rem; }
+  .mx-why { grid-template-columns: 1fr 1fr; gap: 0 18px; }
+  .mx-cta { padding: 26px 22px; }
+  .mx-cta b { font-size: 1.65rem; }
+  .ss-main { font-size: 1.55rem; }
+  .tc-title { font-size: 1.5rem; }
+}

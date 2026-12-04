@@ -6,39 +6,39 @@
 :root {
   /* Brand Theme Tokens (Dynamic per Tenant) */
   /* TripGalileo palette: Lavender & Butter on white */
-  --lavender: #5D5699;
-  --lavender-deep: #4C4685;
-  --lavender-soft: #EFEDF8;
-  --lavender-line: #E3E0F0;
-  --butter: #F1D486;
-  --butter-soft: #FBF1D2;
-  --butter-ink: #8A6418;
-  --plum-ink: #2B2840;
+  --lavender: #1E2130;
+  --lavender-deep: #2E3246;
+  --lavender-soft: #F6F3EC;
+  --lavender-line: #E8E4DC;
+  --butter: #E2B95A;
+  --butter-soft: #F4EEDF;
+  --butter-ink: #A47F2E;
+  --plum-ink: #1E2130;
 
-  --primary: #2B2840;
-  --primary-light: #3E3A5C;
-  --accent: #5D5699;
-  --accent-hover: #4C4685;
-  --accent-glow: rgba(93, 86, 153, 0.25);
+  --primary: #1E2130;
+  --primary-light: #2E3246;
+  --accent: #1E2130;
+  --accent-hover: #2E3246;
+  --accent-glow: rgba(30, 33, 48, 0.25);
   
   /* Vita Frosted Glassmorphism Tokens */
-  --vita-glass-bg: rgba(40, 37, 61, 0.62);
+  --vita-glass-bg: rgba(30, 33, 48, 0.62);
   --vita-glass-border: rgba(255, 255, 255, 0.14);
   --vita-glass-blur: 20px;
   
   /* White Content Palette (Clean Editorial Look) */
   --bg-page: #FFFFFF;
-  --bg-subtle: #F9F8FC;
-  --bg-muted: #F2F1F9;
-  --text-dark: #27243B;
-  --text-body: #3D3A4E;
-  --text-muted: #6F6C83;
-  --border-light: #E4E2F0;
-  --border-card: #E6E5EB;
+  --bg-subtle: #FBF9F5;
+  --bg-muted: #F6F3EC;
+  --text-dark: #1E2130;
+  --text-body: #3B3D4A;
+  --text-muted: #5E5D68;
+  --border-light: #E8E4DC;
+  --border-card: #E8E4DC;
   
   /* Deep Luxury Footer Tokens */
-  --bg-deep: #252238;
-  --bg-surface: #27243B;
+  --bg-deep: #1E2130;
+  --bg-surface: #1E2130;
   
   --radius-sm: 8px;
   --radius-md: 14px;
@@ -159,7 +159,7 @@ img {
   background: rgba(255, 255, 255, 0.85);
   backdrop-filter: blur(24px) saturate(180%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border-bottom: 1px solid rgba(228, 226, 240, 0.8);
+  border-bottom: 1px solid rgba(232, 228, 220, 0.8);
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
 }
 
@@ -212,7 +212,7 @@ img {
 }
 
 .vita-nav-link:hover {
-  color: #F1F0F8;
+  color: #F6F3EC;
 }
 
 .vita-explore-box {
@@ -240,23 +240,23 @@ img {
 
 .vita-explore-btn:hover {
   background: #FFFFFF;
-  color: #27243B;
+  color: #1E2130;
   border-color: #FFFFFF;
   box-shadow: 0 4px 20px rgba(255, 255, 255, 0.38);
   transform: translateY(-1.5px);
 }
 
 .vita-explore-btn.is-white {
-  color: #28253D;
-  background: rgba(40, 37, 61, 0.06);
-  border: 1px solid rgba(40, 37, 61, 0.2);
+  color: #1E2130;
+  background: rgba(30, 33, 48, 0.06);
+  border: 1px solid rgba(30, 33, 48, 0.2);
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
 }
 
 .vita-explore-btn.is-white:hover {
-  background: #28253D;
+  background: #1E2130;
   color: #FFFFFF;
-  border-color: #28253D;
+  border-color: #1E2130;
 }
 /* Single Clean White Pill Button (Vita Travel Screenshot 1) */
 .btn-vita-pill {
@@ -265,7 +265,7 @@ img {
   justify-content: center;
   gap: 12px;
   background: #FFFFFF;
-  color: #28253D;
+  color: #1E2130;
   font-family: var(--font-inter);
   font-size: 1.02rem;
   font-weight: 600;
@@ -279,7 +279,7 @@ img {
 .btn-vita-pill:hover {
   transform: translateY(-3px);
   box-shadow: 0 10px 32px rgba(0, 0, 0, 0.35);
-  background: #F9F8FC;
+  background: #FBF9F5;
 }
 
 .btn-vita-pill .icon-box {
@@ -372,7 +372,7 @@ img {
 .white-card:hover {
   transform: translateY(-5px);
   box-shadow: var(--shadow-hover);
-  border-color: #D1CFDD;
+  border-color: #D9D3C7;
 }
 
 /* Buttons */
@@ -392,13 +392,13 @@ img {
 .btn-primary {
   background: var(--primary);
   color: #FFFFFF;
-  box-shadow: 0 4px 14px rgba(40, 37, 61, 0.25);
+  box-shadow: 0 4px 14px rgba(30, 33, 48, 0.25);
 }
 
 .btn-primary:hover {
   background: var(--primary-light);
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(40, 37, 61, 0.35);
+  box-shadow: 0 6px 20px rgba(30, 33, 48, 0.35);
 }
 .btn-outline {
   background: #FFFFFF;
@@ -408,7 +408,7 @@ img {
 
 .btn-outline:hover {
   background: var(--bg-muted);
-  border-color: #D1CFDD;
+  border-color: #D9D3C7;
   transform: translateY(-2px);
 }
 
@@ -436,7 +436,7 @@ img {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: rgba(40, 37, 61, 0.88);
+  background: rgba(30, 33, 48, 0.88);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid rgba(255, 255, 255, 0.2);
@@ -450,7 +450,7 @@ img {
 }
 
 .saas-toggle-pill:hover {
-  background: rgba(40, 37, 61, 0.98);
+  background: rgba(30, 33, 48, 0.98);
   transform: translateY(-2px);
 }
 
@@ -458,7 +458,7 @@ img {
   position: absolute;
   bottom: 50px;
   left: 0;
-  background: #27243B;
+  background: #1E2130;
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: var(--radius-md);
   padding: 12px;
@@ -472,7 +472,7 @@ img {
   position: fixed;
   inset: 0;
   z-index: 2000;
-  background: rgba(35, 33, 54, 0.82);
+  background: rgba(30, 33, 48, 0.82);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   display: flex;
@@ -514,7 +514,7 @@ img {
 }
 
 .modal-close-btn:hover {
-  background: #E4E2F0;
+  background: #E8E4DC;
   transform: rotate(90deg);
 }
 
@@ -548,7 +548,7 @@ img {
 
 .form-control:focus {
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(40, 37, 61, 0.12);
+  box-shadow: 0 0 0 3px rgba(30, 33, 48, 0.12);
 }
 
 .form-control::placeholder {

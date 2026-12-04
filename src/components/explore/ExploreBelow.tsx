@@ -1,6 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
 import {
-  ChevronLeft, ChevronRight, ArrowRight, Plane, BedDouble, Palmtree, TrainFront, Bus, Stamp, Users,
+  ChevronLeft, ChevronRight, ArrowRight, TrainFront, Bus, Stamp,
   Heart, MessageCircle, FileCheck2, Headphones, Star, Plus, Minus, Clock
 } from 'lucide-react';
 import { HolidayPackage } from '../../types/travel';
@@ -28,10 +28,10 @@ const Rail: React.FC<{ children: React.ReactNode; className?: string }> = ({ chi
   );
 };
 
-const Card: React.FC<{ title: React.ReactNode; sub?: string; right?: React.ReactNode; children: React.ReactNode; id?: string }> = ({ title, sub, right, children, id }) => (
+const Card: React.FC<{ eyebrow?: string; title: React.ReactNode; sub?: string; right?: React.ReactNode; children: React.ReactNode; id?: string }> = ({ eyebrow, title, sub, right, children, id }) => (
   <section className="mx-card" id={id}>
     <header className="mx-head">
-      <div><h2>{title}</h2>{sub && <p>{sub}</p>}</div>
+      <div>{eyebrow && <span className="mx-eyebrow">{eyebrow}</span>}<h2>{title}</h2>{sub && <p>{sub}</p>}</div>
       {right && <div className="mx-head-r">{right}</div>}
     </header>
     {children}
@@ -122,7 +122,7 @@ export const ExploreBelow: React.FC<Props> = ({ tab, packages, onOpen, picks, te
   /* the block that follows the selected search tab */
   const tabBlock = (() => {
     if (tab === 'flights') return (
-      <Card title={<><Plane size={20} /> Popular flight routes</>} sub="Tap a route to fill the search. Our team shares the best options for your dates.">
+      <Card eyebrow="Flights" title="Popular flight routes" sub="Tap a route to fill the search. Our team shares the best options for your dates.">
         <Rail>
           {FLIGHT_ROUTES.map(([f, t, fc, tc, im]) => (
             <button key={f + t} type="button" className="mx-route" onClick={() => prefillSearch({ tab: 'flights', from: f, to: t })}>
@@ -134,7 +134,7 @@ export const ExploreBelow: React.FC<Props> = ({ tab, packages, onOpen, picks, te
       </Card>
     );
     if (tab === 'hotels') return (
-      <Card title={<><BedDouble size={20} /> Popular hotel destinations</>} sub="Choose a city to start your hotel request.">
+      <Card eyebrow="Hotels" title="Popular hotel destinations" sub="Choose a city to start your hotel request.">
         <Rail>
           {HOTEL_CITIES.map(([c, d, im]) => (
             <button key={c} type="button" className="mx-tile" onClick={() => prefillSearch({ tab: 'hotels', city: c })}>
@@ -149,7 +149,7 @@ export const ExploreBelow: React.FC<Props> = ({ tab, packages, onOpen, picks, te
       const list = tab === 'trains' ? TRAIN_ROUTES : BUS_ROUTES;
       const Icon = tab === 'trains' ? TrainFront : Bus;
       return (
-        <Card title={<><Icon size={20} /> Popular {tab === 'trains' ? 'train' : 'bus'} routes</>} sub="Tap a route to fill the search.">
+        <Card eyebrow={tab === 'trains' ? 'Trains' : 'Buses'} title={`Popular ${tab === 'trains' ? 'train' : 'bus'} routes`} sub="Tap a route to fill the search.">
           <div className="mx-routes">
             {list.map(([f, t]) => (
               <button key={f + t} type="button" onClick={() => prefillSearch({ tab, from: f, to: t })}>
@@ -161,14 +161,14 @@ export const ExploreBelow: React.FC<Props> = ({ tab, packages, onOpen, picks, te
       );
     }
     if (tab === 'visa') return (
-      <Card title={<><Stamp size={20} /> Visa help</>} sub="Tell us the country and your dates. Our visa team calls you back and helps you apply.">
+      <Card eyebrow="Visa" title="Visa help" sub="Tell us the country and your dates. Our visa team calls you back and helps you apply.">
         <div className="mx-empty">
           <button type="button" className="bz-btn is-primary" onClick={() => navigate('/visa')}>Get visa help <ArrowRight size={16} /></button>
         </div>
       </Card>
     );
     if (tab === 'groups') return (
-      <Card title={<><Users size={20} /> Group departures</>} sub="Fixed-date trips with live seat counts." right={<ViewAll to="/group-tours" />}>
+      <Card eyebrow="Fixed dates" title="Group departures" sub="Fixed-date trips with live seat counts." right={<ViewAll to="/group-tours" />}>
         {departures.length ? (
           <Rail>
             {departures.map(({ pkg, slot }) => {
@@ -207,7 +207,8 @@ export const ExploreBelow: React.FC<Props> = ({ tab, packages, onOpen, picks, te
 
         <Card
           id="packages-section"
-          title={<><Palmtree size={20} /> Holiday packages</>}
+          eyebrow="Holidays"
+          title="Holiday packages"
           sub="Handpicked trips, planned day by day."
           right={<><Chips value={pkgRegion} onChange={setPkgRegion} options={[['all', 'All'], ['domestic', 'India'], ['international', 'International']]} /><ViewAll to={pkgRegion === 'all' ? '/packages' : `/${pkgRegion}`} /></>}
         >
@@ -215,6 +216,7 @@ export const ExploreBelow: React.FC<Props> = ({ tab, packages, onOpen, picks, te
         </Card>
 
         <Card
+          eyebrow="Places"
           title="Top destinations"
           right={<><Chips value={destRegion} onChange={(v) => setDestRegion(v as typeof destRegion)} options={[['international', 'International'], ['domestic', 'India']]} /><ViewAll to={`/${destRegion}`} /></>}
         >
@@ -229,7 +231,7 @@ export const ExploreBelow: React.FC<Props> = ({ tab, packages, onOpen, picks, te
         </Card>
 
         {tab !== 'groups' && departures.length > 0 && (
-          <Card title={<><Users size={20} /> Upcoming group departures</>} right={<ViewAll to="/group-tours" />}>
+          <Card eyebrow="Travel together" title="Upcoming group departures" right={<ViewAll to="/group-tours" />}>
             <Rail>
               {departures.map(({ pkg, slot }) => {
                 const d = new Date(slot.startDate + 'T00:00:00');
@@ -252,7 +254,7 @@ export const ExploreBelow: React.FC<Props> = ({ tab, packages, onOpen, picks, te
         </section>
 
         {testimonials.length > 0 && (
-          <Card title="What travellers say">
+          <Card eyebrow="Reviews" title="What travellers say">
             <Rail>
               {testimonials.slice(0, 10).map((t) => (
                 <figure key={t.id} className="mx-quote">
@@ -266,7 +268,7 @@ export const ExploreBelow: React.FC<Props> = ({ tab, packages, onOpen, picks, te
         )}
 
         {faqs.length > 0 && (
-          <Card title="Frequently asked questions" right={<ViewAll to="/contact" label="Ask us" />}>
+          <Card eyebrow="Good to know" title="Frequently asked questions" right={<ViewAll to="/contact" label="Ask us" />}>
             <ul className="mx-faq">
               {faqs.slice(0, 8).map((q, i) => (
                 <li key={i} className={faqOpen === i ? 'is-open' : ''}>

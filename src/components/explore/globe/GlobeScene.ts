@@ -17,8 +17,9 @@ import { subsolar } from './sun';
  * the map's. The globe first turns to face you, then opens out from the back and flattens towards
  * you as the camera tilts through it. Borders, pins and the flight line ride the same surface.
  *
- *   globe: turns by itself, drag to spin, pinch / ctrl-wheel / buttons to zoom, tap → the map
- *   map:   drag to pan, wheel / pinch to zoom, tap a country → onPick(country)
+ *   globe: turns by itself, drag to spin, pinch / ctrl-wheel to zoom, tap → the map
+ *   map:   drag to pan, pinch / ctrl-wheel to zoom, tap a country → onPick(country)
+ *   A plain wheel always scrolls the page, so the search and trips below stay one scroll away.
  */
 
 type Ring = number[][];
@@ -575,13 +576,6 @@ export class GlobeScene {
     this.dirty = true;
   }
 
-  /** the + / − buttons */
-  zoom(by: number) {
-    if (this.mode === 'map') { this.view.d *= by; this.clampView(); }
-    else if (this.mode === 'globe') { this.globeZoom = clamp(this.globeZoom / by, 0.8, 2.4); this.view = this.globeView(); }
-    this.dirty = true;
-  }
-
   dispose() {
     cancelAnimationFrame(this.raf);
     this.io.disconnect();
@@ -914,18 +908,17 @@ export class GlobeScene {
   private onLeave = () => { if (this.hover) { this.hover = null; this.paint(); } this.renderer.domElement.style.cursor = ''; };
 
   private onWheel = (e: WheelEvent) => {
-    // on the globe the wheel scrolls the page; a trackpad pinch (ctrl + wheel) still zooms
-    if (this.mode === 'globe' && e.ctrlKey) {
+    // the wheel scrolls the page; only a trackpad pinch (ctrl + wheel) zooms
+    if (!e.ctrlKey) return;
+    if (this.mode === 'globe') {
       e.preventDefault();
       this.globeZoom = clamp(this.globeZoom * Math.exp(-e.deltaY * 0.01), 0.8, 2.4);
       this.view = this.globeView();
-      this.dirty = true;
-      return;
-    }
-    if (this.mode !== 'map') return;
-    e.preventDefault();
-    this.view.d *= Math.exp(e.deltaY * 0.0015);
-    this.clampView();
+    } else if (this.mode === 'map') {
+      e.preventDefault();
+      this.view.d *= Math.exp(e.deltaY * 0.01);
+      this.clampView();
+    } else return;
     this.dirty = true;
   };
 

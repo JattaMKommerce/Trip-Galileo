@@ -6,15 +6,15 @@
 
 :root {
   --font-display: 'Cormorant Garamond', 'Times New Roman', Georgia, serif;
-  --ivory: #F3F2F9;
-  --ivory-2: #E3E1F2;
-  --ink: #27243B;
-  --ink-2: #29273F;
-  --midnight: #252238;
-  --gold: #5D5699;
-  --gold-2: #F0D384;
-  --gold-line: rgba(93, 86, 153, 0.35);
-  --hairline: rgba(39, 36, 59, 0.12);
+  --ivory: #F6F3EC;
+  --ivory-2: #E8E4DC;
+  --ink: #1E2130;
+  --ink-2: #1E2130;
+  --midnight: #1E2130;
+  --gold: #1E2130;
+  --gold-2: #E2B95A;
+  --gold-line: rgba(30, 33, 48, 0.35);
+  --hairline: rgba(30, 33, 48, 0.12);
   --ease-lux: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -54,7 +54,7 @@
 .page-hero-eyebrow { border-radius: 0; background: none; border: none; backdrop-filter: none; padding: 0; color: var(--gold-2); letter-spacing: 0.24em; gap: 12px; }
 .page-hero-eyebrow::before { content: ''; width: 34px; height: 1px; background: currentColor; }
 
-.section-wrapper-alt { background: #FFFFFF; border-color: #ECEAF5; }
+.section-wrapper-alt { background: #FFFFFF; border-color: #E8E4DC; }
 .btn { border-radius: 999px; }
 .btn-primary { background: var(--ink); }
 .btn-primary:hover { background: var(--ink-2); }
@@ -105,7 +105,7 @@
 .months { display: grid; grid-template-columns: repeat(12, 1fr); border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); margin-bottom: 26px; }
 .months button {
   padding: 18px 0; font-size: 0.82rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
-  color: #908F9C; position: relative; transition: color 0.3s;
+  color: #8A8893; position: relative; transition: color 0.3s;
 }
 .months button::after { content: ''; position: absolute; left: 50%; bottom: -1px; width: 0; height: 2px; background: var(--gold); transform: translateX(-50%); transition: width 0.45s var(--ease-lux); }
 .months button:hover { color: var(--ink); }
@@ -117,8 +117,8 @@
    05 — Departure board
    ========================================================================== */
 .board {
-  background: linear-gradient(180deg, #26243A, #242237);
-  border: 1px solid rgba(240, 211, 132, 0.22);
+  background: linear-gradient(180deg, #1E2130, #1E2130);
+  border: 1px solid rgba(226, 185, 90, 0.22);
   border-radius: 28px;
   padding: 30px 30px 18px;
   box-shadow: 0 40px 80px -40px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.04);
@@ -142,23 +142,23 @@
 /* ==========================================================================
    Quick view drawer
    ========================================================================== */
-.qv-backdrop { position: fixed; inset: 0; z-index: 2050; background: rgba(37, 34, 56, 0.55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: fadeIn 0.3s ease-out; }
+.qv-backdrop { position: fixed; inset: 0; z-index: 2050; background: rgba(30, 33, 48, 0.55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: fadeIn 0.3s ease-out; }
 .qv {
   position: fixed; top: 0; right: 0; bottom: 0; z-index: 2060; width: min(560px, 100%);
-  background: #FFFFFF; overflow-y: auto; box-shadow: -30px 0 60px rgba(37, 34, 56, 0.25);
+  background: #FFFFFF; overflow-y: auto; box-shadow: -30px 0 60px rgba(30, 33, 48, 0.25);
   animation: qvIn 0.6s var(--ease-lux);
 }
 @keyframes qvIn { from { transform: translateX(100%); } to { transform: none; } }
 .qv-hero { position: relative; height: 320px; color: #FFFFFF; display: flex; align-items: flex-end; isolation: isolate; }
 .qv-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
-.qv-hero::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(37, 34, 56, 0.2), rgba(37, 34, 56, 0.85)); z-index: -1; }
+.qv-hero::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(30, 33, 48, 0.2), rgba(30, 33, 48, 0.85)); z-index: -1; }
 .qv-hero-body { padding: 28px 30px; }
 .qv-hero-body h2 { font-family: var(--font-display); font-size: 2.3rem; font-weight: 600; line-height: 1.04; color: #FFFFFF; margin-top: 8px; }
 .qv-close { position: absolute; top: 18px; right: 18px; z-index: 3; }
 .qv-body { padding: 28px 30px 120px; }
 .qv-meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 28px; }
 .qv-meta div { padding: 14px; border: 1px solid var(--hairline); border-radius: 16px; }
-.qv-meta span { display: block; font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; color: #908F9C; }
+.qv-meta span { display: block; font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; color: #8A8893; }
 .qv-meta strong { font-family: var(--font-display); font-size: 1.35rem; color: var(--ink); }
 .qv h3 { font-family: var(--font-display); font-size: 1.55rem; color: var(--ink); margin: 26px 0 14px; }
 .qv-route { list-style: none; position: relative; }
@@ -167,9 +167,9 @@
 .qv-route li::before { content: ''; position: absolute; left: 2px; top: 6px; width: 11px; height: 11px; border-radius: 50%; background: #FFFFFF; border: 2px solid var(--gold); }
 .qv-route em { font-style: normal; font-size: 0.7rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); }
 .qv-route strong { display: block; font-size: 0.98rem; color: var(--ink); }
-.qv-route small { font-size: 0.82rem; color: #908F9C; }
+.qv-route small { font-size: 0.82rem; color: #8A8893; }
 .qv-incl { list-style: none; display: grid; gap: 8px; }
-.qv-incl li { display: flex; gap: 10px; font-size: 0.92rem; color: #3D3A4E; }
+.qv-incl li { display: flex; gap: 10px; font-size: 0.92rem; color: #3B3D4A; }
 .qv-incl svg { color: var(--gold); flex-shrink: 0; margin-top: 2px; }
 .qv-bar {
   position: fixed; bottom: 0; right: 0; width: min(560px, 100%); z-index: 2070;
@@ -177,7 +177,7 @@
   background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(16px); border-top: 1px solid var(--hairline);
   animation: qvIn 0.6s var(--ease-lux);
 }
-.qv-bar .journey-price span { color: #908F9C; }
+.qv-bar .journey-price span { color: #8A8893; }
 .qv-bar .journey-price strong { color: var(--ink); }
 .qv-bar > div:first-child { flex: 1; }
 .icon-btn { width: 44px; height: 44px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--hairline); color: var(--ink); background: #FFFFFF; transition: all 0.3s; }

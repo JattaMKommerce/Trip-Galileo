@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowDown, ArrowRight, Cloud, CloudDrizzle, CloudFog, CloudLightning, CloudMoon, CloudRain, CloudSnow, CloudSun,
-  Globe2, Minus, Moon, Pause, Play, Plus, Search, Sun, X
+  Globe2, Moon, Pause, Play, Search, Sun, X
 } from 'lucide-react';
 import { useSite } from '../../context/SiteContext';
 import { navigate } from '../../router';
@@ -334,13 +334,6 @@ export const WorldExplorer: React.FC<{ onSeeAll: () => void }> = ({ onSeeAll }) 
         <div className="wx-search-sheet">
           {search}
           <button type="button" className="wx-x" onClick={() => setSearchOpen(false)} aria-label="Close search"><X size={18} /></button>
-        </div>
-      )}
-
-      {!failed && mode === 'map' && (
-        <div className="wx-zoom">
-          <button type="button" onClick={() => scene.current?.zoom(0.7)} aria-label="Zoom in"><Plus size={16} /></button>
-          <button type="button" onClick={() => scene.current?.zoom(1 / 0.7)} aria-label="Zoom out"><Minus size={16} /></button>
         </div>
       )}
 
