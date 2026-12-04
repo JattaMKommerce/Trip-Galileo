@@ -215,6 +215,11 @@ export default defineConfig(({ mode }) => {
           target: `http://127.0.0.1:${env.HANNAH_PHP_PORT || '8096'}`,
           changeOrigin: false
         },
+        // weather on the /explore globe (MET Norway, cached), same PHP server as Hannah
+        '/api/weather.php': {
+          target: `http://127.0.0.1:${env.HANNAH_PHP_PORT || '8096'}`,
+          changeOrigin: false
+        },
         // Local Node.js + SQLite CRM backend
         '/api/local-crm': {
           target: `http://127.0.0.1:${env.CRM_SERVER_PORT || '3001'}`,
