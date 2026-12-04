@@ -23,7 +23,8 @@
  * mouth(now) → { v: {viseme: weight}, energy (0..1 or null), accent (0..1), question (bool) } | null
  * progress(now) → 0..1 of the reply spoken, for the live transcript.
  *
- * LISTENING: SpeechRecognition (Chrome, Edge, Safari) turns the visitor's speech into text.
+ * LISTENING: SpeechRecognition (Chrome, Edge, Safari) turns the visitor's speech into text, and each
+ * spoken question is also recorded (Recorder, below) so Hannah can save it in the CRM.
  *
  * window.NexoraHannahVoice(config) → { speak, cancel, unlock, mouth, progress, speaking, listener }
  */
@@ -754,6 +755,101 @@
     return Math.min(1, (job.done + cur.text.length * f) / job.total);
   };
 
+  /* Recording ------------------------------------------------------------------------------- */
+
+  // Each spoken question is also recorded (MediaRecorder, Opus at 24 kbit/s: about 3 KB a second),
+  // for the CRM. One microphone stream is kept while the visitor has the microphone on, and released
+  // when they turn it off. A recording that stayed silent while speech recognition heard words means
+  // this device cannot do both at once: it is dropped, and after twice recording stops for the visit
+  // (the words are still saved as text). Recording never gets in the way of listening.
+  function Recorder() {
+    var M = window.MediaRecorder;
+    var types = ['audio/webm;codecs=opus', 'audio/ogg;codecs=opus', 'audio/mp4'];
+    this.mime = '';
+    for (var i = 0; M && M.isTypeSupported && i < types.length; i++) if (M.isTypeSupported(types[i])) { this.mime = types[i]; break; }
+    this.ok = !!(M && this.mime && navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.isSecureContext !== false);
+    this.off = false;           // the visitor said no, or this device cannot record while listening
+    this.silentTakes = 0;
+    this.stream = null;
+    this.streamP = null;
+    this.ctx = null;
+  }
+  Recorder.prototype.usable = function () { return this.ok && !this.off; };
+  Recorder.prototype.getStream = function () {
+    var self = this;
+    if (this.stream && this.stream.active) return Promise.resolve(this.stream);
+    if (!this.streamP) {
+      this.streamP = navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } })
+        .then(function (s) { self.stream = s; self.streamP = null; if (self.off) self.release(); return s; },
+          function (e) { self.streamP = null; throw e; });
+    }
+    return this.streamP;
+  };
+  Recorder.prototype.release = function () {
+    if (this.stream) this.stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) { /* ignore */ } });
+    this.stream = null;
+  };
+  // start recording one question → take, with take.finish(keep) → Promise<Blob|null>
+  Recorder.prototype.begin = function () {
+    var self = this;
+    var take = { chunks: [], rec: null, peak: 0, metered: false, done: false, timer: 0, waiters: [] };
+    var settle = function (blob) {
+      take.done = true;
+      clearInterval(take.timer);
+      take.waiters.forEach(function (w) { w(blob); });
+      take.waiters = [];
+    };
+    take.finish = function (keep) {
+      return new Promise(function (resolve) {
+        if (take.done) { resolve(null); return; }
+        take.keep = keep;
+        take.waiters.push(resolve);
+        if (take.rec && take.rec.state !== 'inactive') { try { take.rec.stop(); } catch (e) { settle(null); } }
+        else if (!take.rec) take.cancelled = true;
+      });
+    };
+    if (!this.usable()) { take.done = true; return take; }
+    this.getStream().then(function (stream) {
+      if (take.cancelled || self.off) { settle(null); return; }
+      var rec = new window.MediaRecorder(stream, { mimeType: self.mime, audioBitsPerSecond: 24000 });
+      take.rec = rec;
+      rec.ondataavailable = function (e) { if (e.data && e.data.size) take.chunks.push(e.data); };
+      rec.onstop = function () {
+        var blob = take.keep && take.chunks.length ? new Blob(take.chunks, { type: self.mime.split(';')[0] }) : null;
+        // silent while the words were heard: this device cannot record and listen together
+        if (blob && take.metered && take.peak < 0.004) {
+          blob = null;
+          if (++self.silentTakes >= 2) { self.off = true; self.release(); }
+        }
+        settle(blob && blob.size >= 500 && blob.size <= 1000000 ? blob : null);
+      };
+      rec.start();
+      self.meter(stream, take);
+    }, function () { settle(null); });
+    return take;
+  };
+  // how loud the recording gets (only where the audio engine may run without a new click)
+  Recorder.prototype.meter = function (stream, take) {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!this.ctx) this.ctx = new AC();
+      if (this.ctx.state !== 'running') { this.ctx.resume(); return; }
+      var src = this.ctx.createMediaStreamSource(stream), an = this.ctx.createAnalyser();
+      an.fftSize = 1024;
+      src.connect(an);
+      var buf = new Float32Array(an.fftSize);
+      take.metered = true;
+      take.timer = setInterval(function () {
+        if (take.done) { src.disconnect(); return; }
+        an.getFloatTimeDomainData(buf);
+        var e = 0;
+        for (var i = 0; i < buf.length; i++) e += buf[i] * buf[i];
+        take.peak = Math.max(take.peak, Math.sqrt(e / buf.length));
+      }, 100);
+    } catch (e) { take.metered = false; }
+  };
+
   /* Listening -------------------------------------------------------------------------------- */
 
   function Listener(lang) {
@@ -761,10 +857,12 @@
     this.lang = lang || 'en-IN';
     this.rec = null;
     this.on = false;
+    this.recorder = new Recorder();
+    this.record = false;        // set by Hannah once the visitor has been told (and has not said no)
   }
   Listener.prototype.supported = function () { return !!this.R && window.isSecureContext !== false; };
 
-  /* start({ onInterim(text), onFinal(text), onEnd(heardSomething), onError(code) }) */
+  /* start({ onInterim(text), onFinal(text, recording: Promise<Blob|null>), onEnd(heardSomething), onError(code) }) */
   Listener.prototype.start = function (cb) {
     if (!this.supported() || this.on) return false;
     var self = this;
@@ -773,7 +871,8 @@
     rec.interimResults = true;
     rec.continuous = false;
     rec.maxAlternatives = 1;
-    var finalText = '', heard = false;
+    var finalText = '', heard = false, retry = false;
+    var take = this.record ? this.recorder.begin() : null;
     rec.onresult = function (e) {
       var interim = '';
       for (var i = e.resultIndex; i < e.results.length; i++) {
@@ -783,23 +882,40 @@
       heard = true;
       if (interim && cb.onInterim) cb.onInterim((finalText + ' ' + interim).trim());
     };
-    rec.onerror = function (e) { if (cb.onError) cb.onError(e.error); };
+    rec.onerror = function (e) {
+      // the recording took the microphone away from listening (some phones): stop recording, listen again
+      if (take && !take.done && !heard && (e.error === 'audio-capture' || (e.error === 'aborted' && !self.stopping))) {
+        retry = true;
+        self.recorder.off = true;
+        return;
+      }
+      if (cb.onError) cb.onError(e.error);
+    };
     rec.onend = function () {
       self.on = false;
       self.rec = null;
       var t = finalText.trim();
-      if (t && cb.onFinal) cb.onFinal(t);
+      var recording = take ? take.finish(!!t) : Promise.resolve(null);
+      if (retry) {
+        recording.then(function () { self.recorder.release(); if (!self.start(cb) && cb.onEnd) cb.onEnd(false); });
+        return;
+      }
+      if (t && cb.onFinal) cb.onFinal(t, recording);
       if (cb.onEnd) cb.onEnd(heard && !!t);
     };
-    try { rec.start(); } catch (e) { return false; }
+    this.stopping = false;
+    try { rec.start(); } catch (e) { if (take) take.finish(false); return false; }
     this.rec = rec;
     this.on = true;
     return true;
   };
   Listener.prototype.stop = function (discard) {
     if (!this.rec) return;
+    this.stopping = true;
     try { if (discard) this.rec.abort(); else this.rec.stop(); } catch (e) { /* ignore */ }
   };
+  // the microphone is off: let go of the recording stream too
+  Listener.prototype.release = function () { this.recorder.release(); };
 
   window.NexoraHannahVoice = function (cfg) {
     var v = new Voice(cfg);

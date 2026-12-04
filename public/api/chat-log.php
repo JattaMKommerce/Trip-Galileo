@@ -18,12 +18,20 @@
  * If the CRM cannot be reached, the transcript waits in a private folder outside the website and is
  * sent with a later request, so a CRM outage loses nothing.
  *
+ * Hannah's turns may also carry:
+ *   - "audio": n on a spoken question: its recording is in the CRM (api/hannah-audio.php), and the
+ *     transcript links to it (crm/tg-hannah.php?a=play…, CRM staff only);
+ *   - "unsure": true on a question Hannah could not fully answer.
+ * After the visitor has had the reply, each question and the answer it got are added to "Hannah
+ * learning" in the CRM, where staff approve answers for her (nothing is used until approved).
+ *
  * Protection: same-site (or the TripGalileo app) only, POST + JSON only, size limits, a per-visitor
  * and a site-wide daily limit, and each conversation part is accepted once.
  */
 declare(strict_types=1);
 
 require_once __DIR__ . '/client-ip.php';
+require_once __DIR__ . '/crm-link.php';
 
 const MAX_BODY = 64000;
 const MAX_TURNS = 120;
@@ -198,7 +206,10 @@ foreach (array_slice(is_array($in['turns'] ?? null) ? $in['turns'] : [], 0, MAX_
     $text = clean_text($t['text'] ?? '', MAX_TEXT);
     if ($text === '')
         continue;
-    $turns[] = ['who' => ($t['who'] ?? '') === 'user' ? 'user' : 'bot', 'text' => $text, 'at' => clean_text($t['at'] ?? '', 40)];
+    $user = ($t['who'] ?? '') === 'user';
+    $audio = $user ? (int) ($t['audio'] ?? 0) : 0;
+    $turns[] = ['who' => $user ? 'user' : 'bot', 'text' => $text, 'at' => clean_text($t['at'] ?? '', 40),
+        'audio' => $audio >= 1 && $audio <= 999 ? $audio : 0, 'unsure' => $user && !empty($t['unsure'])];
 }
 $userTurns = array_values(array_filter($turns, fn($t) => $t['who'] === 'user'));
 if (!$userTurns)
@@ -243,7 +254,8 @@ if (!$known)
 $lines[] = '';
 foreach ($turns as $t) {
     $time = preg_match('/T(\d{2}:\d{2})/', $t['at'], $tm) ? '[' . $tm[1] . ' UTC] ' : '';
-    $lines[] = $time . ($t['who'] === 'user' ? 'Visitor' : $who) . ': ' . $t['text'];
+    $voice = $t['audio'] ? '  [voice recording: ' . tg_crm_hannah_url() . '?a=play&c=' . strtolower($id) . '&n=' . $t['audio'] . ']' : '';
+    $lines[] = $time . ($t['who'] === 'user' ? 'Visitor' : $who) . ': ' . $t['text'] . $voice;
 }
 $crmLead = [
     'name' => $name !== '' ? $name : ($known ? 'Website chat visitor' : ANON_NAME),
@@ -288,8 +300,34 @@ if (mt_rand(1, 500) === 1) {
     }
 }
 
+// each question with the answer it got, for "Hannah learning" in the CRM
+$pairs = [];
+foreach ($turns as $i => $t) {
+    if ($t['who'] !== 'user')
+        continue;
+    $answer = [];
+    for ($j = $i + 1; $j < count($turns) && $turns[$j]['who'] === 'bot'; $j++)
+        $answer[] = $turns[$j]['text'];
+    $pairs[] = ['q' => $t['text'], 'a' => mb_substr(implode(' ', $answer), 0, 1500), 'unsure' => $t['unsure']];
+}
+
+// the visitor's browser gets its answer first; the learning list is filled in afterwards
+function reply_then_learn(int $code, array $body, array $pairs): void
+{
+    http_response_code($code);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode($body);
+    if (function_exists('fastcgi_finish_request'))
+        fastcgi_finish_request();
+    elseif (function_exists('litespeed_finish_request'))
+        litespeed_finish_request();
+    if ($pairs && !crm_paused())
+        tg_crm_hannah('collect', 'POST', json_encode(['pairs' => $pairs], JSON_UNESCAPED_UNICODE), 'application/json', [], 5);
+    exit;
+}
+
 @touch($seen);
 if (!crm_paused() && crm_lead($crmLead))
-    out(200, ['ok' => true]);
+    reply_then_learn(200, ['ok' => true], $pairs);
 @file_put_contents($spool . '/' . sha1($bot . '|' . $id . '|' . $part) . '.json', json_encode($crmLead, JSON_UNESCAPED_UNICODE));
-out(202, ['ok' => true, 'queued' => true]);
+reply_then_learn(202, ['ok' => true, 'queued' => true], $pairs);

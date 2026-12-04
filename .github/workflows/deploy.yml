@@ -3,8 +3,11 @@
 # Safe by design: it only ADDS / REPLACES the new site's files in public_html. It never deletes the
 # CRM (/crm), the old PHP files the site still uses (ajax/, payment-init.php …) or anything else,
 # except stale build files inside assets/ (which only this site uses).
-# The only CRM change is one small, checked addition: a "Visa" item in the CRM menu
-# (scripts/crm/add-visa-menu.php keeps a backup and changes nothing if the file looks different).
+# The only CRM changes are small, checked additions:
+#   - "Visa" and "Hannah learning" items in the CRM menu (scripts/crm/add-*-menu.php keep a backup of
+#     crm/left.php and change nothing if the file looks different);
+#   - crm/tg-hannah.php: Hannah's voice recordings and the answers staff approve for her (its own
+#     page and two tables of its own; it changes nothing else in the CRM).
 #
 # Repository secrets needed (GitHub → Settings → Secrets and variables → Actions):
 #   HOSTINGER_SSH_HOST   e.g. 145.xx.xx.xx            (hPanel → Advanced → SSH Access)
@@ -42,7 +45,9 @@ jobs:
         run: npm ci
 
       - name: Type check
-        run: npx tsc --noEmit -p .
+        run: |
+          npx tsc --noEmit -p .
+          for f in public/api/*.php scripts/crm/*.php; do php -l "$f" > /dev/null || exit 1; done
 
       - name: Build
         run: npm run build
@@ -72,13 +77,22 @@ jobs:
           rsync -rlz --checksum --delete -e "$SSH" dist/assets/ "$DEST:$TARGET/assets/"
           echo "Deployed $(git rev-parse --short HEAD) to $TARGET"
 
-      - name: CRM menu - Visa item
+      - name: CRM - Hannah page, Visa and Hannah menu items
         if: env.HAS_KEY == 'true'
         run: |
           SSH="ssh -i ~/.ssh/deploy_key -p ${{ secrets.HOSTINGER_SSH_PORT }}"
           DEST="${{ secrets.HOSTINGER_SSH_USER }}@${{ secrets.HOSTINGER_SSH_HOST }}"
-          # the script lives outside public_html; it never fails the deploy
+          # the menu scripts live outside public_html; none of this ever fails the deploy
           $SSH "$DEST" "mkdir -p tg-deploy" \
-            && rsync -z -e "$SSH" scripts/crm/add-visa-menu.php "$DEST:tg-deploy/add-visa-menu.php" \
-            && $SSH "$DEST" "php tg-deploy/add-visa-menu.php '$TARGET/crm/left.php'" \
-            || echo "::warning::Could not add the Visa item to the CRM menu; the website itself was deployed."
+            && rsync -z -e "$SSH" scripts/crm/add-visa-menu.php scripts/crm/add-hannah-menu.php "$DEST:tg-deploy/" \
+            || echo "::warning::Could not upload the CRM menu scripts."
+          # Hannah's page goes in only where the CRM really is
+          if $SSH "$DEST" "test -f '$TARGET/crm/inc.php'"; then
+            rsync -z --checksum -e "$SSH" scripts/crm/tg-hannah.php "$DEST:$TARGET/crm/tg-hannah.php" \
+              || echo "::warning::Could not install crm/tg-hannah.php."
+          else
+            echo "::warning::$TARGET/crm/inc.php not found: Hannah's CRM page was not installed."
+          fi
+          # the visa item first: the Hannah item goes right after it
+          $SSH "$DEST" "php tg-deploy/add-visa-menu.php '$TARGET/crm/left.php'; php tg-deploy/add-hannah-menu.php '$TARGET/crm/left.php'" 2>&1 \
+            | while read -r line; do case "$line" in *"nothing changed"*|*"could not"*|*"not found"*) echo "::warning::$line";; *) echo "$line";; esac; done

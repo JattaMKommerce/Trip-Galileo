@@ -323,10 +323,12 @@ const LEGAL: Record<string, { title: string; sections: Array<[string, string[]]>
         'Hannah is an AI, not a person. Her face, voice and replies are made by AI, and she answers from information about TripGalileo.',
         'To reply, Hannah\'s messages and the recent conversation are sent to our AI provider, Groq. Lexi\'s are sent to our chat provider, Kratu (iamkratu.ai). Please do not share passport, payment or other sensitive details in a chat.',
         'We save each conversation with Hannah or Lexi in our CRM, so our team can follow up on your question and improve our answers. If you share your mobile number or email in a chat, the conversation is kept with your enquiries.',
-        'If you talk to Hannah, your browser turns your speech into text. In some browsers (for example Chrome) the browser maker\'s speech service does this. We receive only the text, never a recording.'
+        'If you talk to Hannah, your browser turns your speech into text. In some browsers (for example Chrome) the browser maker\'s speech service does this.',
+        'When you talk to Hannah, we also record each question you ask and save the recording in our CRM, with the conversation. Hannah tells you this when you first turn on the microphone, and you can choose "Don\'t record my voice" at any time; what you say is then saved only as text. Only our staff can listen to recordings, and we delete them after 180 days.',
+        'Hannah learns from the questions people ask her: our team reviews them and approves better answers for her. She never learns anything a visitor says unless our team has checked and approved it.'
       ]],
       ['Saved on your device', [
-        'Our website saves a few things in your browser so it works smoothly: a copy of an enquiry you send (so it is not lost if your connection drops), your product tour sign-up (so you are not asked twice) and whether you have already met Hannah. You can clear them at any time in your browser settings.',
+        'Our website saves a few things in your browser so it works smoothly: a copy of an enquiry you send (so it is not lost if your connection drops), your product tour sign-up (so you are not asked twice), whether you have already met Hannah and whether you asked Hannah not to record your voice. You can clear them at any time in your browser settings.',
         'We use a sign-in cookie only when you log in to My Account. We do not use advertising or tracking cookies.'
       ]],
       ['Keeping the service safe', [
@@ -339,7 +341,7 @@ const LEGAL: Record<string, { title: string; sections: Array<[string, string[]]>
       ['Your rights', [
         'You can ask us to see, correct or delete your data, or to stop contacting you, by writing to our email address.'
       ]],
-      ['Changes to this policy', ['We will update this page if anything changes. Last updated: 3 December 2026.']]
+      ['Changes to this policy', ['We will update this page if anything changes. Last updated: 4 December 2026.']]
     ]
   },
   refund: {

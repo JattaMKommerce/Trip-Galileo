@@ -64,6 +64,10 @@
     apiUrl: /[?&]hannahlocal\b/.test(location.search) ? null : '/api/hannah.php',
     // every conversation is saved in the CRM as an enquiry with its transcript (api/chat-log.php)
     chatLogUrl: '/api/chat-log.php',
+    // each spoken question is also recorded and saved in the CRM (api/hannah-audio.php), after the
+    // visitor has been told; null = never record
+    audioUrl: '/api/hannah-audio.php',
+    privacyUrl: '/privacy',
     silentRestarts: 3          // hands-free listening stops after this many silent turns
   };
   Object.keys(USER).forEach(function (k) { if (USER[k] !== undefined) CONFIG[k] = USER[k]; });
@@ -197,6 +201,14 @@
     var form = h('form', { class: 'hn__ask', autocomplete: 'off' },
       CONFIG.dock ? [h('div', { class: 'hn__field' }, [input, send]), askMic] : [askMic, input, send]);
     var note = h('p', { class: 'hn__note', role: 'status', hidden: true });
+    // told once per visit, when the microphone is first turned on
+    var recNo = h('button', { type: 'button', class: 'hn__recNo', text: 'Don\u2019t record my voice' });
+    var recNote = h('p', { class: 'hn__note hn__recNote', role: 'status', hidden: true }, [
+      h('span', { text: 'Your voice questions are recorded and saved with this chat so our team can help you. ' }),
+      h('a', { href: CONFIG.privacyUrl, target: '_blank', rel: 'noopener', text: 'Privacy policy' }),
+      h('span', { text: ' \u00b7 ' }),
+      recNo
+    ]);
 
     var skip = CONFIG.dock
       ? h('button', { type: 'button', class: 'hn__skip hn__close', 'aria-label': 'Close Hannah', title: 'Close', html: '<span aria-hidden="true">&times;</span>' })
@@ -219,7 +231,7 @@
           skip
         ]),
         // side panel: her video, what she is saying, the tour buttons, suggestions, the message box
-        h('main', { class: 'hn__main' }, CONFIG.dock ? [call, log, pipBar, chips, form, note] : [call, pipBar, chips, log, form, note])
+        h('main', { class: 'hn__main' }, CONFIG.dock ? [call, log, pipBar, chips, form, note, recNote] : [call, pipBar, chips, log, form, note, recNote])
       ])
     ]);
 
@@ -232,7 +244,7 @@
     return {
       mode: mode, root: root, call: call, video: video, role: tag.querySelector('.hn__role'), state: state,
       expand: expand, callMic: callMic, end: end, mute: mute, more: more, menu: menu, tap: tap, log: log,
-      form: form, input: input, askMic: askMic, send: send, note: note, skip: skip, chips: chips,
+      form: form, input: input, askMic: askMic, send: send, note: note, recNote: recNote, recNo: recNo, skip: skip, chips: chips,
       pipCap: pipCap, pipNext: pipNext, pipEnd: pipEnd, pip: false, siteStarted: false,
       leaving: false, convo: null
     };
@@ -313,6 +325,7 @@
       if (self.closed) return;
       self.kb = kb;
       self.brain = window.NexoraHannahBrain ? window.NexoraHannahBrain(kb) : null;
+      loadLearned();
       var vcfg = Object.assign({}, kb.voice || {}, { simulate: params.has('hannahsim'), apiUrl: CONFIG.apiUrl });
       self.voice = window.NexoraHannahVoice ? window.NexoraHannahVoice(vcfg) : null;
       if (self.face && self.voice) self.face.setMouthSource(function (now) { return self.voice.mouth(now); });
@@ -650,12 +663,15 @@
     this.finishSaying();
     if (this.liveUser) { this.liveUser.remove(); this.liveUser = null; }
     this.bubble('user', text);
+    var line = chatLog.last();
     // suggestions go once used, unless the page keeps its own (the product tour's "Continue the tour")
     if (this.ui.chips && !customChips) this.ui.chips.classList.add('is-used');
     this.hideNote();
     this.setState('thinking', 'Thinking');
     this.lastText = text;
-    var local = this.brain ? this.brain.reply(text) : { text: FALLBACK_KB.replies.unknownNexora[0], mood: 'apologetic', fallback: true };
+    // answers TripGalileo's team approved come first, then her own knowledge, then the AI
+    var local = learnedReply(text) ||
+      (this.brain ? this.brain.reply(text) : { text: FALLBACK_KB.replies.unknownNexora[0], mood: 'apologetic', fallback: true });
     if (onDemo() && local && local.tour) {
       // "give me a tour" on the tour page: the page runs its own product tour
       if (this.brain && this.brain.state) this.brain.state.tour = -1;
@@ -667,6 +683,8 @@
     // the knowledge base answers what it knows (instant, exact, with navigation); anything else
     // goes to the AI on the server, grounded in the same knowledge base
     var answer = local && local.fallback ? this.askAI(text).then(function (ai) {
+      // she could not really answer: "Hannah learning" in the CRM shows these first
+      if (line && (!ai || ai.handoff)) line.unsure = true;
       if (!ai) return Object.assign({}, local, { action: local.action || { type: 'chat', q: text } });
       if (self.brain) self.brain.clearPending();
       return { text: ai.text, mood: 'speaking', action: ai.handoff ? { type: 'chat', q: text } : null };
@@ -679,6 +697,7 @@
       var pause = Math.max(0, 450 + Math.min(700, text.length * 8) - (performance.now() - t0));
       setTimeout(function () { if (token === self.token) self.respond(r); }, pause);
     });
+    return line;
   };
 
   // Hannah answers: the guided tour moves the website, lead details are kept, actions run after
@@ -864,14 +883,92 @@
     this.ui.tap.hidden = true;
     this.syncMic();
     if (this.handsFree) {
-      // talking over Hannah: she stops and listens
+      this.recordingNotice();
+      // talking over Hannah: she stops and listens (and a tour pauses, so it does not talk over the
+      // visitor and throw away what they say)
+      this.token++;
       this.hush();
       this.finishSaying();
       this.listen();
     } else {
       this.stopListening(false);
       this.setState('ready');
+      if (this.voice) this.voice.listener.release();
     }
+  };
+
+  // Recording needs the visitor to know: the notice shows when the microphone is first turned on in
+  // a visit, with a link to the privacy policy and a "Don't record my voice" button (remembered).
+  var REC_KEY = 'tg-hannah-record';
+  Conversation.prototype.recordingNotice = function () {
+    var self = this, u = this.ui, listener = this.voice && this.voice.listener;
+    if (!listener || !CONFIG.audioUrl || !listener.recorder.ok) return;
+    var no = false, told = false;
+    try { no = localStorage.getItem(REC_KEY) === 'no'; told = sessionStorage.getItem(REC_KEY) === 'told'; } catch (e) { /* private mode */ }
+    listener.record = !no;
+    if (no || told) return;
+    try { sessionStorage.setItem(REC_KEY, 'told'); } catch (e) { /* private mode */ }
+    u.recNote.hidden = false;
+    if (!u.recNo.onclick) {
+      u.recNo.onclick = function () {
+        try { localStorage.setItem(REC_KEY, 'no'); } catch (e) { /* private mode */ }
+        listener.record = false;
+        listener.recorder.off = true;
+        listener.release();
+        self.dropRecordings = true;
+        u.recNote.hidden = true;
+        self.showNote('OK, your voice will not be recorded. What you say is still written in the chat.');
+      };
+    }
+  };
+
+  // Answers approved by TripGalileo staff in the CRM ("Hannah learning"), fetched once per visit.
+  // A question matches when it has the same words, or nearly all the same words.
+  var learned = null;
+  function words(t) {
+    return String(t || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim().split(' ').filter(function (w) {
+      return w && !/^(a|an|the|i|you|we|to|of|for|in|on|is|are|do|does|can|could|my|me|your|please|hi|hello|hannah)$/.test(w);
+    });
+  }
+  function loadLearned() {
+    if (learned || !CONFIG.apiUrl || !window.fetch) return;
+    learned = [];
+    fetch(CONFIG.apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'learned' }) })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        (j && Array.isArray(j.answers) ? j.answers : []).forEach(function (x) {
+          var w = words(x.q);
+          if (w.length && x.a) learned.push({ w: w, a: String(x.a) });
+        });
+      })
+      .catch(function () { /* the AI still knows them */ });
+  }
+  function learnedReply(text) {
+    if (!learned || !learned.length) return null;
+    var w = words(text), best = null, bestScore = 0;
+    if (!w.length) return null;
+    learned.forEach(function (x) {
+      var same = 0;
+      w.forEach(function (t) { if (x.w.indexOf(t) >= 0) same++; });
+      var score = same / (w.length + x.w.length - same);
+      if (score > bestScore) { bestScore = score; best = x; }
+    });
+    var exact = bestScore === 1, close = bestScore >= 0.75 && w.length >= 3 && best.w.length >= 3;
+    return best && (exact || close) ? { text: best.a, mood: 'speaking' } : null;
+  }
+
+  // a spoken question's recording → the CRM; the transcript line then links to it
+  var audioCount = 0;
+  Conversation.prototype.saveRecording = function (line, recording) {
+    var self = this;
+    if (!line || !recording || !CONFIG.audioUrl || !window.fetch) return;
+    recording.then(function (blob) {
+      if (!blob || self.dropRecordings || !chatLog.id()) return;
+      var n = ++audioCount;
+      var url = CONFIG.audioUrl + '?c=' + encodeURIComponent(chatLog.id()) + '&n=' + n;
+      return fetch(url, { method: 'POST', headers: { 'Content-Type': blob.type || 'audio/webm' }, body: blob })
+        .then(function (r) { if (r.ok) line.audio = n; });
+    }).catch(function () { /* not saved: the words are still in the transcript */ });
   };
 
   Conversation.prototype.syncMic = function () {
@@ -900,10 +997,10 @@
         var now = Date.now();
         if (self.face && now - lastNod > 2600) { lastNod = now; self.face.nod(); }
       },
-      onFinal: function (t) {
-        if (token !== self.token) return;
+      onFinal: function (t, recording) {
+        if (token !== self.token) { if (recording) recording.then(function () {}); return; }
         self.silent = 0;
-        self.fromVisitor(t);
+        self.saveRecording(self.fromVisitor(t), recording);
       },
       onError: function (code) {
         if (token !== self.token) return;
@@ -963,7 +1060,7 @@
     this.closed = true;
     this.token++;
     this.hush();
-    if (this.voice) this.stopListening(true);
+    if (this.voice) { this.stopListening(true); this.voice.listener.release(); }
     if (this.player) this.player.destroy();
     if (this.saying) cancelAnimationFrame(this.saying.raf);
     this.saying = null;
@@ -1024,7 +1121,7 @@
      whatever is said after that is sent later as the next part. Nothing is sent until the visitor
      has said something. */
   var chatLog = (function () {
-    var id = '', part = 1, turns = [], timer = 0;
+    var id = '', part = 1, turns = [], timer = 0, lastLine = null;
     function newId() {
       var a = new Uint8Array(12);
       if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(a);
@@ -1037,6 +1134,7 @@
       if (!CONFIG.chatLogUrl || !text) return;
       if (!id) id = newId();
       turns.push({ who: who === 'user' ? 'user' : 'bot', text: text.slice(0, 1500), at: new Date().toISOString() });
+      lastLine = turns[turns.length - 1];
       if (!fromVisitor() && turns.length > 40) turns.shift();   // a long tour with no questions: keep the latest lines
       clearTimeout(timer);
       timer = setTimeout(flush, 120000);
@@ -1055,7 +1153,8 @@
     }
     window.addEventListener('pagehide', flush);
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flush(); });
-    return { add: add, flush: flush };
+    // the line just added (a recording or "could not answer" is noted on it until it is sent)
+    return { add: add, flush: flush, last: function () { return lastLine; }, id: function () { return id; } };
   })();
 
   /* The guided tour: Hannah in a small window while the page scrolls to each section ---------- */
