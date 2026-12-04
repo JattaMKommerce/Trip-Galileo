@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ArrowDown, CalendarCheck, ChevronDown, Clock, Cloud, CloudDrizzle, CloudFog, CloudLightning, CloudMoon, CloudRain, CloudSnow, CloudSun,
-  Droplets, Globe2, Map as MapIcon, Minus, Moon, Pause, Plane, Play, Plus, RotateCcw, Search, Sun, Sunrise, Sunset, Wind, X
+  ArrowDown, ArrowRight, Cloud, CloudDrizzle, CloudFog, CloudLightning, CloudMoon, CloudRain, CloudSnow, CloudSun,
+  Globe2, Minus, Moon, Pause, Play, Plus, Search, Sun, X
 } from 'lucide-react';
 import { useSite } from '../../context/SiteContext';
 import { navigate } from '../../router';
@@ -12,10 +12,9 @@ import { CITY, PIN_AT, Place, bestMonths, displayName, placesFrom } from './glob
 import { daylight, distanceKm, subsolar, sunTimes } from './globe/sun';
 
 /**
- * The top of /explore: a live satellite Earth. Day and night are where they really are now, the
- * clouds drift, and it turns by itself. Tap a gold pin and the globe turns to it; tap the globe and it
- * breaks apart into a flat world map. The panel on the left tells the time around the world; the one
- * on the right shows the chosen country: its local time, sun, weather, climate, best months and tours.
+ * The top of /explore: the Earth as it is right now (real day and night, real clouds), turning
+ * slowly on a light page. Choose a gold point and the globe turns to it and the place's details
+ * open beside it; tap the globe and it unfolds into a world map.
  */
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -24,7 +23,6 @@ const utcClock = (d: Date) => `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}
 const timeIn = (d: Date, tz?: string) => d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', ...(tz ? { timeZone: tz } : {}) });
 const dayIn = (d: Date, tz?: string) => d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', ...(tz ? { timeZone: tz } : {}) });
 const dayTime = (d: Date) => d.toLocaleString('en-IN', { weekday: 'short', hour: 'numeric', minute: '2-digit' });
-const latLon = (lat: number, lon: number) => `${Math.abs(lat).toFixed(1)}°${lat >= 0 ? 'N' : 'S'} ${Math.abs(lon).toFixed(1)}°${lon >= 0 ? 'E' : 'W'}`;
 
 /** month ranges, e.g. [11,12,1,2] → "Nov – Feb" */
 function monthRanges(ms: number[]) {
@@ -41,9 +39,9 @@ function monthRanges(ms: number[]) {
 
 /** the open sea under the Sun, roughly (it only ever stands over the tropics) */
 function oceanAt(lat: number, lon: number) {
-  if ((lon > -80 && lon < 20) || (lat > 15 && lon > -98 && lon <= -80)) return 'the Atlantic Ocean';
+  if ((lon > -80 && lon < 20) || (lat > 15 && lon > -98 && lon <= -80)) return 'the Atlantic';
   if ((lon >= 20 && lon < 100) || (lon >= 100 && lon < 130 && lat < -8)) return 'the Indian Ocean';
-  return 'the Pacific Ocean';
+  return 'the Pacific';
 }
 
 /* ── weather (MET Norway, through /api/weather.php) ── */
@@ -65,22 +63,23 @@ function getWeather(lat: number, lon: number) {
 const wxWords = (s: string | null) => {
   if (!s) return '';
   const base = s.replace(/_(day|night|polartwilight)$/, '');
-  const named: Record<string, string> = { clearsky: 'Clear sky', fair: 'Mostly clear', partlycloudy: 'Partly cloudy', cloudy: 'Cloudy', fog: 'Fog' };
+  const named: Record<string, string> = { clearsky: 'Clear', fair: 'Mostly clear', partlycloudy: 'Partly cloudy', cloudy: 'Cloudy', fog: 'Fog' };
   if (named[base]) return named[base];
   const w = base.replace('andthunder', ' and thunder').replace('showers', ' showers').replace(/^(light|heavy)ss/, '$1 s').replace(/^(light|heavy)(?! )/, '$1 ').replace(/\s+/g, ' ').trim();
   return w.charAt(0).toUpperCase() + w.slice(1);
 };
 function WxIcon({ s, size = 18 }: { s: string | null; size?: number }) {
   const night = !!s && /_night$/.test(s);
-  if (!s) return <Cloud size={size} />;
-  if (/thunder/.test(s)) return <CloudLightning size={size} />;
-  if (/snow|sleet/.test(s)) return <CloudSnow size={size} />;
-  if (/heavyrain|rainshowers|^rain/.test(s)) return <CloudRain size={size} />;
-  if (/rain/.test(s)) return <CloudDrizzle size={size} />;
-  if (/fog/.test(s)) return <CloudFog size={size} />;
-  if (/cloudy/.test(s) && !/partly/.test(s)) return <Cloud size={size} />;
-  if (/partly|fair/.test(s)) return night ? <CloudMoon size={size} /> : <CloudSun size={size} />;
-  return night ? <Moon size={size} /> : <Sun size={size} />;
+  const p = { size, strokeWidth: 1.6 };
+  if (!s) return <Cloud {...p} />;
+  if (/thunder/.test(s)) return <CloudLightning {...p} />;
+  if (/snow|sleet/.test(s)) return <CloudSnow {...p} />;
+  if (/heavyrain|rainshowers|^rain/.test(s)) return <CloudRain {...p} />;
+  if (/rain/.test(s)) return <CloudDrizzle {...p} />;
+  if (/fog/.test(s)) return <CloudFog {...p} />;
+  if (/cloudy/.test(s) && !/partly/.test(s)) return <Cloud {...p} />;
+  if (/partly|fair/.test(s)) return night ? <CloudMoon {...p} /> : <CloudSun {...p} />;
+  return night ? <Moon {...p} /> : <Sun {...p} />;
 }
 
 /** re-render every `ms` */
@@ -111,14 +110,14 @@ export const WorldExplorer: React.FC<{ onSeeAll: () => void }> = ({ onSeeAll }) 
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);
   const [layers, setLayers] = useState<Layers>({ clouds: true, borders: true, night: true });
-  const [offset, setOffset] = useState(0);              // hours, from the time slider
+  const [offset, setOffset] = useState(0);              // hours ahead, while "watch a day" plays
   const [playing, setPlaying] = useState(false);
-  const vp = useViewport();
-  const wide = vp.w >= 1000;                            // room for the live panel beside the globe
-  const phone = vp.w <= 760;
-  const [liveOpen, setLiveOpen] = useState(() => window.innerWidth >= 1000);
   const [query, setQuery] = useState('');
+  const [searchOpen, setSearchOpen] = useState(false);  // phones: the search field opens on demand
   const [wx, setWx] = useState<{ key: string; data: Wx | null; loading: boolean } | null>(null);
+  const vp = useViewport();
+  const wide = vp.w >= 1000;
+  const phone = vp.w <= 760;
   const clock = useTick(15000);
   const shown = useMemo(() => new Date(clock.getTime() + offset * 3600e3), [clock, offset]);
 
@@ -140,9 +139,9 @@ export const WorldExplorer: React.FC<{ onSeeAll: () => void }> = ({ onSeeAll }) 
     const pin = PIN_AT[country];
     setPicked(country);
     setQuery('');
-    if (!wide) setLiveOpen(false);
+    setSearchOpen(false);
     scene.current?.select(country, pin ? { lat: pin[0], lon: pin[1] } : spotOf(country) || undefined);
-  }, [spotOf, wide]);
+  }, [spotOf]);
 
   const close = useCallback(() => {
     setPicked(null);
@@ -173,31 +172,26 @@ export const WorldExplorer: React.FC<{ onSeeAll: () => void }> = ({ onSeeAll }) 
 
   useEffect(() => {
     scene.current?.setTourCountries(tourCountries);
-    const labelW = (p: Place) => {
-      const name = displayName(p.country).length * (phone ? 6.6 : 7.4) + 20;
-      return phone ? name : Math.max(name, `${p.tours.length} tours · from ${formatPrice(p.from)}`.length * 6.2 + 20);
-    };
+    const labelW = (p: Place) => displayName(p.country).length * 7.2 + (phone ? 18 : 40);
     scene.current?.setPins(places.map((p) => ({ el: pinEls.current[p.country]!, country: p.country, lat: p.lat, lon: p.lon, weight: p.tours.length, labelW: labelW(p) })).filter((p) => p.el));
   }, [places, tourCountries, phone]);
 
   useEffect(() => { scene.current?.setLayers(layers); }, [layers]);
   useEffect(() => { scene.current?.setTimeOffset(offset); }, [offset]);
 
-  // keep the globe and the chosen place in the part of the screen the panels leave free
+  // keep the globe and the chosen place in the part of the screen the text and panel leave free
   useEffect(() => {
     const h = host.current?.clientHeight || vp.h;
+    // top: the site's header (and the heading, on phones); bottom: the buttons and the app bar
     scene.current?.setInsets({
-      left: wide && liveOpen ? 372 : 0,
-      right: picked && !phone ? 440 : 0,
-      bottom: picked && phone ? Math.round(h * 0.62) : 0
+      left: wide && mode === 'globe' ? 380 : 0,
+      right: picked && !phone ? 432 : 0,
+      top: phone && mode === 'globe' && !picked ? 236 : 76,
+      bottom: picked && phone ? Math.round(h * 0.6) : phone ? 150 : 140
     });
-  }, [wide, phone, liveOpen, picked, vp.w, vp.h]);
+  }, [wide, phone, picked, mode, vp.w, vp.h]);
 
-  // the map is wide: fold the live panel away while it is open (it can be opened again); it comes
-  // back beside the globe on wide screens
-  useEffect(() => { setLiveOpen(mode === 'globe' && window.innerWidth >= 1000); }, [mode]);
-
-  // "watch a day go by": 24 hours in about 12 seconds
+  // "watch a day": the next 24 hours in about 12 seconds, then back to now
   useEffect(() => {
     if (!playing) return;
     const t = setInterval(() => setOffset((o) => {
@@ -208,11 +202,11 @@ export const WorldExplorer: React.FC<{ onSeeAll: () => void }> = ({ onSeeAll }) 
   }, [playing]);
 
   useEffect(() => {
-    if (!picked) return;
-    const key = (e: KeyboardEvent) => e.key === 'Escape' && close();
+    if (!picked && !searchOpen) return;
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') { if (searchOpen) setSearchOpen(false); else close(); } };
     document.addEventListener('keydown', key);
     return () => document.removeEventListener('keydown', key);
-  }, [picked, close]);
+  }, [picked, searchOpen, close]);
 
   // the weather where the chosen place is
   useEffect(() => {
@@ -233,18 +227,15 @@ export const WorldExplorer: React.FC<{ onSeeAll: () => void }> = ({ onSeeAll }) 
     else choose(country);
   };
 
-  /* ── what the panels say ── */
+  /* ── what the page says ── */
 
   const sun = subsolar(shown);
   const sunOver = useMemo(() => {
     const c = scene.current?.countryAtPoint(sun.lat, sun.lon);
     return c ? displayName(c) : oceanAt(sun.lat, sun.lon);
   }, [sun.lat.toFixed(1), sun.lon.toFixed(1), ready]);
-  const live = places.filter((p) => CITY[p.country]).map((p) => {
-    const c = CITY[p.country];
-    return { p, c, light: daylight(shown, c.lat, c.lon) };
-  });
-  const inDay = live.filter((x) => x.light === 'day').length;
+  const withClock = places.filter((p) => CITY[p.country]);
+  const inDay = withClock.filter((p) => daylight(shown, CITY[p.country].lat, CITY[p.country].lon) === 'day').length;
 
   const matches = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -264,14 +255,15 @@ export const WorldExplorer: React.FC<{ onSeeAll: () => void }> = ({ onSeeAll }) 
   const goodNow = best.includes(clock.getMonth() + 1);
   const km = at && picked !== 'India' ? Math.round(distanceKm(HOME, at) / 10) * 10 : 0;
   const weather = wx && wx.key === picked ? wx : null;
+  const lightWord = light === 'day' ? 'Daytime' : light === 'twilight' ? 'Twilight' : 'Night';
 
   const search = (
     <div className="wx-search">
-      <Search size={16} aria-hidden="true" />
+      <Search size={16} strokeWidth={1.6} aria-hidden="true" />
       <input
-        type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search a country or city"
-        aria-label="Search a country or city" autoComplete="off"
-        onKeyDown={(e) => { if (e.key === 'Enter' && matches[0]) choose(matches[0]); if (e.key === 'Escape') setQuery(''); }}
+        type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Find a country or city"
+        aria-label="Find a country or city" autoComplete="off" autoFocus={searchOpen}
+        onKeyDown={(e) => { if (e.key === 'Enter' && matches[0]) choose(matches[0]); }}
       />
       {matches.length > 0 && (
         <ul className="wx-suggest" role="listbox">
@@ -280,8 +272,8 @@ export const WorldExplorer: React.FC<{ onSeeAll: () => void }> = ({ onSeeAll }) 
             return (
               <li key={n}>
                 <button type="button" onClick={() => choose(n)}>
-                  <span>{displayName(n)}{CITY[n] ? <small> · {CITY[n].city}</small> : null}</span>
-                  {p ? <em>{p.tours.length} tour{p.tours.length > 1 ? 's' : ''}</em> : <em className="is-plan">Plan a trip</em>}
+                  <span>{displayName(n)}{CITY[n] && CITY[n].city !== displayName(n) ? <small> · {CITY[n].city}</small> : null}</span>
+                  <em>{p ? `${p.tours.length} tour${p.tours.length > 1 ? 's' : ''}` : 'Plan a trip'}</em>
                 </button>
               </li>
             );
@@ -292,9 +284,7 @@ export const WorldExplorer: React.FC<{ onSeeAll: () => void }> = ({ onSeeAll }) 
   );
 
   return (
-    <section className={`wx is-${mode} ${moving ? 'is-moving' : ''} ${picked ? 'has-panel' : ''} ${liveOpen ? 'has-live' : ''} ${ready ? 'is-ready' : ''}`} aria-label="Explore tours on a live globe">
-      <div className="wx-stars" aria-hidden="true" />
-
+    <section className={`wx is-${mode} ${moving ? 'is-moving' : ''} ${picked ? 'has-panel' : ''} ${searchOpen ? 'has-search' : ''} ${ready ? 'is-ready' : ''}`} aria-label="Explore tours on a live globe">
       <div className="wx-stage" ref={host}>
         <div className="wx-pins">
           {places.map((p) => (
@@ -308,69 +298,49 @@ export const WorldExplorer: React.FC<{ onSeeAll: () => void }> = ({ onSeeAll }) 
               aria-label={`${displayName(p.country)}: ${p.tours.length} tour${p.tours.length > 1 ? 's' : ''}${p.from ? `, from ${formatPrice(p.from)}` : ''}`}
             >
               <i />
-              <span><b>{displayName(p.country)}</b><small>{p.tours.length} tour{p.tours.length > 1 ? 's' : ''}{p.from ? ` · from ${formatPrice(p.from)}` : ''}</small></span>
+              <span>{displayName(p.country)}<small>{p.tours.length}</small></span>
             </button>
           ))}
         </div>
       </div>
 
-      <div className="wx-head">
-        <span className="wx-kicker"><i className="wx-live-dot" aria-hidden="true" /> Live Earth</span>
+      <header className="wx-intro">
+        <p className="wx-eyebrow">The world, live</p>
         <h1>Where to next?</h1>
-        <p>{mode === 'map' ? 'Tap a gold country to see its tours.' : 'Day and night as they are right now. Tap a gold pin, or the globe for the world map.'}</p>
-      </div>
+        <p className="wx-lede">{mode === 'map' ? 'Choose a country outlined in gold to see its tours.' : 'Turn the Earth, choose a gold point, or open the map.'}</p>
+        {!failed && (
+          <p className="wx-now">
+            <span><b>{utcClock(shown)}</b> UTC</span>
+            <span>Sun over {sunOver}</span>
+            <span>Daylight in {inDay} of {withClock.length} of our destinations</span>
+          </p>
+        )}
+        {!failed && !phone && search}
+      </header>
 
-      {/* the live panel: time around the world, the Sun, layers, every destination's clock */}
-      {!failed && (
-        <aside className={`wx-live ${liveOpen ? 'is-open' : ''}`} aria-label="Live Earth">
-          <button type="button" className="wx-live-top" onClick={() => setLiveOpen((o) => !o)} aria-expanded={liveOpen}>
-            <span className="wx-live-clock"><b>{utcClock(shown)}</b> UTC</span>
-            <span className="wx-live-sum"><Sun size={14} aria-hidden="true" /> Day in {inDay} of {live.length} destinations</span>
-            <ChevronDown size={18} className="wx-chev" aria-hidden="true" />
+      {!failed && !phone && (
+        <div className="wx-tools" role="group" aria-label="Show on the globe">
+          {([['clouds', 'Clouds'], ['night', 'Night'], ['borders', 'Borders']] as const).map(([k, label]) => (
+            <button key={k} type="button" aria-pressed={layers[k]} onClick={() => setLayers((l) => ({ ...l, [k]: !l[k] }))}>{label}</button>
+          ))}
+          <span className="wx-tools-sep" aria-hidden="true" />
+          <button type="button" className="wx-play" onClick={() => { if (playing) { setPlaying(false); setOffset(0); } else setPlaying(true); }} aria-pressed={playing}>
+            {playing ? <Pause size={13} /> : <Play size={13} />} {playing ? `${dayIn(shown)}, ${timeIn(shown)}` : 'Watch a day go by'}
           </button>
-          {liveOpen && (
-            <div className="wx-live-body">
-              {search}
-              <dl className="wx-facts">
-                <div><dt>Your time</dt><dd>{timeIn(shown)} <small>{dayIn(shown)}</small></dd></div>
-                <div><dt>Sun overhead</dt><dd>{sunOver} <small>{latLon(sun.lat, sun.lon)}</small></dd></div>
-              </dl>
-              <div className="wx-time">
-                <label htmlFor="wx-offset">{offset === 0 ? 'Showing now' : `Showing ${offset > 0 ? '+' : '−'}${Math.abs(offset)} h · ${dayIn(shown)} ${timeIn(shown)}`}</label>
-                <div className="wx-time-row">
-                  <button type="button" onClick={() => setPlaying((p) => !p)} aria-label={playing ? 'Pause' : 'Play the next 24 hours'}>{playing ? <Pause size={15} /> : <Play size={15} />}</button>
-                  <input id="wx-offset" type="range" min={-24} max={24} step={0.25} value={offset} onChange={(e) => { setPlaying(false); setOffset(Number(e.target.value)); }} />
-                  <button type="button" onClick={() => { setPlaying(false); setOffset(0); }} disabled={offset === 0} aria-label="Back to now"><RotateCcw size={15} /></button>
-                </div>
-              </div>
-              <div className="wx-layers" role="group" aria-label="Show on the globe">
-                {([['clouds', 'Clouds'], ['night', 'Day & night'], ['borders', 'Borders']] as const).map(([k, label]) => (
-                  <button key={k} type="button" aria-pressed={layers[k]} onClick={() => setLayers((l) => ({ ...l, [k]: !l[k] }))}>{label}</button>
-                ))}
-              </div>
-              <h3>{offset === 0 ? 'Right now at our destinations' : 'At our destinations, at the time shown'}</h3>
-              <ul className="wx-clocks">
-                {live.map(({ p, c, light: l }) => (
-                  <li key={p.country}>
-                    <button type="button" onClick={() => choose(p.country)} className={picked === p.country ? 'is-on' : ''}>
-                      {l === 'day' ? <Sun size={15} className="is-day" aria-label="Daytime" /> : l === 'twilight' ? <Sunset size={15} className="is-dusk" aria-label="Twilight" /> : <Moon size={15} className="is-night" aria-label="Night" />}
-                      <span><b>{displayName(p.country)}</b><small>{c.city}</small></span>
-                      <time>{timeIn(shown, c.tz)}</time>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </aside>
+        </div>
       )}
 
-      {!failed && !liveOpen && <div className="wx-search-float">{search}</div>}
+      {phone && searchOpen && (
+        <div className="wx-search-sheet">
+          {search}
+          <button type="button" className="wx-x" onClick={() => setSearchOpen(false)} aria-label="Close search"><X size={18} /></button>
+        </div>
+      )}
 
-      {!failed && (
+      {!failed && mode === 'map' && (
         <div className="wx-zoom">
-          <button type="button" onClick={() => scene.current?.zoom(0.7)} aria-label="Zoom in"><Plus size={18} /></button>
-          <button type="button" onClick={() => scene.current?.zoom(1 / 0.7)} aria-label="Zoom out"><Minus size={18} /></button>
+          <button type="button" onClick={() => scene.current?.zoom(0.7)} aria-label="Zoom in"><Plus size={16} /></button>
+          <button type="button" onClick={() => scene.current?.zoom(1 / 0.7)} aria-label="Zoom out"><Minus size={16} /></button>
         </div>
       )}
 
@@ -386,90 +356,84 @@ export const WorldExplorer: React.FC<{ onSeeAll: () => void }> = ({ onSeeAll }) 
 
       <div className="wx-actions">
         {mode === 'globe' && !failed && (
-          <button type="button" className="wx-btn is-gold" onClick={toMap} disabled={moving}><MapIcon size={16} /> Open the world map</button>
+          <button type="button" className="wx-btn" onClick={toMap} disabled={moving}>Open the world map <ArrowRight size={16} strokeWidth={1.8} /></button>
         )}
         {mode === 'map' && (
-          <button type="button" className="wx-btn" onClick={toGlobe} disabled={moving}><Globe2 size={16} /> Back to the globe</button>
+          <button type="button" className="wx-btn" onClick={toGlobe} disabled={moving}><Globe2 size={16} strokeWidth={1.8} /> Back to the globe</button>
         )}
-        <button type="button" className="wx-btn is-ghost" onClick={onSeeAll}>Search all trips <ArrowDown size={16} /></button>
+        {phone && !failed && (
+          <button type="button" className="wx-btn is-icon" onClick={() => setSearchOpen(true)} aria-label="Find a country or city"><Search size={18} strokeWidth={1.8} /></button>
+        )}
+        <button type="button" className="wx-link" onClick={onSeeAll}>Browse all trips <ArrowDown size={14} strokeWidth={1.8} /></button>
       </div>
 
-      <p className="wx-credit">Imagery: NASA Blue Marble, Black Marble &amp; VIIRS · Weather: MET Norway</p>
+      <p className="wx-credit">Imagery NASA · Weather MET Norway</p>
 
       <aside className={`wx-panel ${picked ? 'is-open' : ''}`} aria-hidden={!picked} aria-label={picked ? `${displayName(picked)}: conditions and tours` : undefined}>
         {picked && (
           <>
             <div className="wx-panel-head">
-              <button type="button" className="wx-x" onClick={close} aria-label="Close"><X size={18} /></button>
-              <span className="wx-kicker">{place ? `${place.tours.length} tour${place.tours.length > 1 ? 's' : ''}` : 'No tours yet'}</span>
+              <button type="button" className="wx-x" onClick={close} aria-label="Close"><X size={18} strokeWidth={1.6} /></button>
+              <p className="wx-eyebrow">{place ? `${place.tours.length} tour${place.tours.length > 1 ? 's' : ''}${place.from > 0 ? ` · from ${formatPrice(place.from)}` : ''}` : 'No tours yet'}</p>
               <h2>{displayName(picked)}</h2>
-              {place && place.from > 0 && <p>From {formatPrice(place.from)} per person</p>}
             </div>
             <div className="wx-scroll">
               <section className="wx-cond" aria-label={`Conditions in ${info?.city || displayName(picked)}`}>
                 <div className="wx-cond-now">
-                  <div className="wx-cond-time">
-                    {light === 'day' ? <Sun size={20} className="is-day" /> : light === 'twilight' ? <Sunset size={20} className="is-dusk" /> : <Moon size={20} className="is-night" />}
-                    <div>
-                      {info
-                        ? <><b>{timeIn(clock, info.tz)}</b><small>{info.city} · {dayIn(clock, info.tz)} · {light === 'day' ? 'daytime' : light === 'twilight' ? 'twilight' : 'night'}</small></>
-                        : <><b>{light === 'day' ? 'Daytime' : light === 'twilight' ? 'Twilight' : 'Night'}</b><small>{displayName(picked)}, right now</small></>}
-                    </div>
+                  <div>
+                    <b>{info ? timeIn(clock, info.tz) : lightWord}</b>
+                    <small>{info ? `${info.city} · ${dayIn(clock, info.tz)} · ${lightWord.toLowerCase()}` : `in ${displayName(picked)} now`}</small>
                   </div>
                   <div className="wx-cond-wx">
                     {weather?.data ? (
                       <>
-                        <WxIcon s={weather.data.now.symbol} size={22} />
-                        <div><b>{weather.data.now.temp ?? '–'}°C</b><small>{wxWords(weather.data.now.symbol)}</small></div>
+                        <WxIcon s={weather.data.now.symbol} size={26} />
+                        <div><b>{weather.data.now.temp ?? '–'}°</b><small>{wxWords(weather.data.now.symbol)}</small></div>
                       </>
-                    ) : <small className="wx-muted">{weather?.loading ? 'Checking the weather…' : 'Weather unavailable right now'}</small>}
+                    ) : <small>{weather?.loading ? 'Checking the weather…' : 'Weather unavailable'}</small>}
                   </div>
                 </div>
-                {weather?.data && (
-                  <div className="wx-cond-meta">
-                    {weather.data.now.wind != null && <span><Wind size={13} /> {weather.data.now.wind} km/h</span>}
-                    {weather.data.now.humidity != null && <span><Droplets size={13} /> {weather.data.now.humidity}% humidity</span>}
-                  </div>
-                )}
                 {weather?.data && weather.data.next.length > 0 && (
                   <ol className="wx-next" aria-label="The next two days">
                     {weather.data.next.slice(0, 6).map((n) => (
                       <li key={n.time}>
-                        <small>{info ? new Date(n.time).toLocaleString('en-IN', { weekday: 'short', hour: 'numeric', timeZone: info.tz }) : new Date(n.time).toLocaleString('en-IN', { weekday: 'short', hour: 'numeric' })}</small>
+                        <small>{new Date(n.time).toLocaleString('en-IN', { weekday: 'short', hour: 'numeric', ...(info ? { timeZone: info.tz } : {}) })}</small>
                         <WxIcon s={n.symbol} size={16} />
                         <b>{n.temp ?? '–'}°</b>
                       </li>
                     ))}
                   </ol>
                 )}
-                {weather?.data && !info && <small className="wx-tz-note">Times in your time zone</small>}
-                <dl className="wx-cond-list">
+                <dl className="wx-facts">
                   {times && (
                     <div>
-                      <dt>{times.polar ? (times.polar === 'day' ? <Sun size={14} /> : <Moon size={14} />) : <Sunrise size={14} />}</dt>
-                      <dd>{times.polar === 'day' ? 'The Sun doesn’t set today' : times.polar === 'night' ? 'The Sun doesn’t rise today' : info
-                        ? <>Sunrise {timeIn(times.rise!, info.tz)} · Sunset {timeIn(times.set!, info.tz)}</>
-                        : <>Sunrise {dayTime(times.rise!)} · Sunset {dayTime(times.set!)} <small>(your time)</small></>}</dd>
+                      <dt>Sun</dt>
+                      <dd>{times.polar === 'day' ? 'Doesn’t set today' : times.polar === 'night' ? 'Doesn’t rise today' : info
+                        ? <>Rises {timeIn(times.rise!, info.tz)} · sets {timeIn(times.set!, info.tz)}</>
+                        : <>Rises {dayTime(times.rise!)} · sets {dayTime(times.set!)} <small>(your time)</small></>}</dd>
                     </div>
                   )}
-                  {info && <div><dt><Cloud size={14} /></dt><dd>{info.climate}</dd></div>}
-                  {best.length > 0 && (
-                    <div><dt><CalendarCheck size={14} /></dt><dd>Best time: {monthRanges(best)}{goodNow && <em className="wx-good"> · a good time to go now</em>}</dd></div>
+                  {weather?.data && (weather.data.now.wind != null || weather.data.now.humidity != null) && (
+                    <div><dt>Air</dt><dd>{[weather.data.now.wind != null && `Wind ${weather.data.now.wind} km/h`, weather.data.now.humidity != null && `humidity ${weather.data.now.humidity}%`].filter(Boolean).join(', ')}</dd></div>
                   )}
-                  {picked === 'India' && <div><dt><CalendarCheck size={14} /></dt><dd>Best time depends on the region: hills in summer, the plains and beaches in winter</dd></div>}
-                  {km > 0 && <div><dt><Plane size={14} /></dt><dd>{km.toLocaleString('en-IN')} km from New Delhi</dd></div>}
+                  {info && <div><dt>Climate</dt><dd>{info.climate}</dd></div>}
+                  {best.length > 0 && <div><dt>Best time</dt><dd>{monthRanges(best)}{goodNow && <em className="wx-good">In season now</em>}</dd></div>}
+                  {picked === 'India' && <div><dt>Best time</dt><dd>Depends on the region: the hills in summer, the plains and beaches in winter</dd></div>}
+                  {km > 0 && <div><dt>Distance</dt><dd>{km.toLocaleString('en-IN')} km from New Delhi</dd></div>}
                 </dl>
+                {weather?.data && !info && <small className="wx-note">Forecast times are in your time zone.</small>}
               </section>
+
               {place ? (
                 <ul className="wx-tours">
                   {place.tours.map((t) => (
                     <li key={t.slug}>
                       <button type="button" className="wx-tour" onClick={() => navigate(`/package/${t.slug}`)}>
                         <img src={t.imageUrl} alt="" loading="lazy" />
-                        <span className="wx-tour-body">
+                        <span>
                           <b>{t.title}</b>
-                          <small><Clock size={12} /> {t.durationNights}N / {t.durationDays}D · {t.destinationName}</small>
-                          <em>{t.startingPrice > 0 ? <>from <strong>{formatPrice(t.startingPrice)}</strong></> : 'Price on request'}</em>
+                          <small>{t.durationNights} nights · {t.destinationName}</small>
+                          <em>{t.startingPrice > 0 ? <>From <strong>{formatPrice(t.startingPrice)}</strong></> : 'Price on request'}</em>
                         </span>
                       </button>
                       <button type="button" className="wx-enq" onClick={() => openLead({ pkg: t })}>Enquire</button>
@@ -478,12 +442,11 @@ export const WorldExplorer: React.FC<{ onSeeAll: () => void }> = ({ onSeeAll }) 
                 </ul>
               ) : (
                 <div className="wx-empty">
-                  <p>We don’t have a ready-made tour to {displayName(picked)} yet, but our team can plan one around your dates.</p>
-                  <button type="button" className="wx-btn is-gold" onClick={() => openLead({ destination: displayName(picked) })}>Plan a trip to {displayName(picked)}</button>
+                  <p>We don’t have a ready-made tour to {displayName(picked)} yet. Our team can plan one around your dates.</p>
+                  <button type="button" className="wx-btn" onClick={() => openLead({ destination: displayName(picked) })}>Plan a trip to {displayName(picked)}</button>
                 </div>
               )}
             </div>
-            <button type="button" className="wx-back" onClick={close}><X size={15} /> Close</button>
           </>
         )}
       </aside>

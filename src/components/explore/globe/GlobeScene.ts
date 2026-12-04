@@ -8,18 +8,17 @@ import { subsolar } from './sun';
 /**
  * The /explore Earth (three.js, WebGL).
  *
- * A satellite Earth (NASA Blue Marble by day, Black Marble city lights by night, a cloud layer from a
- * recent VIIRS day) lit by the real Sun: the day/night line is where it is right now, worked out
- * from the clock. The surface is cut into tiles; each tile is placed twice in the vertex shader, on
- * the sphere and on a flat world map, and uMorph slides between the two. Tiles leave at slightly
- * different moments and fly outward on the way, so tapping the globe breaks it apart and the pieces
- * settle into the map, which keeps the same imagery and the same day and night.
+ * A satellite Earth (NASA Blue Marble by day, city lights from Black Marble after dark, clouds from a
+ * recent VIIRS day) lit by the real Sun, so day and night are where they are right now. The night
+ * side is a soft dusk rather than black, to suit the light page.
+ *
+ * Globe → map is one continuous surface that unfolds: every point is placed in the vertex shader on
+ * a sphere whose curvature eases to zero (radius 1 → ∞), while the scale eases from the globe's to
+ * the map's. The globe first turns to face you, then opens out from the back and flattens towards
+ * you as the camera tilts through it. Borders, pins and the flight line ride the same surface.
  *
  *   globe: turns by itself, drag to spin, pinch / ctrl-wheel / buttons to zoom, tap → the map
  *   map:   drag to pan, wheel / pinch to zoom, tap a country → onPick(country)
- *
- * Country borders, the gold tour countries, the flight arc and the pins sit on top. The pins are
- * HTML buttons (crisp, tappable, reachable by keyboard) moved here every frame.
  */
 
 type Ring = number[][];
@@ -29,7 +28,7 @@ type Mode = 'globe' | 'map' | 'moving';
 export interface Pin { el: HTMLElement; country: string; lat: number; lon: number; weight: number; labelW: number }
 export interface Layers { clouds: boolean; borders: boolean; night: boolean }
 /** parts of the stage covered by panels (px), so the globe and the chosen place stay in the clear */
-export interface Insets { left: number; right: number; bottom: number }
+export interface Insets { left: number; right: number; top: number; bottom: number }
 
 export interface SceneOptions {
   tourCountries: Set<string>;
@@ -40,106 +39,84 @@ export interface SceneOptions {
 }
 
 const MAP_HW = 2;                      // the flat map is 4 × 2 (lon -180..180 → x -2..2)
-const SPREAD = 0.4;                    // tiles start leaving within the first 40% of the move
-const PIECE = 1 - SPREAD;              // …and each takes the rest
+const MAP_L = 2 / Math.PI;             // map units per radian
 const FOV = 35;
 const DEG = Math.PI / 180;
-const TILE = 15;                       // degrees per tile
-const SUB = 6;                         // quads along each side of a tile
-const CLOUD_LIFT = 0.007;
-const OVER_LIFT = 0.012;               // borders, tour countries and the arc ride above the clouds
+const CLOUD_LIFT = 0.006;
+const OVER_LIFT = 0.009;               // borders, tour countries and the flight line ride above the clouds
+const ALIGN_MS = 700;                  // the globe turns to face you…
+const UNFOLD_MS = 2100;                // …then unfolds
+const SWING = 28 * DEG;                // how far the view tilts on the way
+const MAP_S = -62, MAP_N = 78;            // the flat map is trimmed like a printed one
+const MAP_CY = ((MAP_S + MAP_N) / 2) * DEG * MAP_L, MAP_HH = ((MAP_N - MAP_S) / 2) * DEG * MAP_L;
+const START = { yaw: -78 * DEG, pitch: 18 * DEG };   // India faces you
 export const HOME = { lat: 28.61, lon: 77.21 };   // flights are drawn from New Delhi
 
-const GOLD = new THREE.Color('#E2BC5B');
-const GOLD_HI = new THREE.Color('#F4D98E');
+const GOLD = new THREE.Color('#E8C56A');
+const GOLD_HI = new THREE.Color('#FFE3A1');
 const WHITE = new THREE.Color('#FFFFFF');
 
-const sphereAt = (lat: number, lon: number, r = 1) =>
-  new THREE.Vector3(r * Math.cos(lat * DEG) * Math.sin(lon * DEG), r * Math.sin(lat * DEG), r * Math.cos(lat * DEG) * Math.cos(lon * DEG));
-const flatAt = (lat: number, lon: number) => new THREE.Vector3((lon / 180) * MAP_HW, (lat / 180) * MAP_HW, 0);
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
-const rand = (i: number) => { const x = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const sphereAt = (lat: number, lon: number) =>
+  new THREE.Vector3(Math.cos(lat * DEG) * Math.sin(lon * DEG), Math.sin(lat * DEG), Math.cos(lat * DEG) * Math.cos(lon * DEG));
+const flatAt = (lat: number, lon: number) => new THREE.Vector3(lon * DEG * MAP_L, lat * DEG * MAP_L, 0);
 
-/* ── tiles ───────────────────────────────────────────────────────────────────────────────── */
-
-const TX = 360 / TILE, TY = 180 / TILE;
-const tileOf = (lat: number, lon: number) => {
-  const x = clamp(Math.floor((lon + 180) / TILE), 0, TX - 1), y = clamp(Math.floor((lat + 90) / TILE), 0, TY - 1);
-  return { delay: rand(y * TX + x) * SPREAD, dir: sphereAt(-90 + (y + 0.5) * TILE, -180 + (x + 0.5) * TILE) };
-};
-
-function buildEarthGeometry() {
-  const per = (SUB + 1) * (SUB + 1);
-  const n = TX * TY * per;
-  const pos = new Float32Array(n * 3), flat = new Float32Array(n * 3), dir = new Float32Array(n * 3), delay = new Float32Array(n), uv = new Float32Array(n * 2);
-  const index: number[] = [];
-  let v = 0;
-  for (let ty = 0; ty < TY; ty++) for (let tx = 0; tx < TX; tx++) {
-    const { delay: d, dir: dv } = tileOf(-90 + (ty + 0.5) * TILE, -180 + (tx + 0.5) * TILE);
-    const base = v;
-    for (let j = 0; j <= SUB; j++) for (let i = 0; i <= SUB; i++) {
-      const lat = -90 + (ty + j / SUB) * TILE, lon = -180 + (tx + i / SUB) * TILE;
-      const s = sphereAt(lat, lon), f = flatAt(lat, lon);
-      pos.set([s.x, s.y, s.z], v * 3); flat.set([f.x, f.y, 0], v * 3); dir.set([dv.x, dv.y, dv.z], v * 3);
-      delay[v] = d; uv.set([(lon + 180) / 360, (lat + 90) / 180], v * 2);
-      v++;
-    }
-    for (let j = 0; j < SUB; j++) for (let i = 0; i < SUB; i++) {
-      const a = base + j * (SUB + 1) + i, b = a + 1, c = a + SUB + 1, e = c + 1;
-      index.push(a, b, e, a, e, c);
-    }
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  g.setAttribute('aFlat', new THREE.BufferAttribute(flat, 3));
-  g.setAttribute('aDir', new THREE.BufferAttribute(dir, 3));
-  g.setAttribute('aDelay', new THREE.BufferAttribute(delay, 1));
-  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-  g.setIndex(index);
-  return g;
+/** the same unfolding surface as the shader: e = 0 globe … 1 map (before the globe's turn) */
+function surfaceAt(lat: number, lon: number, lift: number, e: number) {
+  const L = lerp(1, MAP_L, e), k = Math.max(1 - e, 0.0005);
+  const a = lon * DEG * L * k, b = lat * DEG * L * k;
+  const n = new THREE.Vector3(Math.cos(b) * Math.sin(a), Math.sin(b), Math.cos(b) * Math.cos(a));
+  const p = new THREE.Vector3(n.x / k, n.y / k, (n.z - 1) / k + 1 - e);
+  return { p: p.addScaledVector(n, lift * lerp(1, 0.7, e)), n };
 }
 
 /* ── shaders ─────────────────────────────────────────────────────────────────────────────── */
 
-const MORPH = /* glsl */ `
-  uniform float uMorph;
-  uniform float uBurst;
-  uniform mat4 uRot;
+const SURFACE = /* glsl */ `
+  uniform float uE;           // 0 globe … 1 map
+  uniform mat4 uRot;          // how the globe is turned (none on the map)
   uniform float uLift;
-  attribute vec3 aFlat;
-  attribute vec3 aDir;
-  attribute float aDelay;
-  float easeIO(float t) { return t < 0.5 ? 4.0 * t * t * t : 1.0 - pow(-2.0 * t + 2.0, 3.0) / 2.0; }
-  vec3 morphed(out float e, out vec3 sphere) {
-    float k = clamp((uMorph - aDelay) / ${PIECE.toFixed(2)}, 0.0, 1.0);
-    e = easeIO(k);
-    sphere = (uRot * vec4(position * (1.0 + uLift), 1.0)).xyz;
-    vec3 d = (uRot * vec4(aDir, 0.0)).xyz;
-    float arc = sin(k * 3.14159265);
-    vec3 f = aFlat + vec3(0.0, 0.0, uLift * 0.6);
-    return mix(sphere, f, e) + (d * 0.5 + vec3(0.0, 0.0, 0.45)) * arc * uBurst;
+  attribute vec2 aLL;         // lon, lat in radians
+  attribute float aH;         // extra height (the flight line's arc)
+  vec3 surfaceAt(out vec3 nrm, out vec3 earthN) {
+    float L = mix(1.0, ${MAP_L.toFixed(6)}, uE);
+    float k = max(1.0 - uE, 0.0005);
+    float a = aLL.x * L * k, b = aLL.y * L * k;
+    nrm = vec3(cos(b) * sin(a), sin(b), cos(b) * cos(a));
+    vec3 p = vec3(nrm.x, nrm.y, nrm.z - 1.0) / k + vec3(0.0, 0.0, 1.0 - uE);
+    p += nrm * (uLift + aH) * mix(1.0, 0.7, uE);
+    earthN = vec3(cos(aLL.y) * sin(aLL.x), sin(aLL.y), cos(aLL.y) * cos(aLL.x));
+    nrm = normalize((uRot * vec4(nrm, 0.0)).xyz);
+    return (uRot * vec4(p, 1.0)).xyz;
   }`;
 
 const EARTH_VERT = /* glsl */ `
-  ${MORPH}
+  ${SURFACE}
   varying vec2 vUv;
   varying vec3 vN;
   varying vec3 vWN;
   varying vec3 vWP;
-  varying float vE;
   void main() {
-    float e; vec3 s;
-    vec3 p = morphed(e, s);
-    vUv = uv; vN = position; vWN = normalize(s); vWP = p; vE = e;
+    vec3 n, en;
+    vec3 p = surfaceAt(n, en);
+    vUv = uv; vN = en; vWN = n; vWP = p;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
   }`;
 
 const LIGHT = /* glsl */ `
   uniform vec3 uSun;          // toward the Sun, Earth's own frame
   uniform float uNightOn;
-  // 0 = night, 1 = day, with a soft twilight band
-  float daylight(float d) { return mix(1.0, smoothstep(-0.1, 0.06, d), uNightOn); }`;
+  uniform float uE;
+  float daylight(float d) { return mix(1.0, smoothstep(-0.1, 0.07, d), uNightOn); }`;
+
+// the map loses the far south and north as it lands, like a printed map
+const TRIM = /* glsl */ `
+  bool trimmed(float lat) {
+    float c = smoothstep(0.55, 1.0, uE);
+    return lat < mix(-91.0, ${MAP_S.toFixed(1)}, c) || lat > mix(91.0, ${MAP_N.toFixed(1)}, c);
+  }`;
 
 const EARTH_FRAG = /* glsl */ `
   uniform sampler2D uDay;
@@ -148,32 +125,34 @@ const EARTH_FRAG = /* glsl */ `
   uniform vec3 uSunW;         // toward the Sun, as the globe is turned now
   uniform float uReady;
   ${LIGHT}
+  ${TRIM}
   varying vec2 vUv;
   varying vec3 vN;
   varying vec3 vWN;
   varying vec3 vWP;
-  varying float vE;
   void main() {
+    if (trimmed(vUv.y * 180.0 - 90.0)) discard;
     float d = dot(normalize(vN), uSun);
     float lit = daylight(d);
-    vec3 day = pow(texture2D(uDay, vUv).rgb, vec3(0.92)) * 1.1;
     float water = texture2D(uCloud, vUv).g;
-    // the globe is shaded like a ball; the map stays flat and bright
-    float shade = mix(mix(0.62, 1.06, smoothstep(-0.05, 0.55, d)), 1.0, max(vE, 1.0 - uNightOn));
-    day *= shade;
-    vec3 night = texture2D(uNight, vUv).rgb;
-    night = night * 1.25 + vec3(0.006, 0.008, 0.02);
-    vec3 col = mix(night, day, lit);
-    // a warm band along the day/night line
-    col += vec3(1.0, 0.42, 0.16) * 0.16 * exp(-pow(d / 0.07, 2.0)) * uNightOn;
-    // sun glint on the oceans and a blue rim of air, on the globe only
+    vec3 day = pow(texture2D(uDay, vUv).rgb, vec3(0.9)) * 1.08;
+    day += vec3(0.02, 0.06, 0.13) * water;                       // a clearer blue for the seas
+    float ball = 1.0 - uE;
+    day *= mix(1.0, mix(0.8, 1.04, smoothstep(-0.05, 0.5, d)), ball * uNightOn);
+    // after dark: a soft dusk with the cities lit, never black
+    float glow = dot(texture2D(uNight, vUv).rgb, vec3(0.3, 0.55, 0.15));
+    vec3 lights = vec3(1.0, 0.82, 0.52) * smoothstep(0.22, 0.75, glow) * 0.85;
+    vec3 dusk = day * vec3(0.38, 0.42, 0.58) + lights;
+    vec3 col = mix(dusk, day, lit);
+    col += vec3(1.0, 0.56, 0.3) * 0.06 * exp(-pow(d / 0.08, 2.0)) * uNightOn;
+    // on the globe: a little sun on the water and a pale rim of air
     vec3 V = normalize(cameraPosition - vWP);
     vec3 N = normalize(vWN);
-    float spec = pow(max(dot(N, normalize(normalize(uSunW) + V)), 0.0), 140.0) * water * lit * (1.0 - vE);
-    col += vec3(1.0, 0.94, 0.82) * spec * 0.22;
-    float rim = pow(1.0 - max(dot(N, V), 0.0), 3.0) * (1.0 - vE);
-    col += vec3(0.32, 0.58, 1.0) * rim * (0.12 + 0.55 * lit);
-    col = mix(vec3(0.05, 0.08, 0.19) + vec3(0.3, 0.5, 1.0) * rim * 0.6, col, uReady);
+    float spec = pow(max(dot(N, normalize(normalize(uSunW) + V)), 0.0), 120.0) * water * lit * ball;
+    col += vec3(1.0, 0.95, 0.85) * spec * 0.18;
+    float rim = pow(1.0 - max(dot(N, V), 0.0), 2.6) * ball;
+    col = mix(col, vec3(0.8, 0.89, 1.0), rim * 0.55);
+    col = mix(vec3(0.86, 0.9, 0.96), col, uReady);
     gl_FragColor = vec4(col, 1.0);
   }`;
 
@@ -182,64 +161,107 @@ const CLOUD_FRAG = /* glsl */ `
   uniform float uShift;
   uniform float uAlpha;
   ${LIGHT}
+  ${TRIM}
   varying vec2 vUv;
   varying vec3 vN;
-  varying float vE;
   void main() {
-    float c = texture2D(uCloud, vUv + vec2(uShift, 0.0)).r;
-    float d = dot(normalize(vN), uSun);
-    float lit = daylight(d);
-    float shade = mix(mix(0.6, 1.0, smoothstep(-0.05, 0.5, d)), 1.0, max(vE, 1.0 - uNightOn));
-    vec3 col = mix(vec3(0.05, 0.06, 0.1), vec3(0.97) * shade, lit);
-    gl_FragColor = vec4(col, c * mix(0.35, 0.9, lit) * uAlpha);
+    if (trimmed(vUv.y * 180.0 - 90.0)) discard;
+    float c = texture2D(uCloud, vUv + vec2(uShift, 0.0)).r * mix(1.0, 0.6, uE);
+    float lit = daylight(dot(normalize(vN), uSun));
+    vec3 col = mix(vec3(0.6, 0.65, 0.78), vec3(1.0), lit);
+    gl_FragColor = vec4(col, c * mix(0.4, 0.82, lit) * uAlpha);
   }`;
 
-const GLOW_VERT = /* glsl */ `
-  varying vec3 vN;
+// a pale sky-blue halo round the globe (normal blending: it has to show on a light page)
+const HALO_VERT = /* glsl */ `
   varying vec3 vVN;
-  void main() {
-    vN = normalize((modelMatrix * vec4(normal, 0.0)).xyz);
-    vVN = normalize(normalMatrix * normal);
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-  }`;
-const GLOW_FRAG = /* glsl */ `
-  uniform vec3 uSunW;
+  void main() { vVN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+const HALO_FRAG = /* glsl */ `
   uniform float uAlpha;
-  uniform float uNightOn;
-  varying vec3 vN;
   varying vec3 vVN;
   void main() {
-    float i = pow(max(0.64 - dot(vVN, vec3(0.0, 0.0, 1.0)), 0.0), 2.3);
-    float day = mix(1.0, smoothstep(-0.35, 0.45, dot(vN, normalize(uSunW))), uNightOn);
-    vec3 c = mix(vec3(0.12, 0.2, 0.5) * 0.5, vec3(0.38, 0.64, 1.0), day);
-    gl_FragColor = vec4(c * i * 1.25 * uAlpha, 1.0);
+    float t = clamp(-vVN.z / 0.47, 0.0, 1.0);
+    gl_FragColor = vec4(0.64, 0.8, 0.98, pow(t, 2.4) * 0.7 * uAlpha);
   }`;
 
-// borders, tour countries and the flight arc: on the sphere or on the map (they hide while it moves)
+// a soft shadow under the flat map, so it sits on the page like a print
+const SHADOW_FRAG = /* glsl */ `
+  uniform float uAlpha;
+  varying vec2 vP;
+  void main() {
+    vec2 q = max(abs(vP) - vec2(${MAP_HW.toFixed(1)}, ${MAP_HH.toFixed(4)}), 0.0);
+    float a = 1.0 - smoothstep(0.0, 0.16, length(q));
+    gl_FragColor = vec4(0.12, 0.14, 0.24, a * 0.2 * uAlpha);
+  }`;
+
 const OVER_VERT = /* glsl */ `
-  uniform float uMorph;
-  uniform mat4 uRot;
-  uniform float uLift;
-  attribute vec3 aFlat;
+  ${SURFACE}
   attribute float aT;
   varying float vT;
+  varying float vLat;
   void main() {
-    vec3 s = (uRot * vec4(position * (1.0 + uLift), 1.0)).xyz;
-    vec3 p = mix(s, aFlat + vec3(0.0, 0.0, uLift * 0.6), uMorph);
-    vT = aT;
+    vec3 n, en;
+    vec3 p = surfaceAt(n, en);
+    vT = aT; vLat = aLL.y * ${(180 / Math.PI).toFixed(5)};
     gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
   }`;
 const OVER_FRAG = /* glsl */ `
   uniform vec3 uColor;
   uniform float uAlpha;
-  uniform float uDash;        // > 0: moving dashes (the flight arc)
+  uniform float uDash;        // > 0: moving dashes (the flight line)
   uniform float uTime;
+  uniform float uE;
+  ${TRIM}
   varying float vT;
+  varying float vLat;
   void main() {
+    if (trimmed(vLat)) discard;
     float a = uAlpha;
-    if (uDash > 0.0) a *= 0.35 + 0.65 * smoothstep(0.45, 0.55, fract(vT * uDash - uTime * 0.9));
+    if (uDash > 0.0) a *= 0.4 + 0.6 * smoothstep(0.42, 0.58, fract(vT * uDash - uTime * 0.8));
     gl_FragColor = vec4(uColor, a);
   }`;
+
+/* ── geometry ────────────────────────────────────────────────────────────────────────────── */
+
+/** the Earth: a lon/lat grid, its seam at ±180° (where it opens) */
+function earthGeometry(nx = 192, ny = 96) {
+  const ll = new Float32Array((nx + 1) * (ny + 1) * 2), uv = new Float32Array((nx + 1) * (ny + 1) * 2), h = new Float32Array((nx + 1) * (ny + 1));
+  for (let j = 0, v = 0; j <= ny; j++) for (let i = 0; i <= nx; i++, v++) {
+    ll[v * 2] = (-Math.PI + (2 * Math.PI * i) / nx); ll[v * 2 + 1] = -Math.PI / 2 + (Math.PI * j) / ny;
+    uv[v * 2] = i / nx; uv[v * 2 + 1] = j / ny;
+  }
+  const index: number[] = [];
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    const a = j * (nx + 1) + i, b = a + 1, c = a + nx + 1, d = c + 1;
+    index.push(a, b, d, a, d, c);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('aLL', new THREE.BufferAttribute(ll, 2));
+  g.setAttribute('aH', new THREE.BufferAttribute(h, 1));
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array((nx + 1) * (ny + 1) * 3), 3));   // three wants one
+  g.setIndex(index);
+  return g;
+}
+
+/** borders, fills and the flight line: [lon, lat, height?] in degrees */
+function overGeometry(list: number[][], t?: number[]) {
+  const g = new THREE.BufferGeometry();
+  const ll = new Float32Array(list.length * 2), h = new Float32Array(list.length), at = new Float32Array(list.length);
+  list.forEach(([lon, lat, height = 0], i) => { ll[i * 2] = lon * DEG; ll[i * 2 + 1] = lat * DEG; h[i] = height; at[i] = t ? t[i] : 0; });
+  g.setAttribute('aLL', new THREE.BufferAttribute(ll, 2));
+  g.setAttribute('aH', new THREE.BufferAttribute(h, 1));
+  g.setAttribute('aT', new THREE.BufferAttribute(at, 1));
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(list.length * 3), 3));
+  return g;
+}
+
+function overMaterial(uniforms: Record<string, THREE.IUniform>, color: THREE.Color, alpha: number, lift: number) {
+  return new THREE.ShaderMaterial({
+    vertexShader: OVER_VERT, fragmentShader: OVER_FRAG, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    uniforms: { ...uniforms, uLift: { value: lift }, uColor: { value: color.clone() }, uAlpha: { value: alpha }, uDash: { value: 0 }, uTime: { value: 0 } }
+  });
+}
 
 /* ── countries ───────────────────────────────────────────────────────────────────────────── */
 
@@ -251,7 +273,7 @@ interface Country {
   line: THREE.LineSegments<THREE.BufferGeometry, THREE.ShaderMaterial>;
 }
 
-/** split a lon/lat triangle until no edge is longer than max degrees, so it follows the sphere */
+/** split a lon/lat triangle until no edge is longer than max degrees, so it follows the curve */
 function subdivide(a: number[], b: number[], c: number[], max: number, out: number[][]) {
   const d = (p: number[], q: number[]) => Math.hypot(p[0] - q[0], p[1] - q[1]);
   if (Math.max(d(a, b), d(b, c), d(c, a)) <= max) { out.push(a, b, c); return; }
@@ -262,26 +284,6 @@ function subdivide(a: number[], b: number[], c: number[], max: number, out: numb
 
 /** a ring that jumps across the date line would smear across the whole map: leave it out */
 const crossesDateLine = (ring: Ring) => ring.some((p, i) => i > 0 && Math.abs(p[0] - ring[i - 1][0]) > 180);
-
-function overGeometry(list: number[][], t?: number[]) {
-  const g = new THREE.BufferGeometry();
-  const pos = new Float32Array(list.length * 3), fl = new Float32Array(list.length * 3), at = new Float32Array(list.length);
-  list.forEach(([lon, lat, h = 0], i) => {
-    const s = sphereAt(lat, lon, 1 + h), f = flatAt(lat, lon);
-    pos.set([s.x, s.y, s.z], i * 3); fl.set([f.x, f.y, h * 0.8], i * 3); at[i] = t ? t[i] : 0;
-  });
-  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  g.setAttribute('aFlat', new THREE.BufferAttribute(fl, 3));
-  g.setAttribute('aT', new THREE.BufferAttribute(at, 1));
-  return g;
-}
-
-function overMaterial(uniforms: Record<string, THREE.IUniform>, color: THREE.Color, alpha: number, lift: number) {
-  return new THREE.ShaderMaterial({
-    vertexShader: OVER_VERT, fragmentShader: OVER_FRAG, transparent: true, depthWrite: false, side: THREE.DoubleSide,
-    uniforms: { ...uniforms, uLift: { value: lift }, uColor: { value: color.clone() }, uAlpha: { value: alpha }, uDash: { value: 0 }, uTime: { value: 0 } }
-  });
-}
 
 function buildCountry(name: string, polys: Ring[][], uniforms: Record<string, THREE.IUniform>): Country {
   const pts: number[][] = [];
@@ -317,8 +319,8 @@ function buildCountry(name: string, polys: Ring[][], uniforms: Record<string, TH
   }
   const fill = new THREE.Mesh(overGeometry(pts), overMaterial(uniforms, GOLD, 0, OVER_LIFT - 0.001));
   const line = new THREE.LineSegments(overGeometry(edges), overMaterial(uniforms, WHITE, 0.3, OVER_LIFT));
-  fill.frustumCulled = line.frustumCulled = false;   // the shader moves them; three's culling can't know where
-  fill.renderOrder = 2; line.renderOrder = 3;
+  fill.frustumCulled = line.frustumCulled = false;   // the shader places them; three's culling can't know where
+  fill.renderOrder = 3; line.renderOrder = 4;
   return { name, rings: kept, center, fill, line };
 }
 
@@ -332,11 +334,11 @@ function inRing(lon: number, lat: number, ring: Ring) {
 }
 const inCountry = (lon: number, lat: number, c: Country) => c.rings.some((p) => inRing(lon, lat, p[0]) && !p.slice(1).some((h) => inRing(lon, lat, h)));
 
-/** points along the great circle from a to b, with a lift that peaks halfway (lon, lat, height) */
+/** points along the great circle from a to b, lifted most halfway (lon, lat, height) */
 function greatCircle(a: { lat: number; lon: number }, b: { lat: number; lon: number }, n = 96) {
   const va = sphereAt(a.lat, a.lon), vb = sphereAt(b.lat, b.lon);
   const ang = va.angleTo(vb);
-  const h = clamp(ang * 0.12, 0.02, 0.16);
+  const h = clamp(ang * 0.1, 0.015, 0.13);
   const out: number[][] = [];
   for (let i = 0; i <= n; i++) {
     const t = i / n;
@@ -348,33 +350,35 @@ function greatCircle(a: { lat: number; lon: number }, b: { lat: number; lon: num
 
 /* ── the scene ───────────────────────────────────────────────────────────────────────────── */
 
+interface View { x: number; y: number; d: number; tilt: number }   // looking at (x, y) from d away, tilted back
+
 export class GlobeScene {
   private renderer: THREE.WebGLRenderer;
   private scene = new THREE.Scene();
   private camera = new THREE.PerspectiveCamera(FOV, 1, 0.05, 100);
-  private shared = { uMorph: { value: 0 }, uBurst: { value: 1 }, uRot: { value: new THREE.Matrix4() } };
-  private overMorph = { value: 0 };     // borders & co. jump between 0 and 1 while hidden
+  private shared = { uE: { value: 0 }, uRot: { value: new THREE.Matrix4() } };
   private light = { uSun: { value: new THREE.Vector3(0, 0, 1) }, uSunW: { value: new THREE.Vector3(0, 0, 1) }, uNightOn: { value: 1 } };
   private earth: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>;
   private clouds: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>;
-  private glow: THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMaterial>;
+  private halo: THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMaterial>;
+  private shadow: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>;
   private textures: THREE.Texture[] = [];
   private countries: Country[] = [];
   private arc: THREE.LineSegments<THREE.BufferGeometry, THREE.ShaderMaterial> | null = null;
   private pins: Pin[] = [];
   private mode: Mode = 'globe';
   private layers: Layers = { clouds: true, borders: true, night: true };
-  private insets: Insets = { left: 0, right: 0, bottom: 0 };
-  private yaw = -78 * DEG;              // India faces you first
-  private pitch = 18 * DEG;
+  private insets: Insets = { left: 0, right: 0, top: 0, bottom: 0 };
+  private yaw = START.yaw;
+  private pitch = START.pitch;
   private turnTo: { yaw: number; pitch: number } | null = null;   // gliding to a chosen place
   private hold = false;                 // a place is chosen: stop turning by itself
   private spin = 0;                     // drag momentum
-  private morph = { from: 0, to: 0, start: 0, ms: 2200 };
-  private cam = { x: 0, y: 0, z: 5 };   // where the camera is going
+  private trans: { to: 0 | 1; start: number; yaw0: number; pitch0: number; yaw1: number; from: View; dest: View } | null = null;
+  private view: View = { x: 0, y: 0, d: 5, tilt: 0 };      // where the camera is going
+  private now: View = { x: 0, y: 0, d: 5, tilt: 0 };       // where it is
   private globeZoom = 1;
-  private overAlpha = 1;
-  private timeOffset = 0;               // hours ahead of now, from the time slider
+  private timeOffset = 0;               // hours ahead of now, from "watch a day"
   private sunAt = 0;
   private hover: Country | null = null;
   private picked: Country | null = null;
@@ -387,6 +391,7 @@ export class GlobeScene {
   private height = 1;
   private pointers = new Map<number, { x: number; y: number }>();
   private down: { x: number; y: number; t: number; moved: boolean; pinch: number } | null = null;
+  private screen = new Map<string, { x: number; y: number; show: boolean }>();
   private io: IntersectionObserver;
   private ro: ResizeObserver;
 
@@ -397,7 +402,6 @@ export class GlobeScene {
     this.renderer.setClearColor(0x000000, 0);
     host.appendChild(this.renderer.domElement);
     this.renderer.domElement.setAttribute('aria-hidden', 'true');
-    if (opts.reducedMotion) { this.morph.ms = 500; this.shared.uBurst.value = 0; }
 
     // imagery: 4096 px wide on big screens, 2048 on phones (a quarter of the download)
     const big = !phone && this.renderer.capabilities.maxTextureSize >= 4096 && Math.max(screen.width, screen.height) * (window.devicePixelRatio || 1) >= 1600;
@@ -418,7 +422,7 @@ export class GlobeScene {
     const night = tex(`/earth/night${big ? '' : '-2k'}.jpg`);
     const cloud = tex('/earth/clouds-2k.jpg');
 
-    const geo = buildEarthGeometry();
+    const geo = earthGeometry();
     this.earth = new THREE.Mesh(geo, new THREE.ShaderMaterial({
       vertexShader: EARTH_VERT, fragmentShader: EARTH_FRAG,
       uniforms: { ...this.shared, ...this.light, uLift: { value: 0 }, uDay: { value: day }, uNight: { value: night }, uCloud: { value: cloud }, uReady: ready }
@@ -427,16 +431,22 @@ export class GlobeScene {
       vertexShader: EARTH_VERT, fragmentShader: CLOUD_FRAG, transparent: true, depthWrite: false,
       uniforms: { ...this.shared, ...this.light, uLift: { value: CLOUD_LIFT }, uCloud: { value: cloud }, uShift: { value: 0 }, uAlpha: ready }
     }));
-    this.glow = new THREE.Mesh(new THREE.SphereGeometry(1.15, 64, 48), new THREE.ShaderMaterial({
-      transparent: true, side: THREE.BackSide, blending: THREE.AdditiveBlending, depthWrite: false,
-      uniforms: { ...this.light, uAlpha: { value: 1 } }, vertexShader: GLOW_VERT, fragmentShader: GLOW_FRAG
+    this.halo = new THREE.Mesh(new THREE.SphereGeometry(1.13, 64, 48), new THREE.ShaderMaterial({
+      transparent: true, side: THREE.BackSide, depthWrite: false, uniforms: { uAlpha: { value: 1 } }, vertexShader: HALO_VERT, fragmentShader: HALO_FRAG
     }));
+    this.shadow = new THREE.Mesh(new THREE.PlaneGeometry(MAP_HW * 2 + 0.5, MAP_HH * 2 + 0.5), new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, uniforms: { uAlpha: { value: 0 } },
+      vertexShader: `varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      fragmentShader: SHADOW_FRAG
+    }));
+    this.shadow.position.set(0.02, MAP_CY - 0.05, -0.03);
     this.earth.frustumCulled = this.clouds.frustumCulled = false;
-    this.clouds.renderOrder = 1;
-    this.scene.add(this.glow, this.earth, this.clouds);
+    this.shadow.renderOrder = -1;
+    this.clouds.renderOrder = 2;
+    this.scene.add(this.shadow, this.halo, this.earth, this.clouds);
 
     // the countries
-    const over = { uMorph: this.overMorph, uRot: this.shared.uRot };
+    const over = { ...this.shared };
     const topo = world as unknown as Topology<{ countries: GeometryCollection<{ name: string }> }>;
     const fc = feature(topo, topo.objects.countries);
     for (const f of fc.features as Feature<Polygon | MultiPolygon, { name: string }>[]) {
@@ -468,7 +478,7 @@ export class GlobeScene {
     this.io.observe(host);
     document.addEventListener('visibilitychange', this.onVisibility);
     this.resize();
-    this.camera.position.set(this.cam.x, this.cam.y, this.cam.z);
+    this.now = { ...this.view };
     this.loop();
   }
 
@@ -485,14 +495,14 @@ export class GlobeScene {
     this.paint();
   }
 
-  /** hours ahead of (or behind) now for the day/night line; 0 = live */
+  /** hours ahead of now for the day/night line; 0 = live */
   setTimeOffset(hours: number) { this.timeOffset = hours; this.updateSun(true); }
 
   setInsets(i: Insets) {
-    if (i.left === this.insets.left && i.right === this.insets.right && i.bottom === this.insets.bottom) return;
+    if (i.left === this.insets.left && i.right === this.insets.right && i.top === this.insets.top && i.bottom === this.insets.bottom) return;
     this.insets = i;
-    if (this.mode === 'globe') this.aimGlobe();
-    if (this.mode === 'map' && this.focusAt) this.centerOn(this.focusAt, this.cam.z);
+    if (this.mode === 'globe') this.view = this.globeView();
+    if (this.mode === 'map' && this.focusAt) this.centerOn(this.focusAt, this.view.d);
     this.dirty = true;
   }
 
@@ -509,20 +519,19 @@ export class GlobeScene {
     if (this.mode !== 'globe') return;
     this.spin = 0;
     this.turnTo = null;
-    this.go(1);
-    const phone = this.width < 700;
-    // phones start on Asia & Europe, where most tours are; bigger screens see the whole world
-    const z = phone ? this.mapDistance() * 0.36 : this.mapDistance();
-    this.cam = phone ? { x: flatAt(28, 62).x, y: flatAt(28, 62).y, z } : { x: 0, y: 0.1, z };
-    this.clampCam();
+    const yaw1 = Math.round(this.yaw / (2 * Math.PI)) * 2 * Math.PI;
+    this.trans = { to: 1, start: performance.now(), yaw0: this.yaw, pitch0: this.pitch, yaw1, from: { ...this.now }, dest: this.mapView() };
+    this.mode = 'moving';
+    this.dirty = true;
   }
 
   toGlobe() {
     if (this.mode !== 'map') return;
     this.select(null);
-    this.go(0);
     this.globeZoom = 1;
-    this.aimGlobe();
+    this.trans = { to: 0, start: performance.now(), yaw0: this.yaw, pitch0: this.pitch, yaw1: this.yaw, from: { ...this.now }, dest: this.globeView() };
+    this.mode = 'moving';
+    this.dirty = true;
   }
 
   /**
@@ -536,7 +545,7 @@ export class GlobeScene {
     const to = country ? at || this.picked?.center || null : null;
     this.focusAt = to;
     this.setArc(to);
-    if (to && this.mode === 'map') this.centerOn(to, Math.min(this.cam.z, this.mapDistance() * (this.width < 700 ? 0.42 : 0.6)));
+    if (to && this.mode === 'map') this.centerOn(to, Math.min(this.view.d * (this.width < 700 ? 0.85 : 1), this.mapDistance() * 0.6));
     if (to && this.mode === 'globe') {
       // turn the globe the short way round until the place faces you
       let yaw = -to.lon * DEG;
@@ -546,6 +555,30 @@ export class GlobeScene {
       this.spin = 0;
     }
     if (!country && this.mode === 'globe') this.turnTo = null;
+    this.dirty = true;
+  }
+
+  /** another pin is so close to this one that a finger could hit either */
+  crowded(country: string) {
+    const me = this.screen.get(country);
+    if (!me || this.mode !== 'map') return false;
+    return [...this.screen].some(([c, o]) => c !== country && o.show && Math.hypot(o.x - me.x, o.y - me.y) < 26);
+  }
+
+  /** zoom in on a crowded spot so its pins come apart */
+  focus(country: string) {
+    const at = this.pins.find((p) => p.country === country);
+    if (!at || this.mode !== 'map') return;
+    const f = flatAt(at.lat, at.lon);
+    this.view = { ...this.view, x: f.x, y: f.y, d: this.view.d * 0.45 };
+    this.clampView();
+    this.dirty = true;
+  }
+
+  /** the + / − buttons */
+  zoom(by: number) {
+    if (this.mode === 'map') { this.view.d *= by; this.clampView(); }
+    else if (this.mode === 'globe') { this.globeZoom = clamp(this.globeZoom / by, 0.8, 2.4); this.view = this.globeView(); }
     this.dirty = true;
   }
 
@@ -564,6 +597,65 @@ export class GlobeScene {
     this.renderer.domElement.remove();
   }
 
+  /* ── views ── */
+
+  private get tan() { return Math.tan((FOV / 2) * DEG); }
+
+  /** the globe, filling the part of the stage the panels leave free */
+  private globeView(): View {
+    const { left, right, top, bottom } = this.insets;
+    const h = Math.max(160, this.height - top - bottom), w = Math.max(200, this.width - left - right);
+    // ~82% of the clear height, at most ~84% of the clear width
+    const d = Math.max(this.height / (0.82 * h * this.tan), this.height / (0.84 * w * this.tan)) / this.globeZoom;
+    const per = (2 * d * this.tan) / this.height;
+    return { x: -((left - right) / 2) * per, y: ((top - bottom) / 2) * per, d, tilt: 0 };
+  }
+
+  /** the whole map; phones start closer in, on Europe to East Asia, where most tours are */
+  private mapView(): View {
+    if (this.width >= 700) return this.clampView({ x: 0, y: MAP_CY, d: this.mapDistance(), tilt: this.mapTilt() });
+    // phones are tall: the map fills the free height and pans sideways, starting on Europe to Asia
+    // (the heading above the globe fades out on the map, so only the site's header counts)
+    const top = Math.min(this.insets.top, 76);
+    const h = Math.max(200, this.height - top - this.insets.bottom);
+    const d = (MAP_HH * 2 * this.height) / (0.98 * h * 2 * this.tan);
+    const per = (2 * d * this.tan) / this.height;
+    return this.clampView({ x: flatAt(0, 58).x, y: MAP_CY + ((top - this.insets.bottom) / 2) * per, d, tilt: 0 });
+  }
+
+  /** a gentle tilt keeps the map feeling like a thing on the page, not a picture (none on phones) */
+  private mapTilt() { return this.width < 700 ? 0 : 10 * DEG; }
+
+  private mapDistance() {
+    const h = Math.max(200, this.height - this.insets.top - this.insets.bottom);
+    return Math.max((MAP_HW * 2) / (0.92 * 2 * this.tan * this.camera.aspect), (MAP_HH * 2 * this.height) / (0.92 * h * 2 * this.tan));
+  }
+
+  private clampView(v: View = this.view) {
+    const max = this.mapDistance();
+    v.d = clamp(v.d, max * 0.14, max);
+    const halfH = v.d * this.tan, halfW = halfH * this.camera.aspect;
+    // panels cover part of the view: allow that much more travel so a place can sit beside them
+    const sx = ((this.insets.left + this.insets.right) / this.width) * halfW * 2, sy = ((this.insets.top + this.insets.bottom) / this.height) * halfH * 2;
+    const mx = Math.max(0, MAP_HW - halfW + 0.1) + sx, my = Math.max(0, MAP_HH - halfH + 0.1) + sy;
+    v.x = clamp(v.x, -mx, mx);
+    v.y = clamp(v.y, MAP_CY - my, MAP_CY + my);
+    return v;
+  }
+
+  /** on the map: put a place in the middle of what the panels leave free */
+  private centerOn(to: { lat: number; lon: number }, d: number) {
+    const f = flatAt(to.lat, to.lon);
+    const per = (2 * d * this.tan) / this.height;
+    this.view = { x: f.x - ((this.insets.left - this.insets.right) / 2) * per, y: f.y + ((this.insets.top - this.insets.bottom) / 2) * per, d, tilt: this.mapTilt() };
+    this.clampView();
+  }
+
+  private placeCamera(v: View) {
+    this.camera.position.set(v.x, v.y - v.d * Math.sin(v.tilt), v.d * Math.cos(v.tilt));
+    this.camera.lookAt(v.x, v.y, 0);
+  }
+
   /* ── internals ── */
 
   private updateSun(force = false) {
@@ -579,93 +671,32 @@ export class GlobeScene {
     if (this.arc) { this.scene.remove(this.arc); this.arc.geometry.dispose(); this.arc.material.dispose(); this.arc = null; }
     if (!to || Math.hypot(to.lat - HOME.lat, to.lon - HOME.lon) < 2) return;
     const pts = greatCircle(HOME, to);
-    // on the flat map a route over the date line would cross the whole map: stop it at the edge
+    // a route over the date line would cross the whole map: stop it at the edge
     const list: number[][] = [], t: number[] = [];
     for (let i = 1; i < pts.length; i++) {
       if (Math.abs(pts[i][0] - pts[i - 1][0]) > 180) continue;
       list.push(pts[i - 1], pts[i]); t.push((i - 1) / (pts.length - 1), i / (pts.length - 1));
     }
-    const mat = overMaterial({ uMorph: this.overMorph, uRot: this.shared.uRot }, GOLD_HI, 0.95, OVER_LIFT);
+    const mat = overMaterial({ ...this.shared }, GOLD_HI, 0.95, OVER_LIFT);
     mat.uniforms.uDash.value = 14;
     this.arc = new THREE.LineSegments(overGeometry(list, t), mat);
     this.arc.frustumCulled = false;
-    this.arc.renderOrder = 4;
-    this.applyOverAlpha();
+    this.arc.renderOrder = 5;
     this.scene.add(this.arc);
-  }
-
-  private go(to: 0 | 1) {
-    const now = this.morphValue(performance.now());
-    this.morph = { ...this.morph, from: now, to, start: performance.now() };
-    this.mode = 'moving';
-    this.dirty = true;
-  }
-
-  private morphValue(t: number) {
-    const { from, to, start, ms } = this.morph;
-    const k = clamp((t - start) / (ms * Math.abs(to - from) || 1), 0, 1);
-    return from + (to - from) * k;
-  }
-
-  /** on the map: put a place in the middle of what the panels leave free */
-  private centerOn(to: { lat: number; lon: number }, z: number) {
-    const f = flatAt(to.lat, to.lon);
-    const per = (2 * z * Math.tan((FOV / 2) * DEG)) / this.height;
-    this.cam = { x: f.x - ((this.insets.left - this.insets.right) / 2) * per, y: f.y - (this.insets.bottom / 2) * per, z };
-    this.clampCam();
-  }
-
-  /** how far back the camera sits so the globe fills the clear part of the stage */
-  private globeDistance() {
-    const t = Math.tan((FOV / 2) * DEG);
-    const h = Math.max(160, this.height - this.insets.bottom), w = Math.max(200, this.width - this.insets.left - this.insets.right);
-    // the globe fills ~72% of the clear height, at most ~88% of the clear width
-    return Math.max(this.height / (0.72 * h * t), this.height / (0.88 * w * t)) / this.globeZoom;
-  }
-
-  /** centre the globe in the part of the stage the panels leave free */
-  private aimGlobe() {
-    const z = this.globeDistance();
-    const per = (2 * z * Math.tan((FOV / 2) * DEG)) / this.height;
-    this.cam = { x: -((this.insets.left - this.insets.right) / 2) * per, y: -(this.insets.bottom / 2) * per, z };
-  }
-
-  private mapDistance() {
-    const t = Math.tan((FOV / 2) * DEG);
-    return Math.max((MAP_HW * 2) / (0.96 * 2 * t * this.camera.aspect), MAP_HW / (0.86 * 2 * t));
-  }
-
-  private clampCam() {
-    const max = this.mapDistance();
-    this.cam.z = clamp(this.cam.z, max * 0.14, max);
-    const t = Math.tan((FOV / 2) * DEG);
-    const halfH = this.cam.z * t, halfW = halfH * this.camera.aspect;
-    const mx = Math.max(0, MAP_HW - halfW + 0.1), my = Math.max(0, MAP_HW / 2 - halfH + 0.1);
-    this.cam.x = clamp(this.cam.x, -mx, mx);
-    this.cam.y = clamp(this.cam.y, -my, my);
   }
 
   private paint() {
     for (const c of this.countries) {
       const tour = this.opts.tourCountries.has(c.name);
-      c.fill.material.uniforms.uColor.value.copy(tour ? GOLD : WHITE);
-      c.line.material.uniforms.uColor.value.copy(tour || c === this.picked ? GOLD_HI : WHITE);
-      c.fill.userData.alpha = c === this.picked ? (tour ? 0.42 : 0.22) : c === this.hover ? (tour ? 0.32 : 0.12) : tour ? 0.14 : 0;
-      c.line.userData.alpha = c === this.picked ? 1 : tour ? 0.8 : this.layers.borders ? 0.26 : 0;
-      c.fill.visible = c.fill.userData.alpha > 0;
-      c.line.visible = c.line.userData.alpha > 0;
+      const fill = c.fill.material.uniforms, line = c.line.material.uniforms;
+      fill.uColor.value.copy(tour ? GOLD : WHITE);
+      line.uColor.value.copy(tour || c === this.picked ? GOLD_HI : WHITE);
+      fill.uAlpha.value = c === this.picked ? (tour ? 0.34 : 0.2) : c === this.hover ? (tour ? 0.24 : 0.12) : 0;
+      line.uAlpha.value = c === this.picked ? 1 : tour ? 0.85 : this.layers.borders ? 0.22 : 0;
+      c.fill.visible = fill.uAlpha.value > 0;
+      c.line.visible = line.uAlpha.value > 0;
     }
-    this.applyOverAlpha();
     this.dirty = true;
-  }
-
-  /** borders & co. fade out while the globe breaks up, and back in when it has landed */
-  private applyOverAlpha() {
-    for (const c of this.countries) {
-      c.fill.material.uniforms.uAlpha.value = (c.fill.userData.alpha ?? 0) * this.overAlpha;
-      c.line.material.uniforms.uAlpha.value = (c.line.userData.alpha ?? 0) * this.overAlpha;
-    }
-    if (this.arc) this.arc.material.uniforms.uAlpha.value = 0.95 * this.overAlpha;
   }
 
   private resize() {
@@ -674,8 +705,8 @@ export class GlobeScene {
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
-    if (this.mode === 'globe') this.aimGlobe();
-    else this.clampCam();
+    if (this.mode === 'globe') this.view = this.globeView();
+    else if (this.mode === 'map') this.clampView();
     this.dirty = true;
   }
 
@@ -685,86 +716,104 @@ export class GlobeScene {
     cancelAnimationFrame(this.raf);
     if (!this.visible || document.hidden) return;
     this.raf = requestAnimationFrame(this.loop);
-    const now = performance.now();
-    const dt = Math.min(0.05, (now - this.last) / 1000);
-    this.last = now;
+    const t = performance.now();
+    const dt = Math.min(0.05, (t - this.last) / 1000);
+    this.last = t;
     this.updateSun();
+    const reduced = this.opts.reducedMotion;
 
-    // the break-up
-    const m = this.morphValue(now);
-    this.shared.uMorph.value = m;
-    if (this.mode === 'moving' && m === this.morph.to) {
-      this.mode = m === 1 ? 'map' : 'globe';
-      this.overMorph.value = m;
-      this.opts.onMode(this.mode);
-    }
-    const target = this.mode === 'moving' ? 0 : 1;
-    if (this.overAlpha !== target) {
-      this.overAlpha = target === 0 ? Math.max(0, this.overAlpha - dt * 8) : Math.min(1, this.overAlpha + dt * 3);
-      this.applyOverAlpha();
-      this.dirty = true;
-    }
-    const globeAlpha = 1 - clamp(m / 0.3, 0, 1);
-    this.glow.material.uniforms.uAlpha.value = globeAlpha;
-    this.glow.visible = globeAlpha > 0;
-
-    // the globe turns by itself until someone grabs it or picks a place
-    if (this.mode === 'globe' && !this.down) {
+    if (this.trans) this.stepTransition(t, reduced);
+    else if (this.mode === 'globe' && !this.down) {
+      // the globe turns by itself until someone grabs it or picks a place
       if (this.turnTo) {
-        const k = this.opts.reducedMotion ? 1 : 1 - Math.pow(0.002, dt);
+        const k = reduced ? 1 : 1 - Math.pow(0.003, dt);
         this.yaw += (this.turnTo.yaw - this.yaw) * k;
         this.pitch += (this.turnTo.pitch - this.pitch) * k;
         if (Math.abs(this.turnTo.yaw - this.yaw) + Math.abs(this.turnTo.pitch - this.pitch) < 0.0005) this.turnTo = null;
       } else if (Math.abs(this.spin) > 0.0001) { this.yaw += this.spin; this.spin *= 0.94; }
-      else if (!this.opts.reducedMotion && !this.hold) this.yaw += dt * 0.07;
+      else if (!reduced && !this.hold) this.yaw += dt * 0.06;
       this.dirty = true;
     }
     const rot = this.shared.uRot.value.makeRotationX(this.pitch).multiply(new THREE.Matrix4().makeRotationY(this.yaw));
     this.light.uSunW.value.copy(this.light.uSun.value).transformDirection(rot);
 
     // the clouds drift slowly
-    if (this.layers.clouds && !this.opts.reducedMotion) {
+    if (this.layers.clouds && !reduced) {
       const u = this.clouds.material.uniforms.uShift;
-      u.value = (u.value - dt * 0.0012) % 1;
+      u.value = (u.value - dt * 0.001) % 1;
       if (this.mode === 'map') this.dirty = true;
     }
     if (this.arc) {
-      this.arc.material.uniforms.uTime.value = this.opts.reducedMotion ? 0 : now / 1000;
+      this.arc.material.uniforms.uTime.value = reduced ? 0 : t / 1000;
       this.dirty = true;
     }
 
-    // the camera glides to where it is going
-    const p = this.camera.position;
-    const k = this.mode === 'moving' ? 0.06 : 0.16;
-    if (Math.abs(p.x - this.cam.x) + Math.abs(p.y - this.cam.y) + Math.abs(p.z - this.cam.z) > 0.0005) {
-      p.x += (this.cam.x - p.x) * k; p.y += (this.cam.y - p.y) * k; p.z += (this.cam.z - p.z) * k;
-      this.dirty = true;
+    // the camera glides to where it is going (during the unfold it is placed directly)
+    if (!this.trans) {
+      const k = 1 - Math.pow(0.0004, dt);
+      const n = this.now, v = this.view;
+      if (Math.abs(n.x - v.x) + Math.abs(n.y - v.y) + Math.abs(n.d - v.d) + Math.abs(n.tilt - v.tilt) > 0.0004) {
+        n.x += (v.x - n.x) * k; n.y += (v.y - n.y) * k; n.d += (v.d - n.d) * k; n.tilt += (v.tilt - n.tilt) * k;
+        this.dirty = true;
+      }
     }
-    this.camera.lookAt(p.x, p.y, 0);
+    const e = this.shared.uE.value;
+    this.halo.material.uniforms.uAlpha.value = 1 - clamp(e / 0.35, 0, 1);
+    this.halo.visible = e < 0.35;
+    this.shadow.material.uniforms.uAlpha.value = clamp((e - 0.7) / 0.3, 0, 1);
+    this.shadow.visible = e > 0.7;
+    this.placeCamera(this.now);
 
-    if (this.mode === 'moving') this.dirty = true;
     if (!this.dirty) return;
     this.dirty = false;
     this.renderer.render(this.scene, this.camera);
-    this.placePins(m);
+    this.placePins();
   };
 
-  /** the pins follow their tile through the same move as the shader */
-  private placePins(m: number) {
+  /** globe → map: turn to face you, then unfold while the view tilts through; map → globe: fold back */
+  private stepTransition(t: number, reduced: boolean) {
+    const tr = this.trans!;
+    const align = reduced ? 0 : ALIGN_MS, ms = reduced ? 450 : UNFOLD_MS;
+    const el = t - tr.start;
+    let p: number;
+    if (tr.to === 1) {
+      const a = align ? ease(clamp(el / align, 0, 1)) : 1;
+      this.yaw = lerp(tr.yaw0, tr.yaw1, a);
+      this.pitch = lerp(tr.pitch0, 0, a);
+      p = clamp((el - align) / ms, 0, 1);
+    } else p = clamp(el / ms, 0, 1);
+    const k = ease(p);
+    const e = tr.to === 1 ? k : 1 - k;
+    this.shared.uE.value = e;
+    const swing = reduced ? 0 : Math.sin(Math.PI * k) * SWING;
+    this.now = {
+      x: lerp(tr.from.x, tr.dest.x, k), y: lerp(tr.from.y, tr.dest.y, k),
+      d: lerp(tr.from.d, tr.dest.d, k) * (1 + 0.12 * Math.sin(Math.PI * k)), tilt: lerp(tr.from.tilt, tr.dest.tilt, k) + swing
+    };
+    this.dirty = true;
+    if (p < 1) return;
+    this.trans = null;
+    this.mode = tr.to === 1 ? 'map' : 'globe';
+    this.view = { ...tr.dest };
+    this.now = { ...tr.dest };
+    if (this.mode === 'globe') {
+      // ease back round to India
+      this.turnTo = { yaw: this.yaw + (((START.yaw - this.yaw) % (2 * Math.PI)) + 3 * Math.PI) % (2 * Math.PI) - Math.PI, pitch: START.pitch };
+    }
+    this.opts.onMode(this.mode);
+  }
+
+  /** the pins follow the surface through the same unfold as the shader */
+  private placePins() {
     const rot = this.shared.uRot.value;
-    const burst = this.shared.uBurst.value;
-    const v = new THREE.Vector3();
-    const cam = this.camera.position.clone().normalize();
+    const e = this.shared.uE.value;
+    const cam = this.camera.position;
     const placed: Array<{ pin: Pin; x: number; y: number; show: boolean; map: boolean }> = [];
     for (const pin of this.pins) {
-      const tile = tileOf(pin.lat, pin.lon);
-      const prog = clamp((m - tile.delay) / PIECE, 0, 1), e = ease(prog), arc = Math.sin(prog * Math.PI);
-      const s = sphereAt(pin.lat, pin.lon, 1 + OVER_LIFT).applyMatrix4(rot);
-      const d = tile.dir.clone().transformDirection(rot);
-      const f = flatAt(pin.lat, pin.lon).setZ(OVER_LIFT * 0.6);
-      v.copy(s).lerp(f, e).addScaledVector(d, 0.5 * arc * burst).add(new THREE.Vector3(0, 0, 0.45 * arc * burst));
-      const facing = e > 0.5 || s.clone().normalize().dot(cam) > 0.2;     // on the globe, only the side you can see
-      v.project(this.camera);
+      const { p, n } = surfaceAt(pin.lat, pin.lon, OVER_LIFT, e);
+      p.applyMatrix4(rot); n.transformDirection(rot);
+      const facing = n.dot(cam.clone().sub(p).normalize()) > 0.18;     // only the side you can see
+      const v = p.clone().project(this.camera);
       const x = (v.x * 0.5 + 0.5) * this.width, y = (-v.y * 0.5 + 0.5) * this.height;
       const show = facing && v.z < 1 && x > -40 && x < this.width + 40 && y > -40 && y < this.height + 40;
       pin.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
@@ -776,24 +825,24 @@ export class GlobeScene {
   }
 
   /**
-   * On the map, a label goes to the right of its dot, or else to the left, above or below, but never
-   * over another dot or label, nor under a panel: the chosen country first, then the countries with
-   * the most tours. The rest show their name on hover, or when you zoom in.
+   * On the map, a label goes to the right of its dot, or else left, above or below, but never over
+   * another dot or label, nor under a panel: the chosen country first, then those with the most
+   * tours. The rest show their name on hover, or when you zoom in.
    */
   private placeLabels(list: Array<{ pin: Pin; x: number; y: number; show: boolean; map: boolean }>) {
-    const taken: number[][] = list.filter((p) => p.show).map((p) => [p.x - 7, p.y - 7, p.x + 7, p.y + 7]);
+    const taken: number[][] = list.filter((p) => p.show).map((p) => [p.x - 6, p.y - 6, p.x + 6, p.y + 6]);
     const free = (r: number[], self: number[]) => taken.every((t) => t === self || r[2] < t[0] || r[0] > t[2] || r[3] < t[1] || r[1] > t[3]);
     const order = list.filter((p) => p.show && p.map).sort((a, b) =>
       Number(b.pin.el.classList.contains('is-on')) - Number(a.pin.el.classList.contains('is-on')) || b.pin.weight - a.pin.weight);
     for (const p of list) if (!p.show || !p.map) p.pin.el.dataset.label = 'off';
     const L = this.insets.left, R = this.width - this.insets.right, B = this.height - this.insets.bottom;
     for (const p of order) {
-      const self = taken.find((t) => t[0] === p.x - 7 && t[1] === p.y - 7) || [];
-      const h = 18, w = p.pin.labelW;
-      const right = [p.x + 12, p.y - h, p.x + 14 + w, p.y + h];
-      const left = [p.x - 14 - w, p.y - h, p.x - 12, p.y + h];
-      const top = [p.x - w / 2, p.y - 9 - 2 * h, p.x + w / 2, p.y - 9];
-      const bottom = [p.x - w / 2, p.y + 9, p.x + w / 2, p.y + 9 + 2 * h];
+      const self = taken.find((t) => t[0] === p.x - 6 && t[1] === p.y - 6) || [];
+      const h = 14, w = p.pin.labelW;
+      const right = [p.x + 10, p.y - h, p.x + 12 + w, p.y + h];
+      const left = [p.x - 12 - w, p.y - h, p.x - 10, p.y + h];
+      const top = [p.x - w / 2, p.y - 8 - 2 * h, p.x + w / 2, p.y - 8];
+      const bottom = [p.x - w / 2, p.y + 8, p.x + w / 2, p.y + 8 + 2 * h];
       const fits = (r: number[]) => free(r, self) && r[0] > L && r[2] < R && r[1] > 0 && r[3] < B;
       const spots: Array<[string, number[]]> = [['right', right], ['left', left], ['top', top], ['bottom', bottom]];
       const spot = spots.find(([, r]) => fits(r));
@@ -802,32 +851,6 @@ export class GlobeScene {
       if (spot) taken.push(spot[1]);
     }
     this.screen = new Map(list.map((p) => [p.pin.country, { x: p.x, y: p.y, show: p.show }]));
-  }
-
-  private screen = new Map<string, { x: number; y: number; show: boolean }>();
-
-  /** another pin is so close to this one that a finger could hit either */
-  crowded(country: string) {
-    const me = this.screen.get(country);
-    if (!me || this.mode !== 'map') return false;
-    return [...this.screen].some(([c, o]) => c !== country && o.show && Math.hypot(o.x - me.x, o.y - me.y) < 26);
-  }
-
-  /** zoom in on a crowded spot so its pins come apart */
-  focus(country: string) {
-    const at = this.pins.find((p) => p.country === country);
-    if (!at || this.mode !== 'map') return;
-    const f = flatAt(at.lat, at.lon);
-    this.cam = { x: f.x, y: f.y, z: this.cam.z * 0.45 };
-    this.clampCam();
-    this.dirty = true;
-  }
-
-  /** the + / − buttons */
-  zoom(by: number) {
-    if (this.mode === 'map') { this.cam.z *= by; this.clampCam(); }
-    else if (this.mode === 'globe') { this.globeZoom = clamp(this.globeZoom / by, 0.8, 2.4); this.aimGlobe(); }
-    this.dirty = true;
   }
 
   /* ── pointer ── */
@@ -854,8 +877,8 @@ export class GlobeScene {
     if (this.pointers.size === 2) {
       const gap = this.pinchGap();
       if (this.down.pinch && gap) {
-        if (this.mode === 'map') { this.cam.z *= this.down.pinch / gap; this.clampCam(); }
-        else if (this.mode === 'globe') { this.globeZoom = clamp(this.globeZoom * (gap / this.down.pinch), 0.8, 2.4); this.aimGlobe(); }
+        if (this.mode === 'map') { this.view.d *= this.down.pinch / gap; this.clampView(); }
+        else if (this.mode === 'globe') { this.globeZoom = clamp(this.globeZoom * (gap / this.down.pinch), 0.8, 2.4); this.view = this.globeView(); }
       }
       this.down.pinch = gap;
       this.dirty = true;
@@ -867,10 +890,10 @@ export class GlobeScene {
       this.yaw += dx * r; this.pitch = clamp(this.pitch + dy * r, -1.1, 1.1);
       this.spin = dx * r * 0.6;
     } else if (this.mode === 'map') {
-      const per = (2 * this.camera.position.z * Math.tan((FOV / 2) * DEG)) / this.height;
-      this.cam.x -= dx * per; this.cam.y += dy * per;
-      this.camera.position.x = this.cam.x; this.camera.position.y = this.cam.y;
-      this.clampCam();
+      const per = (2 * this.now.d * this.tan) / this.height;
+      this.view.x -= dx * per; this.view.y += dy * per;
+      this.clampView();
+      this.now.x = this.view.x; this.now.y = this.view.y;
     }
     this.dirty = true;
   };
@@ -895,14 +918,14 @@ export class GlobeScene {
     if (this.mode === 'globe' && e.ctrlKey) {
       e.preventDefault();
       this.globeZoom = clamp(this.globeZoom * Math.exp(-e.deltaY * 0.01), 0.8, 2.4);
-      this.aimGlobe();
+      this.view = this.globeView();
       this.dirty = true;
       return;
     }
     if (this.mode !== 'map') return;
     e.preventDefault();
-    this.cam.z *= Math.exp(e.deltaY * 0.0015);
-    this.clampCam();
+    this.view.d *= Math.exp(e.deltaY * 0.0015);
+    this.clampView();
     this.dirty = true;
   };
 
@@ -924,8 +947,8 @@ export class GlobeScene {
     ray.setFromCamera(ndc, this.camera);
     const at = new THREE.Vector3();
     if (!ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 0, 1), 0), at)) return null;
-    const lon = (at.x / MAP_HW) * 180, lat = (at.y / MAP_HW) * 180;
-    if (Math.abs(lon) > 180 || Math.abs(lat) > 90) return null;
+    const lon = (at.x / MAP_L) / DEG, lat = (at.y / MAP_L) / DEG;
+    if (Math.abs(lon) > 180 || lat < MAP_S || lat > MAP_N) return null;
     return this.countries.find((c) => inCountry(lon, lat, c)) || null;
   }
 }
