@@ -109,7 +109,8 @@ export const WorldExplorer: React.FC<{ onSeeAll: () => void }> = ({ onSeeAll }) 
   const [mode, setMode] = useState<'globe' | 'map'>('globe');
   const [moving, setMoving] = useState(false);
   const [me, setMe] = useState<Spot | null>(() => nearMe());
-  useEffect(() => onNearMe(setMe), []);
+  // the globe loads after the search box, which may already have found the traveller
+  useEffect(() => { setMe(nearMe()); return onNearMe(setMe); }, []);
   const [picked, setPicked] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);
