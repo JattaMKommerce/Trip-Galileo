@@ -18,15 +18,16 @@ import { subsolar } from './sun';
  * you as the camera tilts through it. Borders, pins and the flight line ride the same surface.
  *
  *   globe: turns by itself, drag to spin, pinch / ctrl-wheel to zoom, tap → the map
- *   map:   drag to pan, pinch / ctrl-wheel to zoom, tap a country → onPick(country)
+ *   map:   flat and square-on; no pins: countries with tours are tinted gold; drag to pan,
+ *          pinch / ctrl-wheel to zoom, tap a country → onPick(country)
  *   A plain wheel always scrolls the page, so the search and trips below stay one scroll away.
  */
 
 type Ring = number[][];
 type Mode = 'globe' | 'map' | 'moving';
 
-/** weight: more tours = its label wins a crowded spot; labelW: about how wide its label is (px) */
-export interface Pin { el: HTMLElement; country: string; lat: number; lon: number; weight: number; labelW: number }
+/** weight: how many tours (the bigger places draw on top) */
+export interface Pin { el: HTMLElement; country: string; lat: number; lon: number; weight: number }
 export interface Layers { clouds: boolean; borders: boolean; night: boolean }
 /** parts of the stage covered by panels (px), so the globe and the chosen place stay in the clear */
 export interface Insets { left: number; right: number; top: number; bottom: number }
@@ -382,6 +383,7 @@ export class GlobeScene {
   private timeOffset = 0;               // hours ahead of now, from "watch a day"
   private sunAt = 0;
   private hover: Country | null = null;
+  private tint = false;                                    // gold wash on tour countries (the map)
   private picked: Country | null = null;
   private focusAt: { lat: number; lon: number } | null = null;   // the chosen place
   private raf = 0;
@@ -523,7 +525,8 @@ export class GlobeScene {
     const yaw1 = Math.round(this.yaw / (2 * Math.PI)) * 2 * Math.PI;
     this.trans = { to: 1, start: performance.now(), yaw0: this.yaw, pitch0: this.pitch, yaw1, from: { ...this.now }, dest: this.mapView() };
     this.mode = 'moving';
-    this.dirty = true;
+    this.tint = true;
+    this.paint();
   }
 
   toGlobe() {
@@ -532,7 +535,8 @@ export class GlobeScene {
     this.globeZoom = 1;
     this.trans = { to: 0, start: performance.now(), yaw0: this.yaw, pitch0: this.pitch, yaw1: this.yaw, from: { ...this.now }, dest: this.globeView() };
     this.mode = 'moving';
-    this.dirty = true;
+    this.tint = false;
+    this.paint();
   }
 
   /**
@@ -599,8 +603,8 @@ export class GlobeScene {
   private globeView(): View {
     const { left, right, top, bottom } = this.insets;
     const h = Math.max(160, this.height - top - bottom), w = Math.max(200, this.width - left - right);
-    // ~82% of the clear height, at most ~84% of the clear width
-    const d = Math.max(this.height / (0.82 * h * this.tan), this.height / (0.84 * w * this.tan)) / this.globeZoom;
+    // ~94% of the clear height, at most ~90% of the clear width
+    const d = Math.max(this.height / (0.94 * h * this.tan), this.height / (0.9 * w * this.tan)) / this.globeZoom;
     const per = (2 * d * this.tan) / this.height;
     return { x: -((left - right) / 2) * per, y: ((top - bottom) / 2) * per, d, tilt: 0 };
   }
@@ -617,8 +621,8 @@ export class GlobeScene {
     return this.clampView({ x: flatAt(0, 58).x, y: MAP_CY + ((top - this.insets.bottom) / 2) * per, d, tilt: 0 });
   }
 
-  /** a gentle tilt keeps the map feeling like a thing on the page, not a picture (none on phones) */
-  private mapTilt() { return this.width < 700 ? 0 : 10 * DEG; }
+  /** the map lies flat and square-on once it has unfolded (the swing on the way still gives depth) */
+  private mapTilt() { return 0; }
 
   private mapDistance() {
     const h = Math.max(200, this.height - this.insets.top - this.insets.bottom);
@@ -685,7 +689,7 @@ export class GlobeScene {
       const fill = c.fill.material.uniforms, line = c.line.material.uniforms;
       fill.uColor.value.copy(tour ? GOLD : WHITE);
       line.uColor.value.copy(tour || c === this.picked ? GOLD_HI : WHITE);
-      fill.uAlpha.value = c === this.picked ? (tour ? 0.34 : 0.2) : c === this.hover ? (tour ? 0.24 : 0.12) : 0;
+      fill.uAlpha.value = c === this.picked ? (tour ? 0.42 : 0.2) : c === this.hover ? (tour ? 0.32 : 0.12) : tour && this.tint ? 0.16 : 0;
       line.uAlpha.value = c === this.picked ? 1 : tour ? 0.85 : this.layers.borders ? 0.22 : 0;
       c.fill.visible = fill.uAlpha.value > 0;
       c.line.visible = line.uAlpha.value > 0;
@@ -802,49 +806,20 @@ export class GlobeScene {
     const rot = this.shared.uRot.value;
     const e = this.shared.uE.value;
     const cam = this.camera.position;
-    const placed: Array<{ pin: Pin; x: number; y: number; show: boolean; map: boolean }> = [];
+    const placed: Array<{ pin: Pin; x: number; y: number; show: boolean }> = [];
     for (const pin of this.pins) {
       const { p, n } = surfaceAt(pin.lat, pin.lon, OVER_LIFT, e);
       p.applyMatrix4(rot); n.transformDirection(rot);
       const facing = n.dot(cam.clone().sub(p).normalize()) > 0.18;     // only the side you can see
       const v = p.clone().project(this.camera);
       const x = (v.x * 0.5 + 0.5) * this.width, y = (-v.y * 0.5 + 0.5) * this.height;
-      const show = facing && v.z < 1 && x > -40 && x < this.width + 40 && y > -40 && y < this.height + 40;
+      // pins belong to the globe: they go as it unfolds (on the map, the countries themselves are the targets)
+      const show = e < 0.35 && facing && v.z < 1 && x > -40 && x < this.width + 40 && y > -40 && y < this.height + 40;
       pin.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
       pin.el.style.visibility = show ? 'visible' : 'hidden';
-      pin.el.dataset.mode = e > 0.98 ? 'map' : 'globe';
-      placed.push({ pin, x, y, show, map: e > 0.98 });
+      placed.push({ pin, x, y, show });
     }
-    this.placeLabels(placed);
-  }
-
-  /**
-   * On the map, a label goes to the right of its dot, or else left, above or below, but never over
-   * another dot or label, nor under a panel: the chosen country first, then those with the most
-   * tours. The rest show their name on hover, or when you zoom in.
-   */
-  private placeLabels(list: Array<{ pin: Pin; x: number; y: number; show: boolean; map: boolean }>) {
-    const taken: number[][] = list.filter((p) => p.show).map((p) => [p.x - 6, p.y - 6, p.x + 6, p.y + 6]);
-    const free = (r: number[], self: number[]) => taken.every((t) => t === self || r[2] < t[0] || r[0] > t[2] || r[3] < t[1] || r[1] > t[3]);
-    const order = list.filter((p) => p.show && p.map).sort((a, b) =>
-      Number(b.pin.el.classList.contains('is-on')) - Number(a.pin.el.classList.contains('is-on')) || b.pin.weight - a.pin.weight);
-    for (const p of list) if (!p.show || !p.map) p.pin.el.dataset.label = 'off';
-    const L = this.insets.left, R = this.width - this.insets.right, B = this.height - this.insets.bottom;
-    for (const p of order) {
-      const self = taken.find((t) => t[0] === p.x - 6 && t[1] === p.y - 6) || [];
-      const h = 14, w = p.pin.labelW;
-      const right = [p.x + 10, p.y - h, p.x + 12 + w, p.y + h];
-      const left = [p.x - 12 - w, p.y - h, p.x - 10, p.y + h];
-      const top = [p.x - w / 2, p.y - 8 - 2 * h, p.x + w / 2, p.y - 8];
-      const bottom = [p.x - w / 2, p.y + 8, p.x + w / 2, p.y + 8 + 2 * h];
-      const fits = (r: number[]) => free(r, self) && r[0] > L && r[2] < R && r[1] > 0 && r[3] < B;
-      const spots: Array<[string, number[]]> = [['right', right], ['left', left], ['top', top], ['bottom', bottom]];
-      const spot = spots.find(([, r]) => fits(r));
-      p.pin.el.dataset.label = spot ? 'on' : 'off';
-      p.pin.el.dataset.side = spot ? spot[0] : 'right';
-      if (spot) taken.push(spot[1]);
-    }
-    this.screen = new Map(list.map((p) => [p.pin.country, { x: p.x, y: p.y, show: p.show }]));
+    this.screen = new Map(placed.map((p) => [p.pin.country, { x: p.x, y: p.y, show: p.show }]));
   }
 
   /* ── pointer ── */

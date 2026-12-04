@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Plane, BedDouble, Palmtree, TrainFront, Bus, Stamp, Users, ArrowLeftRight, Search, Minus, Plus,
-  CheckCircle2, MessageCircle, X, CalendarDays, MapPin, ArrowRight
+  CheckCircle2, MessageCircle, X, CalendarDays, MapPin, ArrowRight, LocateFixed
 } from 'lucide-react';
 import { useSite } from '../../context/SiteContext';
 import { navigate } from '../../router';
@@ -13,6 +13,7 @@ import { submitLead, validateLead, leadWhatsAppText, Lead } from '../../services
 import { generateWhatsAppLink } from '../../utils/whatsapp';
 import { formatPrice } from '../../utils/currency';
 import { clientDisplayName } from '../../services/clientAuth';
+import { locate, locateIfAllowed, onNearMe, nearestAirport, nearestIndianCity, awayLabel, Spot } from '../../services/nearMe';
 
 /**
  * Explore page search (section 2), modelled on the big travel portals:
@@ -26,9 +27,12 @@ import { clientDisplayName } from '../../services/clientAuth';
 export type Tab = 'flights' | 'hotels' | 'holidays' | 'trains' | 'buses' | 'visa' | 'groups';
 
 /** Other parts of the page can fill the search box: window.dispatchEvent(new CustomEvent('tg:search-set', { detail })) */
-export interface SearchPrefill { tab: Tab; from?: string; to?: string; city?: string }
+export interface SearchPrefill { tab: Tab; from?: string; to?: string; city?: string; toName?: string; toSub?: string }
+/** fill the search without moving the page (e.g. a place chosen on the globe) */
+export const setSearch = (detail: SearchPrefill) => { window.dispatchEvent(new CustomEvent('tg:search-set', { detail })); };
+/** fill the search and bring it into view */
 export const prefillSearch = (detail: SearchPrefill) => {
-  window.dispatchEvent(new CustomEvent('tg:search-set', { detail }));
+  setSearch(detail);
   document.getElementById('live-transit-engine')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
 };
 const TABS: Array<{ k: Tab; l: string; icon: React.ElementType }> = [
@@ -128,16 +132,36 @@ const DateField: React.FC<{ label: string; value: string; min: string; onChange:
 };
 
 /** Autocomplete place field */
-const PlaceField: React.FC<{ label: string; value: { name: string; sub: string }; options: (q: string) => Array<{ name: string; sub: string; code?: string }>; onPick: (v: { name: string; sub: string; code?: string }) => void; placeholder: string }> = ({ label, value, options, onPick, placeholder }) => {
+const PlaceField: React.FC<{
+  label: string; value: { name: string; sub: string }; options: (q: string) => Array<{ name: string; sub: string; code?: string }>;
+  onPick: (v: { name: string; sub: string; code?: string }) => void; placeholder: string;
+  /** offer "Use my current location": resolves to an error to show, or null once the field is filled */
+  nearMe?: () => Promise<string | null>;
+}> = ({ label, value, options, onPick, placeholder, nearMe }) => {
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState('');
+  const [finding, setFinding] = useState(false);
+  const [note, setNote] = useState('');
   const list = useMemo(() => options(q), [q, options]);
+  const useHere = async () => {
+    if (!nearMe) return;
+    setFinding(true); setNote('');
+    const err = await nearMe();
+    setFinding(false);
+    if (err) setNote(err); else setOpen(false);
+  };
   return (
-    <Field label={label} main={value.name || <em>{placeholder}</em>} sub={value.sub} open={open} onClick={() => { setQ(''); setOpen(true); }} onClose={() => setOpen(false)}>
+    <Field label={label} main={value.name || <em>{placeholder}</em>} sub={value.sub} open={open} onClick={() => { setQ(''); setNote(''); setOpen(true); }} onClose={() => setOpen(false)}>
       <div className="ss-search">
         <Search size={15} />
         <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={placeholder} />
       </div>
+      {nearMe && !q.trim() && (
+        <button type="button" className="ss-near" onClick={useHere} disabled={finding}>
+          <LocateFixed size={15} />
+          <span><b>{finding ? 'Finding you…' : 'Use my current location'}</b><small>{note || 'Fills in the airport or city nearest to you'}</small></span>
+        </button>
+      )}
       <ul className="ss-list">
         {list.length === 0 && q.trim() && (
           <li><button type="button" onClick={() => { onPick({ name: q.trim(), sub: 'Your entry' }); setOpen(false); }}><MapPin size={15} /><span><b>Use “{q.trim()}”</b><small>We'll find it for you</small></span></button></li>
@@ -235,6 +259,8 @@ export const SuperSearch: React.FC<{ tab?: Tab; onTabChange?: (t: Tab) => void }
   const DEL = ALL_AIRPORTS.find((a) => a.code === 'DEL');
   const [trip, setTrip] = useState<'oneway' | 'round'>('oneway');
   const [from, setFrom] = useState({ name: BLR ? cityOnly(BLR.city) : 'Bengaluru', sub: BLR?.airportName || '', code: 'BLR' });
+  // once the traveller picks a "From" themselves, their location no longer changes it
+  const picked = useRef({ from: false, tFrom: false, bFrom: false });
   const [to, setTo] = useState({ name: DEL ? cityOnly(DEL.city) : 'New Delhi', sub: DEL?.airportName || '', code: 'DEL' });
   const [depart, setDepart] = useState(addDays(7));
   const [ret, setRet] = useState('');
@@ -278,16 +304,44 @@ export const SuperSearch: React.FC<{ tab?: Tab; onTabChange?: (t: Tab) => void }
       const ap = (code?: string) => ALL_AIRPORTS.find((a) => a.code === code);
       if (d.tab === 'flights') {
         const f = ap(d.from), t = ap(d.to);
-        if (f) setFrom({ name: cityOnly(f.city), sub: f.airportName, code: f.code });
+        if (f) { setFrom({ name: cityOnly(f.city), sub: f.airportName, code: f.code }); picked.current.from = true; }
         if (t) setTo({ name: cityOnly(t.city), sub: t.airportName, code: t.code });
+        else if (d.toName) setTo({ name: d.toName, sub: d.toSub || '', code: '' });
       } else if (d.tab === 'hotels' && d.city) setHCity({ name: d.city, sub: PLACES.find((p) => p.name === d.city)?.sub || '' });
-      else if (d.tab === 'trains') { if (d.from) setTFrom({ name: d.from, sub: '' }); if (d.to) setTTo({ name: d.to, sub: '' }); }
-      else if (d.tab === 'buses') { if (d.from) setBFrom({ name: d.from, sub: '' }); if (d.to) setBTo({ name: d.to, sub: '' }); }
+      else if (d.tab === 'trains') { if (d.from) { setTFrom({ name: d.from, sub: '' }); picked.current.tFrom = true; } if (d.to) setTTo({ name: d.to, sub: '' }); }
+      else if (d.tab === 'buses') { if (d.from) { setBFrom({ name: d.from, sub: '' }); picked.current.bFrom = true; } if (d.to) setBTo({ name: d.to, sub: '' }); }
       else if (d.tab === 'visa' && d.city) { const v = VISA_COUNTRIES.find((x) => x.slug === d.city || x.country === d.city); if (v) setVisa(v); }
     };
     window.addEventListener('tg:search-set', on);
     return () => window.removeEventListener('tg:search-set', on);
   });
+
+  // the traveller's location fills every "From" they haven't chosen themselves
+  const fillFromSpot = (at: Spot) => {
+    const ap = nearestAirport(at);
+    if (ap && !picked.current.from) setFrom({ name: cityOnly(ap.airport.city), sub: `${ap.airport.airportName} · ${awayLabel(ap.km)}`, code: ap.airport.code });
+    const city = nearestIndianCity(at);
+    if (city && !picked.current.tFrom) setTFrom({ name: city.name, sub: `${city.sub} · ${awayLabel(city.km)}` });
+    if (city && !picked.current.bFrom) setBFrom({ name: city.name, sub: `${city.sub} · ${awayLabel(city.km)}` });
+    return { ap, city };
+  };
+  useEffect(() => {
+    const off = onNearMe(fillFromSpot);
+    locateIfAllowed();
+    return off;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  /** "Use my current location" in a From field */
+  const hereFor = (field: 'from' | 'tFrom' | 'bFrom') => async (): Promise<string | null> => {
+    const r = await locate();
+    if (!r.ok) return r.reason === 'denied' ? 'Location is turned off for this site. Choose a city instead.' : 'We couldn’t find your location. Choose a city instead.';
+    picked.current[field] = false;
+    const { ap, city } = fillFromSpot(r.spot);
+    if (field !== 'from' && !city) return 'Trains and buses are for cities in India. Choose a city instead.';
+    if (field === 'from' && !ap) return 'No airport found near you. Choose a city instead.';
+    picked.current[field] = true;
+    return null;
+  };
 
   const months = useMemo(() => Array.from({ length: 12 }, (_, i) => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + i); return { v: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`, l: d.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }) }; }), []);
   const departures = useMemo(() => allUpcomingDepartures().slice(0, 3), []);
@@ -301,7 +355,7 @@ export const SuperSearch: React.FC<{ tab?: Tab; onTabChange?: (t: Tab) => void }
       setRequest({
         kind: 'Flight request', title: `${from.name} → ${to.name}`,
         lines: [`${trip === 'round' ? 'Round trip' : 'One way'} · ${dayLabel(depart).main}${trip === 'round' && ret ? ` – ${dayLabel(ret).main}` : ''}`, `${totalPax} traveller${totalPax > 1 ? 's' : ''} · ${cls}${fare !== 'Regular' ? ` · ${fare} fare` : ''}`],
-        lead: { source: 'transit', fromDestination: `${from.name} (${from.code})`, destination: `${to.name} (${to.code})`, travelDate: depart, adults: pax.a, children: pax.c, packageTitle: `Flight: ${from.code} → ${to.code}`, notes: `Flight request | ${trip === 'round' ? `Round trip, return ${ret || 'not set'}` : 'One way'} | Adults ${pax.a}, Children ${pax.c}, Infants ${pax.i} | Class: ${cls} | Fare type: ${fare}` }
+        lead: { source: 'transit', fromDestination: from.code ? `${from.name} (${from.code})` : from.name, destination: to.code ? `${to.name} (${to.code})` : to.name, travelDate: depart, adults: pax.a, children: pax.c, packageTitle: `Flight: ${from.code || from.name} → ${to.code || to.name}`, notes: `Flight request | ${trip === 'round' ? `Round trip, return ${ret || 'not set'}` : 'One way'} | Adults ${pax.a}, Children ${pax.c}, Infants ${pax.i} | Class: ${cls} | Fare type: ${fare}` }
       });
     } else if (tab === 'hotels') {
       setRequest({
@@ -356,9 +410,9 @@ export const SuperSearch: React.FC<{ tab?: Tab; onTabChange?: (t: Tab) => void }
                   ))}
                 </div>
                 <div className="ss-row is-flights">
-                  <PlaceField label="From" value={{ name: from.name, sub: `${from.code}, ${from.sub}` }} options={airportOptions} onPick={(v) => setFrom({ name: v.name, sub: v.sub, code: v.code || '' })} placeholder="City or airport" />
-                  <button type="button" className="ss-swap" onClick={() => swap(from, to, setFrom, setTo)} aria-label="Swap"><ArrowLeftRight size={16} /></button>
-                  <PlaceField label="To" value={{ name: to.name, sub: `${to.code}, ${to.sub}` }} options={airportOptions} onPick={(v) => setTo({ name: v.name, sub: v.sub, code: v.code || '' })} placeholder="City or airport" />
+                  <PlaceField label="From" value={{ name: from.name, sub: from.code ? `${from.code}, ${from.sub}` : from.sub }} options={airportOptions} onPick={(v) => { picked.current.from = true; setFrom({ name: v.name, sub: v.sub, code: v.code || '' }); }} placeholder="City or airport" nearMe={hereFor('from')} />
+                  <button type="button" className="ss-swap" onClick={() => { picked.current.from = true; swap(from, to, setFrom, setTo); }} aria-label="Swap"><ArrowLeftRight size={16} /></button>
+                  <PlaceField label="To" value={{ name: to.name, sub: to.code ? `${to.code}, ${to.sub}` : to.sub }} options={airportOptions} onPick={(v) => setTo({ name: v.name, sub: v.sub, code: v.code || '' })} placeholder="City or airport" />
                   <DateField label="Departure" value={depart} min={iso(new Date())} onChange={(v) => { setDepart(v); if (ret && ret < v) setRet(v); }} />
                   {trip === 'round'
                     ? <DateField label="Return" value={ret} min={depart} onChange={setRet} />
@@ -426,8 +480,8 @@ export const SuperSearch: React.FC<{ tab?: Tab; onTabChange?: (t: Tab) => void }
             {tab === 'trains' && (
               <>
                 <div className="ss-row is-trains">
-                  <PlaceField label="From" value={tFrom} options={placeOpts(INDIAN_CITIES)} onPick={(v) => setTFrom({ name: v.name, sub: v.sub })} placeholder="Station or city" />
-                  <button type="button" className="ss-swap" onClick={() => swap(tFrom, tTo, setTFrom, setTTo)} aria-label="Swap"><ArrowLeftRight size={16} /></button>
+                  <PlaceField label="From" value={tFrom} options={placeOpts(INDIAN_CITIES)} onPick={(v) => { picked.current.tFrom = true; setTFrom({ name: v.name, sub: v.sub }); }} placeholder="Station or city" nearMe={hereFor('tFrom')} />
+                  <button type="button" className="ss-swap" onClick={() => { picked.current.tFrom = true; swap(tFrom, tTo, setTFrom, setTTo); }} aria-label="Swap"><ArrowLeftRight size={16} /></button>
                   <PlaceField label="To" value={tTo} options={placeOpts(INDIAN_CITIES)} onPick={(v) => setTTo({ name: v.name, sub: v.sub })} placeholder="Station or city" />
                   <DateField label="Travel date" value={tDate} min={iso(new Date())} onChange={setTDate} />
                 </div>
@@ -441,8 +495,8 @@ export const SuperSearch: React.FC<{ tab?: Tab; onTabChange?: (t: Tab) => void }
             {tab === 'buses' && (
               <>
                 <div className="ss-row is-trains">
-                  <PlaceField label="From" value={bFrom} options={placeOpts(INDIAN_CITIES)} onPick={(v) => setBFrom({ name: v.name, sub: v.sub })} placeholder="City" />
-                  <button type="button" className="ss-swap" onClick={() => swap(bFrom, bTo, setBFrom, setBTo)} aria-label="Swap"><ArrowLeftRight size={16} /></button>
+                  <PlaceField label="From" value={bFrom} options={placeOpts(INDIAN_CITIES)} onPick={(v) => { picked.current.bFrom = true; setBFrom({ name: v.name, sub: v.sub }); }} placeholder="City" nearMe={hereFor('bFrom')} />
+                  <button type="button" className="ss-swap" onClick={() => { picked.current.bFrom = true; swap(bFrom, bTo, setBFrom, setBTo); }} aria-label="Swap"><ArrowLeftRight size={16} /></button>
                   <PlaceField label="To" value={bTo} options={placeOpts(INDIAN_CITIES)} onPick={(v) => setBTo({ name: v.name, sub: v.sub })} placeholder="City" />
                   <DateField label="Travel date" value={bDate} min={iso(new Date())} onChange={setBDate} />
                 </div>

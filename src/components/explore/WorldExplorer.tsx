@@ -10,6 +10,8 @@ import { formatPrice } from '../../utils/currency';
 import { GlobeScene, HOME, Layers } from './globe/GlobeScene';
 import { CITY, PIN_AT, Place, bestMonths, displayName, placesFrom } from './globe/places';
 import { daylight, distanceKm, subsolar, sunTimes } from './globe/sun';
+import { airportForCountry, locate, nearMe, onNearMe, Spot } from '../../services/nearMe';
+import { SearchPrefill, prefillSearch, setSearch } from './SuperSearch';
 
 /**
  * The top of /explore: the Earth as it is right now (real day and night, real clouds), turning
@@ -106,6 +108,8 @@ export const WorldExplorer: React.FC<{ onSeeAll: () => void }> = ({ onSeeAll }) 
   const pinEls = useRef<Record<string, HTMLButtonElement | null>>({});
   const [mode, setMode] = useState<'globe' | 'map'>('globe');
   const [moving, setMoving] = useState(false);
+  const [me, setMe] = useState<Spot | null>(() => nearMe());
+  useEffect(() => onNearMe(setMe), []);
   const [picked, setPicked] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);
@@ -135,9 +139,19 @@ export const WorldExplorer: React.FC<{ onSeeAll: () => void }> = ({ onSeeAll }) 
     return scene.current?.centerOf(country) || null;
   }, []);
 
+  /** the flight search's "To" for a place: its main airport, or else its main city */
+  const flightsTo = (country: string): SearchPrefill => {
+    const city = CITY[country]?.city;
+    const ap = airportForCountry(country, city);
+    return ap ? { tab: 'flights', to: ap.code } : { tab: 'flights', toName: city || displayName(country), toSub: displayName(country) };
+  };
+
   const choose = useCallback((country: string) => {
     const pin = PIN_AT[country];
     setPicked(country);
+    // the search below follows the place: flights to it, from wherever the traveller is
+    setSearch(flightsTo(country));
+    locate();
     setQuery('');
     setSearchOpen(false);
     scene.current?.select(country, pin ? { lat: pin[0], lon: pin[1] } : spotOf(country) || undefined);
@@ -172,8 +186,7 @@ export const WorldExplorer: React.FC<{ onSeeAll: () => void }> = ({ onSeeAll }) 
 
   useEffect(() => {
     scene.current?.setTourCountries(tourCountries);
-    const labelW = (p: Place) => displayName(p.country).length * 7.2 + (phone ? 18 : 40);
-    scene.current?.setPins(places.map((p) => ({ el: pinEls.current[p.country]!, country: p.country, lat: p.lat, lon: p.lon, weight: p.tours.length, labelW: labelW(p) })).filter((p) => p.el));
+    scene.current?.setPins(places.map((p) => ({ el: pinEls.current[p.country]!, country: p.country, lat: p.lat, lon: p.lon, weight: p.tours.length })).filter((p) => p.el));
   }, [places, tourCountries, phone]);
 
   useEffect(() => { scene.current?.setLayers(layers); }, [layers]);
@@ -183,11 +196,13 @@ export const WorldExplorer: React.FC<{ onSeeAll: () => void }> = ({ onSeeAll }) 
   useEffect(() => {
     const h = host.current?.clientHeight || vp.h;
     // top: the site's header (and the heading, on phones); bottom: the buttons and the app bar
+    // on wide screens the globe's buttons sit in the left column, so the globe gets the full height
+    const side = wide && mode === 'globe';
     scene.current?.setInsets({
-      left: wide && mode === 'globe' ? 380 : 0,
+      left: side ? 440 : 0,
       right: picked && !phone ? 432 : 0,
-      top: phone && mode === 'globe' && !picked ? 236 : 76,
-      bottom: picked && phone ? Math.round(h * 0.6) : phone ? 150 : 140
+      top: phone && mode === 'globe' && !picked ? 226 : side ? 70 : 76,
+      bottom: picked && phone ? Math.round(h * 0.6) : phone ? 134 : side ? 84 : 140
     });
   }, [wide, phone, picked, mode, vp.w, vp.h]);
 
@@ -253,7 +268,8 @@ export const WorldExplorer: React.FC<{ onSeeAll: () => void }> = ({ onSeeAll }) 
   const light = at ? daylight(clock, at.lat, at.lon) : null;
   const best = picked ? bestMonths(picked) : [];
   const goodNow = best.includes(clock.getMonth() + 1);
-  const km = at && picked !== 'India' ? Math.round(distanceKm(HOME, at) / 10) * 10 : 0;
+  const km = at && picked !== 'India' ? Math.round(distanceKm(me || HOME, at) / 10) * 10 : 0;
+  const fly = picked ? airportForCountry(picked, info?.city) : null;
   const weather = wx && wx.key === picked ? wx : null;
   const lightWord = light === 'day' ? 'Daytime' : light === 'twilight' ? 'Twilight' : 'Night';
 
@@ -283,6 +299,14 @@ export const WorldExplorer: React.FC<{ onSeeAll: () => void }> = ({ onSeeAll }) 
     </div>
   );
 
+  const nowLine = (
+    <p className="wx-now">
+      <span><b>{utcClock(shown)}</b> UTC</span>
+      <span>Sun over {sunOver}</span>
+      <span>Daylight in {inDay} of {withClock.length} of our destinations</span>
+    </p>
+  );
+
   return (
     <section className={`wx is-${mode} ${moving ? 'is-moving' : ''} ${picked ? 'has-panel' : ''} ${searchOpen ? 'has-search' : ''} ${ready ? 'is-ready' : ''}`} aria-label="Explore tours on a live globe">
       <div className="wx-stage" ref={host}>
@@ -307,16 +331,17 @@ export const WorldExplorer: React.FC<{ onSeeAll: () => void }> = ({ onSeeAll }) 
       <header className="wx-intro">
         <p className="wx-eyebrow">The world, live</p>
         <h1>Where to next?</h1>
-        <p className="wx-lede">{mode === 'map' ? 'Choose a country outlined in gold to see its tours.' : 'Turn the Earth, choose a gold point, or open the map.'}</p>
-        {!failed && (
-          <p className="wx-now">
-            <span><b>{utcClock(shown)}</b> UTC</span>
-            <span>Sun over {sunOver}</span>
-            <span>Daylight in {inDay} of {withClock.length} of our destinations</span>
-          </p>
-        )}
+        <p className="wx-lede">Turn the Earth, choose a gold point, or open the map.</p>
+        {!failed && phone && nowLine}
         {!failed && !phone && search}
+        {!failed && wide && (
+          <div className="wx-go">
+            <button type="button" className="wx-btn" onClick={toMap} disabled={moving || mode !== 'globe'}>Open the world map <ArrowRight size={16} strokeWidth={1.8} /></button>
+            <button type="button" className="wx-link" onClick={onSeeAll}>Browse all trips <ArrowDown size={14} strokeWidth={1.8} /></button>
+          </div>
+        )}
       </header>
+      {!failed && !phone && nowLine}
 
       {!failed && !phone && (
         <div className="wx-tools" role="group" aria-label="Show on the globe">
@@ -347,7 +372,7 @@ export const WorldExplorer: React.FC<{ onSeeAll: () => void }> = ({ onSeeAll }) 
         </div>
       )}
 
-      <div className="wx-actions">
+      <div className="wx-actions" hidden={wide && mode === 'globe' && !failed}>
         {mode === 'globe' && !failed && (
           <button type="button" className="wx-btn" onClick={toMap} disabled={moving}>Open the world map <ArrowRight size={16} strokeWidth={1.8} /></button>
         )}
@@ -412,7 +437,14 @@ export const WorldExplorer: React.FC<{ onSeeAll: () => void }> = ({ onSeeAll }) 
                   {info && <div><dt>Climate</dt><dd>{info.climate}</dd></div>}
                   {best.length > 0 && <div><dt>Best time</dt><dd>{monthRanges(best)}{goodNow && <em className="wx-good">In season now</em>}</dd></div>}
                   {picked === 'India' && <div><dt>Best time</dt><dd>Depends on the region: the hills in summer, the plains and beaches in winter</dd></div>}
-                  {km > 0 && <div><dt>Distance</dt><dd>{km.toLocaleString('en-IN')} km from New Delhi</dd></div>}
+                  {km > 0 && <div><dt>Distance</dt><dd>{km.toLocaleString('en-IN')} km from {me ? 'you' : 'New Delhi'}</dd></div>}
+                  <div>
+                    <dt>Fly to</dt>
+                    <dd>
+                      {fly ? `${fly.city.replace(/\s*\(.*\)\s*/, '')} (${fly.code})` : info?.city || displayName(picked)}
+                      <button type="button" className="wx-fly" onClick={() => prefillSearch(flightsTo(picked))}>See flights</button>
+                    </dd>
+                  </div>
                 </dl>
                 {weather?.data && !info && <small className="wx-note">Forecast times are in your time zone.</small>}
               </section>

@@ -428,6 +428,15 @@
 .iv-frame video { width: 100%; height: 100%; display: block; object-fit: cover; pointer-events: none; }
 .iv-big { position: absolute; left: 50%; top: 50%; width: 84px; height: 84px; margin: -42px 0 0 -42px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: linear-gradient(120deg, #5D5699, #5D5699 60%, #5D5699); box-shadow: 0 18px 36px -14px rgba(93, 86, 153, 0.7), 0 0 0 10px rgba(255, 255, 255, 0.6); transition: transform 0.3s var(--bz-ease); animation: ivPulse 2.4s ease-in-out infinite; }
 .iv-big:hover { transform: scale(1.06); }
+/* sound on / off, bottom right of the film */
+.iv-sound { position: absolute; right: 16px; bottom: 16px; z-index: 2; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px 0 13px; border-radius: 999px; font-size: 0.85rem; font-weight: 650; color: #fff; background: rgba(20, 22, 32, 0.62); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18); transition: background 0.2s, transform 0.2s; }
+.iv-sound:hover { background: rgba(20, 22, 32, 0.8); transform: translateY(-1px); }
+.iv-sound.is-muted { animation: ivNudge 2.4s ease-in-out 1.2s 2; }
+.iv-sound:not(.is-muted) span { display: none; }
+.iv-sound:not(.is-muted) { width: 40px; padding: 0; justify-content: center; }
+@keyframes ivNudge { 0%, 100% { transform: none; } 50% { transform: scale(1.06); } }
+@media (max-width: 640px) { .iv-sound { right: 10px; bottom: 10px; height: 36px; font-size: 0.8rem; } .iv-sound:not(.is-muted) { width: 36px; } }
+@media (prefers-reduced-motion: reduce) { .iv-sound.is-muted { animation: none; } }
 @keyframes ivPulse { 50% { box-shadow: 0 18px 36px -14px rgba(93, 86, 153, 0.7), 0 0 0 18px rgba(255, 255, 255, 0.35); } }
 .iv-cta { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 30px; }
 @media (max-width: 640px) {
