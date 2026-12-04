@@ -68,6 +68,11 @@ function crmDevProxy(env: Record<string, string>): Plugin {
             });
             const input = JSON.parse(raw || '{}');
             if (input.website) return send(200, { status: 'success' });
+            // testing on this computer: enquiries are only printed here, unless DEV_SEND_LEADS=1 in .env.local
+            if (env.DEV_SEND_LEADS !== '1') {
+              console.log('\n[dev] enquiry NOT sent to the CRM (set DEV_SEND_LEADS=1 to send):', JSON.stringify(input));
+              return send(200, { status: 'success', data: { lead_id: 0 }, dev: 'not sent' });
+            }
             const body = Object.fromEntries(LEAD_FIELDS.filter((k) => input[k] !== undefined && input[k] !== '').map((k) => [k, input[k]]));
             const r = await fetch(`${base}?endpoint=lead.create`, { method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
             return send(r.status, await r.text());
@@ -77,6 +82,8 @@ function crmDevProxy(env: Record<string, string>): Plugin {
             return send(403, { status: 'error', message: 'Not allowed' });
           }
           const r = await fetch(`${base}?${new URLSearchParams(q)}`, { headers });
+          // same as public/api/crm.php: a CRM without partner accounts
+          if (q.endpoint === 'agency.list' && r.status === 404) return send(200, { status: 'success', agencies: [], available: false });
           return send(r.status, await r.text());
         } catch (e) {
           return send(502, { status: 'error', message: (e as Error).message });

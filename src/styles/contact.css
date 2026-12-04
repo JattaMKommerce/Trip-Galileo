@@ -99,3 +99,5 @@ html:has([aria-modal="true"]:not(.cdock-panel), .modal-backdrop, .tb-backdrop) .
 @media (max-width: 600px) { html:has(.profile-actions-bar) .cdock:not(.is-open) { bottom: calc(80px + env(safe-area-inset-bottom, 0px)); } }
 /* the "Saved to your wishlist" note sits where Lexi's button is on phones: the button waits until it goes */
 @media (max-width: 600px) { html:has(.sn-toast) .cdock:not(.is-open) { display: none; } }
+/* the tours sheet on the /explore globe: Lexi's button would cover its Enquire buttons */
+@media (max-width: 760px) { html:has(.wx.has-panel) .cdock:not(.is-open) { display: none; } }

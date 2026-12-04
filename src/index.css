@@ -127,19 +127,6 @@ img {
 /* ==========================================================================
    Screensaver Zoom (Ken Burns Effect)
    ========================================================================== */
-@keyframes kenBurnsZoom1 {
-  0% {
-    transform: scale(1.0) translate(0, 0);
-  }
-  100% {
-    transform: scale(1.14) translate(-0.8%, -0.8%);
-  }
-}
-
-.ken-burns-active {
-  animation: kenBurnsZoom1 9s ease-out forwards;
-}
-
 /* ==========================================================================
    Vita Travel Header & iOS Frosted Glassmorphism Bar (Screenshots 1, 2 & 3)
    ========================================================================== */
@@ -271,74 +258,6 @@ img {
   color: #FFFFFF;
   border-color: #28253D;
 }
-
-/* ==========================================================================
-   Vita Travel Hero Section (Screenshot 1)
-   ========================================================================== */
-.vita-hero {
-  position: relative;
-  width: 100%;
-  height: 100vh;
-  min-height: 100vh;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #FFFFFF;
-}
-
-.vita-hero-bg-layer {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.vita-hero-overlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    to bottom,
-    rgba(0, 0, 0, 0.35) 0%,
-    rgba(0, 0, 0, 0.12) 40%,
-    rgba(0, 0, 0, 0.25) 75%,
-    rgba(0, 0, 0, 0.5) 100%
-  );
-  z-index: 2;
-  pointer-events: none;
-}
-
-.vita-hero-content {
-  position: relative;
-  z-index: 3;
-  text-align: center;
-  padding: 0 20px;
-  max-width: 900px;
-  margin: 0 auto;
-}
-
-.vita-hero-title {
-  font-family: var(--font-inter);
-  font-size: clamp(4.5rem, 11vw, 9.5rem);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.04em;
-  color: #FFFFFF;
-  margin-bottom: 24px;
-  text-shadow: 0 4px 30px rgba(0, 0, 0, 0.4);
-}
-
-.vita-hero-subtitle {
-  font-family: var(--font-inter);
-  font-size: clamp(1.05rem, 2vw, 1.35rem);
-  font-weight: 400;
-  line-height: 1.5;
-  color: rgba(255, 255, 255, 0.95);
-  max-width: 620px;
-  margin: 0 auto 36px auto;
-  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.5);
-}
-
 /* Single Clean White Pill Button (Vita Travel Screenshot 1) */
 .btn-vita-pill {
   display: inline-flex;
