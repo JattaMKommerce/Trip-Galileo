@@ -2,8 +2,12 @@
   "appId": "com.tripgalileo.app",
   "appName": "TripGalileo",
   "webDir": "www",
+  "server": {
+    "url": "https://tripgalileo.com",
+    "errorPath": "offline.html"
+  },
   "backgroundColor": "#FFFFFF",
-  "appendUserAgent": "TripGalileoApp/1.2",
+  "appendUserAgent": "TripGalileoApp/1.3",
   "android": {
     "allowMixedContent": false,
     "webContentsDebuggingEnabled": false
@@ -14,8 +18,8 @@
   },
   "plugins": {
     "SplashScreen": {
-      "launchShowDuration": 700,
-      "launchFadeOutDuration": 250,
+      "launchShowDuration": 4000,
+      "launchFadeOutDuration": 200,
       "launchAutoHide": true,
       "backgroundColor": "#FFFFFF",
       "showSpinner": false

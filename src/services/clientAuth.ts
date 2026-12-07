@@ -6,7 +6,7 @@
  */
 
 
-import { apiUrl, IS_APP } from './apiBase';
+import { apiUrl, API_ORIGIN } from './apiBase';
 const URL_ = import.meta.env.VITE_CLIENT_AUTH_URL || apiUrl('/api/client-auth.php');
 
 export interface Client {
@@ -56,7 +56,7 @@ async function callNative(action: string, payload: Record<string, unknown>): Pro
 }
 
 async function call(action: string, payload: Record<string, unknown> = {}): Promise<AuthResponse> {
-  if (IS_APP) return callNative(action, payload);
+  if (API_ORIGIN) return callNative(action, payload);
   let res: Response;
   try {
     res = await fetch(URL_, {

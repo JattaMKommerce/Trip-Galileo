@@ -1,0 +1,36 @@
+/* "Hi Aishwarya, welcome to TripGalileo" after sign up (components/auth/WelcomeCard.tsx): website and app */
+.tg-welcome {
+  position: fixed; inset: 0; z-index: 2100; display: grid; place-items: center; padding: 20px;
+  background: rgba(16, 14, 32, 0); transition: background 0.2s;
+}
+.tg-welcome.is-shown { background: rgba(16, 14, 32, 0.5); }
+.tg-welcome-card {
+  width: 100%; max-width: 380px; background: #fff; border-radius: 24px; overflow: hidden;
+  box-shadow: 0 24px 60px rgba(20, 16, 50, 0.28);
+  opacity: 0; transform: translateY(14px) scale(0.97); transition: opacity 0.22s, transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.tg-welcome.is-shown .tg-welcome-card { opacity: 1; transform: none; }
+.tg-welcome-top {
+  height: 92px; position: relative;
+  background: radial-gradient(120% 140% at 0% 0%, #8C84D6 0%, #5D5699 55%, #3E3970 100%);
+}
+.tg-welcome-avatar {
+  position: absolute; left: 50%; bottom: -34px; transform: translateX(-50%);
+  width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center;
+  background: #fff; color: #5D5699; font-size: 30px; font-weight: 700;
+  box-shadow: 0 0 0 4px #fff, 0 6px 18px rgba(40, 30, 100, 0.25);
+}
+.tg-welcome-body { padding: 46px 24px 22px; text-align: center; }
+.tg-welcome-body h2 { margin: 0; font-size: 26px; line-height: 1.2; font-weight: 700; color: #16171F; letter-spacing: -0.01em; }
+.tg-welcome-lead { margin: 2px 0 0; font-size: 19px; color: #5D5699; font-weight: 600; }
+.tg-welcome-sub { margin: 10px 0 0; font-size: 14.5px; color: #75747F; }
+.tg-welcome-body ul { list-style: none; margin: 18px 0 20px; padding: 0; display: flex; flex-direction: column; gap: 10px; text-align: left; }
+.tg-welcome-body li { display: flex; align-items: center; gap: 12px; font-size: 14.5px; color: #2C2D36; }
+.tg-welcome-body li svg { flex: none; color: #5D5699; }
+.tg-welcome-go {
+  width: 100%; height: 50px; border: 0; border-radius: 14px; background: #16171F; color: #fff;
+  font-size: 16px; font-weight: 600; cursor: pointer; transition: transform 0.12s;
+}
+.tg-welcome-go:active { transform: scale(0.98); }
+.tg-welcome-link { margin-top: 6px; width: 100%; height: 42px; border: 0; background: none; color: #5D5699; font-size: 15px; font-weight: 600; cursor: pointer; }
+.tg-welcome-go:focus, .tg-welcome-link:focus { outline: none; }

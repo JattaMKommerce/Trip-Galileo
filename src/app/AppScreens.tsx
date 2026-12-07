@@ -1,7 +1,7 @@
 import React, { Suspense, lazy, useMemo, useState } from 'react';
 import {
   Search, Palmtree, Plane, BedDouble, Stamp, Users, TrainFront, Bus, Map, Heart, ChevronRight, Phone,
-  MessageCircle, Mail, Sparkles, Briefcase, UserRound, Info, FileText, ShieldCheck, ReceiptText, LogOut, Globe2
+  MessageCircle, Mail, Sparkles, Briefcase, UserRound, Info, FileText, ShieldCheck, ReceiptText, LogOut, Globe2, Download, X
 } from 'lucide-react';
 import { navigate, usePageTitle } from '../router';
 import { useSite } from '../context/SiteContext';
@@ -11,6 +11,7 @@ import { useTripBoard } from '../components/voyage/tripBoard';
 import { clientDisplayName } from '../services/clientAuth';
 import { generateWhatsAppLink } from '../utils/whatsapp';
 import { ANDROID_APP } from '../data/appRelease';
+import { APP_SHELL_VERSION } from '../services/apiBase';
 import { HolidayPackage } from '../types/travel';
 import { AppPackageCard, SaveButton, price } from './AppCards';
 import type { Tab } from '../components/explore/SuperSearch';
@@ -66,6 +67,31 @@ const QUICK: Array<{ label: string; to: string; icon: React.ElementType }> = [
 
 /* ───────────── Home ───────────── */
 
+/** "1.3" < "1.10" etc. */
+const older = (a: string, b: string) => {
+  const x = a.split('.').map(Number), y = b.split('.').map(Number);
+  for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) < (y[i] || 0);
+  return false;
+};
+
+/**
+ * Screens and content update by themselves (the app opens the live site). Only when the app itself
+ * changes (a new APK on tripgalileo.com/app) does this note offer the one-tap update.
+ */
+const UpdateNote: React.FC = () => {
+  const key = `tg.app.update.${ANDROID_APP.version}`;
+  const [hidden, setHidden] = useState(() => { try { return sessionStorage.getItem(key) === '1'; } catch { return false; } });
+  if (!APP_SHELL_VERSION || hidden || !older(APP_SHELL_VERSION, ANDROID_APP.version)) return null;
+  return (
+    <div className="app-update">
+      <span className="app-update-icon"><Download size={18} /></span>
+      <span className="app-update-text"><b>New version available</b>Update TripGalileo to version {ANDROID_APP.version}</span>
+      <a className="app-update-go" href={`https://tripgalileo.com${ANDROID_APP.file}`}>Update</a>
+      <button type="button" aria-label="Not now" onClick={() => { setHidden(true); try { sessionStorage.setItem(key, '1'); } catch { /* ignore */ } }}><X size={16} /></button>
+    </div>
+  );
+};
+
 export const AppHome: React.FC = () => {
   const { client, tenant } = useSite();
   usePageTitle(tenant.agencyName);
@@ -75,6 +101,7 @@ export const AppHome: React.FC = () => {
 
   return (
     <div className="app-screen">
+      <UpdateNote />
       <div className="app-hello">
         <p>{greeting()}{name ? `, ${name}` : ''}</p>
         <h1>Where to next?</h1>
@@ -239,7 +266,7 @@ export const AppProfile: React.FC = () => {
         </div>
       )}
 
-      <p className="app-version">TripGalileo for Android · Version {ANDROID_APP.version}<br />Powered by Jatta M Kommerce</p>
+      <p className="app-version">TripGalileo for Android · Version {APP_SHELL_VERSION || ANDROID_APP.version}<br />Powered by Jatta M Kommerce</p>
     </div>
   );
 };

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo, useCallback, lazy, Suspense } from
 import { TenantSwitcherBar } from './components/saas/TenantSwitcherBar';
 import { Navbar } from './components/layout/Navbar';
 import { LeadEnquiryModal } from './components/forms/LeadEnquiryModal';
+import { AppEnquirySheet } from './app/AppEnquiry';
 import { Footer } from './components/layout/Footer';
 import { ContactDock } from './components/common/ContactDock';
 import { TripBoardDock } from './components/voyage/TripBoardDock';
@@ -14,8 +15,9 @@ import { CRM_ENABLED, fetchCrmPackages, partnerPortalAvailable } from './service
 import { TenantConfig, Destination } from './types/travel';
 import { SiteContext, LeadModalOptions } from './context/SiteContext';
 import { useRoute, matchPath, navigate } from './router';
-import { clientAuth, Client } from './services/clientAuth';
+import { clientAuth, Client, clientDisplayName } from './services/clientAuth';
 import { SignInModal } from './components/auth/SignInModal';
+import { WelcomeCard } from './components/auth/WelcomeCard';
 
 import { BusinessLanding } from './pages/BusinessLanding';
 import { SignupNudge } from './components/explore/SignupNudge';
@@ -260,6 +262,8 @@ export const App: React.FC = () => {
   const [clientReady, setClientReady] = useState(false);
   const [signIn, setSignIn] = useState<{ onDone?: (c: Client) => void } | null>(null);
   const [authToast, setAuthToast] = useState<string | null>(null);
+  // after sign up: "Hi Aishwarya, welcome to TripGalileo"
+  const [welcome, setWelcome] = useState<{ firstName: string; needsDetails: boolean; onDone?: () => void } | null>(null);
   useEffect(() => {
     clientAuth.session().then((r) => {
       if (r.status === 'success' && r.authenticated && r.client) setClient(r.client);
@@ -444,7 +448,20 @@ export const App: React.FC = () => {
         {!IS_APP && route.path !== '/hannah' && <SignupNudge />}
         {!IS_APP && route.path === '/explore' && <CrmPopup settings={siteContent.settings} />}
 
-        {leadOptions && (
+        {leadOptions && IS_APP && (
+          <AppEnquirySheet
+            tenant={siteTenant}
+            initialPackage={leadOptions.pkg || null}
+            initialSlotInfo={leadOptions.slotInfo || null}
+            initialDestination={leadOptions.destination}
+            initialTravelDate={leadOptions.travelDate}
+            initialAdults={leadOptions.adults}
+            initialChildren={leadOptions.children}
+            initialNotes={leadOptions.notes}
+            onClose={() => setLeadOptions(null)}
+          />
+        )}
+        {leadOptions && !IS_APP && (
           <LeadEnquiryModal
             tenant={siteTenant}
             initialPackage={leadOptions.pkg || null}
@@ -465,7 +482,7 @@ export const App: React.FC = () => {
               setSignIn(null);
               openAgencyPortal();
             }}
-            onSuccess={(c) => {
+            onSuccess={(c, isNew) => {
               setClient(c);
               setSignIn(null);
               const needsDetails = !(
@@ -474,18 +491,41 @@ export const App: React.FC = () => {
                 String(c.mobile || '').trim() &&
                 String(c.email || '').trim()
               );
-              if (signIn.onDone) signIn.onDone(c);
-              else if (needsDetails) {
+              const firstName = clientDisplayName(c).split(/[\s@]/)[0] || '';
+              const goProfile = () => {
                 // after the profile is saved (or skipped) the customer goes back to the page they were on
                 const here = window.location.pathname + window.location.search;
                 try { sessionStorage.setItem('tg-after-profile', here.startsWith('/account') ? '/account' : here); } catch { /* private mode */ }
                 navigate('/account/profile?complete=1');
+              };
+              const onDone = signIn.onDone;
+              if (isNew) {
+                // a new account: welcome them first, then carry on with what they were doing
+                setWelcome({ firstName, needsDetails, onDone: onDone ? () => onDone(c) : undefined });
+                return;
               }
+              setAuthToast(firstName ? `Welcome back, ${firstName}` : 'You are signed in.');
+              setTimeout(() => setAuthToast(null), 3500);
+              if (onDone) onDone(c);
+              else if (needsDetails) goProfile();
             }}
           />
         )}
+        {welcome && (
+          <WelcomeCard
+            firstName={welcome.firstName}
+            agencyName={siteTenant.agencyName}
+            onContinue={() => { const w = welcome; setWelcome(null); w.onDone?.(); }}
+            onProfile={welcome.needsDetails && !welcome.onDone ? () => {
+              setWelcome(null);
+              const here = window.location.pathname + window.location.search;
+              try { sessionStorage.setItem('tg-after-profile', here.startsWith('/account') ? '/account' : here); } catch { /* private mode */ }
+              navigate('/account/profile?complete=1');
+            } : undefined}
+          />
+        )}
         {authToast && (
-          <div role="status" style={{ position: 'fixed', bottom: 24, left: '50%', transform: 'translateX(-50%)', background: '#27243B', color: '#fff', padding: '10px 18px', borderRadius: 10, fontSize: 14, fontWeight: 600, zIndex: 2000, boxShadow: '0 8px 24px rgba(39, 36, 59, 0.25)' }}>
+          <div role="status" style={{ position: 'fixed', bottom: IS_APP ? 'calc(var(--a-tab) + var(--a-safe-bottom) + 14px)' : 24, left: '50%', transform: 'translateX(-50%)', background: '#27243B', color: '#fff', padding: '10px 18px', borderRadius: 10, fontSize: 14, fontWeight: 600, zIndex: 2000, boxShadow: '0 8px 24px rgba(39, 36, 59, 0.25)' }}>
             {authToast}
           </div>
         )}

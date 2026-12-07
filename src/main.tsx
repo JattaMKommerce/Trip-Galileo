@@ -14,8 +14,9 @@ import './styles/demo.css';
 import './styles/buttons.css';
 import './styles/contact.css';
 import './styles/classic.css';
+import './styles/welcome.css';
 import './styles/app.css';
-import { IS_APP } from './services/apiBase';
+import { IS_APP, APP_SHELL_VERSION } from './services/apiBase';
 
 // The phone app gets its own look (styles/app.css, all under html.is-app) and behaves like an app: no pinch zoom.
 if (IS_APP) {
@@ -28,3 +29,14 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     <App />
   </React.StrictMode>
 );
+
+// The installed app opens tripgalileo.com: its launch screen stays until the first screen is drawn.
+if (APP_SHELL_VERSION) {
+  requestAnimationFrame(() => setTimeout(() => {
+    import('@capacitor/core')
+      .then(({ Capacitor, registerPlugin }) => {
+        if (Capacitor.isNativePlatform()) return registerPlugin<{ hide: (o?: { fadeOutDuration?: number }) => Promise<void> }>('SplashScreen').hide({ fadeOutDuration: 200 });
+      })
+      .catch(() => { /* the launch screen closes by itself anyway */ });
+  }, 60));
+}

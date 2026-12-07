@@ -2,10 +2,12 @@ import React, { useEffect, useRef, useState } from 'react';
 import { X, ShieldCheck, Smartphone, Mail, ArrowLeft } from 'lucide-react';
 import { clientAuth, Client, AuthResponse } from '../../services/clientAuth';
 import { navigate } from '../../router';
+import { IS_APP } from '../../services/apiBase';
 
 interface Props {
   onClose: () => void;
-  onSuccess: (client: Client) => void;
+  /** isNew: the account was just created (sign up), not a returning customer */
+  onSuccess: (client: Client, isNew: boolean) => void;
   /** travel agencies: close this box and open the partner form */
   onPartner?: () => void;
   title?: string;
@@ -106,7 +108,11 @@ export const SignInModal: React.FC<Props> = ({ onClose, onSuccess, onPartner, ti
   };
 
   const finish = (r: AuthResponse) => {
-    onSuccess(r.client || {});
+    // a new account: the email sign-up form, or a mobile number we had not seen before (it asked for a name)
+    const isNew = (tab === 'email' && mode === 'signup') || (tab === 'otp' && needsProfile);
+    const c: Client = { ...(r.client || {}) };
+    if (isNew && !c.name && !c.first_name && name.trim()) c.name = name.trim();
+    onSuccess(c, isNew);
   };
 
   const sendOtp = (e?: React.FormEvent) => {
@@ -333,7 +339,7 @@ export const SignInModal: React.FC<Props> = ({ onClose, onSuccess, onPartner, ti
             </form>
           )}
 
-          <div style={{ marginTop: '16px', paddingTop: '12px', borderTop: '1px solid #E4E2F0', display: 'flex', flexDirection: 'column', gap: '6px', textAlign: 'center', fontSize: '0.8rem', color: '#6F6C83' }}>
+          {!IS_APP && <div style={{ marginTop: '16px', paddingTop: '12px', borderTop: '1px solid #E4E2F0', display: 'flex', flexDirection: 'column', gap: '6px', textAlign: 'center', fontSize: '0.8rem', color: '#6F6C83' }}>
             {onPartner && (
               <div>
                 Travel agency?{' '}
@@ -356,7 +362,7 @@ export const SignInModal: React.FC<Props> = ({ onClose, onSuccess, onPartner, ti
                 Sign in to CRM →
               </button>
             </div>
-          </div>
+          </div>}
         </div>
       </div>
     </div>
