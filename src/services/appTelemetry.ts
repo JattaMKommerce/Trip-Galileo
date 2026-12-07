@@ -74,18 +74,23 @@ export async function locationPermission(): Promise<Perm> {
   }
 }
 
+/** the phone's position: the quick network fix first, then GPS when that does not come */
 async function position(maximumAge: number): Promise<Where | null> {
+  return (await positionOnce(maximumAge, false)) || (await positionOnce(maximumAge, true));
+}
+
+async function positionOnce(maximumAge: number, enableHighAccuracy: boolean): Promise<Where | null> {
   const g = (await pluginBox<GeoPlugin>('Geolocation'))?.p || null;
   try {
     if (g) {
-      const p = await g.getCurrentPosition({ enableHighAccuracy: false, timeout: 15000, maximumAge });
+      const p = await g.getCurrentPosition({ enableHighAccuracy, timeout: enableHighAccuracy ? 20000 : 10000, maximumAge });
       return { lat: p.coords.latitude, lng: p.coords.longitude, accuracy: p.coords.accuracy };
     }
     return await new Promise<Where | null>((resolve) =>
       navigator.geolocation.getCurrentPosition(
         (p) => resolve({ lat: p.coords.latitude, lng: p.coords.longitude, accuracy: p.coords.accuracy }),
         () => resolve(null),
-        { enableHighAccuracy: false, timeout: 15000, maximumAge }
+        { enableHighAccuracy, timeout: enableHighAccuracy ? 20000 : 10000, maximumAge }
       )
     );
   } catch {
