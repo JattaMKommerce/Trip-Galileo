@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { X, Minus, Plus, Check, MessageCircle } from 'lucide-react';
 import { TenantConfig, HolidayPackage, GITSlot } from '../types/travel';
 import { submitLead, validateLead } from '../services/leads';
@@ -61,6 +61,20 @@ export const AppEnquirySheet: React.FC<Props> = ({
   }, []);
 
   const close = () => { setShown(false); setTimeout(onClose, 220); };
+
+  // the phone's Back button closes the sheet (and does not leave the page behind it)
+  const closeRef = useRef(close);
+  closeRef.current = close;
+  useEffect(() => {
+    window.history.pushState({ ...(window.history.state || {}), tgSheet: 1 }, '');
+    let viaBack = false;
+    const onPop = () => { viaBack = true; closeRef.current(); };
+    window.addEventListener('popstate', onPop);
+    return () => {
+      window.removeEventListener('popstate', onPop);
+      if (!viaBack && window.history.state?.tgSheet) window.history.back();
+    };
+  }, []);
 
   const send = async (e: React.FormEvent) => {
     e.preventDefault();

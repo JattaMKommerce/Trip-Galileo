@@ -4,8 +4,8 @@
  * and update the version and size here. The QR code points at /app, so it never needs to change.
  */
 export const ANDROID_APP = {
-  version: '1.2',
-  size: '4 MB',
+  version: '1.3',
+  size: '1.3 MB',
   minAndroid: '8.0',
   file: '/download/TripGalileo.apk',
   page: '/app',

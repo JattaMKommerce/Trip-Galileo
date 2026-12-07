@@ -5,5 +5,5 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 rm -rf www && mkdir -p www
-cp shell/index.html shell/offline.html shell/icon.png www/
+cp shell/index.html shell/offline.html www/
 echo "app shell: $(ls www | tr '\n' ' ')"
