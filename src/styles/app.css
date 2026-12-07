@@ -1,0 +1,352 @@
+/* ==========================================================================
+   TripGalileo phone app (mobile/, Capacitor)
+   Everything here is under html.is-app, which main.tsx sets only in the app build:
+   the website is not affected.
+
+   One type family (the phone's own: Roboto on Android, SF on iPhone), one type scale,
+   16 px side margins, an 8 px spacing grid, a slim top bar and a bottom tab bar.
+   ========================================================================== */
+
+html.is-app {
+  --a-font: system-ui, -apple-system, 'Roboto', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --a-ink: #16171F;
+  --a-text: #2C2D36;
+  --a-muted: #75747F;
+  --a-line: #E9E9EE;
+  --a-fill: #F3F3F6;
+  --a-accent: #5D5699;
+  --a-accent-soft: #EFEDF8;
+  --a-love: #E0245E;
+  --a-top: 56px;
+  --a-tab: 60px;
+  --a-safe-top: env(safe-area-inset-top, 0px);
+  --a-safe-bottom: env(safe-area-inset-bottom, 0px);
+  background: #fff;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior-y: none;
+}
+html.is-app body {
+  background: #fff;
+  color: var(--a-text);
+  font-size: 15px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  overscroll-behavior-y: none;
+}
+/* one font everywhere (no serif display type in the app) */
+html.is-app body,
+html.is-app body *:not(svg):not(path) { font-family: var(--a-font) !important; }
+/* an app's text is not selectable, except what people type */
+html.is-app body *:not(input):not(textarea):not([contenteditable]) { -webkit-user-select: none; user-select: none; }
+html.is-app h1, html.is-app h2, html.is-app h3, html.is-app h4 { color: var(--a-ink); letter-spacing: -0.01em; }
+html.is-app input, html.is-app select, html.is-app textarea { font-size: 16px !important; } /* no zoom on focus */
+html.is-app button, html.is-app a { -webkit-tap-highlight-color: transparent; }
+
+/* ---------- the frame ---------- */
+.app-frame { padding-top: calc(var(--a-top) + var(--a-safe-top)); padding-bottom: calc(var(--a-tab) + var(--a-safe-bottom)); }
+.app-frame.no-tabs { padding-bottom: var(--a-safe-bottom); }
+
+/* website chrome that the app replaces */
+html.is-app .vita-header,
+html.is-app .ft,
+html.is-app .breadcrumbs,
+html.is-app .cdock-stack,
+html.is-app .cdock-tease { display: none !important; }
+
+/* top bar */
+.app-top {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 900;
+  height: calc(var(--a-top) + var(--a-safe-top)); padding: var(--a-safe-top) 6px 0 16px;
+  display: flex; align-items: center; gap: 4px;
+  background: rgba(255, 255, 255, 0.94); -webkit-backdrop-filter: saturate(180%) blur(16px); backdrop-filter: saturate(180%) blur(16px);
+  border-bottom: 0.5px solid var(--a-line);
+}
+.app-top:has(> .app-icon-btn:first-child) { padding-left: 4px; }
+.app-top-logo { display: flex; align-items: center; height: 100%; padding: 0; background: none; border: 0; }
+.app-top-logo img { height: 36px; width: auto; display: block; }
+.app-top-large { flex: 1; margin: 0; font-size: 24px; font-weight: 700; line-height: 1; }
+.app-top-title { flex: 1; min-width: 0; margin: 0; font-size: 17px; font-weight: 600; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app-icon-btn { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: var(--a-ink); background: none; border: 0; transition: background 0.15s; }
+.app-icon-btn:active { background: var(--a-fill); }
+.app-top-lexi { margin-left: auto; color: var(--a-accent); }
+
+/* tab bar */
+.app-tabs {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 900;
+  height: calc(var(--a-tab) + var(--a-safe-bottom)); padding-bottom: var(--a-safe-bottom);
+  display: grid; grid-template-columns: repeat(5, 1fr);
+  background: rgba(255, 255, 255, 0.96); -webkit-backdrop-filter: saturate(180%) blur(16px); backdrop-filter: saturate(180%) blur(16px);
+  border-top: 0.5px solid var(--a-line);
+}
+.app-tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; background: none; border: 0; color: #8D8C96; font-size: 11px; font-weight: 500; line-height: 1; padding: 0; }
+.app-tab.is-on { color: var(--a-ink); font-weight: 650; }
+.app-tab:active .app-tab-icon { transform: scale(0.9); }
+.app-tab-icon { position: relative; display: grid; place-items: center; transition: transform 0.15s; }
+.app-tab-icon b { position: absolute; top: -4px; right: -9px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; background: var(--a-love); color: #fff; font-size: 10px; font-weight: 700; display: grid; place-items: center; box-shadow: 0 0 0 2px #fff; }
+
+/* screens */
+.app-screen { padding: 8px 16px 32px; animation: appIn 0.25s ease both; }
+@keyframes appIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .app-screen { animation: none; } }
+.app-muted { color: var(--a-muted); font-size: 13px; margin: 0; }
+.app-price { color: var(--a-ink); font-size: 14px; font-weight: 650; margin: 4px 0 0; }
+.app-count { color: var(--a-muted); font-size: 13px; margin: 4px 0 6px; }
+.app-loading { min-height: 50vh; display: grid; place-items: center; color: var(--a-muted); }
+
+/* buttons */
+.app-btn { height: 46px; padding: 0 18px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; font-weight: 600; color: var(--a-ink); background: #fff; border: 1px solid var(--a-line); text-decoration: none; transition: transform 0.12s, opacity 0.12s; }
+.app-btn:active { transform: scale(0.97); opacity: 0.9; }
+.app-btn.is-primary { background: var(--a-ink); border-color: var(--a-ink); color: #fff; }
+.app-btn.is-block { width: 100%; }
+
+/* ---------- Home ---------- */
+.app-hello p { margin: 6px 0 0; color: var(--a-muted); font-size: 14px; }
+.app-hello h1 { margin: 2px 0 14px; font-size: 28px; line-height: 1.15; font-weight: 750; }
+.app-search { height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 14px; border-radius: 14px; background: var(--a-fill); color: var(--a-muted); }
+.app-search input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; color: var(--a-ink); }
+.app-search input::placeholder { color: #8D8C96; }
+.app-quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px 6px; margin: 22px 0 6px; }
+.app-quick button { display: flex; flex-direction: column; align-items: center; gap: 7px; background: none; border: 0; padding: 0; color: var(--a-text); font-size: 12px; font-weight: 500; line-height: 1.2; text-align: center; }
+.app-quick span { width: 56px; height: 56px; border-radius: 18px; display: grid; place-items: center; background: var(--a-accent-soft); color: var(--a-accent); transition: transform 0.12s; }
+.app-quick button:active span { transform: scale(0.92); }
+
+.app-globe-card { margin-top: 22px; width: 100%; display: flex; align-items: center; gap: 14px; padding: 14px 14px 14px 16px; border: 0; border-radius: 18px; text-align: left; color: #fff; background: linear-gradient(135deg, #1B1A31 0%, #2F2A58 100%); }
+.app-globe-card:active { transform: scale(0.985); }
+.app-globe-planet { flex: none; width: 54px; height: 54px; border-radius: 50%; background: url('/earth/day.jpg') 62% 40% / 260% auto; box-shadow: inset -9px -7px 16px rgba(0, 0, 0, 0.55), 0 0 0 2px rgba(150, 165, 255, 0.28); }
+.app-globe-text { flex: 1; min-width: 0; font-size: 13px; line-height: 1.35; color: rgba(255, 255, 255, 0.75); }
+.app-globe-text b { display: block; font-size: 15px; font-weight: 650; color: #fff; margin-bottom: 2px; }
+.app-globe-card > svg { flex: none; color: rgba(255, 255, 255, 0.7); }
+
+.app-sec { margin-top: 28px; }
+.app-sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.app-sec-head h2 { margin: 0; font-size: 19px; font-weight: 700; }
+.app-sec-head button { background: none; border: 0; padding: 4px 0; color: var(--a-accent); font-size: 14px; font-weight: 600; }
+
+.app-rail { display: flex; gap: 12px; margin: 12px -16px 0; padding: 0 16px 4px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 16px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.app-rail::-webkit-scrollbar { display: none; }
+.app-rail > * { scroll-snap-align: start; }
+
+.app-pcard { flex: 0 0 248px; min-width: 0; cursor: pointer; }
+.app-pcard:active .app-pcard-img { transform: scale(0.985); }
+.app-pcard-img { position: relative; aspect-ratio: 4 / 3; border-radius: 16px; overflow: hidden; background: var(--a-fill); transition: transform 0.12s; }
+.app-pcard-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.app-chip { position: absolute; left: 10px; bottom: 10px; padding: 4px 9px; border-radius: 999px; background: rgba(255, 255, 255, 0.94); color: var(--a-ink); font-size: 12px; font-weight: 600; }
+.app-save { position: absolute; top: 10px; right: 10px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; border: 0; background: rgba(255, 255, 255, 0.94); color: var(--a-ink); transition: transform 0.12s; }
+.app-save:active { transform: scale(0.88); }
+.app-save.is-on { color: var(--a-love); }
+.app-pcard h3 { margin: 10px 0 2px; font-size: 15px; font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+.app-dcard { position: relative; flex: 0 0 132px; height: 176px; border: 0; padding: 0; border-radius: 16px; overflow: hidden; background: var(--a-fill); text-align: left; }
+.app-dcard img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.app-dcard::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, 0.62) 100%); }
+.app-dcard span { position: absolute; left: 12px; right: 10px; bottom: 11px; z-index: 1; color: rgba(255, 255, 255, 0.85); font-size: 12px; line-height: 1.3; }
+.app-dcard b { display: block; color: #fff; font-size: 15px; font-weight: 700; }
+.app-dcard:active { transform: scale(0.97); }
+
+.app-help { margin-top: 30px; padding: 18px; border-radius: 18px; background: var(--a-accent-soft); }
+.app-help h2 { margin: 0 0 4px; font-size: 17px; font-weight: 700; }
+.app-help p { margin: 0; color: var(--a-muted); font-size: 14px; }
+.app-help > div { display: flex; gap: 10px; margin-top: 14px; }
+.app-help .app-btn { flex: 1; }
+
+/* ---------- Saved ---------- */
+.app-empty { min-height: calc(100vh - var(--a-top) - var(--a-tab) - 40px); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 6px; }
+.app-empty-icon { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; background: var(--a-accent-soft); color: var(--a-accent); margin-bottom: 8px; }
+.app-empty h2 { margin: 0; font-size: 19px; font-weight: 700; }
+.app-empty p { margin: 0 0 16px; color: var(--a-muted); font-size: 14px; }
+.app-list-cards { list-style: none; margin: 0; padding: 0; }
+.app-list-cards li { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 0.5px solid var(--a-line); cursor: pointer; }
+.app-list-cards img { flex: none; width: 84px; height: 84px; border-radius: 12px; object-fit: cover; background: var(--a-fill); }
+.app-list-cards li > div { flex: 1; min-width: 0; }
+.app-list-cards h3 { margin: 0 0 2px; font-size: 15px; font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.app-list-cards .app-save { position: static; flex: none; background: var(--a-fill); }
+
+/* ---------- Account ---------- */
+.app-me { width: 100%; display: flex; align-items: center; gap: 14px; padding: 16px; margin-top: 8px; border: 0; border-radius: 18px; background: var(--a-fill); text-align: left; color: var(--a-ink); }
+.app-avatar { flex: none; width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; background: var(--a-accent); color: #fff; font-size: 22px; font-weight: 700; }
+.app-avatar.is-empty { background: #fff; color: var(--a-muted); }
+.app-me-text { flex: 1; min-width: 0; font-size: 13px; color: var(--a-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-me-text b { display: block; font-size: 17px; font-weight: 650; color: var(--a-ink); }
+.app-signin { margin-top: 8px; padding: 22px 18px 18px; border-radius: 18px; background: var(--a-fill); display: flex; flex-direction: column; align-items: center; text-align: center; }
+.app-signin h2 { margin: 12px 0 4px; font-size: 19px; font-weight: 700; }
+.app-signin p { margin: 0 0 16px; color: var(--a-muted); font-size: 14px; }
+.app-group-title { margin: 24px 4px 0; color: var(--a-muted); font-size: 13px; font-weight: 600; }
+.app-group { margin-top: 10px; border-radius: 16px; background: var(--a-fill); overflow: hidden; }
+.app-row { width: 100%; height: 54px; display: flex; align-items: center; gap: 12px; padding: 0 14px; border: 0; background: none; color: var(--a-ink); font-size: 15px; font-weight: 500; text-align: left; text-decoration: none; position: relative; }
+.app-row + .app-row::before { content: ''; position: absolute; top: 0; left: 58px; right: 0; border-top: 0.5px solid #E2E2E8; }
+.app-row:active { background: #EAEAEF; }
+.app-row-icon { flex: none; width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; background: #fff; color: var(--a-accent); }
+.app-row-label { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app-row-chev { flex: none; color: #B4B3BC; }
+.app-row.is-danger { color: #D92D20; }
+.app-row.is-danger .app-row-icon { color: #D92D20; }
+.app-version { margin: 28px 0 4px; text-align: center; color: var(--a-muted); font-size: 12px; line-height: 1.7; }
+
+/* ---------- the globe screen ---------- */
+.app-globe .wx { min-height: calc(100vh - var(--a-top) - var(--a-tab)); padding-top: 12px; }
+
+/* ---------- Lexi in the app: a sheet between the top bar and the tab bar ---------- */
+html.is-app .cdock-panel {
+  position: fixed !important; left: 8px !important; right: 8px !important; width: auto !important; max-width: none !important;
+  top: calc(var(--a-top) + var(--a-safe-top) + 8px) !important; bottom: calc(var(--a-tab) + var(--a-safe-bottom) + 8px) !important;
+  height: auto !important; max-height: none !important; min-height: 0 !important; border-radius: 20px !important;
+  display: flex !important; flex-direction: column;
+}
+html.is-app .cdock-log { flex: 1 1 auto; min-height: 0; max-height: none !important; }
+
+/* ---------- website pages inside the app ---------- */
+/* page header: the title is in the top bar, so only the short intro line stays */
+html.is-app .page-hero { min-height: 0 !important; padding: 0 !important; margin: 0; background: #fff !important; border: 0 !important; }
+html.is-app .page-hero-inner { padding: 6px 16px 4px !important; }
+html.is-app .page-hero:not(.is-tall) .page-hero-title,
+html.is-app .page-hero:not(.is-tall) .page-hero-eyebrow { display: none; }
+html.is-app .page-hero-subtitle { margin: 0 !important; color: var(--a-muted) !important; font-size: 14px !important; line-height: 1.45 !important; max-width: none !important; }
+/* a holiday's page: photo, then the title */
+html.is-app .app-hero-img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--a-fill); }
+html.is-app .page-hero.is-tall .page-hero-inner { padding: 16px 16px 6px !important; }
+html.is-app .page-hero.is-tall .page-hero-eyebrow { margin: 0 0 4px; color: var(--a-accent) !important; font-size: 13px !important; font-weight: 600 !important; letter-spacing: 0 !important; text-transform: none !important; }
+html.is-app .page-hero.is-tall .page-hero-title { margin: 0 !important; font-size: 24px !important; line-height: 1.2 !important; font-weight: 700 !important; color: var(--a-ink) !important; }
+
+/* full-width holiday cards in lists */
+.app-pcard.is-wide { flex: none; width: 100%; }
+.app-pcard.is-wide .app-pcard-img { aspect-ratio: 16 / 10; }
+.app-pcard.is-wide h3 { font-size: 16px; margin-top: 12px; }
+
+/* the website's building blocks, made calm and compact */
+html.is-app .site-content-white { background: #fff !important; }
+html.is-app .container { padding-left: 16px !important; padding-right: 16px !important; }
+html.is-app .section-wrapper { padding: 16px 0 28px !important; }
+html.is-app .section-wrapper-alt { background: var(--a-fill) !important; }
+html.is-app .section-eyebrow,
+html.is-app .vy-kicker,
+html.is-app .ss-kicker { letter-spacing: 0 !important; text-transform: none !important; font-size: 13px !important; font-weight: 600 !important; color: var(--a-accent) !important; }
+html.is-app .section-title,
+html.is-app .vy-title { font-size: 21px !important; line-height: 1.25 !important; font-weight: 700 !important; letter-spacing: -0.01em !important; }
+html.is-app .section-subtitle { font-size: 14px !important; color: var(--a-muted) !important; }
+html.is-app .btn { min-height: 46px; border-radius: 12px !important; font-size: 15px !important; font-weight: 600 !important; letter-spacing: 0 !important; box-shadow: none !important; }
+html.is-app .btn-primary { background: var(--a-ink) !important; border-color: var(--a-ink) !important; color: #fff !important; }
+html.is-app .form-control,
+html.is-app .enquiry-card input:not([type='checkbox']):not([type='radio']),
+html.is-app .enquiry-card select,
+html.is-app .enquiry-card textarea { min-height: 48px; border-radius: 12px !important; border: 1px solid #DEDEE5 !important; background: #fff !important; box-shadow: none !important; }
+html.is-app .form-control:focus,
+html.is-app .enquiry-card input:focus,
+html.is-app .enquiry-card select:focus,
+html.is-app .enquiry-card textarea:focus { border-color: var(--a-accent) !important; box-shadow: 0 0 0 3px rgba(93, 86, 153, 0.15) !important; outline: none; }
+html.is-app label { letter-spacing: 0 !important; }
+html.is-app .white-card,
+html.is-app .enquiry-card { border-radius: 18px !important; box-shadow: none !important; border: 0.5px solid var(--a-line) !important; }
+html.is-app .enquiry-card { padding: 18px 16px !important; }
+html.is-app .enquiry-card h2, html.is-app .enquiry-card h3 { font-size: 19px !important; font-weight: 700 !important; }
+
+/* holiday lists: count + Filters + Sort on one line, cards one per row */
+html.is-app .listing-section { padding-top: 8px !important; }
+html.is-app .listing-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 16px !important; }
+html.is-app .listing-toolbar > :first-child { font-size: 14px !important; color: var(--a-muted) !important; }
+html.is-app .listing-toolbar-actions { display: flex; gap: 8px; width: 100%; }
+html.is-app .listing-toolbar .filter-toggle,
+html.is-app .listing-toolbar .sort-select .form-control { min-height: 38px !important; height: 38px; border-radius: 999px !important; font-size: 14px !important; padding: 0 14px !important; border: 1px solid #DEDEE5 !important; background: #fff !important; color: var(--a-ink) !important; }
+html.is-app .listing-toolbar .filter-toggle { flex: none; display: inline-flex; align-items: center; gap: 6px; }
+html.is-app .listing-toolbar .sort-select { flex: 1; min-width: 0; }
+html.is-app .listing-toolbar .sort-select > span { display: none; }
+html.is-app .listing-toolbar .sort-select .form-control { width: 100%; }
+html.is-app .package-grid { display: grid !important; grid-template-columns: 1fr !important; gap: 24px !important; }
+/* the filter panel opens as a full screen sheet above the tab bar */
+html.is-app .filter-panel.is-open { position: fixed !important; inset: calc(var(--a-top) + var(--a-safe-top)) 0 0 0 !important; z-index: 950 !important; border-radius: 0 !important; overflow-y: auto; background: #fff; padding: 16px 16px calc(24px + var(--a-safe-bottom)) !important; width: auto !important; max-width: none !important; }
+
+/* ---------- a holiday's page ---------- */
+html.is-app .page-hero { display: block !important; }
+html.is-app .detail-subnav { top: calc(var(--a-top) + var(--a-safe-top)) !important; background: rgba(255, 255, 255, 0.96) !important; border-bottom: 0.5px solid var(--a-line) !important; }
+html.is-app .detail-subnav .container { padding: 0 8px !important; }
+html.is-app .detail-subnav a { padding: 13px 10px 11px !important; font-size: 14px !important; }
+html.is-app .detail-subnav a.is-active { color: var(--a-ink) !important; border-bottom-color: var(--a-ink) !important; }
+html.is-app .detail-section { padding-top: 22px !important; padding-bottom: 6px !important; scroll-margin-top: calc(var(--a-top) + 56px); }
+html.is-app .detail-section h2 { font-size: 20px !important; line-height: 1.25 !important; font-weight: 700 !important; letter-spacing: -0.01em !important; margin: 0 0 10px !important; }
+html.is-app .detail-section h3 { font-size: 16px !important; }
+html.is-app .detail-lead,
+html.is-app .detail-section p { font-size: 15px !important; line-height: 1.55 !important; }
+html.is-app .hero-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+html.is-app .hero-chips span { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; background: var(--a-fill); color: var(--a-text); font-size: 12px; font-weight: 500; border: 0; }
+/* the booking bar at the bottom */
+html.is-app .mobile-book-bar { display: flex !important; align-items: center; gap: 8px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 900; padding: 10px 12px calc(10px + var(--a-safe-bottom)) 16px !important; background: rgba(255, 255, 255, 0.97) !important; border-top: 0.5px solid var(--a-line) !important; box-shadow: none !important; }
+html.is-app .mobile-book-bar > div { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.15; }
+html.is-app .mobile-book-bar > div span { font-size: 12px !important; color: var(--a-muted) !important; text-transform: none !important; letter-spacing: 0 !important; }
+html.is-app .mobile-book-bar > div strong { font-size: 17px !important; color: var(--a-ink) !important; font-weight: 700 !important; }
+html.is-app .mobile-book-bar .btn { min-height: 46px; height: 46px; }
+html.is-app .mobile-book-bar .pd-save-m,
+html.is-app .mobile-book-bar .btn-whatsapp { width: 46px; padding: 0 !important; justify-content: center; }
+html.is-app .mobile-book-bar .btn-primary { padding: 0 20px !important; }
+html.is-app .app-frame.no-tabs { padding-bottom: calc(70px + var(--a-safe-bottom)); }
+
+/* ---------- Flights / Hotels / Trains / Buses ---------- */
+html.is-app .app-book { padding: 0 0 24px; }
+html.is-app .app-book .ss-wrap { margin-top: 0 !important; padding: 8px 0 4px !important; }
+html.is-app .app-book .ss-tabs { display: none !important; } /* the screen title says which one */
+html.is-app .app-book .ss { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: #fff !important; padding: 0 !important; backdrop-filter: none !important; }
+html.is-app .app-book .ss-body { padding: 0 !important; }
+html.is-app .ss-label,
+html.is-app .ss-fares > span { font-size: 12px !important; font-weight: 500 !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--a-muted) !important; }
+html.is-app .ss-row { border-radius: 16px !important; border-color: #E4E4EA !important; }
+html.is-app .ss-main { font-size: 20px !important; font-weight: 700 !important; letter-spacing: -0.01em !important; }
+html.is-app .ss-sub { font-size: 13px !important; }
+html.is-app .ss-opts label { font-size: 14px !important; }
+html.is-app .ss-go { position: static !important; transform: none !important; width: 100%; justify-content: center; margin-top: 18px; height: 52px !important; border-radius: 14px !important; background: var(--a-ink) !important; color: #fff !important; border: 0 !important; box-shadow: none !important; font-size: 16px !important; font-weight: 650 !important; }
+html.is-app .ss-go svg { color: #fff !important; }
+html.is-app .ss-kicker { display: none; }
+
+/* ---------- the globe screen ---------- */
+html.is-app .wx-eyebrow { display: none; }
+html.is-app .wx-intro h1, html.is-app .wx-intro h2 { font-size: 26px !important; line-height: 1.15 !important; font-weight: 750 !important; }
+html.is-app .wx-lede { font-size: 14px !important; color: var(--a-muted) !important; }
+
+/* sections below the booking form: flat, app-style */
+html.is-app .mx { padding: 0 !important; background: #fff !important; }
+html.is-app .mx-card { padding: 22px 0 6px !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: none !important; border-top: 8px solid var(--a-fill) !important; }
+html.is-app .mx-card > * { padding-left: 16px; padding-right: 16px; }
+html.is-app .mx-eyebrow { display: none !important; }
+html.is-app .mx-head { margin-bottom: 12px !important; gap: 8px; flex-wrap: wrap; }
+html.is-app .mx-head h2 { font-size: 19px !important; line-height: 1.25 !important; font-weight: 700 !important; letter-spacing: -0.01em !important; margin: 0 !important; }
+html.is-app .mx-head p { font-size: 13px !important; color: var(--a-muted) !important; margin: 2px 0 0 !important; }
+html.is-app .mx-viewall { font-size: 14px !important; font-weight: 600 !important; color: var(--a-accent) !important; }
+html.is-app .mx-chips button, html.is-app .mx-chips a { font-size: 13px !important; }
+html.is-app .mx-pkg, html.is-app .mx-route, html.is-app .mx-dep, html.is-app .mx-quote { box-shadow: none !important; border: 0.5px solid var(--a-line) !important; border-radius: 16px !important; transform: none !important; }
+html.is-app .mx-pkg-body small,
+html.is-app .mx-route small,
+html.is-app .mx-route span { letter-spacing: 0 !important; text-transform: none !important; }
+html.is-app .mx-pkg-body b { font-size: 15px !important; font-weight: 600 !important; }
+html.is-app .mx-pkg-body small { font-size: 13px !important; color: var(--a-muted) !important; }
+html.is-app .mx-why { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 10px !important; padding: 20px 16px !important; margin: 0 !important; border-top: 8px solid var(--a-fill); }
+html.is-app .mx-why > div { padding: 14px !important; border: 0 !important; border-radius: 14px !important; background: var(--a-fill) !important; display: flex; flex-direction: column; gap: 4px; }
+html.is-app .mx-why span { color: var(--a-accent) !important; }
+html.is-app .mx-why b { font-size: 14px !important; line-height: 1.3 !important; font-weight: 650 !important; color: var(--a-ink) !important; margin-top: 4px; }
+html.is-app .mx-why small { font-size: 12px !important; line-height: 1.4 !important; color: var(--a-muted) !important; }
+html.is-app .mx-quote blockquote { font-size: 14px !important; line-height: 1.5 !important; font-style: normal !important; color: var(--a-text) !important; margin: 6px 0 10px !important; }
+html.is-app .mx-quote { padding: 16px !important; }
+html.is-app .mx-quote figcaption b { font-size: 14px !important; }
+html.is-app .mx-dest b, html.is-app .mx-tile b { font-size: 16px !important; font-weight: 700 !important; }
+html.is-app .mx-dest small { font-size: 12px !important; }
+html.is-app .mx-faq button { font-size: 15px !important; font-weight: 500 !important; }
+/* rows scroll edge to edge but start in line with the text */
+html.is-app .mx-card > .mx-rail-wrap { padding-left: 0 !important; padding-right: 0 !important; }
+html.is-app .mx-rail { margin: 0 !important; padding: 2px 16px 6px !important; scroll-padding: 0 16px; gap: 12px !important; }
+html.is-app .mx-arrow { display: none !important; }
+/* same 16 px side margin as every other screen */
+html.is-app .mx-stack { padding-left: 0 !important; padding-right: 0 !important; }
+html.is-app .mx-card { border-top-width: 8px !important; }
+
+/* headings on the website's pages: app-sized (the app's own screens set theirs) */
+html.is-app .page-root h1:not(.app-screen h1):not(.page-hero-title) { font-size: 24px !important; line-height: 1.2 !important; font-weight: 700 !important; letter-spacing: -0.01em !important; }
+html.is-app .page-root h2:not(.app-screen h2) { font-size: 20px !important; line-height: 1.25 !important; font-weight: 700 !important; letter-spacing: -0.01em !important; }
+html.is-app .page-root h3:not(.app-screen h3) { font-size: 17px !important; line-height: 1.3 !important; letter-spacing: 0 !important; }
+html.is-app .page-root p:not(.app-screen p) { line-height: 1.55; }
+/* Plan a trip: the title is in the top bar */
+html.is-app .eq-hero { margin: 0 0 14px !important; padding: 0 !important; }
+html.is-app .eq-hero h1 { display: none; }
+html.is-app .eq-hero p { font-size: 14px !important; color: var(--a-muted) !important; margin: 0 !important; }
+html.is-app .eq-wrap, html.is-app .eq-page { background: #fff !important; padding-top: 8px !important; }
+
+/* while typing, the keyboard takes the bottom of the screen: the tab bar steps aside */
+html.is-app body:has(input:focus, textarea:focus, select:focus) .app-tabs { display: none; }
+html.is-app body:has(input:focus, textarea:focus) .cdock-panel { bottom: 8px !important; }

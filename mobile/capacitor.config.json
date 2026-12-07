@@ -3,7 +3,7 @@
   "appName": "TripGalileo",
   "webDir": "www",
   "backgroundColor": "#FFFFFF",
-  "appendUserAgent": "TripGalileoApp/1.0",
+  "appendUserAgent": "TripGalileoApp/1.2",
   "android": {
     "allowMixedContent": false,
     "webContentsDebuggingEnabled": false
@@ -14,9 +14,10 @@
   },
   "plugins": {
     "SplashScreen": {
-      "launchShowDuration": 1200,
+      "launchShowDuration": 700,
+      "launchFadeOutDuration": 250,
       "launchAutoHide": true,
-      "backgroundColor": "#5D5699",
+      "backgroundColor": "#FFFFFF",
       "showSpinner": false
     },
     "SystemBars": {

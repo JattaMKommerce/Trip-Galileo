@@ -23,6 +23,7 @@ import { submitLead, resendPendingLeads } from './services/leads';
 import { NotFoundPage } from './pages/NotFoundPage';
 
 import { IS_APP } from './services/apiBase';
+import { AppTopBar, AppTabBar, appHidesTabs } from './app/AppChrome';
 // Loaded on demand so first-time visitors download less.
 const BookDemo = lazy(() => import('./components/biz/BookDemo').then((m) => ({ default: m.BookDemo })));
 const AgencyPortalModal = lazy(() => import('./components/saas/AgencyPortalModal').then((m) => ({ default: m.AgencyPortalModal })));
@@ -44,6 +45,14 @@ const BlogListPage = lazy(() => infoPages().then((m) => ({ default: m.BlogListPa
 const BlogPostPage = lazy(() => infoPages().then((m) => ({ default: m.BlogPostPage })));
 const LegalPage = lazy(() => infoPages().then((m) => ({ default: m.LegalPage })));
 const AppPage = lazy(() => import('./pages/AppPage').then((m) => ({ default: m.AppPage })));
+// the mobile app's own screens (home, saved, account, booking, globe)
+const appScreens = () => import('./app/AppScreens');
+const AppHome = lazy(() => appScreens().then((m) => ({ default: m.AppHome })));
+const AppSaved = lazy(() => appScreens().then((m) => ({ default: m.AppSaved })));
+const AppProfile = lazy(() => appScreens().then((m) => ({ default: m.AppProfile })));
+const AppBook = lazy(() => appScreens().then((m) => ({ default: m.AppBook })));
+const AppGlobe = lazy(() => appScreens().then((m) => ({ default: m.AppGlobe })));
+const APP_BOOK_TABS = ['flights', 'hotels', 'trains', 'buses'];
 // Pages showing packages are rebuilt when the live CRM catalogue arrives. These pages don't use it and
 // hold what the visitor is typing (or a notice), so they must never be rebuilt under them.
 const HOLDS_INPUT = /^\/(visa|enquiry|plan-my-trip|contact|account|hannah)(\/|$)/;
@@ -354,7 +363,14 @@ export const App: React.FC = () => {
     const p = route.path;
     let m: Record<string, string> | null;
     // the mobile app is the traveller app: it opens on the marketplace, not the page for travel businesses
-    if (p === '/') return IS_APP ? <HomePage /> : <BusinessLanding />;
+    if (IS_APP) {
+      if (p === '/' || p === '/explore' || p === '/marketplace') return <AppHome />;
+      if (p === '/saved') return <AppSaved />;
+      if (p === '/profile') return <AppProfile />;
+      if (p === '/globe') return <AppGlobe />;
+      if ((m = matchPath('/book/:tab', p)) && APP_BOOK_TABS.includes(m.tab)) return <AppBook tab={m.tab as 'flights'} />;
+    }
+    if (p === '/') return <BusinessLanding />;
     if ((m = matchPath('/interactive-demo/:slug', p))) return <InteractiveDemoPage slug={m.slug} />;
     if (p === '/hannah') return <HannahDemoPage question={route.query.get('q') || undefined} />;
     if (p === '/explore' || p === '/marketplace') return <HomePage />;
@@ -387,8 +403,9 @@ export const App: React.FC = () => {
 
   return (
     <SiteContext.Provider value={siteValue}>
-      <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-        {(IS_APP || route.path !== '/') && route.path !== '/hannah' && !route.path.startsWith('/interactive-demo') && <Navbar
+      <div className={IS_APP ? `app-frame${appHidesTabs(route.path) ? ' no-tabs' : ''}` : undefined} style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+        {IS_APP && <AppTopBar path={route.path} />}
+        {!IS_APP && route.path !== '/' && route.path !== '/hannah' && !route.path.startsWith('/interactive-demo') && <Navbar
           tenant={siteTenant}
           destinations={footerDestinations}
           onSelectDestination={goToDestination}
@@ -401,7 +418,9 @@ export const App: React.FC = () => {
 
         <main key={HOLDS_INPUT.test(route.path) ? route.path : `${route.path}#${catalogVersion}`} className="page-root"><Suspense fallback={<PageLoading />}>{page}</Suspense></main>
 
-        {!route.path.startsWith('/interactive-demo') && route.path !== '/hannah' && <Footer
+        {IS_APP && !appHidesTabs(route.path) && <AppTabBar path={route.path} />}
+
+        {!IS_APP && !route.path.startsWith('/interactive-demo') && route.path !== '/hannah' && <Footer
           tenant={siteTenant}
           destinations={footerDestinations}
           onSelectDestination={goToDestination}
@@ -419,10 +438,11 @@ export const App: React.FC = () => {
         )}
 
         {/* Hannah's product tour is a page of its own: no other floating helpers there */}
-        <ContactDock tenant={siteTenant} launcher={route.path !== '/hannah'} />
-        {route.path !== '/hannah' && <TripBoardDock />}
-        {route.path !== '/hannah' && <SignupNudge />}
-        {route.path === '/explore' && <CrmPopup settings={siteContent.settings} />}
+        {/* in the app, Lexi opens from the top bar instead of a floating button */}
+        <ContactDock tenant={siteTenant} launcher={!IS_APP && route.path !== '/hannah'} />
+        {!IS_APP && route.path !== '/hannah' && <TripBoardDock />}
+        {!IS_APP && route.path !== '/hannah' && <SignupNudge />}
+        {!IS_APP && route.path === '/explore' && <CrmPopup settings={siteContent.settings} />}
 
         {leadOptions && (
           <LeadEnquiryModal

@@ -11,6 +11,8 @@ interface ImportMetaEnv {
   readonly VITE_CLIENT_DOCUMENT_URL?: string;
   /** Mobile app builds only: the live site that serves /api/*.php and Hannah's videos (e.g. https://tripgalileo.com). */
   readonly VITE_API_ORIGIN?: string;
+  /** "1" = show the mobile-app look on the dev server (no app build needed) */
+  readonly VITE_APP_PREVIEW?: string;
 }
 
 interface ImportMeta {

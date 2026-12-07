@@ -3,7 +3,7 @@ import { SuperSearch, Tab } from '../components/explore/SuperSearch';
 import { ExploreBelow } from '../components/explore/ExploreBelow';
 import { useSite } from '../context/SiteContext';
 import { usePageTitle } from '../router';
-import { ALL_PACKAGES } from '../data/catalog';
+import { featuredPackages } from '../data/catalog';
 import { HolidayPackage } from '../types/travel';
 import { QuickView } from '../components/lux/QuickView';
 import { useSiteContent } from '../services/siteContent';
@@ -11,19 +11,6 @@ import { useSiteContent } from '../services/siteContent';
 // three.js and the world map load only on this page
 const WorldExplorer = lazy(() => import('../components/explore/WorldExplorer').then((m) => ({ default: m.WorldExplorer })));
 
-/** Featured first; CRM packages that aren't in this list follow in their CRM order. */
-const FEATURED_ORDER = [
-  'thailand-bangkok-pattaya-phuket',
-  'maldives-overwater-villa',
-  'paradise-kashmir-srinagar-gulmarg-pahalgam',
-  'bali-ubud-kintamani-seminyak',
-  'europe-paris-switzerland',
-  'leh-ladakh-nubra-pangong',
-  'glamorous-dubai-burj-desert-safari',
-  'kerala-munnar-thekkady-alleppey',
-  'turkey-istanbul-cappadocia',
-  'sikkim-gangtok-pelling-darjeeling'
-];
 
 export const HomePage: React.FC = () => {
   const { tenant } = useSite();
@@ -37,13 +24,7 @@ export const HomePage: React.FC = () => {
   const [tab, setTab] = useState<Tab>('flights');
   const search = useRef<HTMLDivElement>(null);
 
-  const featured = useMemo(
-    () => [
-      ...(FEATURED_ORDER.map((s) => ALL_PACKAGES.find((p) => p.slug === s)).filter(Boolean) as HolidayPackage[]),
-      ...ALL_PACKAGES.filter((p) => !FEATURED_ORDER.includes(p.slug))
-    ],
-    []
-  );
+  const featured = useMemo(() => featuredPackages(), []);
 
   return (
     <>

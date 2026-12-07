@@ -9,7 +9,7 @@
     "android": "npm run sync && cd android && JAVA_HOME=$(/usr/libexec/java_home -v 21) ./gradlew assembleDebug",
     "android:release": "npm run sync && cd android && JAVA_HOME=$(/usr/libexec/java_home -v 21) ./gradlew bundleRelease",
     "ios": "npm run sync && cap open ios",
-    "assets": "capacitor-assets generate --iconBackgroundColor '#5D5699' --iconBackgroundColorDark '#5D5699' --splashBackgroundColor '#5D5699' --splashBackgroundColorDark '#5D5699'",
+    "assets": "capacitor-assets generate --iconBackgroundColor '#5D5699' --iconBackgroundColorDark '#5D5699' --splashBackgroundColor '#FFFFFF' --splashBackgroundColorDark '#FFFFFF'",
     "android:apk": "npm run sync && cd android && JAVA_HOME=$(/usr/libexec/java_home -v 21) ./gradlew assembleRelease"
   },
   "dependencies": {

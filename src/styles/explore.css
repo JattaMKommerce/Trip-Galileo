@@ -167,6 +167,8 @@
   .ss-go { height: 52px; padding: 0 28px; font-size: 1rem; }
   .ss-form { grid-template-columns: 1fr; }
   .nav-wish-m { margin-left: auto; margin-right: 6px; width: 38px; height: 38px; align-self: center; }
+  /* the phone header's shared rule makes it inline-flex: keep the heart in the middle of its circle */
+  .nav-wish-m.d-mobile-show { justify-content: center; padding: 0; }
 }
 
 /* ==========================================================================

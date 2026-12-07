@@ -420,7 +420,7 @@ export const PackageDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
       {/* Mobile sticky action bar */}
       <div className="mobile-book-bar">
         <div>
-          <span>{hasPrice ? 'from' : 'price'}</span>
+          <span>{hasPrice ? 'From' : 'Price'}</span>
           <strong>{hasPrice ? formatPrice(pkg.startingPrice) : 'On request'}</strong>
         </div>
         <button type="button" className={`btn pd-save-m ${savedHere ? 'is-on' : ''}`} aria-pressed={savedHere} aria-label={savedHere ? 'Remove from wishlist' : 'Save to wishlist'} onClick={toggleSave}>

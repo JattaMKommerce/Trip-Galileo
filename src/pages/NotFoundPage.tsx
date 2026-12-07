@@ -8,7 +8,7 @@ export const NotFoundPage: React.FC = () => {
   usePageTitle('Page not found');
   return (
     <>
-      <PageHero title="We couldn't find that page" subtitle="The link may be old or mistyped. Try one of these instead." image={img('plane', 1800)} crumbs={[{ label: 'Home', to: '/' }, { label: 'Not found' }]}>
+      <PageHero tall title="We couldn't find that page" subtitle="The link may be old or mistyped. Try one of these instead." image={img('plane', 1800)} crumbs={[{ label: 'Home', to: '/' }, { label: 'Not found' }]}>
         <div className="btn-row" style={{ marginTop: 24 }}>
           <Link to="/" className="btn-vita-pill">Go to home <ArrowRight size={18} className="icon-box" aria-hidden="true" /></Link>
           <Link to="/packages" className="btn btn-outline hero-outline">Browse packages</Link>

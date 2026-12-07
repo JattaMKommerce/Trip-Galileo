@@ -7,7 +7,7 @@
  */
 export const API_ORIGIN = ((import.meta.env.VITE_API_ORIGIN as string | undefined) || '').replace(/\/+$/, '');
 
-/** true inside the Android / iPhone app build */
-export const IS_APP = API_ORIGIN !== '';
+/** true inside the Android / iPhone app build (VITE_APP_PREVIEW=1 shows the app look on the dev server) */
+export const IS_APP = API_ORIGIN !== '' || import.meta.env.VITE_APP_PREVIEW === '1';
 
 export const apiUrl = (path: string) => API_ORIGIN + path;

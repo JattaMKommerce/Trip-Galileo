@@ -112,3 +112,25 @@ export function allUpcomingDepartures() {
     a.slot.startDate.localeCompare(b.slot.startDate)
   );
 }
+
+/** Featured first; CRM packages that aren't in this list follow in their CRM order. */
+const FEATURED_ORDER = [
+  'thailand-bangkok-pattaya-phuket',
+  'maldives-overwater-villa',
+  'paradise-kashmir-srinagar-gulmarg-pahalgam',
+  'bali-ubud-kintamani-seminyak',
+  'europe-paris-switzerland',
+  'leh-ladakh-nubra-pangong',
+  'glamorous-dubai-burj-desert-safari',
+  'kerala-munnar-thekkady-alleppey',
+  'turkey-istanbul-cappadocia',
+  'sikkim-gangtok-pelling-darjeeling'
+];
+
+/** Every package, the featured ones first (marketplace home and the app's home). */
+export function featuredPackages(): HolidayPackage[] {
+  return [
+    ...(FEATURED_ORDER.map((s) => ALL_PACKAGES.find((p) => p.slug === s)).filter(Boolean) as HolidayPackage[]),
+    ...ALL_PACKAGES.filter((p) => !FEATURED_ORDER.includes(p.slug))
+  ];
+}

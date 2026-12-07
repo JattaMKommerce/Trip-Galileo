@@ -1,6 +1,7 @@
 import React from 'react';
 import { ChevronRight } from 'lucide-react';
 import { Link } from '../../router';
+import { IS_APP } from '../../services/apiBase';
 
 export interface Crumb {
   label: string;
@@ -21,8 +22,10 @@ interface PageHeroProps {
  * Clean deep-teal header used at the top of inner pages (no cover photo; only HomePage uses a cover photo).
  * It carries id="home" so the existing Navbar keeps its transparent → glass → white scroll behaviour.
  */
-export const PageHero: React.FC<PageHeroProps> = ({ title, subtitle, eyebrow, crumbs, children }) => (
-  <section className="page-hero">
+export const PageHero: React.FC<PageHeroProps> = ({ title, subtitle, eyebrow, crumbs, children, image, tall }) => (
+  <section className={`page-hero${tall ? ' is-tall' : ''}`}>
+    {/* in the app, a holiday's page opens on its photo, edge to edge */}
+    {IS_APP && tall && image && <img className="app-hero-img" src={image} alt="" />}
     <div className="container page-hero-inner">
       {crumbs && crumbs.length > 0 && (
         <nav aria-label="Breadcrumb" className="breadcrumbs">
