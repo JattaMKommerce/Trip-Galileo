@@ -139,4 +139,29 @@ foreach (['owner.php', 'settings/marketplace.php', 'settings/partner_agencies.ph
     tg_save($crm, $backupDir, $canLint, $rel, $src, $out, 'orange → TripGalileo purple');
 }
 
+/* ---- 5. Notes tab: the query's Comment / Description pinned above the notes ---------------- */
+// The Edit Query comment is saved on the query itself; the Notes tab only listed separate notes.
+if (($src = tg_read($crm, 'opportunities/query-detail-notes.php')) !== null) {
+    if (strpos($src, 'tg-query-description') !== false) echo "crm update: query-detail-notes.php: description already pinned\n";
+    else {
+        $nl = strpos($src, "\r\n") !== false ? "\r\n" : "\n";
+        $anchor = '<div class="bigin-notes-list">' . $nl;
+        $pin = implode($nl, [
+            '<?php /* tg-query-description: the Comment / Description from Edit Query, pinned above the notes */ $tgQueryDesc=isset($description)?trim((string)$description):\'\'; if($tgQueryDesc!==\'\'){ ?>',
+            '<div class="bigin-note-item tg-query-desc">',
+            '<div class="owner-dot"><i class="bi bi-pin-angle"></i></div>',
+            '<div class="bigin-note-content">',
+            '<div class="bigin-note-meta"><b>Query description</b><span>From Edit Query</span></div>',
+            '<p><?php echo nl2br(htmlout($tgQueryDesc)); ?></p>',
+            '</div>',
+            '</div>',
+            '<?php } ?>',
+            ''
+        ]);
+        if (substr_count($src, $anchor) === 1) {
+            tg_save($crm, $backupDir, $canLint, 'opportunities/query-detail-notes.php', $src, str_replace($anchor, $anchor . $pin, $src), 'query description pinned in Notes');
+        } else fwrite(STDERR, "crm update: query-detail-notes.php is not as expected, description not pinned\n");
+    }
+}
+
 echo "crm update: done\n";

@@ -72,5 +72,9 @@ textarea:focus,
   outline: none;
 }
 
+/* Notes tab: the query's description, pinned above the notes */
+.bigin-note-item.tg-query-desc { background: var(--tg-lavender); border-radius: 12px; padding: 14px !important; border-bottom: 0 !important; margin-bottom: 6px; }
+.bigin-note-item.tg-query-desc .owner-dot { background: #fff; color: var(--tg-purple); }
+
 /* text selection */
 ::selection { background: rgba(93, 86, 153, 0.18); }
