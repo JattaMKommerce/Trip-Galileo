@@ -99,3 +99,24 @@ jobs:
           # the visa item first: the Hannah item goes right after it
           $SSH "$DEST" "php tg-deploy/add-visa-menu.php '$TARGET/crm/left.php'; php tg-deploy/add-hannah-menu.php '$TARGET/crm/left.php'" 2>&1 \
             | while read -r line; do case "$line" in *"nothing changed"*|*"could not"*|*"not found"*) echo "::warning::$line";; *) echo "$line";; esac; done
+
+      # Tester feedback 2026-12-07 + the business-page look for the CRM (scripts/crm/tg-crm-update.php):
+      # Lexi instead of "Ask Hannah" (drag to move), no Priority in Edit Query, the saved comment shows,
+      # and the CRM in the business page's colours. Only new files are added; existing CRM files are
+      # changed by small checked edits (originals kept once in ~/tg-deploy/crm-backups/2026-12-07).
+      - name: CRM - Lexi, Edit Query fixes and the business-page look
+        if: env.HAS_KEY == 'true'
+        run: |
+          SSH="ssh -i ~/.ssh/deploy_key -p ${{ secrets.HOSTINGER_SSH_PORT }}"
+          DEST="${{ secrets.HOSTINGER_SSH_USER }}@${{ secrets.HOSTINGER_SSH_HOST }}"
+          if ! $SSH "$DEST" "test -f '$TARGET/crm/inc.php'"; then
+            echo "::warning::$TARGET/crm/inc.php not found: the CRM update was not installed."
+            exit 0
+          fi
+          $SSH "$DEST" "mkdir -p tg-deploy '$TARGET/crm/css' '$TARGET/crm/js'" \
+            && rsync -z --checksum -e "$SSH" scripts/crm/assets/css/tg-business.css scripts/crm/assets/css/lexi-crm.css "$DEST:$TARGET/crm/css/" \
+            && rsync -z --checksum -e "$SSH" scripts/crm/assets/js/lexi-crm.js "$DEST:$TARGET/crm/js/" \
+            && rsync -z -e "$SSH" scripts/crm/tg-crm-update.php "$DEST:tg-deploy/" \
+            || { echo "::warning::Could not upload the CRM update files."; exit 0; }
+          $SSH "$DEST" "php tg-deploy/tg-crm-update.php '$TARGET/crm' tg-deploy/crm-backups/2026-12-07" 2>&1 \
+            | while read -r line; do case "$line" in *"skipped"*|*"not as expected"*|*"could not"*|*"not found"*) echo "::warning::$line";; *) echo "$line";; esac; done

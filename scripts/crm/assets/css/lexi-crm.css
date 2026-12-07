@@ -1,0 +1,54 @@
+/* Lexi, the CRM's AI assistant (js/lexi-crm.js). Its spot is set inline; drag the round button to move it. */
+.tglx { position: fixed; right: 22px; bottom: 22px; z-index: 99990; font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 14px; line-height: 1.4; }
+.tglx *, .tglx *::before, .tglx *::after { box-sizing: border-box; }
+.tglx-btn { position: relative; width: 56px; height: 56px; padding: 0; border-radius: 50%; display: grid; place-items: center; border: 0; color: #fff; background: #1E2130; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; box-shadow: 0 12px 26px -10px rgba(30, 33, 48, 0.5); transition: transform 0.15s, box-shadow 0.15s; }
+.tglx-btn:hover { transform: translateY(-2px); box-shadow: 0 16px 30px -10px rgba(30, 33, 48, 0.55); }
+.tglx-btn::after { content: ''; position: absolute; right: 2px; top: 2px; width: 11px; height: 11px; border-radius: 50%; background: #E2B95A; box-shadow: 0 0 0 2px #fff; }
+.tglx.is-open .tglx-btn::after { display: none; }
+.tglx.is-dragging .tglx-btn { cursor: grabbing; transform: scale(1.06); box-shadow: 0 20px 36px -12px rgba(30, 33, 48, 0.6); transition: none; }
+.tglx-btn:focus-visible { outline: 3px solid #E2B95A; outline-offset: 2px; }
+
+.tglx-panel { position: absolute; right: 0; bottom: 68px; width: min(340px, calc(100vw - 24px)); height: min(480px, var(--tglx-room, 480px), calc(100vh - 100px)); display: flex; flex-direction: column; border-radius: 18px; background: #fff; box-shadow: 0 0 0 1px #E8E4DC, 0 30px 60px -24px rgba(30, 33, 48, 0.45); overflow: hidden; }
+.tglx-panel[hidden] { display: none; }
+.tglx.is-left .tglx-panel { right: auto; left: 0; }
+.tglx.is-top .tglx-panel { bottom: auto; top: 68px; }
+
+.tglx-head { flex: none; display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 14px; border-bottom: 1px solid #F1EEE7; }
+.tglx-head > div { flex: 1; min-width: 0; }
+.tglx-head b { display: block; font-size: 15px; color: #1E2130; }
+.tglx-head small { display: block; font-size: 12px; color: #5E5D68; }
+.tglx-ic { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; background: #F6F3EC; color: #1E2130; flex: none; }
+.tglx-ic svg { width: 18px; height: 18px; }
+.tglx-head button { width: 30px; height: 30px; padding: 0; border-radius: 50%; display: grid; place-items: center; color: #5E5D68; background: transparent; border: 0; cursor: pointer; }
+.tglx-head button[hidden] { display: none; }
+.tglx-head button:hover { background: #F6F3EC; color: #1E2130; }
+
+.tglx-log { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 12px; background: #FDFCFA; }
+.tglx-msg { max-width: 88%; padding: 8px 11px; border-radius: 14px; font-size: 13.5px; line-height: 1.45; color: #1E2130; overflow-wrap: anywhere; }
+.tglx-msg p { margin: 0; }
+.tglx-msg p + p { margin-top: 8px; }
+.tglx-msg.is-a { align-self: flex-start; background: #fff; box-shadow: 0 0 0 1px #E8E4DC; border-top-left-radius: 5px; }
+.tglx-msg.is-u { align-self: flex-end; background: #1E2130; color: #fff; border-top-right-radius: 5px; }
+.tglx-typing { display: flex; gap: 4px; }
+.tglx-typing i { width: 7px; height: 7px; border-radius: 50%; background: #CFC8BA; animation: tglxDot 1s infinite; }
+.tglx-typing i:nth-child(2) { animation-delay: 0.15s; }
+.tglx-typing i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes tglxDot { 0%, 80%, 100% { opacity: 0.35; transform: none; } 40% { opacity: 1; transform: translateY(-3px); } }
+.tglx-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.tglx-chips button { padding: 6px 11px; border-radius: 999px; border: 1px solid #E8E4DC; background: #fff; color: #1E2130; font: inherit; font-size: 12.5px; cursor: pointer; }
+.tglx-chips button:hover { border-color: #1E2130; }
+
+.tglx-in { flex: none; display: flex; align-items: flex-end; gap: 8px; padding: 10px; margin: 0; border-top: 1px solid #F1EEE7; }
+.tglx-in textarea { flex: 1; min-height: 40px; max-height: 110px; padding: 9px 12px; border-radius: 12px; border: 1px solid #E8E4DC; resize: none; font: inherit; font-size: 13.5px; color: #1E2130; background: #fff; outline: none; }
+.tglx-in textarea:focus { border-color: #1E2130; }
+.tglx-send { width: 40px; height: 40px; padding: 0; border-radius: 12px; display: grid; place-items: center; border: 0; background: #1E2130; color: #fff; cursor: pointer; }
+.tglx-send:disabled { opacity: 0.4; cursor: default; }
+.tglx-foot { flex: none; padding: 0 12px 9px; font-size: 11px; color: #8A8893; text-align: center; }
+
+@media (max-width: 600px) {
+  .tglx-panel, .tglx.is-left .tglx-panel { position: fixed; left: 10px; right: 10px; top: auto; bottom: 84px; width: auto; height: min(440px, 62vh); }
+  .tglx.is-top .tglx-panel { top: 70px; bottom: auto; }
+}
+@media print { .tglx { display: none !important; } }
+/* Hannah is only on the business page: never show her "Ask Hannah" button in the CRM */
+.hn-launch { display: none !important; }

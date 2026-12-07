@@ -1,0 +1,76 @@
+/* ==========================================================================
+   TripGalileo CRM — business-page look (2026-12-07)
+   The same colours as tripgalileo.com (the business page): white surfaces, ink text,
+   TripGalileo purple accent, soft lavender highlights, Inter.
+   Loaded LAST by headerinc.php, so it replaces the old green "TravBizz" colours on every
+   page whatever accent or theme is saved in Settings.
+   ========================================================================== */
+
+body,
+body[class*="tb-accent-"],
+body[class*="tb-theme-"],
+.login-page,
+.invite-page {
+  --tg-ink: #26233A;
+  --tg-text: #424050;
+  --tg-muted: #828090;
+  --tg-line: #E9E7F1;
+  --tg-bg: #F7F6FB;
+  --tg-purple: #5D5699;
+  --tg-purple-hover: #4A447F;
+  --tg-lavender: #EFEDF8;
+  --tg-butter: #F1D486;
+
+  --tb-accent: #5D5699 !important;
+  --tb-accent-top: #6E67AD !important;
+  --tb-accent-hover: #4A447F !important;
+  --tb-accent-dark: #26233A !important;
+  --tb-accent-light: #EFEDF8 !important;
+  --tb-accent-soft: #EFEDF8 !important;
+  --tb-accent-soft-2: #F7F6FB !important;
+  --tb-accent-border: #D8D4EC !important;
+  --tb-accent-text: #4A447F !important;
+  --tb-accent-rgb: 93, 86, 153 !important;
+  --tb-orange: #5D5699 !important;
+  --tb-navy: #26233A !important;
+  --tb-dark: #26233A !important;
+  --tb-muted: #828090 !important;
+  --tb-border: #E9E7F1 !important;
+}
+
+/* type and text colour like the business page */
+body {
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: var(--tg-text);
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4, h5, h6 { color: var(--tg-ink); }
+
+/* primary buttons in TripGalileo purple (red "danger" buttons stay red) */
+.btn-primary,
+.drawer-save:not(.danger),
+.primary-btn {
+  background-color: var(--tg-purple) !important;
+  border-color: var(--tg-purple) !important;
+  color: #fff !important;
+}
+.btn-primary:hover,
+.drawer-save:not(.danger):hover,
+.primary-btn:hover {
+  background-color: var(--tg-purple-hover) !important;
+  border-color: var(--tg-purple-hover) !important;
+}
+
+/* form focus ring in TripGalileo purple */
+input:focus,
+select:focus,
+textarea:focus,
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--tg-purple) !important;
+  box-shadow: 0 0 0 3px rgba(93, 86, 153, 0.14) !important;
+  outline: none;
+}
+
+/* text selection */
+::selection { background: rgba(93, 86, 153, 0.18); }
