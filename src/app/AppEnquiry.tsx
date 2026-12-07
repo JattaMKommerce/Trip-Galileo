@@ -60,20 +60,27 @@ export const AppEnquirySheet: React.FC<Props> = ({
     return () => { cancelAnimationFrame(t); document.body.style.overflow = prev; };
   }, []);
 
-  const close = () => { setShown(false); setTimeout(onClose, 220); };
-
-  // the phone's Back button closes the sheet (and does not leave the page behind it)
+  // the phone's Back button closes the sheet (and does not leave the page behind it): opening the sheet
+  // adds a history entry; Back removes it, and closing with X or Done removes it too
+  const pushed = useRef(false);
+  const closing = useRef(false);
+  const close = () => {
+    if (closing.current) return;
+    closing.current = true;
+    setShown(false);
+    if (pushed.current && window.history.state?.tgSheet) window.history.back();
+    setTimeout(onClose, 220);
+  };
   const closeRef = useRef(close);
   closeRef.current = close;
   useEffect(() => {
-    window.history.pushState({ ...(window.history.state || {}), tgSheet: 1 }, '');
-    let viaBack = false;
-    const onPop = () => { viaBack = true; closeRef.current(); };
+    if (!pushed.current) {
+      pushed.current = true;
+      window.history.pushState({ ...(window.history.state || {}), tgSheet: 1 }, '');
+    }
+    const onPop = () => { if (!window.history.state?.tgSheet) closeRef.current(); };
     window.addEventListener('popstate', onPop);
-    return () => {
-      window.removeEventListener('popstate', onPop);
-      if (!viaBack && window.history.state?.tgSheet) window.history.back();
-    };
+    return () => window.removeEventListener('popstate', onPop);
   }, []);
 
   const send = async (e: React.FormEvent) => {
