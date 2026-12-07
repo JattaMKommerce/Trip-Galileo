@@ -15,6 +15,12 @@ require_once __DIR__ . '/client-ip.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
+// The TripGalileo mobile app (mobile/, Capacitor) runs the site from the phone: Android https://localhost,
+// iPhone capacitor://localhost. Let the app read the weather too.
+if (in_array((string) ($_SERVER['HTTP_ORIGIN'] ?? ''), ['https://localhost', 'capacitor://localhost'], true)) {
+    header('Access-Control-Allow-Origin: ' . $_SERVER['HTTP_ORIGIN']);
+    header('Vary: Origin');
+}
 
 const CACHE_SECONDS = 1800;
 const PER_IP_PER_HOUR = 300;

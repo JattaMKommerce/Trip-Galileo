@@ -4,6 +4,7 @@ import { TenantConfig } from '../../types/travel';
 import { generateWhatsAppLink } from '../../utils/whatsapp';
 import { useRoute } from '../../router';
 
+import { apiUrl, IS_APP } from '../../services/apiBase';
 import { sendChatLog } from '../../services/chatLog';
 import { submitLead, validateLead } from '../../services/leads';
 /**
@@ -16,9 +17,9 @@ import { submitLead, validateLead } from '../../services/leads';
 type Msg = { role: 'user' | 'assistant'; content: string; offer?: boolean; at?: string; logged?: boolean };
 const STORE = 'tg.lexi.v1';
 const SID = 'tg.lexi.sid';
-const API = '/api/hannah.php';
-const LEXI = '/api/lexi.php';
-const CHAT_LOG = '/api/chat-log.php';
+const API = apiUrl('/api/hannah.php');
+const LEXI = apiUrl('/api/lexi.php');
+const CHAT_LOG = apiUrl('/api/chat-log.php');
 const PART = 'tg.lexi.part';
 const LEAD = 'tg.lexi.lead';
 // the visitor wants a price, a booking or a person: Lexi offers to take their number right in the chat
@@ -122,7 +123,7 @@ const ChatEnquiry: React.FC<{ onSend: (d: { name: string; mobile: string; trip: 
 /** launcher={false}: no floating button or greeting; the chat opens only when Hannah hands a question over (her tour page). */
 export const ContactDock: React.FC<{ tenant: TenantConfig; launcher?: boolean }> = ({ tenant, launcher = true }) => {
   const { path } = useRoute();
-  const page = path === '/' ? 'business' : path.startsWith('/account') ? 'customer' : 'marketplace';
+  const page = path === '/' && !IS_APP ? 'business' : path.startsWith('/account') ? 'customer' : 'marketplace';
   const [open, setOpen] = useState(false);
   const [msgs, setMsgs] = useState<Msg[]>(() => {
     try { return JSON.parse(sessionStorage.getItem(STORE) || '[]') as Msg[]; } catch { return []; }

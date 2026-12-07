@@ -183,10 +183,23 @@ function stripSecureCookie(proxyRes: import('http').IncomingMessage) {
   if (sc) proxyRes.headers['set-cookie'] = sc.map((c) => c.replace(/;\s*secure/gi, '').replace(/;\s*samesite=none/gi, '; SameSite=Lax'));
 }
 
+/**
+ * Mobile app build (VITE_API_ORIGIN=https://tripgalileo.com): Hannah's AI, voice, videos and picture come
+ * from the live site, because the app carries the website but not her 140 MB of video clips.
+ */
+function hannahRemote(origin: string): Plugin {
+  const o = origin.replace(/\/+$/, '');
+  const cfg = { videoBase: `${o}/hannah/video/`, avatarUrl: `${o}/hannah/video/profile.jpg`, apiUrl: `${o}/api/hannah.php`, chatLogUrl: `${o}/api/chat-log.php` };
+  return {
+    name: 'hannah-remote',
+    transformIndexHtml: (html) => html.replace('</head>', `  <script>window.HANNAH_CONFIG = Object.assign(${JSON.stringify(cfg)}, window.HANNAH_CONFIG || {});</script>\n  </head>`)
+  };
+}
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   return {
-    plugins: [react(), crmDevProxy(env)],
+    plugins: [react(), crmDevProxy(env), ...(env.VITE_API_ORIGIN ? [hannahRemote(env.VITE_API_ORIGIN)] : [])],
     server: {
       port: 5173,
       host: true,

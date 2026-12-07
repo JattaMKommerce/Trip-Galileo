@@ -22,6 +22,7 @@ import { SignupNudge } from './components/explore/SignupNudge';
 import { submitLead, resendPendingLeads } from './services/leads';
 import { NotFoundPage } from './pages/NotFoundPage';
 
+import { IS_APP } from './services/apiBase';
 // Loaded on demand so first-time visitors download less.
 const BookDemo = lazy(() => import('./components/biz/BookDemo').then((m) => ({ default: m.BookDemo })));
 const AgencyPortalModal = lazy(() => import('./components/saas/AgencyPortalModal').then((m) => ({ default: m.AgencyPortalModal })));
@@ -42,6 +43,7 @@ const ContactPage = lazy(() => infoPages().then((m) => ({ default: m.ContactPage
 const BlogListPage = lazy(() => infoPages().then((m) => ({ default: m.BlogListPage })));
 const BlogPostPage = lazy(() => infoPages().then((m) => ({ default: m.BlogPostPage })));
 const LegalPage = lazy(() => infoPages().then((m) => ({ default: m.LegalPage })));
+const AppPage = lazy(() => import('./pages/AppPage').then((m) => ({ default: m.AppPage })));
 // Pages showing packages are rebuilt when the live CRM catalogue arrives. These pages don't use it and
 // hold what the visitor is typing (or a notice), so they must never be rebuilt under them.
 const HOLDS_INPUT = /^\/(visa|enquiry|plan-my-trip|contact|account|hannah)(\/|$)/;
@@ -351,7 +353,8 @@ export const App: React.FC = () => {
   const page = (() => {
     const p = route.path;
     let m: Record<string, string> | null;
-    if (p === '/') return <BusinessLanding />;
+    // the mobile app is the traveller app: it opens on the marketplace, not the page for travel businesses
+    if (p === '/') return IS_APP ? <HomePage /> : <BusinessLanding />;
     if ((m = matchPath('/interactive-demo/:slug', p))) return <InteractiveDemoPage slug={m.slug} />;
     if (p === '/hannah') return <HannahDemoPage question={route.query.get('q') || undefined} />;
     if (p === '/explore' || p === '/marketplace') return <HomePage />;
@@ -369,6 +372,7 @@ export const App: React.FC = () => {
     if (p === '/account/profile') return <AccountPage tab="profile" />;
     if (p === '/about') return <AboutPage />;
     if (p === '/contact') return <ContactPage />;
+    if (p === '/app') return <AppPage />;
     if (p === '/enquiry' || p === '/plan-my-trip') return <EnquiryPage />;
     if (p === '/blog') return <BlogListPage />;
     if ((m = matchPath('/blog/:slug', p))) return <BlogPostPage slug={m.slug} />;
@@ -384,7 +388,7 @@ export const App: React.FC = () => {
   return (
     <SiteContext.Provider value={siteValue}>
       <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-        {route.path !== '/' && route.path !== '/hannah' && !route.path.startsWith('/interactive-demo') && <Navbar
+        {(IS_APP || route.path !== '/') && route.path !== '/hannah' && !route.path.startsWith('/interactive-demo') && <Navbar
           tenant={siteTenant}
           destinations={footerDestinations}
           onSelectDestination={goToDestination}

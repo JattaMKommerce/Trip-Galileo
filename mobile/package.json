@@ -1,0 +1,31 @@
+{
+  "name": "tripgalileo-app",
+  "private": true,
+  "version": "1.0.0",
+  "description": "TripGalileo for Android and iPhone: the live tripgalileo.com traveller site in a native app shell (Capacitor).",
+  "scripts": {
+    "build:web": "./build-web.sh",
+    "sync": "npm run build:web && cap sync",
+    "android": "npm run sync && cd android && JAVA_HOME=$(/usr/libexec/java_home -v 21) ./gradlew assembleDebug",
+    "android:release": "npm run sync && cd android && JAVA_HOME=$(/usr/libexec/java_home -v 21) ./gradlew bundleRelease",
+    "ios": "npm run sync && cap open ios",
+    "assets": "capacitor-assets generate --iconBackgroundColor '#5D5699' --iconBackgroundColorDark '#5D5699' --splashBackgroundColor '#5D5699' --splashBackgroundColorDark '#5D5699'",
+    "android:apk": "npm run sync && cd android && JAVA_HOME=$(/usr/libexec/java_home -v 21) ./gradlew assembleRelease"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.0.0",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/core": "^9.0.0",
+    "@capacitor/ios": "^9.0.0",
+    "@capacitor/splash-screen": "^9.0.2",
+    "@capacitor/status-bar": "^9.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.0.0",
+    "node": "^24.23.0"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

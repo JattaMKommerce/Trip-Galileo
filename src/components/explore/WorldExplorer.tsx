@@ -12,10 +12,11 @@ import { CITY, PIN_AT, Place, bestMonths, displayName, placesFrom } from './glob
 import { daylight, distanceKm, subsolar, sunTimes } from './globe/sun';
 import { airportForCountry, locate, nearMe, onNearMe, Spot } from '../../services/nearMe';
 import { SearchPrefill, prefillSearch, setSearch } from './SuperSearch';
+import { apiUrl } from '../../services/apiBase';
 
 /**
  * The top of /explore: the Earth as it is right now (real day and night, real clouds), turning
- * slowly on a light page. Choose a gold point and the globe turns to it and the place's details
+ * slowly on a light page. Choose a place (on the map or by search) and the globe turns to it and the place's details
  * open beside it; tap the globe and it unfolds into a world map.
  */
 
@@ -54,7 +55,7 @@ const wxCache = new Map<string, Promise<Wx | null>>();
 function getWeather(lat: number, lon: number) {
   const key = `${lat.toFixed(1)},${lon.toFixed(1)}`;
   if (!wxCache.has(key)) {
-    wxCache.set(key, fetch(`/api/weather.php?lat=${lat.toFixed(2)}&lon=${lon.toFixed(2)}`)
+    wxCache.set(key, fetch(apiUrl(`/api/weather.php?lat=${lat.toFixed(2)}&lon=${lon.toFixed(2)}`))
       .then((r) => (r.ok ? r.json() : null))
       .then((j) => (j && j.now ? (j as Wx) : null))
       .catch(() => null)
@@ -309,7 +310,7 @@ export const WorldExplorer: React.FC<{ onSeeAll: () => void }> = ({ onSeeAll }) 
       <header className="wx-intro">
         <p className="wx-eyebrow">The world, live</p>
         <h1>Where to next?</h1>
-        <p className="wx-lede">Turn the Earth, choose a gold point, or open the map.</p>
+        <p className="wx-lede">Turn the Earth, open the map, or search for a place.</p>
         {!failed && phone && nowLine}
         {!failed && !phone && search}
         {!failed && wide && (

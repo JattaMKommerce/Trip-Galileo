@@ -19,6 +19,19 @@ header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 header('Cache-Control: no-store');
 
+// The TripGalileo mobile app (mobile/, Capacitor) runs the site from the phone, so its requests come from
+// these origins: Android https://localhost, iPhone capacitor://localhost.
+const APP_ORIGINS = ['https://localhost', 'capacitor://localhost'];
+$origin = (string) ($_SERVER['HTTP_ORIGIN'] ?? '');
+if (in_array($origin, APP_ORIGINS, true)) {
+    header('Access-Control-Allow-Origin: ' . $origin);
+    header('Access-Control-Allow-Headers: Content-Type');
+    header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
+    header('Access-Control-Max-Age: 86400');
+    header('Vary: Origin');
+    if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') { http_response_code(204); exit; }
+}
+
 const CACHE_SECONDS = 300;
 const LEADS_PER_IP_PER_HOUR = 8;
 

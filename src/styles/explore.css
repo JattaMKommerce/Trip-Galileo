@@ -347,7 +347,7 @@
 .wx-play { color: var(--wx-ink) !important; font-variant-numeric: tabular-nums; }
 .wx.is-map .wx-tools, .wx.is-moving .wx-tools { opacity: 0; pointer-events: none; }
 
-/* the destinations: small gold points; on the map, their names */
+/* the destinations are picked on the map or by search (no pins on the globe) */
 
 /* actions, bottom centre of the free space */
 .wx-actions[hidden] { display: none; }

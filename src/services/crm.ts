@@ -8,7 +8,8 @@
 import { HolidayPackage, ItineraryDay, GITSlot } from '../types/travel';
 import { img } from '../data/images';
 
-const PROXY = '/api/crm.php';
+import { apiUrl } from './apiBase';
+const PROXY = apiUrl('/api/crm.php');
 
 export const CRM_ENABLED = import.meta.env.VITE_CRM_ENABLED === '1';
 

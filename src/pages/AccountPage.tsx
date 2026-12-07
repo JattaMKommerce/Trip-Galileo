@@ -5,6 +5,7 @@ import { usePageTitle, navigate, useRoute } from '../router';
 import { clientAuth, clientDisplayName, Booking, Client, Quotation, BillingSchedule } from '../services/clientAuth';
 import { generateWhatsAppLink } from '../utils/whatsapp';
 
+import { apiUrl } from '../services/apiBase';
 type Cat = 'all' | 'package' | 'flight' | 'hotel';
 const CATS: Array<{ key: Cat; label: string; icon: React.ReactNode; idLabel: string }> = [
   { key: 'all', label: 'All bookings', icon: <Briefcase size={16} />, idLabel: 'Booking Ref' },
@@ -13,7 +14,7 @@ const CATS: Array<{ key: Cat; label: string; icon: React.ReactNode; idLabel: str
   { key: 'hotel', label: 'Hotels', icon: <Hotel size={16} />, idLabel: 'Voucher No.' }
 ];
 
-const DOC_URL = import.meta.env.VITE_CLIENT_DOCUMENT_URL || '/api/client-document.php';
+const DOC_URL = import.meta.env.VITE_CLIENT_DOCUMENT_URL || apiUrl('/api/client-document.php');
 
 function docLink(type: string, id: unknown) {
   const raw = `${type}|${id}`;

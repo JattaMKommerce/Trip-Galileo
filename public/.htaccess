@@ -1,7 +1,16 @@
-# New TripGalileo website (single-page app) on cPanel / Apache.
+# New TripGalileo website (single-page app) on Hostinger (Apache).
 # Open the new homepage (index.html) before the old site's index.php.
 DirectoryIndex index.html index.php
 Options -Indexes
+
+# The Android app (public/download/TripGalileo.apk) downloads as an app file, never shown as text
+AddType application/vnd.android.package-archive .apk
+<IfModule mod_headers.c>
+  <FilesMatch "\.apk$">
+    Header set Content-Disposition "attachment; filename=TripGalileo.apk"
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
 
 <IfModule mod_deflate.c>
   AddOutputFilterByType DEFLATE text/plain text/html text/xml text/css application/xml application/javascript application/json image/svg+xml

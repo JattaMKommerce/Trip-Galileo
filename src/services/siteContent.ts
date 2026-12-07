@@ -8,6 +8,7 @@
 import { useEffect, useState } from 'react';
 import { CRM_ENABLED, resolveCrmImage, sanitizeHtml, stripHtml, destinationSlugsFor } from './crm';
 
+import { apiUrl } from './apiBase';
 
 type Row = Record<string, unknown>;
 
@@ -51,7 +52,7 @@ export interface SiteContent {
 
 export const EMPTY_CONTENT: SiteContent = { settings: {}, destinations: [], testimonials: [], pages: {}, faqs: [] };
 
-const PROXY = '/api/crm.php';
+const PROXY = apiUrl('/api/crm.php');
 
 async function get(params: Record<string, string | number>): Promise<Row> {
   const qs = new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)]));

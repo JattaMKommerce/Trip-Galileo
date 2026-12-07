@@ -9,6 +9,8 @@ interface ImportMetaEnv {
   readonly VITE_CLIENT_AUTH_URL?: string;
   /** Customer document download endpoint (default /api/client-document.php). */
   readonly VITE_CLIENT_DOCUMENT_URL?: string;
+  /** Mobile app builds only: the live site that serves /api/*.php and Hannah's videos (e.g. https://tripgalileo.com). */
+  readonly VITE_API_ORIGIN?: string;
 }
 
 interface ImportMeta {

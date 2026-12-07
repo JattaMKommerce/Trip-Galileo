@@ -1,10 +1,12 @@
 import React from 'react';
-import { Phone, Mail, ArrowUp, Instagram, Facebook, Youtube, MessageCircle } from 'lucide-react';
+import { Phone, Mail, ArrowUp, Instagram, Facebook, Youtube, MessageCircle, Download } from 'lucide-react';
 import { TenantConfig, Destination } from '../../types/travel';
 import { Link } from '../../router';
 import { useSite } from '../../context/SiteContext';
 import { generateWhatsAppLink } from '../../utils/whatsapp';
 import { ShiningLogo } from './ShiningLogo';
+import { IS_APP } from '../../services/apiBase';
+import { ANDROID_APP } from '../../data/appRelease';
 export { ShiningLogo };
 
 interface FooterProps {
@@ -38,6 +40,16 @@ export const Footer: React.FC<FooterProps> = ({ tenant }) => {
             <Link to="/contact">Contact</Link>
             <button type="button" onClick={openAgencyPortal}>Partner sign in</button>
           </nav>
+          {/* Get the app: a QR code on computers, a button on phones; not shown inside the app itself */}
+          {!IS_APP && (
+            <div className="ft-app">
+              <Link to={ANDROID_APP.page} className="ft-app-qr" aria-label="Get the TripGalileo app for Android">
+                <img src={ANDROID_APP.qr} alt="" width={76} height={76} loading="lazy" />
+                <span><b>Get the app</b>Scan to download TripGalileo for Android</span>
+              </Link>
+              <Link to={ANDROID_APP.page} className="ft-app-btn"><Download size={16} /> Download the Android app</Link>
+            </div>
+          )}
         </div>
         <div className="ft-bottom">
           <span>© {new Date().getFullYear()} TripGalileo</span>
