@@ -105,7 +105,6 @@ export const WorldExplorer: React.FC<{ onSeeAll: () => void }> = ({ onSeeAll }) 
   const { catalogStatus, openLead } = useSite();
   const host = useRef<HTMLDivElement>(null);
   const scene = useRef<GlobeScene | null>(null);
-  const pinEls = useRef<Record<string, HTMLButtonElement | null>>({});
   const [mode, setMode] = useState<'globe' | 'map'>('globe');
   const [moving, setMoving] = useState(false);
   const [me, setMe] = useState<Spot | null>(() => nearMe());
@@ -187,7 +186,6 @@ export const WorldExplorer: React.FC<{ onSeeAll: () => void }> = ({ onSeeAll }) 
 
   useEffect(() => {
     scene.current?.setTourCountries(tourCountries);
-    scene.current?.setPins(places.map((p) => ({ el: pinEls.current[p.country]!, country: p.country, lat: p.lat, lon: p.lon, weight: p.tours.length })).filter((p) => p.el));
   }, [places, tourCountries, phone]);
 
   useEffect(() => { scene.current?.setLayers(layers); }, [layers]);
@@ -237,11 +235,6 @@ export const WorldExplorer: React.FC<{ onSeeAll: () => void }> = ({ onSeeAll }) 
 
   const toMap = () => { setMoving(true); scene.current?.toMap(); };
   const toGlobe = () => { close(); setMoving(true); scene.current?.toGlobe(); };
-
-  const pinClick = (country: string) => {
-    if (mode === 'map' && scene.current?.crowded(country)) scene.current.focus(country);   // two pins under one finger: zoom in first
-    else choose(country);
-  };
 
   /* ── what the page says ── */
 
@@ -311,22 +304,6 @@ export const WorldExplorer: React.FC<{ onSeeAll: () => void }> = ({ onSeeAll }) 
   return (
     <section className={`wx is-${mode} ${moving ? 'is-moving' : ''} ${picked ? 'has-panel' : ''} ${searchOpen ? 'has-search' : ''} ${ready ? 'is-ready' : ''}`} aria-label="Explore tours on a live globe">
       <div className="wx-stage" ref={host}>
-        <div className="wx-pins">
-          {places.map((p) => (
-            <button
-              key={p.country}
-              ref={(el) => { pinEls.current[p.country] = el; }}
-              type="button"
-              className={`wx-pin ${picked === p.country ? 'is-on' : ''}`}
-              style={{ visibility: 'hidden' }}
-              onClick={() => pinClick(p.country)}
-              aria-label={`${displayName(p.country)}: ${p.tours.length} tour${p.tours.length > 1 ? 's' : ''}${p.from ? `, from ${formatPrice(p.from)}` : ''}`}
-            >
-              <i />
-              <span>{displayName(p.country)}<small>{p.tours.length}</small></span>
-            </button>
-          ))}
-        </div>
       </div>
 
       <header className="wx-intro">

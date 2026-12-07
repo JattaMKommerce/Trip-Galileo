@@ -27,6 +27,14 @@ type ChatLead = { name: string; phone: string };
 const savedLead = (): ChatLead | null => {
   try { return JSON.parse(sessionStorage.getItem(LEAD) || 'null') as ChatLead | null; } catch { return null; }
 };
+/* Lexi can be dragged anywhere on the screen (so she never sits on top of a button); the spot is remembered */
+const POS = 'tg.lexi.pos';
+type DockPos = { r: number; b: number };   // px from the right and bottom edges of the window
+const BTN = 60;
+const clampPos = (p: DockPos): DockPos => ({
+  r: Math.round(Math.min(Math.max(8, p.r), Math.max(8, window.innerWidth - BTN - 8))),
+  b: Math.round(Math.min(Math.max(8, p.b), Math.max(8, window.innerHeight - BTN - 8)))
+});
 const WELCOME = "Hi, I'm Lexi 👋 Ask me about trips, visas or TripGalileo.";
 const newSid = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, '0')).join('');
 const sid = () => {
@@ -125,6 +133,50 @@ export const ContactDock: React.FC<{ tenant: TenantConfig; launcher?: boolean }>
   const log = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
   const aiDown = useRef(false);
+
+  // drag to move: a press that travels more than a few pixels moves Lexi instead of opening her
+  const [pos, setPos] = useState<DockPos | null>(() => {
+    try { const p = JSON.parse(localStorage.getItem(POS) || 'null') as DockPos | null; return p && Number.isFinite(p.r) && Number.isFinite(p.b) ? clampPos(p) : null; } catch { return null; }
+  });
+  const [, setVp] = useState(0);
+  const drag = useRef<{ x: number; y: number; r: number; b: number; moved: boolean } | null>(null);
+  const dragged = useRef(false);
+  useEffect(() => {
+    const onResize = () => { setPos((p) => (p ? clampPos(p) : p)); setVp((n) => n + 1); };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+  const onDragStart = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (e.button !== 0) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    drag.current = { x: e.clientX, y: e.clientY, r: window.innerWidth - r.right, b: window.innerHeight - r.bottom, moved: false };
+  };
+  const onDragMove = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const d = drag.current;
+    if (!d) return;
+    const dx = e.clientX - d.x, dy = e.clientY - d.y;
+    if (!d.moved) {
+      if (Math.hypot(dx, dy) < 6) return;
+      d.moved = true;
+      e.currentTarget.setPointerCapture(e.pointerId);
+      setTease(false);
+    }
+    setPos(clampPos({ r: d.r - dx, b: d.b - dy }));
+  };
+  const onDragEnd = () => {
+    const d = drag.current;
+    drag.current = null;
+    if (!d?.moved) return;
+    dragged.current = true;   // the click that follows the drag is not a tap
+    setPos((p) => { if (p) { try { localStorage.setItem(POS, JSON.stringify(p)); } catch { /* private mode */ } } return p; });
+  };
+  // the chat window opens towards the side of the screen with more room
+  const vw = typeof window !== 'undefined' ? window.innerWidth : 1200;
+  const vh = typeof window !== 'undefined' ? window.innerHeight : 800;
+  const onLeft = !!pos && vw - pos.r - BTN / 2 < vw / 2;
+  const onTop = !!pos && vh - pos.b - BTN / 2 < vh / 2;
+  const room = pos ? Math.round((onTop ? pos.b - 14 : vh - pos.b - BTN - 14) - 14) : 0;
+  const dockStyle = pos ? ({ right: pos.r, bottom: pos.b, '--cdock-room': `${Math.max(260, room)}px` } as React.CSSProperties) : undefined;
 
   const email = tenant.contactEmail || 'ops.tripgalileo@gmail.com';
   const phone = (tenant.contactPhone || '+91 8884700008').trim();
@@ -286,7 +338,7 @@ export const ContactDock: React.FC<{ tenant: TenantConfig; launcher?: boolean }>
 
   if (path.startsWith('/interactive-demo') || path.startsWith('/crm')) return null;
   return (
-    <div className={`cdock ${open ? 'is-open' : ''}`}>
+    <div className={`cdock ${open ? 'is-open' : ''} ${pos ? 'is-moved' : ''} ${onLeft ? 'is-left' : ''} ${onTop ? 'is-top' : ''}`} style={dockStyle}>
       {open && (
         <section className="cdock-panel" role="dialog" aria-label="Lexi, TripGalileo's chat assistant">
           <header className="cdock-head">
@@ -354,9 +406,19 @@ export const ContactDock: React.FC<{ tenant: TenantConfig; launcher?: boolean }>
       )}
 
       {launcher && <div className="cdock-stack">
-        <button type="button" className="cdock-btn is-ai" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={open ? 'Close chat with Lexi' : 'Chat with Lexi, TripGalileo AI assistant'}>
+        <button
+          type="button"
+          className="cdock-btn is-ai"
+          onClick={() => { if (dragged.current) { dragged.current = false; return; } setOpen(!open); }}
+          onPointerDown={onDragStart}
+          onPointerMove={onDragMove}
+          onPointerUp={onDragEnd}
+          onPointerCancel={onDragEnd}
+          aria-expanded={open}
+          aria-label={open ? 'Close chat with Lexi' : 'Chat with Lexi, TripGalileo AI assistant (drag to move)'}
+        >
           {open ? <X size={24} /> : <Sparkles size={24} />}
-          <span className="cdock-tip">{open ? 'Close chat' : 'Chat with Lexi'}</span>
+          <span className="cdock-tip">{open ? 'Close chat' : 'Chat with Lexi · drag to move'}</span>
         </button>
         {SHOW_CONTACT && <>
         <a className="cdock-btn is-wa floating-whatsapp-alt" href={wa} target="_blank" rel="noopener noreferrer" aria-label="Chat with us on WhatsApp">

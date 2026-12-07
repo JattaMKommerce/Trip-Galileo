@@ -101,3 +101,15 @@ html:has([aria-modal="true"]:not(.cdock-panel), .modal-backdrop, .tb-backdrop) .
 @media (max-width: 600px) { html:has(.sn-toast) .cdock:not(.is-open) { display: none; } }
 /* the tours sheet on the /explore globe: Lexi's button would cover its Enquire buttons */
 @media (max-width: 760px) { html:has(.wx.has-panel) .cdock:not(.is-open) { display: none; } }
+
+/* Lexi can be dragged anywhere (ContactDock.tsx): her spot is set inline; the chat opens towards the free side */
+.cdock-btn.is-ai { touch-action: none; }
+.cdock.is-moved .cdock-panel { height: min(480px, var(--cdock-room, 480px), calc(100svh - 120px)); }
+.cdock.is-left .cdock-panel { right: auto; left: 0; }
+.cdock.is-top .cdock-panel { bottom: auto; top: 74px; }
+.cdock.is-left .cdock-tease { right: auto; left: 74px; border-radius: 16px 16px 16px 4px; }
+.cdock.is-left .cdock-tip { right: auto; left: calc(100% + 12px); }
+@media (max-width: 600px) {
+  .cdock.is-moved .cdock-panel { position: fixed; left: 10px; right: 10px; top: auto; bottom: 80px; width: auto; height: min(440px, 62svh); }
+  .cdock.is-moved.is-top .cdock-panel { top: 70px; bottom: auto; }
+}

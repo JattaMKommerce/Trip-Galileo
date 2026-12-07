@@ -348,16 +348,6 @@
 .wx.is-map .wx-tools, .wx.is-moving .wx-tools { opacity: 0; pointer-events: none; }
 
 /* the destinations: small gold points; on the map, their names */
-.wx-pins { position: absolute; inset: 0; pointer-events: none; }
-.wx-pin { position: absolute; left: 0; top: 0; pointer-events: auto; display: flex; align-items: center; gap: 6px; padding: 0; margin: -10px 0 0 -10px; background: none; border: 0; color: var(--wx-ink); cursor: pointer; will-change: transform; }
-.wx-pin i { width: 20px; height: 20px; flex: none; display: grid; place-items: center; }
-.wx-pin i::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: #E2B95A; box-shadow: 0 0 0 2px #fff, 0 2px 8px rgba(20, 24, 40, 0.35); transition: transform 0.2s; }
-.wx-pin:hover i::before, .wx-pin.is-on i::before { transform: scale(1.35); }
-.wx-pin span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }   /* names are for screen readers; the panel shows them */
-.wx-pin.is-on { z-index: 2; }
-.wx-pin.is-on i::before { transform: scale(1.5); background: #C9A24D; box-shadow: 0 0 0 2px #fff, 0 0 0 4px rgba(30, 33, 48, 0.75), 0 2px 8px rgba(20, 24, 40, 0.35); }
-.wx-pin:focus-visible { outline: none; }
-.wx-pin:focus-visible i::before { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--wx-ink); }
 
 /* actions, bottom centre of the free space */
 .wx-actions[hidden] { display: none; }
