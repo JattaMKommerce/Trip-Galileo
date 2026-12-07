@@ -164,4 +164,22 @@ if (($src = tg_read($crm, 'opportunities/query-detail-notes.php')) !== null) {
     }
 }
 
+/* ---- 6. Queries list, "Notes" column: the query's Comment / Description when it has no note -- */
+// The column showed only the latest separate note, so a comment typed in Edit Query never appeared ("--").
+if (($src = tg_read($crm, 'config/function.php')) !== null) {
+    if (strpos($src, 'tg-notes-fallback') !== false) echo "crm update: config/function.php: Notes column fallback already there\n";
+    else {
+        $full = '$noteFull=trim($noteTitle.($noteTitle!=\'\' && $noteText!=\'\'?\' - \':\'\').$noteText);';
+        $badge = '$html=\'<span class="query-last-note-badge" title="\'.htmlout($noteFull).\'"><i class="bi bi-sticky"></i><span>\'.htmlout($notePreview).\'</span></span>\';';
+        if (substr_count($src, $full) === 1 && substr_count($src, $badge) === 1) {
+            $out = str_replace($full, $full
+                . ' /* tg-notes-fallback: no note yet → the Comment / Description from Edit Query */ $tgNoteIcon=\'bi-sticky\';'
+                . ' if($noteFull===\'\'){$tgDesc=isset($row[\'query_comment\']) && trim((string)$row[\'query_comment\'])!=\'\'?$row[\'query_comment\']:(isset($row[\'description\'])?$row[\'description\']:\'\');'
+                . '$noteFull=trim(strip((string)$tgDesc));$tgNoteIcon=\'bi-chat-left-text\';}', $src);
+            $out = str_replace($badge, str_replace('<i class="bi bi-sticky"></i>', '<i class="bi \'.$tgNoteIcon.\'"></i>', $badge), $out);
+            tg_save($crm, $backupDir, $canLint, 'config/function.php', $src, $out, 'Notes column shows the query description');
+        } else fwrite(STDERR, "crm update: config/function.php: Notes column code not as expected, left as it is\n");
+    }
+}
+
 echo "crm update: done\n";
