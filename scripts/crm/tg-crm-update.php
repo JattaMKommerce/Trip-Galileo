@@ -34,12 +34,18 @@ function tg_save(string $crm, string $backupDir, bool $canLint, string $rel, str
 {
     if ($out === $src) { echo "crm update: $rel: nothing to change ($what)\n"; return; }
     if (substr($rel, -4) === '.php') {
-        if (!$canLint) { fwrite(STDERR, "crm update: $rel: cannot run php -l here, skipped ($what)\n"); return; }
-        $tmp = tempnam(sys_get_temp_dir(), 'tgcrm');
-        file_put_contents($tmp, $out);
-        exec('php -l ' . escapeshellarg($tmp) . ' 2>&1', $lint, $code);
-        @unlink($tmp);
-        if ($code !== 0) { fwrite(STDERR, "crm update: $rel: result failed php -l, skipped ($what)\n" . implode("\n", $lint) . "\n"); return; }
+        // syntax check: `php -l` where the server allows it, otherwise PHP's own parser
+        // (Hostinger turns exec() off; token_get_all with TOKEN_PARSE stops on any syntax error)
+        if ($canLint) {
+            $tmp = tempnam(sys_get_temp_dir(), 'tgcrm');
+            file_put_contents($tmp, $out);
+            exec('php -l ' . escapeshellarg($tmp) . ' 2>&1', $lint, $code);
+            @unlink($tmp);
+            if ($code !== 0) { fwrite(STDERR, "crm update: $rel: result failed php -l, skipped ($what)\n" . implode("\n", $lint) . "\n"); return; }
+        } else {
+            try { token_get_all($out, TOKEN_PARSE); }
+            catch (\Throwable $e) { fwrite(STDERR, "crm update: $rel: result failed the syntax check, skipped ($what): " . $e->getMessage() . "\n"); return; }
+        }
     }
     $bk = $backupDir . '/' . str_replace('/', '__', $rel);
     if (!is_file($bk) && !copy("$crm/$rel", $bk)) { fwrite(STDERR, "crm update: $rel: could not keep a backup, skipped\n"); return; }
