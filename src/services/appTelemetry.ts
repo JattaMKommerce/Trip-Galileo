@@ -20,18 +20,22 @@ interface DevicePlugin {
 
 export const IN_APP = !!APP_SHELL_VERSION;
 
-async function plugin<T>(name: string): Promise<T | null> {
+// A Capacitor plugin answers to any property, `then` included, so it must never be the value of a
+// promise (awaiting it would wait forever): it is handed over inside an object.
+async function pluginBox<T>(name: string): Promise<{ p: T } | null> {
   try {
     const { Capacitor, registerPlugin } = await import('@capacitor/core');
-    return Capacitor.isPluginAvailable(name) ? registerPlugin<T>(name) : null;
+    return Capacitor.isPluginAvailable(name) ? { p: registerPlugin<T>(name) } : null;
   } catch {
     return null;
   }
 }
 
+
 async function device() {
-  const d = await plugin<DevicePlugin>('Device');
-  if (d) {
+  const box = await pluginBox<DevicePlugin>('Device');
+  if (box) {
+    const d = box.p;
     try {
       const i = await d.getInfo();
       return { maker: i.manufacturer || '', model: i.model || '', os: i.operatingSystem === 'ios' ? 'iOS' : i.operatingSystem === 'android' ? 'Android' : i.operatingSystem || '', os_version: i.osVersion || '', webview: i.webViewVersion || '' };
@@ -52,7 +56,7 @@ async function device() {
 }
 
 export async function locationPermission(): Promise<Perm> {
-  const g = await plugin<GeoPlugin>('Geolocation');
+  const g = (await pluginBox<GeoPlugin>('Geolocation'))?.p || null;
   if (g) {
     try {
       const p = await g.checkPermissions();
@@ -71,7 +75,7 @@ export async function locationPermission(): Promise<Perm> {
 }
 
 async function position(maximumAge: number): Promise<Where | null> {
-  const g = await plugin<GeoPlugin>('Geolocation');
+  const g = (await pluginBox<GeoPlugin>('Geolocation'))?.p || null;
   try {
     if (g) {
       const p = await g.getCurrentPosition({ enableHighAccuracy: false, timeout: 15000, maximumAge });
@@ -130,7 +134,7 @@ export function reportSignIn() {
  * on its own screen (AppPermissions). Reports the answer.
  */
 export async function askLocation(): Promise<boolean> {
-  const g = await plugin<GeoPlugin>('Geolocation');
+  const g = (await pluginBox<GeoPlugin>('Geolocation'))?.p || null;
   let granted = false;
   if (g) {
     try {

@@ -20,14 +20,16 @@ interface NativeSocialLogin {
 let native: NativeSocialLogin | null = null;
 let nativeReady: Promise<void> | null = null;
 
-async function nativePlugin(): Promise<NativeSocialLogin | null> {
+// A Capacitor plugin answers to any property, `then` included, so it is never returned from an async
+// function (awaiting it would wait forever): this only says whether it is there and sets `native`.
+async function loadNative(): Promise<boolean> {
   try {
     const { Capacitor, registerPlugin } = await import('@capacitor/core');
-    if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('SocialLogin')) return null;
+    if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('SocialLogin')) return false;
     native ||= registerPlugin<NativeSocialLogin>('SocialLogin');
-    return native;
+    return true;
   } catch {
-    return null;
+    return false;
   }
 }
 
@@ -36,14 +38,14 @@ export async function googleSignInMode(): Promise<{ mode: GoogleMode; clientId: 
   const cfg = await clientAuth.config();
   const clientId = cfg.status === 'success' ? String(cfg.google_client_id || '') : '';
   if (!clientId) return null;
-  if (IS_APP) return (await nativePlugin()) ? { mode: 'native', clientId } : null;
+  if (IS_APP) return (await loadNative()) ? { mode: 'native', clientId } : null;
   return { mode: 'web', clientId };
 }
 
 /** the app: opens the phone's Google account picker → a Google ID token (null when cancelled) */
 export async function googleNativeToken(clientId: string): Promise<string | null> {
-  const p = await nativePlugin();
-  if (!p) return null;
+  if (!(await loadNative()) || !native) return null;
+  const p = native;
   nativeReady ||= p.initialize({ google: { webClientId: clientId, mode: 'online' } });
   await nativeReady;
   try {
@@ -58,7 +60,7 @@ export async function googleNativeToken(clientId: string): Promise<string | null
 
 /** signing out of TripGalileo also forgets the Google account choice on the phone */
 export async function googleNativeSignOut() {
-  const p = await nativePlugin();
+  const p = (await loadNative()) ? native : null;
   if (p && nativeReady) await p.logout({ provider: 'google' }).catch(() => undefined);
 }
 
