@@ -26,6 +26,10 @@ import { NotFoundPage } from './pages/NotFoundPage';
 
 import { IS_APP } from './services/apiBase';
 import { AppTopBar, AppTabBar, appHidesTabs } from './app/AppChrome';
+import { AppOffline, preloadOfflineDog } from './app/AppOffline';
+import { reportOpen, reportSignIn } from './services/appTelemetry';
+import { googleNativeSignOut } from './services/googleSignIn';
+import { onboardingDone, markOnboarded, locationAsked } from './app/onboardingFlags';
 // Loaded on demand so first-time visitors download less.
 const BookDemo = lazy(() => import('./components/biz/BookDemo').then((m) => ({ default: m.BookDemo })));
 const AgencyPortalModal = lazy(() => import('./components/saas/AgencyPortalModal').then((m) => ({ default: m.AgencyPortalModal })));
@@ -54,6 +58,20 @@ const AppSaved = lazy(() => appScreens().then((m) => ({ default: m.AppSaved })))
 const AppProfile = lazy(() => appScreens().then((m) => ({ default: m.AppProfile })));
 const AppBook = lazy(() => appScreens().then((m) => ({ default: m.AppBook })));
 const AppGlobe = lazy(() => appScreens().then((m) => ({ default: m.AppGlobe })));
+const AppTrips = lazy(() => import('./app/AppTrips').then((m) => ({ default: m.AppTrips })));
+const appOnboarding = () => import('./app/AppOnboarding');
+const AppWelcomeScreen = lazy(() => appOnboarding().then((m) => ({ default: m.AppWelcomeScreen })));
+const AppLocationAsk = lazy(() => appOnboarding().then((m) => ({ default: m.AppLocationAsk })));
+
+/** the phone can ask for location (app 1.4 and later have the location permission) */
+async function canAskLocation() {
+  try {
+    const { Capacitor } = await import('@capacitor/core');
+    return Capacitor.isPluginAvailable('Geolocation');
+  } catch {
+    return false;
+  }
+}
 const APP_BOOK_TABS = ['flights', 'hotels', 'trains', 'buses'];
 // Pages showing packages are rebuilt when the live CRM catalogue arrives. These pages don't use it and
 // hold what the visitor is typing (or a notice), so they must never be rebuilt under them.
@@ -260,15 +278,41 @@ export const App: React.FC = () => {
   // Customer login (client portal)
   const [client, setClient] = useState<Client | null>(null);
   const [clientReady, setClientReady] = useState(false);
-  const [signIn, setSignIn] = useState<{ onDone?: (c: Client) => void } | null>(null);
+  const [signIn, setSignIn] = useState<{ onDone?: (c: Client) => void; start?: 'otp' | 'email' | 'signup'; google?: { client: Client; isNew: boolean } } | null>(null);
+  // the app's first screens on a new phone: welcome (ways to sign in, or look around as a guest), then location
+  const [onboard, setOnboard] = useState<'welcome' | 'location' | null>(null);
   const [authToast, setAuthToast] = useState<string | null>(null);
   // after sign up: "Hi Aishwarya, welcome to TripGalileo"
   const [welcome, setWelcome] = useState<{ firstName: string; needsDetails: boolean; onDone?: () => void } | null>(null);
   useEffect(() => {
     clientAuth.session().then((r) => {
-      if (r.status === 'success' && r.authenticated && r.client) setClient(r.client);
+      const signedInNow = r.status === 'success' && r.authenticated && r.client;
+      if (signedInNow) setClient(r.client as Client);
       setClientReady(true);
+      if (!IS_APP) return;
+      if (!signedInNow && !onboardingDone()) setOnboard('welcome');
+      else {
+        markOnboarded();
+        if (!locationAsked()) canAskLocation().then((ok) => ok && setOnboard((o) => o || 'location'));
+      }
     });
+  }, []);
+
+  // the app reports itself to the CRM ("Mobile app" page): opened, and again when it comes back after a while
+  useEffect(() => {
+    if (!IS_APP) return;
+    preloadOfflineDog();
+    void reportOpen();
+    const onShow = () => { if (document.visibilityState === 'visible') void reportOpen(); };
+    document.addEventListener('visibilitychange', onShow);
+    return () => document.removeEventListener('visibilitychange', onShow);
+  }, []);
+
+  // after the welcome screen: the location note (only on app versions that can ask)
+  const afterWelcome = useCallback(() => {
+    markOnboarded();
+    setOnboard(null);
+    if (!locationAsked()) canAskLocation().then((ok) => ok && setOnboard('location'));
   }, []);
 
   // A signed-in customer who is using the site is never signed out by the server: while they have
@@ -294,14 +338,15 @@ export const App: React.FC = () => {
 
   // Keep Hannah aware of which part of TripGalileo the user is on + their name if signed in.
   useEffect(() => {
-    const page = route.path === '/' ? 'business' : route.path === '/hannah' ? 'demo' : route.path.startsWith('/account') ? 'customer' : 'marketplace';
+    const page = route.path === '/' || route.path === '/business' ? 'business' : route.path === '/hannah' ? 'demo' : route.path.startsWith('/account') ? 'customer' : 'marketplace';
     const name = client ? String(client.first_name || client.display_name || client.name || '') : '';
     (window as unknown as { HANNAH_CONTEXT?: { page: string; name: string } }).HANNAH_CONTEXT = { page, name };
   }, [route.path, client]);
 
-  const openSignIn = useCallback((onDone?: (c: Client) => void) => setSignIn({ onDone }), []);
+  const openSignIn = useCallback((onDone?: (c: Client) => void, start?: 'otp' | 'email' | 'signup') => setSignIn({ onDone, start }), []);
   const signOut = useCallback(async () => {
     await clientAuth.logout();
+    void googleNativeSignOut();
     setClient(null);
     if (window.location.pathname.startsWith('/account')) navigate('/');
     setAuthToast('You signed out of TripGalileo.');
@@ -372,9 +417,10 @@ export const App: React.FC = () => {
       if (p === '/saved') return <AppSaved />;
       if (p === '/profile') return <AppProfile />;
       if (p === '/globe') return <AppGlobe />;
+      if (p === '/account') return <AppTrips />;
       if ((m = matchPath('/book/:tab', p)) && APP_BOOK_TABS.includes(m.tab)) return <AppBook tab={m.tab as 'flights'} />;
     }
-    if (p === '/') return <BusinessLanding />;
+    if (p === '/' || p === '/business') return <BusinessLanding />;
     if ((m = matchPath('/interactive-demo/:slug', p))) return <InteractiveDemoPage slug={m.slug} />;
     if (p === '/hannah') return <HannahDemoPage question={route.query.get('q') || undefined} />;
     if (p === '/explore' || p === '/marketplace') return <HomePage />;
@@ -475,8 +521,40 @@ export const App: React.FC = () => {
           />
         )}
 
+        {IS_APP && <AppOffline />}
+
+        {IS_APP && onboard && (
+          <Suspense fallback={<div className="ob" />}>
+            {onboard === 'welcome' ? (
+              <AppWelcomeScreen
+                onGuest={afterWelcome}
+                onSignIn={(start) => setSignIn({ start, onDone: () => afterWelcome() })}
+                onGoogle={(idToken) => {
+                  clientAuth.google(idToken).then((r) => {
+                    if (r.status !== 'success' || !r.client) {
+                      setAuthToast(r.message || 'Google sign-in did not work. Please try again.');
+                      setTimeout(() => setAuthToast(null), 4000);
+                      return;
+                    }
+                    if (r.needs_mobile) { setSignIn({ google: { client: r.client, isNew: !!r.is_new }, onDone: () => afterWelcome() }); return; }
+                    setClient(r.client);
+                    reportSignIn();
+                    const first = clientDisplayName(r.client).split(/[\s@]/)[0] || '';
+                    if (r.is_new) setWelcome({ firstName: first, needsDetails: false, onDone: afterWelcome });
+                    else { afterWelcome(); setAuthToast(first ? `Welcome back, ${first}` : 'You are signed in.'); setTimeout(() => setAuthToast(null), 3500); }
+                  });
+                }}
+              />
+            ) : (
+              <AppLocationAsk onDone={() => setOnboard(null)} />
+            )}
+          </Suspense>
+        )}
+
         {signIn && (
           <SignInModal
+            start={signIn.start}
+            afterGoogle={signIn.google}
             onClose={() => setSignIn(null)}
             onPartner={() => {
               setSignIn(null);
@@ -485,6 +563,7 @@ export const App: React.FC = () => {
             onSuccess={(c, isNew) => {
               setClient(c);
               setSignIn(null);
+              if (IS_APP) reportSignIn();
               const needsDetails = !(
                 String(c.date_of_birth || '').trim() &&
                 String(c.city || c.address || '').trim() &&

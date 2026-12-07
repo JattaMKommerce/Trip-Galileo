@@ -9,16 +9,19 @@
     "android": "npm run sync && cd android && JAVA_HOME=$(/usr/libexec/java_home -v 21) ./gradlew assembleDebug",
     "android:release": "npm run sync && cd android && JAVA_HOME=$(/usr/libexec/java_home -v 21) ./gradlew bundleRelease",
     "ios": "npm run sync && cap open ios",
-    "assets": "capacitor-assets generate --iconBackgroundColor '#5D5699' --iconBackgroundColorDark '#5D5699' --splashBackgroundColor '#FFFFFF' --splashBackgroundColorDark '#FFFFFF'",
+    "assets": "capacitor-assets generate --iconBackgroundColor '#27234A' --iconBackgroundColorDark '#27234A' --splashBackgroundColor '#27234A' --splashBackgroundColorDark '#27234A'",
     "android:apk": "npm run sync && cd android && JAVA_HOME=$(/usr/libexec/java_home -v 21) ./gradlew assembleRelease"
   },
   "dependencies": {
     "@capacitor/android": "^9.0.0",
     "@capacitor/app": "^9.0.2",
     "@capacitor/core": "^9.0.0",
+    "@capacitor/device": "^9.0.2",
+    "@capacitor/geolocation": "^9.0.0",
     "@capacitor/ios": "^9.0.0",
     "@capacitor/splash-screen": "^9.0.2",
-    "@capacitor/status-bar": "^9.0.2"
+    "@capacitor/status-bar": "^9.0.2",
+    "@capgo/capacitor-social-login": "^9.0.2"
   },
   "devDependencies": {
     "@capacitor/assets": "^4.0.0",

@@ -126,3 +126,23 @@ jobs:
             || { echo "::warning::Could not upload the CRM update files."; exit 0; }
           $SSH "$DEST" "php tg-deploy/tg-crm-update.php '$TARGET/crm' tg-deploy/crm-backups/2026-12-07" 2>&1 \
             | while read -r line; do case "$line" in *"skipped"*|*"not as expected"*|*"could not"*|*"not found"*) echo "::warning::$line";; *) echo "$line";; esac; done
+
+      # The TripGalileo app's page in the CRM (scripts/crm/tg-app.php): every install, its phone, place,
+      # account and activity, for CRM admins; plus "Mobile app" in the menu under Queries
+      # (scripts/crm/tg-app-update.php: checked edit of crm/left.php, original kept once in
+      # ~/tg-deploy/crm-backups/app-menu). The page makes its own tables (tg_app_*) and changes nothing else.
+      - name: CRM - Mobile app page and menu item
+        if: env.HAS_KEY == 'true'
+        run: |
+          SSH="ssh -i ~/.ssh/deploy_key -p ${{ secrets.HOSTINGER_SSH_PORT }}"
+          DEST="${{ secrets.HOSTINGER_SSH_USER }}@${{ secrets.HOSTINGER_SSH_HOST }}"
+          if ! $SSH "$DEST" "test -f '$TARGET/crm/inc.php'"; then
+            echo "::warning::$TARGET/crm/inc.php not found: the Mobile app page was not installed."
+            exit 0
+          fi
+          $SSH "$DEST" "mkdir -p tg-deploy" \
+            && rsync -z --checksum -e "$SSH" scripts/crm/tg-app.php "$DEST:$TARGET/crm/tg-app.php" \
+            && rsync -z -e "$SSH" scripts/crm/tg-app-update.php "$DEST:tg-deploy/" \
+            || { echo "::warning::Could not upload the Mobile app page."; exit 0; }
+          $SSH "$DEST" "php tg-deploy/tg-app-update.php '$TARGET/crm/left.php' tg-deploy/crm-backups/app-menu" 2>&1 \
+            | while read -r line; do case "$line" in *"nothing changed"*|*"could not"*|*"not found"*) echo "::warning::$line";; *) echo "$line";; esac; done

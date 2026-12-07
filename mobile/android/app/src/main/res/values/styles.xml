@@ -16,12 +16,12 @@
     </style>
 
 
-    <!-- Launch screen: white with the TripGalileo mark, the same as the app's first screen
+    <!-- Launch screen: the gold TripGalileo compass on deep indigo
          (Android 12+ draws the icon itself; older Android shows @drawable/splash) -->
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="android:background">@drawable/splash</item>
-        <item name="windowSplashScreenBackground">#FFFFFF</item>
-        <item name="windowSplashScreenIconBackgroundColor">#5D5699</item>
+        <item name="windowSplashScreenBackground">#27234A</item>
+        <item name="windowSplashScreenIconBackgroundColor">#27234A</item>
         <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
         <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
     </style>

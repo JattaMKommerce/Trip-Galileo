@@ -27,7 +27,7 @@ function tabFor(path: string): TabKey | null {
   if (/^\/(packages|domestic|international|package|group-tours)(\/|$)/.test(path)) return 'explore';
   if (path === '/saved') return 'saved';
   if (path === '/account') return 'trips';
-  if (/^\/(profile|account\/profile|about|contact|terms|privacy|refund|blog)(\/|$)/.test(path)) return 'profile';
+  if (/^\/(profile|account\/profile|about|contact|terms|privacy|refund|blog|business)(\/|$)/.test(path)) return 'profile';
   return null;
 }
 
@@ -50,6 +50,7 @@ const TITLES: Record<string, string> = {
   '/refund': 'Refunds',
   '/blog': 'Travel stories',
   '/corporate-mice': 'Corporate & MICE',
+  '/business': 'For travel businesses',
   '/globe': 'The world, live',
   '/book/flights': 'Flights',
   '/book/hotels': 'Hotels',

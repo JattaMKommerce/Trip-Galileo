@@ -15,6 +15,7 @@ import { StepsLine } from '../components/biz/Explainers';
 import { IntroVideo } from '../components/biz/IntroVideo';
 import { InteractiveDemos } from '../components/biz/InteractiveDemos';
 import { BizNav } from '../components/biz/BizNav';
+import { IS_APP } from '../services/apiBase';
 import { HeroShowcase } from '../components/biz/HeroShowcase';
 import { WordRotator, useParallax, Tilt, SkyRoute, JourneyScroll, JourneyList, AiPlayground } from '../components/biz/Playful';
 
@@ -94,7 +95,8 @@ export const BusinessLanding: React.FC = () => {
       <div className="bz-glow" aria-hidden><i /><i /><i /></div>
 
       {/* ── Header ── */}
-      <BizNav onBookDemo={() => setDemo(true)} onProduct={() => go('product')} />
+      {/* in the app, the app's own top bar is the header */}
+      {!IS_APP && <BizNav onBookDemo={() => setDemo(true)} onProduct={() => go('product')} />}
 
       {/* ── Hero ── */}
       <section className="bz-hero" ref={heroRef}>

@@ -12,6 +12,28 @@ AddType application/vnd.android.package-archive .apk
   </FilesMatch>
 </IfModule>
 
+# Security headers for every page and file
+<IfModule mod_headers.c>
+  # browsers use https only for a year (no subdomains: some may not have https)
+  Header always set Strict-Transport-Security "max-age=31536000"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  # other sites cannot show tripgalileo.com inside a frame (clickjacking)
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always unset X-Powered-By
+</IfModule>
+
+# Never serve backups, logs, database dumps, settings or hidden files that may be left on the server
+<FilesMatch "(^\.(?!well-known)|\.(sql|bak|old|orig|log|ini|sh|env|swp|dist)$|~$)">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
 <IfModule mod_deflate.c>
   AddOutputFilterByType DEFLATE text/plain text/html text/xml text/css application/xml application/javascript application/json image/svg+xml
 </IfModule>

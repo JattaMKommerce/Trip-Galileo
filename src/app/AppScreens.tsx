@@ -1,7 +1,7 @@
 import React, { Suspense, lazy, useMemo, useState } from 'react';
 import {
   Search, Palmtree, Plane, BedDouble, Stamp, Users, TrainFront, Bus, Map, Heart, ChevronRight, Phone,
-  MessageCircle, Mail, Sparkles, Briefcase, UserRound, Info, FileText, ShieldCheck, ReceiptText, LogOut, Globe2, Download, X
+  MessageCircle, Mail, Sparkles, Briefcase, UserRound, Info, FileText, ShieldCheck, ReceiptText, LogOut, Globe2, Download, X, Building2
 } from 'lucide-react';
 import { navigate, usePageTitle } from '../router';
 import { useSite } from '../context/SiteContext';
@@ -148,6 +148,15 @@ export const AppHome: React.FC = () => {
         <DestRow region="domestic" />
       </Section>
 
+      <button type="button" className="app-biz" onClick={() => navigate('/business')}>
+        <span className="app-biz-icon"><Building2 size={22} /></span>
+        <span className="app-biz-text">
+          <b>TripGalileo for Business</b>
+          Travel agencies and corporates: our CRM, white-label site and AI assistant
+        </span>
+        <ChevronRight size={20} />
+      </button>
+
       <section className="app-help">
         <h2>Need help planning?</h2>
         <p>Our travel experts reply on WhatsApp, usually within 2 working hours.</p>
@@ -233,7 +242,7 @@ export const AppProfile: React.FC = () => {
           <span className="app-avatar is-empty"><UserRound size={26} /></span>
           <h2>Sign in to TripGalileo</h2>
           <p>See your bookings, payments and travel documents.</p>
-          <button type="button" className="app-btn is-primary is-block" onClick={() => openSignIn()}>Sign in</button>
+          <button type="button" className="app-btn is-primary is-block" onClick={() => openSignIn()}>Sign in or create an account</button>
         </div>
       )}
 
@@ -250,6 +259,11 @@ export const AppProfile: React.FC = () => {
         <Row icon={MessageCircle} label="Chat on WhatsApp" href={generateWhatsAppLink(tenant.whatsappNumber, `Hi ${tenant.agencyName}!`)} />
         <Row icon={Phone} label={`Call ${tenant.contactPhone}`} href={`tel:${tenant.contactPhone.replace(/\s/g, '')}`} />
         <Row icon={Mail} label="Email us" href={`mailto:${tenant.contactEmail}`} />
+      </div>
+
+      <p className="app-group-title">For business</p>
+      <div className="app-group">
+        <Row icon={Building2} label="TripGalileo for Business" onClick={() => navigate('/business')} />
       </div>
 
       <p className="app-group-title">About</p>

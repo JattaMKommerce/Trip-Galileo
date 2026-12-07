@@ -420,3 +420,106 @@ html.is-app body:has(input:focus, textarea:focus) .cdock-panel { bottom: 8px !im
    blurred sticky bar, and blur is slow on budget phones. Native apps use solid bars here too. */
 html.is-app .detail-subnav,
 html.is-app .mobile-book-bar { background: #fff !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+
+/* ---------- first launch: welcome (ways in) ---------- */
+.ob { position: fixed; inset: 0; z-index: 1950; background: #1B1934; color: #fff; display: flex; flex-direction: column; overflow: hidden; }
+.ob-photos { position: absolute; inset: 0; }
+.ob-photos img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.08); transition: opacity 1.2s ease, transform 6s ease-out; }
+.ob-photos img.is-on { opacity: 1; transform: scale(1); }
+.ob::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(23, 21, 44, 0.72) 0%, rgba(23, 21, 44, 0.05) 30%, rgba(23, 21, 44, 0.1) 46%, rgba(23, 21, 44, 0.9) 72%, #17152C 100%); }
+.ob > *:not(.ob-photos) { position: relative; z-index: 2; }
+.ob-top { padding: calc(26px + var(--a-safe-top, 0px)) 20px 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.ob-mark { width: 50px; height: auto; filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.35)); }
+.ob-brand { font-size: 24px; font-weight: 700; letter-spacing: 0.01em; color: #F3DC9A; }
+.ob-tag { font-size: 10.5px; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(243, 220, 154, 0.85); }
+.ob-caption { margin-top: auto; padding: 0 24px 18px; }
+.ob-caption h1 { margin: 0 0 6px; color: #fff !important; font-size: 28px; font-weight: 700; line-height: 1.15; }
+.ob-caption p { margin: 0; max-width: 340px; color: rgba(255, 255, 255, 0.82); font-size: 15px; line-height: 1.45; }
+.ob-dots { display: flex; gap: 6px; margin-top: 14px; }
+.ob-dots span { width: 6px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.4); transition: width 0.3s, background 0.3s; }
+.ob-dots span.is-on { width: 20px; background: #F3DC9A; }
+.ob-sheet { background: #fff; color: var(--a-ink); border-radius: 24px 24px 0 0; padding: 22px 20px calc(14px + var(--a-safe-bottom, 0px)); display: flex; flex-direction: column; gap: 10px; }
+.ob-btn { width: 100%; height: 52px; display: flex; align-items: center; justify-content: center; gap: 10px; border: 1px solid #E2E1EA; border-radius: 14px; background: #fff; color: var(--a-ink); font-size: 16px; font-weight: 600; transition: transform 0.12s; }
+.ob-btn:active { transform: scale(0.98); }
+.ob-btn.is-primary { background: #26233A; border-color: #26233A; color: #fff; }
+.ob-btn[disabled] { opacity: 0.7; }
+.ob-guest { align-self: center; padding: 10px 16px; border: 0; background: none; color: var(--a-accent); font-size: 15px; font-weight: 700; }
+.ob-fine { margin: 0; text-align: center; font-size: 11.5px; line-height: 1.5; color: var(--a-muted); }
+.ob-fine svg { vertical-align: -2px; margin-right: 2px; }
+.ob-fine a { color: var(--a-accent); font-weight: 600; text-decoration: none; }
+.ob-error { margin: 0; text-align: center; color: #B42318; font-size: 13px; }
+
+/* ---------- location: why we ask, before the phone asks ---------- */
+.perm { position: fixed; inset: 0; z-index: 1950; background: #fff; display: flex; flex-direction: column; align-items: center; text-align: center; padding: calc(40px + var(--a-safe-top)) 28px calc(20px + var(--a-safe-bottom)); animation: tg-rise 0.3s ease; }
+.perm-art { position: relative; width: 190px; height: 190px; margin: auto 0 30px; display: grid; place-items: center; }
+.perm-ring { position: absolute; inset: 0; border-radius: 50%; background: var(--a-accent-soft); }
+.perm-ring.is-2 { inset: 30px; background: #E2DFF3; }
+.perm-pin { position: relative; width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; background: #26233A; color: #F3DC9A; box-shadow: 0 12px 30px rgba(38, 35, 58, 0.3); }
+.perm-c1 { position: absolute; top: 14px; right: 22px; color: var(--a-accent); }
+.perm h1 { margin: 0 0 10px; font-size: 24px; font-weight: 700; line-height: 1.2; }
+.perm p { margin: 0 0 18px; max-width: 320px; color: var(--a-muted); font-size: 15px; line-height: 1.5; }
+.perm ul { list-style: none; margin: 0 0 auto; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: var(--a-text); }
+.perm li::before { content: '✓'; margin-right: 8px; color: var(--a-accent); font-weight: 800; }
+.perm-actions { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 6px; margin-top: 28px; }
+
+/* ---------- Trips ---------- */
+.seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; padding: 3px; margin: 8px 0 14px; border-radius: 12px; background: var(--a-fill); }
+.seg button { height: 36px; border: 0; border-radius: 9px; background: none; color: var(--a-muted); font-size: 14px; font-weight: 600; }
+.seg button.is-on { background: #fff; color: var(--a-ink); box-shadow: 0 1px 3px rgba(22, 23, 31, 0.12); }
+.trips { display: flex; flex-direction: column; gap: 14px; }
+.trip { border: 1px solid var(--a-line); border-radius: 18px; background: #fff; padding: 14px; box-shadow: 0 1px 2px rgba(22, 23, 31, 0.04); }
+.trip-head { display: flex; align-items: flex-start; gap: 12px; }
+.trip-ic { flex: none; width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: var(--a-accent-soft); color: var(--a-accent); }
+.trip-title { flex: 1; min-width: 0; }
+.trip-title h3 { margin: 1px 0 2px; font-size: 16.5px; font-weight: 700; line-height: 1.25; }
+.trip-title span { font-size: 12.5px; color: var(--a-muted); letter-spacing: 0.02em; }
+.trip-status { flex: none; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.trip-status.is-ok { background: #EFEDF8; color: #4B4589; }
+.trip-status.is-wait { background: #FBF3DC; color: #7A5B12; }
+.trip-status.is-done { background: #F1F1F4; color: #5B5A66; }
+.trip-status.is-off { background: #FDECEC; color: #B42318; }
+.trip-countdown { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding: 9px 12px; border-radius: 12px; background: #26233A; color: #F3DC9A; font-size: 13.5px; font-weight: 600; }
+.trip-facts { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; font-size: 14px; color: var(--a-text); }
+.trip-facts span { display: inline-flex; align-items: center; gap: 6px; }
+.trip-facts svg { color: var(--a-muted); }
+.trip-pay { margin-top: 14px; padding-top: 12px; border-top: 0.5px solid var(--a-line); }
+.trip-pay-row { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; }
+.trip-pay-row b { color: var(--a-ink); }
+.trip-muted { color: var(--a-muted); font-size: 13px; }
+.trip-bar { height: 6px; margin-top: 8px; border-radius: 3px; background: var(--a-fill); overflow: hidden; }
+.trip-bar i { display: block; height: 100%; border-radius: 3px; background: var(--a-accent); }
+.trip-docs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.trip-docs a { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 10px; background: var(--a-fill); color: var(--a-ink); font-size: 13.5px; font-weight: 600; text-decoration: none; }
+.trip-more { display: flex; align-items: center; gap: 4px; margin-top: 12px; padding: 0; border: 0; background: none; color: var(--a-accent); font-size: 13.5px; font-weight: 700; }
+.trip-more svg { transition: transform 0.2s; }
+.trip-more svg.is-up { transform: rotate(180deg); }
+.trip-detail { margin-top: 8px; border-radius: 12px; background: var(--a-fill); padding: 4px 12px; }
+.trip-line { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; font-size: 13.5px; }
+.trip-line + .trip-line { border-top: 0.5px solid #E2E2E8; }
+.trip-line em { display: block; font-style: normal; font-size: 12px; color: var(--a-muted); }
+.trip-line b.is-paid { color: var(--a-accent); }
+.trip-help { display: flex; align-items: center; justify-content: center; gap: 8px; height: 44px; margin-top: 14px; border-radius: 12px; border: 1px solid var(--a-line); color: var(--a-ink); font-size: 14px; font-weight: 600; text-decoration: none; }
+.trip.is-skel { margin-bottom: 14px; }
+.sk { border-radius: 8px; background: linear-gradient(90deg, #F1F1F4 25%, #E8E8EE 37%, #F1F1F4 63%); background-size: 400% 100%; animation: sk 1.3s ease infinite; }
+.sk-a { height: 42px; width: 70%; } .sk-b { height: 14px; width: 55%; margin-top: 14px; } .sk-c { height: 36px; margin-top: 14px; }
+@keyframes sk { from { background-position: 100% 50%; } to { background-position: 0 50%; } }
+.trips-out { display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: 32px; gap: 10px; }
+.trips-art { width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center; background: #26233A; color: #F3DC9A; margin-bottom: 6px; }
+.trips-out h2 { margin: 0; font-size: 21px; font-weight: 700; }
+.trips-out ul { list-style: none; padding: 0; margin: 6px 0 14px; display: flex; flex-direction: column; gap: 10px; text-align: left; font-size: 14.5px; }
+.trips-out li { display: flex; align-items: center; gap: 10px; }
+.trips-out li svg { color: var(--a-accent); }
+
+/* ---------- Business entry on Home ---------- */
+.app-biz { width: 100%; display: flex; align-items: center; gap: 14px; margin-top: 24px; padding: 16px; border: 0; border-radius: 18px; background: #26233A; color: #fff; text-align: left; }
+.app-biz-icon { flex: none; width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; background: rgba(243, 220, 154, 0.14); color: #F3DC9A; }
+.app-biz-text { flex: 1; font-size: 13px; line-height: 1.4; color: rgba(255, 255, 255, 0.75); }
+.app-biz-text b { display: block; margin-bottom: 2px; font-size: 15.5px; color: #fff; }
+
+/* ---------- No internet (Galileo the dog) ---------- */
+.offl { position: fixed; inset: 0; z-index: 2200; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: var(--a-safe-top) 0 var(--a-safe-bottom); }
+.offl-dog { width: 100%; max-width: 520px; height: 170px; display: block; touch-action: manipulation; }
+.offl-icon { width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center; background: var(--a-fill); color: var(--a-muted); }
+.offl h2 { margin: 18px 0 8px; font-size: 21px; font-weight: 700; }
+.offl p { margin: 0 24px 22px; max-width: 300px; color: var(--a-muted); font-size: 15px; line-height: 1.5; }
+.offl .app-btn { min-width: 180px; }

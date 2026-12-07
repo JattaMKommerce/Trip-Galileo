@@ -30,3 +30,7 @@ public/api/.hannah-cache/
 
 # old CRM screenshots with real customer details: never commit or deploy
 public/demo-screens/
+
+# security counters and secrets made by public/api/secure.php when run locally
+.tripgalileo-private/
+public/api/.private/

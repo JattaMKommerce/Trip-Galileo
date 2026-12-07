@@ -23,7 +23,8 @@ export interface SiteContextValue {
   /** true once the initial "already signed in?" check has finished */
   clientReady: boolean;
   setClient: (c: Client | null) => void;
-  openSignIn: (onDone?: (c: Client) => void) => void;
+  /** start: open on mobile code (default), email sign-in or email sign-up */
+  openSignIn: (onDone?: (c: Client) => void, start?: 'otp' | 'email' | 'signup') => void;
   signOut: () => Promise<void>;
 }
 

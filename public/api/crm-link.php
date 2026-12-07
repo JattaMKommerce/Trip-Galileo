@@ -38,6 +38,38 @@ if (!function_exists('tg_crm_key')) {
         return rtrim($base, '/') . '/tg-hannah.php';
     }
 
+    // https://tripgalileo.com/crm/api/ → https://tripgalileo.com/crm/tg-app.php (the mobile app's CRM page)
+    function tg_crm_app_url(): string
+    {
+        $env = getenv('CRM_APP_URL');
+        if ($env)
+            return (string) $env;
+        $base = preg_replace('#/api(/|\.php)?(\?.*)?$#', '', tg_crm_base()) ?? '';
+        return rtrim($base, '/') . '/tg-app.php';
+    }
+
+    /** a call to crm/tg-app.php → [http status, decoded JSON or null] */
+    function tg_crm_app(string $action, array $body, int $timeout = 12): array
+    {
+        $key = tg_crm_key();
+        if ($key === '')
+            return [0, null];
+        $ch = curl_init(tg_crm_app_url() . '?' . http_build_query(['a' => $action]));
+        curl_setopt_array($ch, [
+            CURLOPT_HTTPHEADER => ['X-CRM-API-Key: ' . $key, 'Accept: application/json', 'Content-Type: application/json'],
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_CONNECTTIMEOUT => 5,
+            CURLOPT_TIMEOUT => $timeout,
+            CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => json_encode($body, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+        ]);
+        $res = curl_exec($ch);
+        $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+        $json = is_string($res) ? json_decode($res, true) : null;
+        return [$code, is_array($json) ? $json : null];
+    }
+
     // api/chat-log.php marks the CRM as down for a while when it cannot be reached; the others
     // respect that too, so an outage never ties up the website's PHP workers
     function tg_crm_paused(int $seconds = 120): bool

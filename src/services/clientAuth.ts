@@ -6,7 +6,9 @@
  */
 
 
-import { apiUrl, API_ORIGIN } from './apiBase';
+import { apiUrl, API_ORIGIN, IS_APP } from './apiBase';
+import { createHumanCheck } from './humanCheck';
+import { installId } from './installId';
 const URL_ = import.meta.env.VITE_CLIENT_AUTH_URL || apiUrl('/api/client-auth.php');
 
 export interface Client {
@@ -28,6 +30,13 @@ export interface AuthResponse {
   request_id?: string;
   needs_profile?: boolean;
   bookings?: Booking[];
+  /** Google sign-in made a new account / the account has no mobile number yet */
+  is_new?: boolean;
+  needs_mobile?: boolean;
+  /** the human check failed or ran out (asked again automatically once) */
+  human_failed?: boolean;
+  rate_limited?: boolean;
+  google_client_id?: string;
 }
 
 export interface Booking {
@@ -55,7 +64,29 @@ async function callNative(action: string, payload: Record<string, unknown>): Pro
   }
 }
 
+// these need the human check (secure.php): an OTP, a new account, a password, a reset code
+const NEEDS_HUMAN = new Set(['request_otp', 'signup_password', 'email_login', 'forgot_password']);
+
+export const humanCheck = createHumanCheck(() => send('challenge', {}));
+
 async function call(action: string, payload: Record<string, unknown> = {}): Promise<AuthResponse> {
+  const body: Record<string, unknown> = { ...payload };
+  // the app's install, so the CRM's "Mobile app" page shows who signed in on which phone
+  if (IS_APP) body.install_id = installId();
+  if (!NEEDS_HUMAN.has(action)) return send(action, body);
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      body.human = await humanCheck.take();
+    } catch {
+      return { status: 'error', message: 'Could not run the security check. Please check your connection and try again.' };
+    }
+    const r = await send(action, body);
+    if (!r.human_failed) return r;
+  }
+  return { status: 'error', message: 'The security check did not go through. Please try again.' };
+}
+
+async function send(action: string, payload: Record<string, unknown>): Promise<AuthResponse> {
   if (API_ORIGIN) return callNative(action, payload);
   let res: Response;
   try {
@@ -144,8 +175,30 @@ export const clientAuth = {
   profile: () => call('profile'),
   updateProfile: (p: Record<string, unknown>) => call('update_profile', p),
   bookings: (category: 'all' | 'package' | 'flight' | 'hotel') => call('bookings', { category }),
-  logout: () => call('logout')
+  logout: () => call('logout'),
+  /** Google sign-in: the ID token from Google (checked on the server with Google) */
+  google: (credential: string) => call('google', { credential }),
+  /** the mobile number for an account made with Google (one account per number) */
+  setMobile: (country_code: string, mobile: string) => call('set_mobile', { country_code, mobile }),
+  config: (() => {
+    let p: Promise<AuthResponse> | null = null;
+    return () => (p ||= call('config').then((r) => { if (r.status !== 'success') p = null; return r; }));
+  })()
 };
+
+/** 8+ characters with a letter and a number (the server checks the same) */
+export function passwordProblem(pw: string): string {
+  if (pw.length < 8) return 'Use at least 8 characters.';
+  if (!/[A-Za-z]/.test(pw) || !/[0-9]/.test(pw)) return 'Use letters and numbers.';
+  return '';
+}
+
+export function passwordStrength(pw: string): 0 | 1 | 2 | 3 {
+  if (!pw) return 0;
+  if (passwordProblem(pw)) return 1;
+  const kinds = [/[a-z]/, /[A-Z]/, /[0-9]/, /[^A-Za-z0-9]/].filter((r) => r.test(pw)).length;
+  return pw.length >= 12 && kinds >= 3 ? 3 : 2;
+}
 
 export function clientDisplayName(c: Client | null | undefined): string {
   if (!c) return '';
