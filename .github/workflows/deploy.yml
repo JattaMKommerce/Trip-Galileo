@@ -62,7 +62,13 @@ jobs:
           mkdir -p ~/.ssh
           printf '%s\n' "${{ secrets.HOSTINGER_SSH_KEY }}" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
-          ssh-keyscan -p "${{ secrets.HOSTINGER_SSH_PORT }}" -H "${{ secrets.HOSTINGER_SSH_HOST }}" >> ~/.ssh/known_hosts 2>/dev/null
+          # Hostinger sometimes doesn't answer the first time: try a few times before giving up
+          for try in 1 2 3 4 5 6; do
+            ssh-keyscan -T 20 -p "${{ secrets.HOSTINGER_SSH_PORT }}" -H "${{ secrets.HOSTINGER_SSH_HOST }}" >> ~/.ssh/known_hosts 2>/dev/null
+            [ -s ~/.ssh/known_hosts ] && break
+            echo "Hostinger did not answer (try $try), retrying in 15 s"; sleep 15
+          done
+          [ -s ~/.ssh/known_hosts ] || { echo "::error::Could not reach Hostinger over SSH"; exit 1; }
 
       - name: Upload to Hostinger
         if: env.HAS_KEY == 'true'
