@@ -509,22 +509,31 @@ footer {
 .avatar-drop-text span { font-size: 0.78rem; color: var(--text-muted); }
 .avatar-remove-btn { width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: #FFFFFF; border: 1px solid #E8E4DC; color: var(--text-muted); flex-shrink: 0; }
 .avatar-remove-btn:hover { background: #FEE2E2; color: #991B1B; border-color: #FECACA; }
-.lead-split-dialog { overflow: hidden; padding: 0; }
-.lead-split-grid { display: grid; grid-template-columns: 0.92fr 1.28fr; min-height: 520px; }
-.lead-split-left { background: linear-gradient(155deg, #1E2130 0%, #1E2130 55%, #765617 100%); color: #FFFFFF; padding: 34px 28px; display: flex; flex-direction: column; justify-content: flex-end; gap: 14px; position: relative; }
+.lead-split-dialog { overflow: hidden; padding: 0; display: flex; flex-direction: column; max-height: 92vh; max-height: 92dvh; }
+/* the form side scrolls inside the popup, so Submit is always reachable on short screens */
+.lead-split-grid { display: grid; grid-template-columns: 0.92fr 1.28fr; grid-template-rows: minmax(0, 1fr); flex: 1 1 auto; min-height: 0; }
+.lead-split-left { background: linear-gradient(155deg, #27243B 0%, #34305A 55%, #5D5699 100%); color: #FFFFFF; padding: 34px 28px; display: flex; flex-direction: column; justify-content: flex-end; gap: 14px; position: relative; min-height: 0; }
 .lead-consult-pill { position: absolute; top: 24px; left: 24px; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 99px; background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.22); font-size: 0.78rem; font-weight: 600; color: #FFFFFF; }
 .lead-split-left h2 { margin: 0; font-size: 1.55rem; font-weight: 900; line-height: 1.16; letter-spacing: -0.02em; color: #FFFFFF; }
 .lead-split-left p { margin: 0; font-size: 0.9rem; line-height: 1.5; color: rgba(255, 255, 255, 0.84); }
 .lead-trust-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 .lead-trust-pills span { display: inline-flex; align-items: center; gap: 5px; font-size: 0.76rem; font-weight: 600; padding: 5px 10px; border-radius: 99px; background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.2); color: #FFFFFF; }
-.lead-split-right { padding: 28px 28px 26px; background: #FFFFFF; }
-.lead-enquire-script { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 700; font-size: 1.2rem; color: #E2B95A; margin-bottom: 2px; }
-.lead-gold-btn { background: linear-gradient(135deg, #E2B95A 0%, #B48322 100%); color: #FFFFFF; border: none; font-weight: 700; }
-.lead-gold-btn:hover { filter: brightness(1.05); }
+.lead-split-right { padding: 28px 28px 26px; background: #FFFFFF; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; min-height: 0; }
+.lead-enquire-script { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 700; font-size: 1.2rem; color: #5D5699; margin-bottom: 2px; }
+.lead-split-right .form-control:focus { border-color: #5D5699; box-shadow: 0 0 0 3px rgba(93, 86, 153, 0.18); }
+.lead-gold-btn { background: #5D5699; color: #FFFFFF; border: none; font-weight: 700; }
+.lead-gold-btn:hover { background: #4A4480; }
+.lead-gold-btn:disabled { opacity: 0.75; cursor: wait; }
+.lead-success-icon { width: 72px; height: 72px; border-radius: 50%; background: #ECEAF6; border: 2px solid #5D5699; color: #5D5699; display: flex; align-items: center; justify-content: center; margin: 0 auto 24px auto; }
 @media (max-width: 780px) {
-  .lead-split-grid { grid-template-columns: 1fr; }
+  /* phones: one column, and the whole popup scrolls */
+  .lead-split-dialog { display: block; overflow-y: auto; overscroll-behavior: contain; }
+  .lead-split-grid { grid-template-columns: 1fr; grid-template-rows: auto; }
   .lead-split-left { padding: 58px 22px 24px; }
-  .lead-split-right { padding: 22px; }
+  .lead-split-right { padding: 22px; overflow: visible; }
+}
+@media (max-width: 560px) {
+  .modal-dialog > .lead-split-grid { padding: 0 !important; }
 }
 .account-nav > button { display: flex; align-items: center; gap: 10px; margin: 0 12px; padding: 11px 14px; border-radius: 10px; font-size: 0.92rem; font-weight: 600; color: var(--text-body); text-align: left; }
 .account-nav > button:hover { background: #F6F3EC; }
