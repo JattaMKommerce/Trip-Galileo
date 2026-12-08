@@ -9,8 +9,16 @@
  *
  * Safe by design:
  *  - the token stops working when the user is made inactive or deleted, or their password changes;
- *  - each token is tied to the browser it was made for (user agent) and lasts 30 days from last use;
+ *  - each token is tied to the browser it was made for (its user agent, version numbers left out so a
+ *    browser update does not sign anyone out) and lasts 30 days from last use;
+ *  - dates are India time (this CRM runs on Asia/Kolkata), compared with PHP's clock rather than the
+ *    database's, which may run on UTC;
  *  - signing out deletes the token on the server and in the browser.
+ *
+ * The Node.js CRM (TripGalileo_Platform) signs people in with the same tokens. Its sign-in makes one for
+ * every sign-in, remember = 0 when "Remember me" was not ticked: such a token signs PHP pages in only
+ * until the browser is closed, and ends 12 hours after last use. Its first use, right after the sign-in,
+ * does not count a second login in attendance (the Node.js sign-in already did).
  */
 
 if (!function_exists('tgCrmRememberCookieName')) {
@@ -31,12 +39,14 @@ function tgCrmRememberTable()
     if ($ok !== null) return $ok;
     $c = tgCrmRememberDb();
     if (!$c) return $ok = false;
+    $GLOBALS['tgCrmRememberHasFlag'] = false;
     @mysqli_query($c, "CREATE TABLE IF NOT EXISTS `crm_remember_tokens` (
 `id` int(11) NOT NULL AUTO_INCREMENT,
 `user_id` int(11) NOT NULL,
 `token_hash` char(64) NOT NULL,
 `pw_hash` char(64) NOT NULL,
 `user_agent` varchar(255) NOT NULL DEFAULT '',
+`remember` tinyint(1) NOT NULL DEFAULT 1,
 `expires_at` datetime NOT NULL,
 `created_at` datetime NOT NULL,
 `last_used_at` datetime DEFAULT NULL,
@@ -45,7 +55,17 @@ UNIQUE KEY `uq_crm_remember_token` (`token_hash`),
 KEY `idx_crm_remember_user` (`user_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
     $rs = @mysqli_query($c, "SHOW TABLES LIKE 'crm_remember_tokens'");
-    return $ok = ($rs && mysqli_num_rows($rs) > 0);
+    $ok = ($rs && mysqli_num_rows($rs) > 0);
+    if ($ok) {
+        // remember: 1 = "Remember me" (every token PHP makes), 0 = until the browser closes (Node.js sign-in)
+        $col = @mysqli_query($c, "SHOW COLUMNS FROM `crm_remember_tokens` LIKE 'remember'");
+        if (!$col || mysqli_num_rows($col) == 0) {
+            @mysqli_query($c, "ALTER TABLE `crm_remember_tokens` ADD COLUMN `remember` tinyint(1) NOT NULL DEFAULT 1 AFTER `user_agent`");
+            $col = @mysqli_query($c, "SHOW COLUMNS FROM `crm_remember_tokens` LIKE 'remember'");
+        }
+        $GLOBALS['tgCrmRememberHasFlag'] = ($col && mysqli_num_rows($col) > 0);
+    }
+    return $ok;
 }
 
 function tgCrmRememberHttps()
@@ -66,6 +86,12 @@ function tgCrmRememberSetCookie($value, $expires)
 function tgCrmRememberAgent()
 {
     return substr(isset($_SERVER['HTTP_USER_AGENT']) ? (string) $_SERVER['HTTP_USER_AGENT'] : '', 0, 255);
+}
+
+/** the same browser, whatever its version: Chrome/131.0.0.0 and Chrome/132.0.0.0 match (as in the Node.js CRM) */
+function tgCrmRememberSameBrowser($stored, $current)
+{
+    return hash_equals(preg_replace('/\d+/', '0', (string) $stored), preg_replace('/\d+/', '0', (string) $current));
 }
 
 /** after a successful login: remember this browser (or forget it when the box was not ticked) */
@@ -90,7 +116,7 @@ function tgCrmRememberAfterLogin($remember)
     if (mysqli_stmt_execute($st)) tgCrmRememberSetCookie($token, $exp);
     mysqli_stmt_close($st);
     // housekeeping: expired tokens, and at most 10 remembered browsers per user
-    @mysqli_query($c, "DELETE FROM crm_remember_tokens WHERE expires_at < NOW()");
+    @mysqli_query($c, "DELETE FROM crm_remember_tokens WHERE expires_at < '" . date('Y-m-d H:i:s') . "'");
     @mysqli_query($c, 'DELETE FROM crm_remember_tokens WHERE user_id=' . $userId . ' AND id NOT IN (SELECT id FROM (SELECT id FROM crm_remember_tokens WHERE user_id=' . $userId . ' ORDER BY id DESC LIMIT 10) k)');
 }
 
@@ -120,17 +146,19 @@ function tgCrmRememberRestore()
     $token = (string) $_COOKIE[$name];
     if (!preg_match('/^[a-f0-9]{64}$/', $token) || !tgCrmRememberTable()) { tgCrmRememberSetCookie('', time() - 3600); return false; }
     $c = tgCrmRememberDb();
-    $st = mysqli_prepare($c, 'SELECT id, user_id, pw_hash, user_agent FROM crm_remember_tokens WHERE token_hash=? AND expires_at > NOW() LIMIT 1');
+    $flag = !empty($GLOBALS['tgCrmRememberHasFlag']) ? 'remember' : '1';
+    $st = mysqli_prepare($c, 'SELECT id, user_id, pw_hash, user_agent, ' . $flag . ', created_at, last_used_at FROM crm_remember_tokens WHERE token_hash=? AND expires_at > ? LIMIT 1');
     if (!$st) return false;
     $th = hash('sha256', $token);
-    mysqli_stmt_bind_param($st, 's', $th);
+    $nowTxt = date('Y-m-d H:i:s');
+    mysqli_stmt_bind_param($st, 'ss', $th, $nowTxt);
     $tok = null;
     if (mysqli_stmt_execute($st)) {
-        mysqli_stmt_bind_result($st, $rId, $rUser, $rPw, $rUa);
-        if (mysqli_stmt_fetch($st)) $tok = array('id' => $rId, 'user_id' => $rUser, 'pw_hash' => $rPw, 'user_agent' => $rUa);
+        mysqli_stmt_bind_result($st, $rId, $rUser, $rPw, $rUa, $rRemember, $rCreated, $rUsed);
+        if (mysqli_stmt_fetch($st)) $tok = array('id' => $rId, 'user_id' => $rUser, 'pw_hash' => $rPw, 'user_agent' => $rUa, 'remember' => (int) $rRemember, 'created_at' => (string) $rCreated, 'used' => $rUsed !== null && (string) $rUsed !== '');
     }
     mysqli_stmt_close($st);
-    if (!$tok || !hash_equals((string) $tok['user_agent'], tgCrmRememberAgent())) { tgCrmRememberForget(); return false; }
+    if (!$tok || !tgCrmRememberSameBrowser($tok['user_agent'], tgCrmRememberAgent())) { tgCrmRememberForget(); return false; }
 
     $userId = (int) $tok['user_id'];
     $where = 'id=' . $userId . ' AND status=1';
@@ -149,18 +177,24 @@ function tgCrmRememberRestore()
     $_SESSION['travbizzuser_session_id'] = session_id();
     $_SESSION['travbizzuser_login_time'] = date('Y-m-d H:i:s');
 
-    // 30 more days from now. The token itself stays the same: several tabs or background requests often
-    // arrive together after the session has ended, and a new token per use would sign some of them out.
-    $exp = time() + tgCrmRememberDays() * 86400;
-    $st = mysqli_prepare($c, 'UPDATE crm_remember_tokens SET expires_at=?, last_used_at=NOW() WHERE id=?');
+    // 30 more days from now (12 hours, and a cookie that ends with the browser, when "Remember me" was not
+    // ticked). The token itself stays the same: several tabs or background requests often arrive together
+    // after the session has ended, and a new token per use would sign some of them out.
+    $remembered = $tok['remember'] !== 0;
+    $exp = time() + ($remembered ? tgCrmRememberDays() * 86400 : 12 * 3600);
+    $st = mysqli_prepare($c, 'UPDATE crm_remember_tokens SET expires_at=?, last_used_at=? WHERE id=?');
     if ($st) {
         $ex = date('Y-m-d H:i:s', $exp);
+        $used = date('Y-m-d H:i:s');
         $id = (int) $tok['id'];
-        mysqli_stmt_bind_param($st, 'si', $ex, $id);
-        if (mysqli_stmt_execute($st)) tgCrmRememberSetCookie($token, $exp);
+        mysqli_stmt_bind_param($st, 'ssi', $ex, $used, $id);
+        if (mysqli_stmt_execute($st)) tgCrmRememberSetCookie($token, $remembered ? $exp : 0);
         mysqli_stmt_close($st);
     }
-    if (function_exists('crmAttendanceTouch')) { try { crmAttendanceTouch('login', 'Login (remembered)', $userId); } catch (\Throwable $e) {} }
+    // a token used for the first time within 2 minutes of being made is the Node.js sign-in handing over,
+    // which has already counted the login in attendance
+    $handover = !$tok['used'] && $tok['created_at'] !== '' && strtotime($tok['created_at']) >= time() - 120;
+    if (!$handover && function_exists('crmAttendanceTouch')) { try { crmAttendanceTouch('login', 'Login (remembered)', $userId); } catch (\Throwable $e) {} }
     return true;
 }
 

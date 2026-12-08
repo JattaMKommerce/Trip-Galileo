@@ -58,7 +58,9 @@ function tgMailBrandParts()
         if (!$near) $addr[] = $v;
     }
     $pin = $g('pincode') !== '' ? $g('pincode') : ($g('zip') !== '' ? $g('zip') : $g('postal_code'));
-    $address = implode(', ', $addr) . ($pin !== '' ? ' - ' . $pin : '');
+    $address = implode(', ', $addr);
+    // the pincode, unless the address already ends with it or has it inside ("... Bangalore - 560055")
+    if ($pin !== '' && strpos(str_replace(' ', '', $address), str_replace(' ', '', $pin)) === false) $address .= ($address !== '' ? ' - ' : '') . $pin;
 
     $phone = $g('phone') !== '' ? $g('phone') : $g('mobile');
     if ($phone !== '' && preg_match('/^\d{10}$/', $phone)) $phone = '+91 ' . substr($phone, 0, 5) . ' ' . substr($phone, 5);

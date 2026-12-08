@@ -163,6 +163,24 @@ if (($src = tg_read($crm, 'action.php')) !== null) {
     }
 }
 
+/* ---- 1b. "Email not sent" also when the reason has characters that are not valid UTF-8 -------
+ * (json_encode() then returns false, the script tag becomes "var tgMsg=;" and no message shows) */
+if (($src = tg_read($crm, 'action.php')) !== null && strpos($src, 'tg-mail-result') !== false) {
+    $old = <<<'TXT'
+JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT); ?>;try{parent.tbAlert.hideMailLoader();parent.tbAlert.info(tgMsg
+TXT;
+    $new = <<<'TXT'
+JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|(defined('JSON_INVALID_UTF8_SUBSTITUTE')?JSON_INVALID_UTF8_SUBSTITUTE:0)) ?: '"Email not sent"'; ?>;try{parent.tbAlert.hideMailLoader();parent.tbAlert.info(tgMsg
+TXT;
+    if (strpos($src, $new) !== false) echo "crm update: action.php: email failure message already safe for any characters\n";
+    else {
+        $ok = true;
+        $n = substr_count($src, $old);
+        $out = tg_swap($src, $old, $new, 0, 'action.php', 'email failure message', $ok);
+        if ($ok) tg_save($crm, $backupDir, $canLint, 'action.php', $src, $out, "email failure message safe for any characters ($n places)");
+    }
+}
+
 /* ---- 2. the Mail page ---------------------------------------------------------------------- */
 $rel = 'email_inbox/email_inbox.php';
 if (($src = tg_read($crm, $rel)) !== null) {
