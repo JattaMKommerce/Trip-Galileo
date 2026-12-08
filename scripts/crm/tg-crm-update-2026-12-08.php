@@ -92,7 +92,31 @@ if (($src = tg_read($crm, 'config/function.php')) !== null) {
                     . $m[0];
             };
             tg_save($crm, $backupDir, $canLint, 'config/function.php', $src, preg_replace_callback($re, $add, $src, 1), 'email layout and send time limit added');
-        } else fwrite(STDERR, "crm update: config/function.php is not as expected (crmSendMail), email layout not added\n");
+        } else {
+            // the live crmSendMail is written differently: put the same lines just before its ->send(),
+            // where the message body is already set, using whatever the mailer variable is called
+            $start = strpos($src, 'function crmSendMail');
+            $seg = '';
+            if ($start !== false) {
+                $end = preg_match('/\n[ \t]*(?:if\s*\(\s*!\s*function_exists|function\s+\w+\s*\()/', $src, $mm, PREG_OFFSET_CAPTURE, $start + 25) ? $mm[0][1] : strlen($src);
+                $seg = substr($src, $start, $end - $start);
+            }
+            if ($seg !== '' && preg_match('/^([ \t]*)[^\n]*?\$(\w+)->send\(\s*\)/m', $seg, $sm, PREG_OFFSET_CAPTURE)) {
+                $i = $sm[1][0];
+                $v = '$' . $sm[2][0];
+                $nl = strpos($seg, "\r\n") !== false ? "\r\n" : "\n";
+                $lines = $i . '// TripGalileo business layout (company details on every email) and a 30 s limit per step' . $nl
+                    . $i . "if (!function_exists('tgMailBrand')) { \$tgBrandFile = (defined('CRM_ROOT') ? CRM_ROOT : dirname(__DIR__)) . '/tg-mail-brand.php'; if (is_file(\$tgBrandFile)) { require_once \$tgBrandFile; } }" . $nl
+                    . $i . "if (function_exists('tgMailBrand') && empty(\$options['no_brand'])) { " . $v . '->Body = tgMailBrand(' . $v . '->Body); }' . $nl
+                    . $i . $v . '->Timeout = 30;' . $nl;
+                $at = $start + $sm[0][1];
+                tg_save($crm, $backupDir, $canLint, 'config/function.php', $src, substr($src, 0, $at) . $lines . substr($src, $at), 'email layout and send time limit added (before send)');
+            } else {
+                // counts only (no code), so the deploy log says how the live file differs
+                fwrite(STDERR, 'crm update: config/function.php is not as expected (crmSendMail: functions ' . substr_count($src, 'function crmSendMail')
+                    . ', isHTML ' . substr_count($src, 'isHTML(') . ', send calls in it ' . preg_match_all('/->send\(/', $seg) . ', file bytes ' . strlen($src) . "), email layout not added\n");
+            }
+        }
     }
 }
 
