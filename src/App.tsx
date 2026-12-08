@@ -278,7 +278,25 @@ export const App: React.FC = () => {
   // Customer login (client portal)
   const [client, setClient] = useState<Client | null>(null);
   const [clientReady, setClientReady] = useState(false);
-  const [signIn, setSignIn] = useState<{ onDone?: (c: Client) => void; start?: 'otp' | 'email' | 'signup'; google?: { client: Client; isNew: boolean } } | null>(null);
+  const [signIn, setSignIn] = useState<{
+    onDone?: (c: Client) => void;
+    start?: 'otp' | 'email' | 'signup';
+    google?: { client: Client; isNew: boolean };
+    vendor?: { mode: 'signup' | 'login'; error?: string };
+  } | null>(null);
+
+  // The cab partner portal sends vendors here (?vendor=login|signup&err=...) to sign in or sign up in
+  // this same window: there is no separate vendor sign-in page.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const mode = q.get('vendor');
+    if (mode !== 'login' && mode !== 'signup') return;
+    setSignIn({ vendor: { mode, error: (q.get('err') || '').slice(0, 200) || undefined } });
+    q.delete('vendor');
+    q.delete('err');
+    const rest = q.toString();
+    window.history.replaceState(window.history.state, '', window.location.pathname + (rest ? `?${rest}` : '') + window.location.hash);
+  }, []);
   // the app's first screens on a new phone: welcome (ways to sign in, or look around as a guest), then location
   const [onboard, setOnboard] = useState<'welcome' | 'location' | null>(null);
   const [authToast, setAuthToast] = useState<string | null>(null);
@@ -555,6 +573,7 @@ export const App: React.FC = () => {
           <SignInModal
             start={signIn.start}
             afterGoogle={signIn.google}
+            vendor={signIn.vendor}
             onClose={() => setSignIn(null)}
             onPartner={() => {
               setSignIn(null);

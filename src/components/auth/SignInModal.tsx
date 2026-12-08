@@ -17,6 +17,8 @@ interface Props {
   start?: 'otp' | 'email' | 'signup';
   /** signed in with Google elsewhere (the app's welcome screen), and the account needs a mobile number */
   afterGoogle?: { client: Client; isNew: boolean };
+  /** open straight on the cab / vendor form (the partner portal sends vendors back here), with its message */
+  vendor?: { mode: 'signup' | 'login'; error?: string };
 }
 
 type Tab = 'otp' | 'email';
@@ -91,13 +93,13 @@ const HumanBadge: React.FC = () => {
   );
 };
 
-const PasswordInput: React.FC<{ id: string; value: string; onChange: (v: string) => void; autoComplete: string; meter?: boolean }> = ({ id, value, onChange, autoComplete, meter }) => {
+const PasswordInput: React.FC<{ id: string; value: string; onChange: (v: string) => void; autoComplete: string; meter?: boolean; name?: string }> = ({ id, value, onChange, autoComplete, meter, name }) => {
   const [show, setShow] = useState(false);
   const strength = passwordStrength(value);
   return (
     <>
       <div className="pw-wrap">
-        <input id={id} type={show ? 'text' : 'password'} className="form-control" autoComplete={autoComplete} value={value} onChange={(e) => onChange(e.target.value)} />
+        <input id={id} name={name} type={show ? 'text' : 'password'} className="form-control" autoComplete={autoComplete} value={value} onChange={(e) => onChange(e.target.value)} />
         <button type="button" className="pw-eye" onClick={() => setShow((s) => !s)} aria-label={show ? 'Hide password' : 'Show password'}>
           {show ? <EyeOff size={18} /> : <Eye size={18} />}
         </button>
@@ -121,8 +123,89 @@ const GoogleG = () => (
   </svg>
 );
 
+/**
+ * Cab / vendor sign-up and sign-in, inside this same sign-in window. The form is sent to the cab partner
+ * portal (/cab-partner/signup or /cab-partner/login), which signs the vendor in and opens the portal.
+ */
+const VendorAuth: React.FC<{ mode: 'signup' | 'login'; setMode: (m: '' | 'signup' | 'login') => void; error?: string }> = ({ mode, setMode, error }) => {
+  const [pw, setPw] = useState('');
+  const [pw2, setPw2] = useState('');
+  const [mobile, setMobile] = useState('');
+  const [err, setErr] = useState(error || '');
+  const signup = mode === 'signup';
+  const check = (e: React.FormEvent<HTMLFormElement>) => {
+    setErr('');
+    const digits = mobile.replace(/\D/g, '').replace(/^(91|0)(?=\d{10}$)/, '');
+    let problem = '';
+    if (!/^[6-9]\d{9}$/.test(digits)) problem = 'Please enter a valid 10-digit mobile number.';
+    else if (!pw) problem = 'Please enter your password.';
+    else if (signup && passwordProblem(pw)) problem = passwordProblem(pw) || '';
+    else if (signup && pw !== pw2) problem = 'The two passwords are different.';
+    if (problem) {
+      e.preventDefault();
+      setErr(problem);
+    }
+  };
+  return (
+    <>
+      <h2 id="signin-title" className="signin-title">{signup ? 'Cab / Vendor sign up' : 'Cab / Vendor sign in'}</h2>
+      <p className="signin-sub">{signup ? 'List your cabs on TripGalileo and start getting trips.' : 'Sign in to your TripGalileo partner portal.'}</p>
+      {err && <div className="form-error" role="status">{err}</div>}
+      <form method="post" action={signup ? '/cab-partner/signup' : '/cab-partner/login'} onSubmit={check} noValidate>
+        {signup && (
+          <>
+            <div className="form-group">
+              <label className="form-label" htmlFor="vd-biz">Business / travels name</label>
+              <input id="vd-biz" name="business_name" className="form-control" required autoComplete="organization" />
+            </div>
+            <div className="form-group">
+              <label className="form-label" htmlFor="vd-name">Your full name</label>
+              <input id="vd-name" name="owner_name" className="form-control" required autoComplete="name" />
+            </div>
+          </>
+        )}
+        <div className="form-group">
+          <label className="form-label" htmlFor="vd-mob">Mobile number</label>
+          <input id="vd-mob" name="mobile" type="tel" inputMode="numeric" className="form-control" autoComplete="username" value={mobile} onChange={(e) => setMobile(e.target.value)} required />
+        </div>
+        {signup && (
+          <>
+            <div className="form-group">
+              <label className="form-label" htmlFor="vd-city">City</label>
+              <input id="vd-city" name="city" className="form-control" required autoComplete="address-level2" />
+            </div>
+            <div className="form-group">
+              <label className="form-label" htmlFor="vd-em">Email (optional)</label>
+              <input id="vd-em" name="email" type="email" className="form-control" autoComplete="email" />
+            </div>
+          </>
+        )}
+        <div className="form-group">
+          <label className="form-label" htmlFor="vd-pw">{signup ? 'Create a password' : 'Password'}</label>
+          <PasswordInput id="vd-pw" name="password" value={pw} onChange={setPw} autoComplete={signup ? 'new-password' : 'current-password'} meter={signup} />
+        </div>
+        {signup && (
+          <div className="form-group">
+            <label className="form-label" htmlFor="vd-pw2">Confirm password</label>
+            <PasswordInput id="vd-pw2" name="password2" value={pw2} onChange={setPw2} autoComplete="new-password" />
+          </div>
+        )}
+        <button type="submit" className="btn btn-primary signin-submit">{signup ? 'Create vendor account' : 'Sign in'}</button>
+        <div className="signin-links">
+          <button type="button" className="link-btn" onClick={() => setMode('')}>
+            <ArrowLeft size={13} /> Customer sign in
+          </button>
+          <button type="button" className="link-btn" onClick={() => { setErr(''); setMode(signup ? 'login' : 'signup'); }}>
+            {signup ? 'Already a vendor? Sign in' : 'New vendor? Sign up'}
+          </button>
+        </div>
+      </form>
+    </>
+  );
+};
+
 /** Customer sign-in: Google, mobile code, or email and password (sign up, forgot password). */
-export const SignInModal: React.FC<Props> = ({ onClose, onSuccess, onPartner, title, start = 'otp', afterGoogle }) => {
+export const SignInModal: React.FC<Props> = ({ onClose, onSuccess, onPartner, title, start = 'otp', afterGoogle, vendor: startVendor }) => {
   const [tab, setTab] = useState<Tab>(start === 'otp' ? 'otp' : 'email');
   const [mode, setMode] = useState<EmailMode>(start === 'signup' ? 'signup' : 'login');
   const [msg, setMsg] = useState<{ kind: 'error' | 'success'; text: string } | null>(null);
@@ -149,6 +232,7 @@ export const SignInModal: React.FC<Props> = ({ onClose, onSuccess, onPartner, ti
   // signed in with Google, the account has no mobile number yet
   const [addMobile, setAddMobile] = useState<{ client: Client; isNew: boolean } | null>(afterGoogle || null);
   const [numberTaken, setNumberTaken] = useState(false);
+  const [vendor, setVendor] = useState<'' | 'signup' | 'login'>(startVendor?.mode || '');
 
   // the human check starts solving as soon as the screen opens
   useEffect(() => { humanCheck.prepare(); }, []);
@@ -379,6 +463,8 @@ export const SignInModal: React.FC<Props> = ({ onClose, onSuccess, onPartner, ti
                 )}
               </form>
             </>
+          ) : vendor ? (
+            <VendorAuth mode={vendor} setMode={setVendor} error={startVendor?.error} />
           ) : (
             <>
               <h2 id="signin-title" className="signin-title">{heading}</h2>
@@ -546,6 +632,14 @@ export const SignInModal: React.FC<Props> = ({ onClose, onSuccess, onPartner, ti
                 Travel agency?{' '}
                 <button type="button" className="link-btn" onClick={onPartner} style={{ fontWeight: 700 }}>
                   Partner with us →
+                </button>
+              </div>
+            )}
+            {!vendor && (
+              <div>
+                Cab / Vendor?{' '}
+                <button type="button" className="link-btn" onClick={() => setVendor('signup')} style={{ fontWeight: 700 }}>
+                  Sign up →
                 </button>
               </div>
             )}

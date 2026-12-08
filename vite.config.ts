@@ -204,6 +204,10 @@ export default defineConfig(({ mode }) => {
       port: 5173,
       host: true,
       proxy: {
+        // Cab / vendor portal (TripGalileo_Platform, Node.js on 127.0.0.1:8787)
+        '/cab-partner': { target: `http://127.0.0.1:${env.CAB_PORTAL_PORT || '8787'}`, changeOrigin: false },
+        '/cab-admin': { target: `http://127.0.0.1:${env.CAB_PORTAL_PORT || '8787'}`, changeOrigin: false },
+        '/cab-assets': { target: `http://127.0.0.1:${env.CAB_PORTAL_PORT || '8787'}`, changeOrigin: false },
         // Local PHP CRM (TripGalileo_CRM_Working via php -S 127.0.0.1:8080)
         '/crm': {
           target: `http://127.0.0.1:${env.PHP_CRM_PORT || '8080'}`,
