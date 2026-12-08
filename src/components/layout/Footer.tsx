@@ -9,6 +9,9 @@ import { IS_APP } from '../../services/apiBase';
 import { ANDROID_APP } from '../../data/appRelease';
 export { ShiningLogo };
 
+/** business queries, then support: shown on every page */
+const FOOTER_MAILS = ['ops.tripgalileo@gmail.com', 'support.tripgalileo@gmail.com'];
+
 interface FooterProps {
   tenant: TenantConfig;
   destinations: Destination[];
@@ -51,6 +54,10 @@ export const Footer: React.FC<FooterProps> = ({ tenant }) => {
             </div>
           )}
         </div>
+        <div className="ft-mails">
+          <a href={`mailto:${FOOTER_MAILS[0]}`}><Mail size={15} /><span>Business queries</span> {FOOTER_MAILS[0]}</a>
+          <a href={`mailto:${FOOTER_MAILS[1]}`}><Mail size={15} /><span>For support</span> {FOOTER_MAILS[1]}</a>
+        </div>
         <div className="ft-bottom">
           <span>© {new Date().getFullYear()} TripGalileo</span>
           <nav aria-label="Legal">
@@ -60,7 +67,7 @@ export const Footer: React.FC<FooterProps> = ({ tenant }) => {
           </nav>
           <div className="ft-contact">
             {tenant.contactPhone && <a href={`tel:${tenant.contactPhone.replace(/\s/g, '')}`}><Phone size={15} /> {tenant.contactPhone}</a>}
-            {tenant.contactEmail && <a href={`mailto:${tenant.contactEmail}`}><Mail size={15} /> {tenant.contactEmail}</a>}
+            {tenant.contactEmail && !FOOTER_MAILS.includes(tenant.contactEmail.trim().toLowerCase()) && <a href={`mailto:${tenant.contactEmail}`}><Mail size={15} /> {tenant.contactEmail}</a>}
             <span className="ft-icons">
               <a href={generateWhatsAppLink(tenant.whatsappNumber, `Hi ${tenant.agencyName}!`)} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><MessageCircle size={16} /></a>
               {social.map((s) => <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label}>{s.icon}</a>)}

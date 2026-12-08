@@ -27,6 +27,13 @@
 .ft-app-qr b { color: #1E2130; font-size: 0.9rem; font-weight: 650; }
 .ft-app-btn { display: none; align-items: center; justify-content: center; gap: 8px; padding: 11px 18px; border-radius: 12px; background: #1E2130; color: #fff !important; font-weight: 600; }
 .ft-app-btn:hover { background: #33364A; }
+/* Business and support email addresses */
+.ft-mails { display: flex; flex-wrap: wrap; gap: 8px 28px; padding: 0 0 16px; font-size: 0.86rem; }
+.ft-mails a { display: inline-flex; align-items: center; gap: 7px; color: #1E2130; font-weight: 550; overflow-wrap: anywhere; }
+.ft-mails a:hover { color: #5D5699; }
+.ft-mails svg { color: #E2B95A; flex: none; }
+.ft-mails span { color: #8A8893; font-weight: 500; }
+.ft-mails span::after { content: ':'; }
 .ft-up { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; border: 1px solid rgba(30, 33, 48, 0.12); }
 
 /* Logo with a never-ending light sweep, clipped to the logo pixels */

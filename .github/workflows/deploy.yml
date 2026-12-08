@@ -146,3 +146,25 @@ jobs:
             || { echo "::warning::Could not upload the Mobile app page."; exit 0; }
           $SSH "$DEST" "php tg-deploy/tg-app-update.php '$TARGET/crm/left.php' tg-deploy/crm-backups/app-menu" 2>&1 \
             | while read -r line; do case "$line" in *"nothing changed"*|*"could not"*|*"not found"*) echo "::warning::$line";; *) echo "$line";; esac; done
+
+      # Testing report 2026-12-08 (scripts/crm/tg-crm-update-2026-12-08.php): "Email sent" / "Email not
+      # sent" shown on the page with a sending notice, a 30 s limit on the mail server, the Mail page
+      # loading in one request instead of hundreds, "Remember me" on the login page (tg-remember.php) and
+      # every CRM email in the TripGalileo business layout with the company details (tg-mail-brand.php).
+      # Only two new files are added; existing CRM files get small checked edits (originals kept once in
+      # ~/tg-deploy/crm-backups/2026-12-08). Each change shows in the run's annotations.
+      - name: CRM - email notices, Mail page, remember me, business email layout
+        if: env.HAS_KEY == 'true'
+        run: |
+          SSH="ssh -i ~/.ssh/deploy_key -p ${{ secrets.HOSTINGER_SSH_PORT }}"
+          DEST="${{ secrets.HOSTINGER_SSH_USER }}@${{ secrets.HOSTINGER_SSH_HOST }}"
+          if ! $SSH "$DEST" "test -f '$TARGET/crm/inc.php'"; then
+            echo "::warning::$TARGET/crm/inc.php not found: the 2026-12-08 CRM update was not installed."
+            exit 0
+          fi
+          $SSH "$DEST" "mkdir -p tg-deploy" \
+            && rsync -z --checksum -e "$SSH" scripts/crm/assets/tg-remember.php scripts/crm/assets/tg-mail-brand.php "$DEST:$TARGET/crm/" \
+            && rsync -z -e "$SSH" scripts/crm/tg-crm-update-2026-12-08.php "$DEST:tg-deploy/" \
+            || { echo "::warning::Could not upload the 2026-12-08 CRM update."; exit 0; }
+          $SSH "$DEST" "php tg-deploy/tg-crm-update-2026-12-08.php '$TARGET/crm' tg-deploy/crm-backups/2026-12-08" 2>&1 \
+            | while read -r line; do case "$line" in *"skipped"*|*"not as expected"*|*"could not"*|*"not found"*) echo "::warning::$line";; *"done:"*|*"already"*) echo "::notice::$line";; *) echo "$line";; esac; done
