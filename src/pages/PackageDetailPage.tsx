@@ -347,6 +347,10 @@ export const PackageDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
                   </button>
                 ))}
               </div>
+              <p className="detail-muted" style={{ marginTop: 12, marginBottom: 0 }}>
+                Want a driver for the whole holiday?{' '}
+                <button type="button" className="cab-back" onClick={() => navigate(`/quotes/new?${new URLSearchParams({ city: cabCity, pkg: pkg.title })}`)}>Get quotes from local cab partners</button>
+              </p>
             </section>
 
             {/* Group departures */}

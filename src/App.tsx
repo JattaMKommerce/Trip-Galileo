@@ -44,6 +44,7 @@ const PackageDetailPage = lazy(() => import('./pages/PackageDetailPage').then((m
 const GroupToursPage = lazy(() => import('./pages/GroupToursPage').then((m) => ({ default: m.GroupToursPage })));
 const VisaPage = lazy(() => import('./pages/VisaPage').then((m) => ({ default: m.VisaPage })));
 const CabsPage = lazy(() => import('./pages/CabsPage').then((m) => ({ default: m.CabsPage })));
+const QuotesPage = lazy(() => import('./pages/QuotesPage').then((m) => ({ default: m.QuotesPage })));
 const infoPages = () => import('./pages/InfoPages');
 const MicePage = lazy(() => infoPages().then((m) => ({ default: m.MicePage })));
 const AboutPage = lazy(() => infoPages().then((m) => ({ default: m.AboutPage })));
@@ -451,6 +452,8 @@ export const App: React.FC = () => {
     if ((m = matchPath('/package/:slug', p))) return <PackageDetailPage slug={m.slug} />;
     if (p === '/group-tours') return <GroupToursPage />;
     if (p === '/cabs') return <CabsPage />;
+    if (p === '/quotes/new') return <QuotesPage />;
+    if ((m = matchPath('/quotes/:token', p))) return <QuotesPage token={m.token} />;
     if (p === '/visa') return <VisaPage />;
     if ((m = matchPath('/visa/:slug', p))) return <VisaPage slug={m.slug} />;
     if (p === '/corporate-mice') return <MicePage />;

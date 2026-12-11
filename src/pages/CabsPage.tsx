@@ -3,7 +3,8 @@ import { Car, CheckCircle2, MapPin, Search, Send } from 'lucide-react';
 import { PageHero } from '../components/site/PageHero';
 import { usePageTitle } from '../router';
 import { useSite } from '../context/SiteContext';
-import { apiUrl } from '../services/apiBase';
+import { cabApi, CabApiError as ApiError, type Fields } from '../services/cabApi';
+import { navigate } from '../router';
 
 /**
  * Cabs: the customer picks a city and a trip, sees a price for each vehicle type, and books.
@@ -17,21 +18,6 @@ interface Options { cities: string[]; vehicles: Record<string, string>; tripType
 interface Offer { vehicle_category: string; label: string; total: string }
 interface TourPackage { id: number; title: string; city: string; vehicle: string; duration: string; includes: string; total: string }
 interface Done { kind: 'booking' | 'request'; ref: string; total?: string; what: string }
-type Fields = Record<string, string>;
-
-class ApiError extends Error {
-  constructor(message: string, readonly fields: Fields = {}) {
-    super(message);
-  }
-}
-
-async function cabApi<T>(path: string, body?: unknown): Promise<T> {
-  const res = await fetch(apiUrl(`/cab-api${path}`), body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), credentials: 'same-origin' } : undefined);
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new ApiError(data.error || (res.status === 429 ? 'Too many tries. Please wait a minute.' : 'Something went wrong. Please try again.'), data.fields || {});
-  return data as T;
-}
-
 const NEEDS_DROP = (t: string) => t !== 'local';
 /** tomorrow 09:00, as the date-time picker wants it */
 const tomorrow = () => {
@@ -318,6 +304,18 @@ export const CabsPage: React.FC = () => {
                 )}
                 {choosing && contact}
               </form>
+            )}
+
+            {!done && !pkg && (
+              <div className="cab-rfq-card">
+                <div>
+                  <h3>Planning something bigger?</h3>
+                  <p>A few days with a driver, a wedding group, several transfers… Tell us once and up to 5 verified cab partners send you their price. Compare and pick.</p>
+                </div>
+                <button type="button" className="btn btn-outline" onClick={() => navigate(`/quotes/new?${new URLSearchParams({ city: trip.city, ...(forPackage ? { pkg: forPackage } : {}) })}`)}>
+                  Get quotes
+                </button>
+              </div>
             )}
 
             {!done && !pkg && packages.length > 0 && (
