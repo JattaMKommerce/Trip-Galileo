@@ -77,7 +77,7 @@ async function canAskLocation() {
 const APP_BOOK_TABS = ['flights', 'hotels', 'trains', 'buses'];
 // Pages showing packages are rebuilt when the live CRM catalogue arrives. These pages don't use it and
 // hold what the visitor is typing (or a notice), so they must never be rebuilt under them.
-const HOLDS_INPUT = /^\/(visa|enquiry|plan-my-trip|contact|account|hannah)(\/|$)/;
+const HOLDS_INPUT = /^\/(visa|enquiry|plan-my-trip|contact|account|hannah|cabs|quotes)(\/|$)/;
 // a page's code arrives in a moment (and is usually fetched in the background already): keep the space, no flash
 const PageLoading = () => <div className="page-chunk-loading" aria-busy="true" />;
 /** After the first page is up, fetch the other pages' code while the browser is idle. */

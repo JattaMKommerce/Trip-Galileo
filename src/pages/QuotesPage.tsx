@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { CheckCircle2, MapPin, RefreshCw, Send } from 'lucide-react';
+import { CheckCircle2, MapPin, MessageCircle, RefreshCw, Send, ShieldCheck } from 'lucide-react';
 import { PageHero } from '../components/site/PageHero';
 import { navigate, usePageTitle } from '../router';
 import { useSite } from '../context/SiteContext';
@@ -13,11 +13,13 @@ import { cabApi, CabApiError, type Fields } from '../services/cabApi';
  */
 
 interface Options { cities: string[]; vehicles: Record<string, string>; rfqKinds: Record<string, string> }
-interface QuoteCard { id: number; partner: string; completed_trips: number; version: number; vehicle: string; includes: string; total: string; total_paise: number; valid_until: string; expired: boolean; accepted: boolean }
+interface QuoteCard { id: number; invite_id: number; partner: string; completed_trips: number; version: number; vehicle: string; includes: string; total: string; total_paise: number; valid_until: string; expired: boolean; accepted: boolean }
 interface View {
   ref: string; status: string; city: string; kind: string; details: string; start_date: string; days: number; passengers: number; vehicle: string | null; budget: string | null;
-  customer_name: string; invited: number; declined: number; open: boolean; booking_ref: string | null; quotes: QuoteCard[];
+  customer_name: string; invited: number; declined: number; open: boolean; booking_ref: string | null; quotes: QuoteCard[]; threads: Thread[];
 }
+interface Thread { invite_id: number; partner: string; quoted: boolean; messages: number; unread: number }
+interface Msg { id: number; from: 'you' | 'partner' | 'tripgalileo'; body: string; at: string }
 
 const FieldError: React.FC<{ f: Fields; k: string }> = ({ f, k }) => (f[k] ? <div className="cab-field-error">{f[k]}</div> : null);
 const ymd = (days: number) => {
@@ -145,6 +147,71 @@ const AskForm: React.FC = () => {
   );
 };
 
+// ------------------------------------------------------------------ TripGalileo Connect: chat with one cab partner
+
+const ChatPanel: React.FC<{ token: string; inviteId: number; partner: string; onRead: () => void }> = ({ token, inviteId, partner, onRead }) => {
+  const [msgs, setMsgs] = useState<Msg[] | null>(null);
+  const [canSend, setCanSend] = useState(false);
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState('');
+  const path = `/rfq/${encodeURIComponent(token)}/chat/${inviteId}`;
+  const box = React.useRef<HTMLDivElement>(null);
+  const take = (r: { messages: Msg[]; can_send: boolean }) => {
+    setMsgs(r.messages);
+    setCanSend(r.can_send);
+  };
+  useEffect(() => {
+    const load = () => cabApi<{ messages: Msg[]; can_send: boolean }>(path).then(take).then(onRead).catch(() => setMsgs([]));
+    load();
+    const t = setInterval(load, 8000);
+    return () => clearInterval(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [path]);
+  useEffect(() => {
+    box.current?.scrollTo({ top: box.current.scrollHeight });
+  }, [msgs?.length]);
+  const send = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!text.trim()) return;
+    setBusy(true);
+    setNote('');
+    try {
+      const r = await cabApi<{ messages: Msg[]; can_send: boolean; hidden: boolean }>(path, { body: text });
+      take(r);
+      setText('');
+      if (r.hidden) setNote('Contact details were hidden. You and the partner talk through TripGalileo until the trip.');
+    } catch (err) {
+      setNote((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const who = (m: Msg) => (m.from === 'you' ? 'You' : m.from === 'partner' ? partner : 'TripGalileo');
+  return (
+    <div className="rfq-chat" data-testid={`chat-${inviteId}`}>
+      <div className="rfq-chat-list" ref={box}>
+        {msgs === null && <div className="cab-note">Loading…</div>}
+        {msgs?.length === 0 && <div className="cab-note">Ask {partner} anything: car, driver, timings, what is included.</div>}
+        {msgs?.map((m) => (
+          <div key={m.id} className={`rfq-msg rfq-msg-${m.from}`}>
+            <div className="rfq-msg-head">{who(m)} · {niceTime(m.at)}</div>
+            {m.body}
+          </div>
+        ))}
+      </div>
+      {canSend ? (
+        <form className="rfq-chat-form" onSubmit={send}>
+          <input className="form-control" value={text} onChange={(e) => setText(e.target.value)} maxLength={1000} placeholder="Write a message…" aria-label={`Message to ${partner}`} />
+          <button type="submit" className="btn btn-primary btn-sm" disabled={busy || !text.trim()} aria-label="Send"><Send size={15} /></button>
+        </form>
+      ) : msgs && <div className="cab-note">This conversation is closed.</div>}
+      {note && <div className="cab-note rfq-chat-note">{note}</div>}
+      <div className="cab-note"><ShieldCheck size={12} /> Phone numbers and payment details are hidden. Pay only through TripGalileo.</div>
+    </div>
+  );
+};
+
 // ------------------------------------------------------------------ compare and pick
 
 const Compare: React.FC<{ token: string }> = ({ token }) => {
@@ -158,6 +225,7 @@ const Compare: React.FC<{ token: string }> = ({ token }) => {
   const [error, setError] = useState('');
   const [fields, setFields] = useState<Fields>({});
   const [booked, setBooked] = useState<{ ref: string; total: string } | null>(null);
+  const [talk, setTalk] = useState(0);
 
   const load = useCallback(() => cabApi<View>(`/rfq/${encodeURIComponent(token)}`).then(setV).catch(() => setMissing(true)), [token]);
   useEffect(() => {
@@ -197,6 +265,17 @@ const Compare: React.FC<{ token: string }> = ({ token }) => {
   if (missing) return <div className="enquiry-card"><h2 className="enquiry-title">Link not found</h2><p>This quote link is not valid. Check the link in your WhatsApp message.</p></div>;
   if (!v) return <div className="enquiry-card rfq-wait">Loading your quotes…</div>;
   const live = v.quotes.filter((q) => !q.expired);
+  const threadOf = (inviteId: number) => v.threads.find((t) => t.invite_id === inviteId);
+  const asking = v.threads.filter((t) => !t.quoted);
+  const chatButton = (inviteId: number) => {
+    const t = threadOf(inviteId);
+    return (
+      <button type="button" className="btn btn-outline btn-sm" onClick={() => setTalk(talk === inviteId ? 0 : inviteId)}>
+        <MessageCircle size={14} /> {talk === inviteId ? 'Hide messages' : t?.messages ? `Messages (${t.messages})` : 'Ask a question'}
+        {t?.unread ? <span className="rfq-badge">{t.unread} new</span> : null}
+      </button>
+    );
+  };
   const best = live.length ? live[0].id : 0;
 
   return (
@@ -218,6 +297,14 @@ const Compare: React.FC<{ token: string }> = ({ token }) => {
         <div style={{ marginTop: 6 }}>{v.details}</div>
       </div>
 
+      {asking.map((t) => (
+        <div key={t.invite_id} className="rfq-quote rfq-asking">
+          <div><h3>{t.partner} has a question{t.unread ? <span className="rfq-badge">{t.unread} new</span> : null}</h3><div className="rfq-quote-meta">They will send a price after you reply</div></div>
+          <div className="rfq-quote-act">{chatButton(t.invite_id)}</div>
+          {talk === t.invite_id && <ChatPanel token={token} inviteId={t.invite_id} partner={t.partner} onRead={load} />}
+        </div>
+      ))}
+
       {v.quotes.length === 0 && v.open && (
         <div className="rfq-wait">
           <RefreshCw size={20} /> <div>{v.invited ? `Waiting for prices from ${v.invited - v.declined} cab partner(s)…` : 'Our team is finding cab partners in this city…'}</div>
@@ -233,6 +320,8 @@ const Compare: React.FC<{ token: string }> = ({ token }) => {
           </div>
           <div className="rfq-quote-price">{q.total}<small>incl. GST, whole trip</small></div>
           <p>{q.includes}</p>
+          {(v.open || q.accepted) && <div className="rfq-quote-act">{chatButton(q.invite_id)}</div>}
+          {talk === q.invite_id && <ChatPanel token={token} inviteId={q.invite_id} partner={q.partner} onRead={load} />}
           {!v.booking_ref && v.open && (
             <div className="rfq-quote-act">
               {q.expired ? <span className="cab-note">This price expired on {niceTime(q.valid_until)}.</span> : (
