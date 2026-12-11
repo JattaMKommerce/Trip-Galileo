@@ -124,15 +124,30 @@ const GoogleG = () => (
 );
 
 /**
+ * Testing only (the dev server, never the live build): the vendor forms come filled in, so a tester just clicks.
+ * Sign-up gets a new random mobile each time, so every click makes a new test vendor.
+ */
+const TEST_FILL = import.meta.env.DEV;
+const TEST_LOGIN = TEST_FILL ? '9876500001' : '';
+const testVendor = () => {
+  const n = String(Math.floor(Math.random() * 1e9)).padStart(9, '0');
+  return { business: `Test Cabs ${n.slice(-4)}`, owner: 'Test Owner', mobile: `7${n}`, city: 'Shimla', email: `test${n.slice(-4)}@example.com`, password: 'Vendor@2026' };
+};
+
+/**
  * Cab / vendor sign-up and sign-in, inside this same sign-in window. The form is sent to the cab partner
  * portal (/cab-partner/signup or /cab-partner/login), which signs the vendor in and opens the portal.
  */
 const VendorAuth: React.FC<{ mode: 'signup' | 'login'; setMode: (m: '' | 'signup' | 'login') => void; error?: string }> = ({ mode, setMode, error }) => {
-  const [pw, setPw] = useState('');
-  const [pw2, setPw2] = useState('');
-  const [mobile, setMobile] = useState('');
-  const [err, setErr] = useState(error || '');
   const signup = mode === 'signup';
+  const [fill] = useState(() => (TEST_FILL ? testVendor() : null));
+  const [pw, setPw] = useState(fill?.password || '');
+  const [pw2, setPw2] = useState(fill?.password || '');
+  const [mobile, setMobile] = useState(fill ? (signup ? fill.mobile : TEST_LOGIN) : '');
+  const [err, setErr] = useState(error || '');
+  useEffect(() => {
+    if (TEST_FILL && fill) setMobile(mode === 'signup' ? fill.mobile : TEST_LOGIN);
+  }, [mode, fill]);
   const check = (e: React.FormEvent<HTMLFormElement>) => {
     setErr('');
     const digits = mobile.replace(/\D/g, '').replace(/^(91|0)(?=\d{10}$)/, '');
@@ -151,16 +166,17 @@ const VendorAuth: React.FC<{ mode: 'signup' | 'login'; setMode: (m: '' | 'signup
       <h2 id="signin-title" className="signin-title">{signup ? 'Cab / Vendor sign up' : 'Cab / Vendor sign in'}</h2>
       <p className="signin-sub">{signup ? 'List your cabs on TripGalileo and start getting trips.' : 'Sign in to your TripGalileo partner portal.'}</p>
       {err && <div className="form-error" role="status">{err}</div>}
+      {TEST_FILL && fill && <div className="form-error" role="note" style={{ background: '#ECEAF6', color: '#26233A', borderColor: '#5D5699' }}>Test mode: details are filled in. Just click {signup ? 'Create vendor account' : 'Sign in'}.</div>}
       <form method="post" action={signup ? '/cab-partner/signup' : '/cab-partner/login'} onSubmit={check} noValidate>
         {signup && (
           <>
             <div className="form-group">
               <label className="form-label" htmlFor="vd-biz">Business / travels name</label>
-              <input id="vd-biz" name="business_name" className="form-control" required autoComplete="organization" />
+              <input id="vd-biz" name="business_name" className="form-control" defaultValue={fill?.business} required autoComplete="organization" />
             </div>
             <div className="form-group">
               <label className="form-label" htmlFor="vd-name">Your full name</label>
-              <input id="vd-name" name="owner_name" className="form-control" required autoComplete="name" />
+              <input id="vd-name" name="owner_name" className="form-control" defaultValue={fill?.owner} required autoComplete="name" />
             </div>
           </>
         )}
@@ -172,11 +188,11 @@ const VendorAuth: React.FC<{ mode: 'signup' | 'login'; setMode: (m: '' | 'signup
           <>
             <div className="form-group">
               <label className="form-label" htmlFor="vd-city">City</label>
-              <input id="vd-city" name="city" className="form-control" required autoComplete="address-level2" />
+              <input id="vd-city" name="city" className="form-control" defaultValue={fill?.city} required autoComplete="address-level2" />
             </div>
             <div className="form-group">
               <label className="form-label" htmlFor="vd-em">Email (optional)</label>
-              <input id="vd-em" name="email" type="email" className="form-control" autoComplete="email" />
+              <input id="vd-em" name="email" type="email" className="form-control" autoComplete="email" defaultValue={fill?.email} />
             </div>
           </>
         )}
