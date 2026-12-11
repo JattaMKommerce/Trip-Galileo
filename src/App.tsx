@@ -43,6 +43,7 @@ const PackagesListPage = lazy(() => import('./pages/PackagesListPage').then((m) 
 const PackageDetailPage = lazy(() => import('./pages/PackageDetailPage').then((m) => ({ default: m.PackageDetailPage })));
 const GroupToursPage = lazy(() => import('./pages/GroupToursPage').then((m) => ({ default: m.GroupToursPage })));
 const VisaPage = lazy(() => import('./pages/VisaPage').then((m) => ({ default: m.VisaPage })));
+const CabsPage = lazy(() => import('./pages/CabsPage').then((m) => ({ default: m.CabsPage })));
 const infoPages = () => import('./pages/InfoPages');
 const MicePage = lazy(() => infoPages().then((m) => ({ default: m.MicePage })));
 const AboutPage = lazy(() => infoPages().then((m) => ({ default: m.AboutPage })));
@@ -449,6 +450,7 @@ export const App: React.FC = () => {
     if ((m = matchPath('/international/:slug', p))) return <PackagesListPage region="international" destinationSlug={m.slug} query={route.query} />;
     if ((m = matchPath('/package/:slug', p))) return <PackageDetailPage slug={m.slug} />;
     if (p === '/group-tours') return <GroupToursPage />;
+    if (p === '/cabs') return <CabsPage />;
     if (p === '/visa') return <VisaPage />;
     if ((m = matchPath('/visa/:slug', p))) return <VisaPage slug={m.slug} />;
     if (p === '/corporate-mice') return <MicePage />;

@@ -1,14 +1,14 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   CalendarDays, MapPin, Hotel, Utensils, Check, X, ChevronDown, MessageCircle, PhoneCall,
-  ShieldCheck, Clock, Users, Minus, Plus, Star, ArrowRight, Heart
+  ShieldCheck, Clock, Users, Minus, Plus, Star, ArrowRight, Heart, Car, Plane, Map as MapIcon
 } from 'lucide-react';
 import { useTripBoard, openTripBoard } from '../components/voyage/tripBoard';
 import { PageHero } from '../components/site/PageHero';
 import { PackageGrid, SectionHeader } from '../components/site/ui';
 import { GitSlotCalculator } from '../components/packages/GitSlotCalculator';
 import { useSite } from '../context/SiteContext';
-import { usePageTitle } from '../router';
+import { navigate, usePageTitle } from '../router';
 import { ALL_PACKAGES, getPackage, packageSlugs, upcomingSlots, THEMES, findDestination, updatePackage } from '../data/catalog';
 import { CrmPackage, fetchCrmPackageDetail } from '../services/crm';
 import { HolidayPackage } from '../types/travel';
@@ -126,6 +126,7 @@ export const PackageDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
     );
   }
   if (!pkg) return <NotFoundPage />;
+  const cabCity = pkg.destinationName.split(/\s*(?:&|,|\/| and )\s*/)[0] || pkg.destinationName;
 
   const slots = upcomingSlots(pkg);
   const sections = SECTIONS.filter((s) => {
@@ -323,6 +324,30 @@ export const PackageDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
               )}
             </section>
             )}
+
+            {/* Cabs for this trip: opens the Cabs page with the city and the holiday filled in */}
+            {/* ("Shimla & Manali" → Shimla, where the trip starts) */}
+            <section id="cabs" className="detail-section pkg-cabs">
+              <h2>Cabs for this trip</h2>
+              <p className="detail-muted">Add a verified local cab in {cabCity}. See the price first, pay later.</p>
+              <div className="pkg-cabs-list">
+                {([
+                  ['airport', 'Airport pickup', 'From the airport to your hotel', Plane],
+                  ['local', 'Sightseeing day', '8 or 12 hours with a driver', MapIcon],
+                  ['airport', 'Airport drop', 'From your hotel to the airport', Car]
+                ] as const).map(([type, label, hint, Icon]) => (
+                  <button
+                    type="button"
+                    key={label}
+                    className="pkg-cab"
+                    onClick={() => navigate(`/cabs?${new URLSearchParams({ city: cabCity, type, pkg: pkg.title })}`)}
+                  >
+                    <Icon size={20} />
+                    <span>{label}<small>{hint}</small></span>
+                  </button>
+                ))}
+              </div>
+            </section>
 
             {/* Group departures */}
             {slots.length > 0 && (

@@ -363,6 +363,25 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
           </li>
 
+          {/* Cabs: airport transfers, sightseeing days, outstation (cab partners) */}
+          <li className="vita-nav-item">
+            <button
+              type="button"
+              id="nav-link-cabs"
+              onClick={() => navigate('/cabs')}
+              className="vita-nav-link"
+              style={{
+                color: navTextColor,
+                fontWeight: 500,
+                fontFamily: 'var(--font-ios)',
+                letterSpacing: '-0.012em',
+                fontSize: '1rem'
+              }}
+            >
+              <span>Cabs</span>
+            </button>
+          </li>
+
           {/* 4. Visa */}
           <li className="vita-nav-item">
             <button
@@ -502,6 +521,16 @@ export const Navbar: React.FC<NavbarProps> = ({
             style={{ textAlign: 'left', color: '#27243B', fontSize: '1.05rem', fontWeight: 500, padding: '8px 0' }}
           >
             Group Tours
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              navigate('/cabs');
+              setMobileMenuOpen(false);
+            }}
+            style={{ textAlign: 'left', color: '#27243B', fontSize: '1.05rem', fontWeight: 500, padding: '8px 0' }}
+          >
+            Cabs
           </button>
           <button
             type="button"
