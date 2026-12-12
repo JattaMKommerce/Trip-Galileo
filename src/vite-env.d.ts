@@ -13,6 +13,10 @@ interface ImportMetaEnv {
   readonly VITE_API_ORIGIN?: string;
   /** "1" = show the mobile-app look on the dev server (no app build needed) */
   readonly VITE_APP_PREVIEW?: string;
+  /** "1" = show Cabs, Hotels and quotes on the live build (needs the TripGalileo_Platform server live) */
+  readonly VITE_MARKETPLACE_LIVE?: string;
+  /** that server's own address when it has one (e.g. https://partners.tripgalileo.com); empty: same as the site */
+  readonly VITE_MARKETPLACE_ORIGIN?: string;
 }
 
 interface ImportMeta {

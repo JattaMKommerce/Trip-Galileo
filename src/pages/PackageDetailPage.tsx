@@ -11,6 +11,7 @@ import { useSite } from '../context/SiteContext';
 import { navigate, usePageTitle } from '../router';
 import { ALL_PACKAGES, getPackage, packageSlugs, upcomingSlots, THEMES, findDestination, updatePackage } from '../data/catalog';
 import { CrmPackage, fetchCrmPackageDetail } from '../services/crm';
+import { MARKETPLACE_LIVE } from '../services/marketplace';
 import { HolidayPackage } from '../types/travel';
 import { formatPrice } from '../utils/currency';
 import { generateWhatsAppLink, createPackageWhatsAppMessage } from '../utils/whatsapp';
@@ -327,6 +328,7 @@ export const PackageDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
 
             {/* Cabs for this trip: opens the Cabs page with the city and the holiday filled in */}
             {/* ("Shimla & Manali" → Shimla, where the trip starts) */}
+            {MARKETPLACE_LIVE && (
             <section id="cabs" className="detail-section pkg-cabs">
               <h2>Cabs for this trip</h2>
               <p className="detail-muted">Add a verified local cab in {cabCity}. See the price first, pay later.</p>
@@ -352,6 +354,7 @@ export const PackageDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
                 <button type="button" className="cab-back" onClick={() => navigate(`/quotes/new?${new URLSearchParams({ city: cabCity, pkg: pkg.title })}`)}>Get quotes from local cab partners</button>
               </p>
             </section>
+            )}
 
             {/* Group departures */}
             {slots.length > 0 && (

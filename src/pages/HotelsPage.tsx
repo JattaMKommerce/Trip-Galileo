@@ -4,7 +4,7 @@ import { PageHero } from '../components/site/PageHero';
 import { navigate, usePageTitle } from '../router';
 import { useSite } from '../context/SiteContext';
 import { stayApi, CabApiError as ApiError, type Fields } from '../services/cabApi';
-import { apiUrl } from '../services/apiBase';
+import { marketplaceUrl } from '../services/marketplace';
 
 /**
  * Hotels and homestays: the customer searches a city and dates, sees each property's rooms with the full
@@ -88,7 +88,7 @@ export const HotelsPage: React.FC = () => {
   // leaving the page lets the held room go at once (else it is freed when the hold runs out)
   useEffect(() => {
     if (!token || done) return;
-    const free = () => navigator.sendBeacon?.(apiUrl(`/stay-api/hold/${token}/release`), new Blob(['{}'], { type: 'application/json' }));
+    const free = () => navigator.sendBeacon?.(marketplaceUrl(`/stay-api/hold/${token}/release`), new Blob([''], { type: 'text/plain' }));
     window.addEventListener('pagehide', free);
     return () => window.removeEventListener('pagehide', free);
   }, [token, done]);

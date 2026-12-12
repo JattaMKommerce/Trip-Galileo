@@ -25,6 +25,7 @@ import { submitLead, resendPendingLeads } from './services/leads';
 import { NotFoundPage } from './pages/NotFoundPage';
 
 import { IS_APP } from './services/apiBase';
+import { MARKETPLACE_LIVE } from './services/marketplace';
 import { AppTopBar, AppTabBar, appHidesTabs } from './app/AppChrome';
 import { AppOffline, preloadOfflineDog } from './app/AppOffline';
 import { reportOpen, reportSignIn } from './services/appTelemetry';
@@ -293,7 +294,7 @@ export const App: React.FC = () => {
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     const mode = q.get('vendor');
-    if (mode !== 'login' && mode !== 'signup') return;
+    if (!MARKETPLACE_LIVE || (mode !== 'login' && mode !== 'signup')) return;
     setSignIn({ vendor: { mode, error: (q.get('err') || '').slice(0, 200) || undefined } });
     q.delete('vendor');
     q.delete('err');
@@ -452,10 +453,12 @@ export const App: React.FC = () => {
     if ((m = matchPath('/international/:slug', p))) return <PackagesListPage region="international" destinationSlug={m.slug} query={route.query} />;
     if ((m = matchPath('/package/:slug', p))) return <PackageDetailPage slug={m.slug} />;
     if (p === '/group-tours') return <GroupToursPage />;
-    if (p === '/cabs') return <CabsPage />;
-    if (p === '/hotels') return <HotelsPage />;
-    if (p === '/quotes/new') return <QuotesPage />;
-    if ((m = matchPath('/quotes/:token', p))) return <QuotesPage token={m.token} />;
+    if (MARKETPLACE_LIVE) {
+      if (p === '/cabs') return <CabsPage />;
+      if (p === '/hotels') return <HotelsPage />;
+      if (p === '/quotes/new') return <QuotesPage />;
+      if ((m = matchPath('/quotes/:token', p))) return <QuotesPage token={m.token} />;
+    }
     if (p === '/visa') return <VisaPage />;
     if ((m = matchPath('/visa/:slug', p))) return <VisaPage slug={m.slug} />;
     if (p === '/corporate-mice') return <MicePage />;

@@ -9,6 +9,7 @@ import { useTripBoard, openTripBoard } from '../voyage/tripBoard';
 import { navigate } from '../../router';
 import { useSite } from '../../context/SiteContext';
 import { clientDisplayName } from '../../services/clientAuth';
+import { MARKETPLACE_LIVE } from '../../services/marketplace';
 
 interface NavbarProps {
   tenant: TenantConfig;
@@ -363,6 +364,8 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
           </li>
 
+          {MARKETPLACE_LIVE && (
+          <>
           {/* Cabs: airport transfers, sightseeing days, outstation (cab partners) */}
           <li className="vita-nav-item">
             <button
@@ -400,6 +403,8 @@ export const Navbar: React.FC<NavbarProps> = ({
               <span>Hotels</span>
             </button>
           </li>
+          </>
+          )}
 
           {/* 4. Visa */}
           <li className="vita-nav-item">
@@ -541,6 +546,8 @@ export const Navbar: React.FC<NavbarProps> = ({
           >
             Group Tours
           </button>
+          {MARKETPLACE_LIVE && (
+          <>
           <button
             type="button"
             onClick={() => {
@@ -561,6 +568,8 @@ export const Navbar: React.FC<NavbarProps> = ({
           >
             Hotels
           </button>
+          </>
+          )}
           <button
             type="button"
             onClick={() => {

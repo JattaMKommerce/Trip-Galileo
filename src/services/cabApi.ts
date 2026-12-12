@@ -1,4 +1,4 @@
-import { apiUrl } from './apiBase';
+import { marketplaceUrl } from './marketplace';
 
 /**
  * The marketplace APIs (TripGalileo_Platform): /cab-api for cabs, /stay-api for hotels and homestays.
@@ -14,7 +14,7 @@ export class CabApiError extends Error {
 }
 
 async function call<T>(prefix: string, path: string, body?: unknown): Promise<T> {
-  const res = await fetch(apiUrl(`${prefix}${path}`), body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), credentials: 'same-origin' } : undefined);
+  const res = await fetch(marketplaceUrl(`${prefix}${path}`), body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), credentials: 'same-origin' } : undefined);
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new CabApiError(data.error || (res.status === 429 ? 'Too many tries. Please wait a minute.' : 'Something went wrong. Please try again.'), data.fields || {}, res.status);
   return data as T;

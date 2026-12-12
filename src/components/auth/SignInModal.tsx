@@ -5,6 +5,7 @@ import { HumanState } from '../../services/humanCheck';
 import { googleSignInMode, googleNativeToken, renderGoogleButton, GoogleMode } from '../../services/googleSignIn';
 import { navigate } from '../../router';
 import { IS_APP } from '../../services/apiBase';
+import { MARKETPLACE_LIVE, marketplaceUrl } from '../../services/marketplace';
 
 interface Props {
   onClose: () => void;
@@ -169,7 +170,7 @@ const VendorAuth: React.FC<{ mode: 'signup' | 'login'; setMode: (m: '' | 'signup
       <p className="signin-sub">{signup ? (kind === 'stay' ? 'List your hotel or homestay on TripGalileo and start getting bookings.' : 'List your cabs on TripGalileo and start getting trips.') : 'Sign in to your TripGalileo partner portal.'}</p>
       {err && <div className="form-error" role="status">{err}</div>}
       {TEST_FILL && fill && <div className="form-error" role="note" style={{ background: '#ECEAF6', color: '#26233A', borderColor: '#5D5699' }}>Test mode: details are filled in. Just click {signup ? 'Create vendor account' : 'Sign in'}.</div>}
-      <form method="post" action={signup ? '/cab-partner/signup' : '/cab-partner/login'} onSubmit={check} noValidate>
+      <form method="post" action={marketplaceUrl(signup ? '/cab-partner/signup' : '/cab-partner/login')} onSubmit={check} noValidate>
         {signup && (
           <>
             <div className="form-group">
@@ -660,7 +661,7 @@ export const SignInModal: React.FC<Props> = ({ onClose, onSuccess, onPartner, ti
                 </button>
               </div>
             )}
-            {!vendor && (
+            {!vendor && MARKETPLACE_LIVE && (
               <div>
                 Cab / Vendor?{' '}
                 <button type="button" className="link-btn" onClick={() => setVendor('signup')} style={{ fontWeight: 700 }}>
