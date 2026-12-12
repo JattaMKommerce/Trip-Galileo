@@ -701,3 +701,43 @@ html, body { max-width: 100%; }
 .rfq-chat-form { display: flex; gap: 8px; margin: 6px 0; }
 .rfq-chat-note { color: #5D5699; }
 .rfq-asking { border-style: dashed; }
+
+/* ---------- Hotels & homestays (/hotels) ---------- */
+.stay-wrap { max-width: 960px; }
+.stay-search { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 0 14px; }
+.stay-search .form-group { min-width: 0; }
+@media (max-width: 720px) { .stay-search { grid-template-columns: 1fr 1fr; } .stay-city { grid-column: 1 / -1; } }
+.stay-results { margin-top: 24px; }
+.stay-results-title { font-size: 1.15rem; margin-bottom: 14px; }
+.stay-card { border: 1px solid var(--border-card); border-radius: var(--radius-xl); background: #fff; box-shadow: var(--shadow-card); padding: 18px 20px; margin-bottom: 16px; }
+.stay-card-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.stay-card-head h3 { font-size: 1.2rem; margin: 0 0 4px; color: #26233A; }
+.stay-card-meta { color: var(--text-muted); font-size: 0.88rem; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.stay-type { background: #F4F3FA; color: #5D5699; border-radius: 999px; padding: 2px 10px; font-weight: 600; font-size: 0.78rem; margin-right: 6px; }
+.stay-from { text-align: right; white-space: nowrap; }
+.stay-from span, .stay-from small { display: block; color: var(--text-muted); font-size: 0.75rem; }
+.stay-from b { font-size: 1.3rem; color: #26233A; }
+.stay-desc { color: #45425A; font-size: 0.92rem; margin: 10px 0; }
+.stay-amen { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 0 0 12px; }
+.stay-amen li { border: 1px solid var(--border-card); border-radius: 999px; padding: 2px 10px; font-size: 0.78rem; color: #45425A; }
+.stay-rooms { border-top: 1px solid var(--border-card); }
+.stay-room { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border-card); }
+.stay-room-info { display: flex; flex-direction: column; gap: 2px; font-size: 0.86rem; color: var(--text-muted); min-width: 0; }
+.stay-room-info b { color: #26233A; font-size: 0.98rem; display: flex; align-items: center; gap: 6px; }
+.stay-room-info span { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.stay-left { color: #B91C1C; font-style: normal; font-weight: 600; }
+.stay-room-buy { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; text-align: right; white-space: nowrap; }
+.stay-room-buy b { font-size: 1.15rem; color: #26233A; }
+.stay-room-buy small { color: var(--text-muted); font-size: 0.75rem; }
+@media (max-width: 560px) { .stay-room { flex-direction: column; } .stay-room-buy { align-items: stretch; text-align: left; } .stay-card-head { flex-direction: column; } .stay-from { text-align: left; } }
+.stay-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 14px 0; }
+.stay-summary > div { background: #F4F3FA; border-radius: 12px; padding: 10px 14px; }
+.stay-summary span, .stay-summary small { display: block; color: var(--text-muted); font-size: 0.78rem; }
+.stay-summary b { display: block; color: #26233A; }
+.stay-price { width: 100%; max-width: 360px; margin: 4px 0 14px auto; font-size: 0.92rem; border-collapse: collapse; }
+.stay-price td { padding: 4px 0; }
+.stay-price td:last-child { text-align: right; }
+.stay-price-total td { font-weight: 700; border-top: 2px solid #26233A; padding-top: 8px; font-size: 1.05rem; }
+.stay-timer { display: flex; align-items: center; gap: 8px; background: #F4F3FA; color: #26233A; border-radius: 12px; padding: 10px 14px; font-size: 0.9rem; margin-bottom: 18px; }
+.stay-timer strong { font-variant-numeric: tabular-nums; }
+.stay-timer.is-low { background: #FEF2F2; color: #B91C1C; }

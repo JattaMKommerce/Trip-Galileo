@@ -145,6 +145,8 @@ const VendorAuth: React.FC<{ mode: 'signup' | 'login'; setMode: (m: '' | 'signup
   const [pw2, setPw2] = useState(fill?.password || '');
   const [mobile, setMobile] = useState(fill ? (signup ? fill.mobile : TEST_LOGIN) : '');
   const [err, setErr] = useState(error || '');
+  // ?vendor=signup&kind=stay opens the sign-up for hotels and homestays
+  const [kind, setKind] = useState(() => (new URLSearchParams(window.location.search).get('kind') === 'stay' ? 'stay' : 'cab'));
   useEffect(() => {
     if (TEST_FILL && fill) setMobile(mode === 'signup' ? fill.mobile : TEST_LOGIN);
   }, [mode, fill]);
@@ -164,14 +166,21 @@ const VendorAuth: React.FC<{ mode: 'signup' | 'login'; setMode: (m: '' | 'signup
   return (
     <>
       <h2 id="signin-title" className="signin-title">{signup ? 'Cab / Vendor sign up' : 'Cab / Vendor sign in'}</h2>
-      <p className="signin-sub">{signup ? 'List your cabs on TripGalileo and start getting trips.' : 'Sign in to your TripGalileo partner portal.'}</p>
+      <p className="signin-sub">{signup ? (kind === 'stay' ? 'List your hotel or homestay on TripGalileo and start getting bookings.' : 'List your cabs on TripGalileo and start getting trips.') : 'Sign in to your TripGalileo partner portal.'}</p>
       {err && <div className="form-error" role="status">{err}</div>}
       {TEST_FILL && fill && <div className="form-error" role="note" style={{ background: '#ECEAF6', color: '#26233A', borderColor: '#5D5699' }}>Test mode: details are filled in. Just click {signup ? 'Create vendor account' : 'Sign in'}.</div>}
       <form method="post" action={signup ? '/cab-partner/signup' : '/cab-partner/login'} onSubmit={check} noValidate>
         {signup && (
           <>
             <div className="form-group">
-              <label className="form-label" htmlFor="vd-biz">Business / travels name</label>
+              <label className="form-label" htmlFor="vd-kind">What do you offer?</label>
+              <select id="vd-kind" name="kind" className="form-control" value={kind} onChange={(e) => setKind(e.target.value)}>
+                <option value="cab">Cabs and tours</option>
+                <option value="stay">Hotel / homestay</option>
+              </select>
+            </div>
+            <div className="form-group">
+              <label className="form-label" htmlFor="vd-biz">{kind === 'stay' ? 'Business name' : 'Business / travels name'}</label>
               <input id="vd-biz" name="business_name" className="form-control" defaultValue={fill?.business} required autoComplete="organization" />
             </div>
             <div className="form-group">

@@ -209,6 +209,7 @@ export default defineConfig(({ mode }) => {
         '/cab-admin': { target: `http://127.0.0.1:${env.CAB_PORTAL_PORT || '8787'}`, changeOrigin: false },
         '/cab-assets': { target: `http://127.0.0.1:${env.CAB_PORTAL_PORT || '8787'}`, changeOrigin: false },
         '/cab-api': { target: `http://127.0.0.1:${env.CAB_PORTAL_PORT || '8787'}`, changeOrigin: false },
+        '/stay-api': { target: `http://127.0.0.1:${env.CAB_PORTAL_PORT || '8787'}`, changeOrigin: false },
         // Local PHP CRM (TripGalileo_CRM_Working via php -S 127.0.0.1:8080)
         '/crm': {
           target: `http://127.0.0.1:${env.PHP_CRM_PORT || '8080'}`,
