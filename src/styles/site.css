@@ -741,3 +741,15 @@ html, body { max-width: 100%; }
 .stay-timer { display: flex; align-items: center; gap: 8px; background: #F4F3FA; color: #26233A; border-radius: 12px; padding: 10px 14px; font-size: 0.9rem; margin-bottom: 18px; }
 .stay-timer strong { font-variant-numeric: tabular-nums; }
 .stay-timer.is-low { background: #FEF2F2; color: #B91C1C; }
+
+/* Tester quick access in the sign-in window (only after the private tester link) */
+.tester-box { margin-top: 16px; padding: 12px; border: 1px dashed #5D5699; border-radius: 14px; background: #F6F5FB; }
+.tester-head { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 0.85rem; color: #26233A; margin-bottom: 10px; }
+.tester-head span { margin-left: auto; font-weight: 500; font-size: 0.72rem; color: #6F6C83; }
+.tester-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.tester-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 9px 6px; border: 1px solid #E4E2F0; border-radius: 10px; background: #fff; color: #26233A; font: inherit; font-size: 0.8rem; font-weight: 600; text-align: center; text-decoration: none; cursor: pointer; }
+.tester-btn small { font-size: 0.7rem; font-weight: 500; color: #6F6C83; }
+.tester-btn svg { color: #5D5699; }
+.tester-btn:hover { border-color: #5D5699; }
+.tester-off { display: block; margin-top: 8px; text-align: center; font-size: 0.75rem; color: #6F6C83; }
+@media (max-width: 480px) { .tester-grid { grid-template-columns: repeat(2, 1fr); } }

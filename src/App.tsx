@@ -294,6 +294,14 @@ export const App: React.FC = () => {
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     const mode = q.get('vendor');
+    // after the private tester link: open the sign-in window, where "Tester quick access" is
+    if (MARKETPLACE_LIVE && q.get('tester') === 'on') {
+      setSignIn({});
+      q.delete('tester');
+      const rest = q.toString();
+      window.history.replaceState(window.history.state, '', window.location.pathname + (rest ? `?${rest}` : '') + window.location.hash);
+      return;
+    }
     if (!MARKETPLACE_LIVE || (mode !== 'login' && mode !== 'signup')) return;
     setSignIn({ vendor: { mode, error: (q.get('err') || '').slice(0, 200) || undefined } });
     q.delete('vendor');
