@@ -813,6 +813,7 @@ html, body { max-width: 100%; }
 .manage-status.is-off { background: #EEECF3; color: var(--text-muted); }
 .manage-lines { list-style: none; padding: 0; margin: 14px 0; display: grid; gap: 6px; color: #3A3650; }
 .manage-cancel .btn { margin-top: 4px; }
+.manage-voucher { margin: 4px 0 8px; display: inline-flex; gap: 6px; align-items: center; }
 .manage-confirm { border: 1px solid #E7B4B4; background: #FFF8F8; border-radius: 14px; padding: 14px 16px; margin-top: 8px; }
 .manage-btns { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 .cart-bad { color: #A12B2B; font-weight: 600; font-size: 0.85rem !important; }

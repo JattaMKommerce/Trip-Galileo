@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { BedDouble, Car, CheckCircle2, Map as MapIcon, Phone, XCircle } from 'lucide-react';
+import { BedDouble, Car, CheckCircle2, Download, Map as MapIcon, Phone, XCircle } from 'lucide-react';
 import { PageHero } from '../components/site/PageHero';
 import { usePageTitle } from '../router';
 import { useSite } from '../context/SiteContext';
 import { cabApi } from '../services/cabApi';
+import { marketplaceUrl } from '../services/marketplace';
 
 /**
  * The customer's own page for one booking (/booking/<link>): a cab, a tour or a hotel stay booked on the
@@ -81,6 +82,9 @@ const Booking: React.FC<{ token: string }> = ({ token }) => {
         {v.lines.map((l) => <li key={l}>{l}</li>)}
       </ul>
       <div className="cart-total"><span>{v.cancelled ? 'Price (not charged)' : 'Price, GST included · pay later'}</span><b>{v.total}</b></div>
+      <a className="btn btn-outline btn-sm manage-voucher" href={marketplaceUrl(`/cab-api/booking/${encodeURIComponent(token)}/voucher.pdf`)} download data-testid="voucher">
+        <Download size={15} /> {v.kind === 'stay' ? 'Download hotel voucher (PDF)' : 'Download voucher (PDF)'}
+      </a>
 
       <div className="cab-step manage-cancel">
         <h3 className="cab-step-title">Cancellation</h3>

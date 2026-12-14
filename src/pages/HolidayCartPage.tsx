@@ -1,10 +1,11 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { BedDouble, Car, CheckCircle2, Luggage, Map as MapIcon, Send, Trash2, XCircle } from 'lucide-react';
+import { BedDouble, Car, CheckCircle2, Download, Luggage, Map as MapIcon, Send, Trash2, XCircle } from 'lucide-react';
 import { PageHero } from '../components/site/PageHero';
 import { navigate, usePageTitle } from '../router';
 import { useSite } from '../context/SiteContext';
 import { cabApi, CabApiError as ApiError, type Fields } from '../services/cabApi';
 import { holidayCart, useHolidayCart, type CartKind, type Checked } from '../services/holidayCart';
+import { marketplaceUrl } from '../services/marketplace';
 
 /**
  * The holiday cart (/trip) and the customer's private trip page (/trip/<link>).
@@ -203,6 +204,9 @@ const Order: React.FC<{ token: string }> = ({ token }) => {
       ))}
       {failed.length > 0 && <p className="cab-note">The parts that were not booked are still in your <a href="/trip" onClick={(e) => { e.preventDefault(); navigate('/trip'); }}>holiday cart</a>: change them or choose another.</p>}
       <div className="cart-total"><span>Total booked, GST included</span><b>{v.total}</b></div>
+      <a className="btn btn-outline btn-sm manage-voucher" href={marketplaceUrl(`/cab-api/cart/order/${encodeURIComponent(token)}/voucher.pdf`)} download data-testid="trip-voucher">
+        <Download size={15} /> Download holiday voucher (PDF)
+      </a>
       <p className="cab-note">Pay later: we will send a payment link. The driver's name, car number and trip OTP come to your WhatsApp before each cab. Each part can be cancelled on its own, free of charge until the time its page shows.</p>
     </div>
   );
