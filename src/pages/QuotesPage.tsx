@@ -316,7 +316,7 @@ const Compare: React.FC<{ token: string }> = ({ token }) => {
         <div key={q.id} className={`rfq-quote${q.id === best && !v.booking_ref ? ' is-best' : ''}${q.expired ? ' is-off' : ''}`}>
           <div>
             <h3>{q.partner}{q.id === best && !v.booking_ref && live.length > 1 && <span className="rfq-badge">Lowest price</span>}{q.accepted && <span className="rfq-badge">Chosen</span>}</h3>
-            <div className="rfq-quote-meta">{q.vehicle}{q.completed_trips ? ` · ${q.completed_trips} trips done with TripGalileo` : ' · new on TripGalileo'}{q.version > 1 ? ' · price updated' : ''}</div>
+            <div className="rfq-quote-meta">{q.vehicle}{q.completed_trips ? ` · ${q.completed_trips} ${q.completed_trips === 1 ? 'trip' : 'trips'} done with TripGalileo` : ' · new on TripGalileo'}{q.version > 1 ? ' · price updated' : ''}</div>
           </div>
           <div className="rfq-quote-price">{q.total}<small>incl. GST, whole trip</small></div>
           <p>{q.includes}</p>
