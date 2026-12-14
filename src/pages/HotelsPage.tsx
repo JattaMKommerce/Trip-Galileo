@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { BedDouble, CheckCircle2, Clock, Luggage, MapPin, Search, Send, Users } from 'lucide-react';
+import { BedDouble, CheckCircle2, ChevronLeft, ChevronRight, Clock, Luggage, MapPin, Search, Send, Users, X } from 'lucide-react';
 import { PageHero } from '../components/site/PageHero';
 import { navigate, usePageTitle } from '../router';
 import { useSite } from '../context/SiteContext';
@@ -15,8 +15,9 @@ import { holidayCart, useHolidayCart } from '../services/holidayCart';
  */
 
 interface Options { cities: string[]; holdMinutes: number; maxRooms: number; maxNights: number }
-interface Room { id: number; name: string; meal: string; beds: string; sleeps: string; left: number; total: string; perNight: string; gstPct: number }
-interface Property { id: number; name: string; type: string; city: string; locality: string | null; description: string; amenities: string[]; houseRules: string | null; checkInTime: string; checkOutTime: string; fromTotal: string; rooms: Room[] }
+interface Room { id: number; name: string; meal: string; beds: string; sleeps: string; left: number; total: string; perNight: string; gstPct: number; photos?: number[] }
+interface Photo { id: number; caption: string | null }
+interface Property { id: number; name: string; type: string; city: string; locality: string | null; description: string; amenities: string[]; houseRules: string | null; checkInTime: string; checkOutTime: string; fromTotal: string; rooms: Room[]; photos?: Photo[] }
 interface Results { stay: { nights: number; rooms: number; adults: number; children: number; city: string }; properties: Property[] }
 interface HoldView {
   state: 'active' | 'expired' | 'booked' | 'released';
@@ -40,12 +41,68 @@ const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2,
 
 const FieldError: React.FC<{ f: Fields; k: string }> = ({ f, k }) => (f[k] ? <div className="cab-field-error">{f[k]}</div> : null);
 
+const photoUrl = (id: number) => marketplaceUrl(`/stay-api/photo/${id}`);
+
+/** the photos partners added (TripGalileo checks each one first): the cover, a few more, and the rest in a viewer */
+const StayPhotos: React.FC<{ name: string; photos: Photo[]; onOpen: (n: number) => void }> = ({ name, photos, onOpen }) => {
+  if (!photos.length) return null;
+  const shown = photos.slice(0, 4);
+  return (
+    <div className={`stay-gallery stay-gallery-${shown.length}`} data-testid="stay-gallery">
+      {shown.map((ph, n) => (
+        <button type="button" key={ph.id} className="stay-gallery-item" onClick={() => onOpen(n)} aria-label={`Photo ${n + 1} of ${photos.length}: ${ph.caption || name}`}>
+          <img src={photoUrl(ph.id)} alt={ph.caption || name} loading="lazy" />
+          {n === shown.length - 1 && photos.length > shown.length && <span className="stay-gallery-more">+{photos.length - shown.length}</span>}
+        </button>
+      ))}
+    </div>
+  );
+};
+
+/** full-screen photo viewer: arrows, swipe-free buttons, Esc to close */
+const PhotoViewer: React.FC<{ name: string; photos: Photo[]; start: number; onClose: () => void }> = ({ name, photos, start, onClose }) => {
+  const [n, setN] = useState(start);
+  const go = (d: number) => setN((x) => (x + d + photos.length) % photos.length);
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+      if (e.key === 'ArrowRight') go(1);
+      if (e.key === 'ArrowLeft') go(-1);
+    };
+    window.addEventListener('keydown', key);
+    const was = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', key);
+      document.body.style.overflow = was;
+    };
+  });
+  const ph = photos[n];
+  if (!ph) return null;
+  return (
+    <div className="stay-viewer" role="dialog" aria-modal="true" aria-label={`${name} photos`} onClick={onClose} data-testid="stay-viewer">
+      <button type="button" className="stay-viewer-close" onClick={onClose} aria-label="Close"><X size={22} /></button>
+      <figure onClick={(e) => e.stopPropagation()}>
+        <img src={photoUrl(ph.id)} alt={ph.caption || name} />
+        <figcaption>{ph.caption || name} · {n + 1} of {photos.length}</figcaption>
+      </figure>
+      {photos.length > 1 && (
+        <>
+          <button type="button" className="stay-viewer-nav prev" onClick={(e) => { e.stopPropagation(); go(-1); }} aria-label="Previous photo"><ChevronLeft size={28} /></button>
+          <button type="button" className="stay-viewer-nav next" onClick={(e) => { e.stopPropagation(); go(1); }} aria-label="Next photo"><ChevronRight size={28} /></button>
+        </>
+      )}
+    </div>
+  );
+};
+
 export const HotelsPage: React.FC = () => {
   const { tenant, client } = useSite();
   usePageTitle(`Hotels & Homestays – Book Verified Stays | ${tenant.agencyName}`, 'Book verified hotels and homestays. See the full price with GST, rooms held for you while you book, pay later.');
   const q = new URLSearchParams(window.location.search);
 
   const [opts, setOpts] = useState<Options | null>(null);
+  const [viewer, setViewer] = useState<{ name: string; photos: Photo[]; start: number } | null>(null);
   const [s, setS] = useState(() => {
     const checkIn = /^\d{4}-\d{2}-\d{2}$/.test(q.get('in') || '') ? (q.get('in') as string) : inDays(1);
     return {
@@ -335,6 +392,7 @@ export const HotelsPage: React.FC = () => {
                         <h2 className="stay-results-title">{plural(results.properties.length, 'stay')} in {results.properties[0].city} · {plural(results.stay.nights, 'night')}, {guests(results.stay)}</h2>
                         {results.properties.map((p) => (
                           <article className="stay-card" key={p.id}>
+                            <StayPhotos name={p.name} photos={p.photos ?? []} onOpen={(n) => setViewer({ name: p.name, photos: p.photos ?? [], start: n })} />
                             <header className="stay-card-head">
                               <div>
                                 <h3>{p.name}</h3>
@@ -347,6 +405,15 @@ export const HotelsPage: React.FC = () => {
                             <div className="stay-rooms">
                               {p.rooms.map((r) => (
                                 <div className="stay-room" key={r.id}>
+                                  {(r.photos ?? []).length > 0 && (() => {
+                                    const all = p.photos ?? [];
+                                    const at = Math.max(0, all.findIndex((x) => x.id === r.photos![0]));
+                                    return (
+                                      <button type="button" className="stay-room-photo" onClick={() => setViewer({ name: `${p.name} · ${r.name}`, photos: all, start: at })} aria-label={`Photos of ${r.name}`}>
+                                        <img src={photoUrl(r.photos![0]!)} alt={r.name} loading="lazy" />
+                                      </button>
+                                    );
+                                  })()}
                                   <div className="stay-room-info">
                                     <b><BedDouble size={15} /> {r.name}</b>
                                     <span>{r.meal} · {r.beds}</span>
@@ -375,6 +442,7 @@ export const HotelsPage: React.FC = () => {
           </div>
         </section>
       </div>
+      {viewer && <PhotoViewer {...viewer} onClose={() => setViewer(null)} />}
     </>
   );
 };
