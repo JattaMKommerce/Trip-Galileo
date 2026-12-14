@@ -16,7 +16,7 @@ interface Options { cities: string[]; vehicles: Record<string, string>; rfqKinds
 interface QuoteCard { id: number; invite_id: number; partner: string; completed_trips: number; version: number; vehicle: string; includes: string; total: string; total_paise: number; valid_until: string; expired: boolean; accepted: boolean }
 interface View {
   ref: string; status: string; city: string; kind: string; details: string; start_date: string; days: number; passengers: number; vehicle: string | null; budget: string | null;
-  customer_name: string; invited: number; declined: number; open: boolean; booking_ref: string | null; quotes: QuoteCard[]; threads: Thread[];
+  customer_name: string; invited: number; declined: number; open: boolean; booking_ref: string | null; booking_manage?: string | null; quotes: QuoteCard[]; threads: Thread[];
 }
 interface Thread { invite_id: number; partner: string; quoted: boolean; messages: number; unread: number }
 interface Msg { id: number; from: 'you' | 'partner' | 'tripgalileo'; body: string; at: string }
@@ -224,7 +224,7 @@ const Compare: React.FC<{ token: string }> = ({ token }) => {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [fields, setFields] = useState<Fields>({});
-  const [booked, setBooked] = useState<{ ref: string; total: string } | null>(null);
+  const [booked, setBooked] = useState<{ ref: string; total: string; manage?: string } | null>(null);
   const [talk, setTalk] = useState(0);
 
   const load = useCallback(() => cabApi<View>(`/rfq/${encodeURIComponent(token)}`).then(setV).catch(() => setMissing(true)), [token]);
@@ -245,7 +245,7 @@ const Compare: React.FC<{ token: string }> = ({ token }) => {
     setError('');
     setFields({});
     try {
-      setBooked(await cabApi<{ ref: string; total: string }>(`/rfq/${encodeURIComponent(token)}/accept`, { quote_id: pick.id, pickup_at: when, pickup_address: where }));
+      setBooked(await cabApi<{ ref: string; total: string; manage?: string }>(`/rfq/${encodeURIComponent(token)}/accept`, { quote_id: pick.id, pickup_at: when, pickup_address: where }));
       window.scrollTo({ top: 0, behavior: 'smooth' });
       load();
     } catch (err) {
@@ -285,6 +285,12 @@ const Compare: React.FC<{ token: string }> = ({ token }) => {
           <CheckCircle2 size={44} className="enquiry-success-icon" />
           <h3>Booked! Your trip is {booked?.ref || v.booking_ref}</h3>
           <p>{booked ? <>You pay <strong>{booked.total}</strong> including GST, later. </> : null}Your cab partner has your trip. The driver's name, car number and your trip OTP come to your WhatsApp before the trip.</p>
+          {(booked?.manage || v.booking_manage) && (
+            <p>
+              <span className="cart-cancel">Free cancellation until 24 hours before the start. </span>
+              <a href={`/booking/${booked?.manage || v.booking_manage}`} onClick={(e) => { e.preventDefault(); navigate(`/booking/${booked?.manage || v.booking_manage}`); }} data-testid="rfq-manage">See or cancel your booking</a>
+            </p>
+          )}
         </div>
       ) : (
         <>

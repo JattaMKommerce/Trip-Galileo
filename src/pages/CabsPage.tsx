@@ -18,7 +18,7 @@ import { holidayCart, useHolidayCart } from '../services/holidayCart';
 interface Options { cities: string[]; vehicles: Record<string, string>; tripTypes: Record<string, string> }
 interface Offer { vehicle_category: string; label: string; total: string }
 interface TourPackage { id: number; title: string; city: string; vehicle: string; duration: string; includes: string; total: string }
-interface Done { kind: 'booking' | 'request'; ref: string; total?: string; what: string }
+interface Done { kind: 'booking' | 'request'; ref: string; total?: string; what: string; manage?: string }
 const NEEDS_DROP = (t: string) => t !== 'local';
 /** tomorrow 09:00, as the date-time picker wants it */
 const tomorrow = () => {
@@ -105,10 +105,10 @@ export const CabsPage: React.FC = () => {
     setFields({});
     try {
       if (pkg) {
-        const r = await cabApi<{ ref: string; total: string }>('/book-package', { package_id: pkg.id, pickup_at: trip.pickup_at, pickup_address: trip.pickup_address, passengers: trip.passengers, ...who });
-        setDone({ kind: 'booking', ref: r.ref, total: r.total, what: pkg.title });
+        const r = await cabApi<{ ref: string; total: string; manage?: string }>('/book-package', { package_id: pkg.id, pickup_at: trip.pickup_at, pickup_address: trip.pickup_address, passengers: trip.passengers, ...who });
+        setDone({ kind: 'booking', ref: r.ref, total: r.total, what: pkg.title, manage: r.manage });
       } else {
-        const r = await cabApi<{ kind: 'booking' | 'request'; ref: string; total?: string }>('/book', { ...tripBody(), ...who, vehicle_category: pick, package_title: forPackage });
+        const r = await cabApi<{ kind: 'booking' | 'request'; ref: string; total?: string; manage?: string }>('/book', { ...tripBody(), ...who, vehicle_category: pick, package_title: forPackage });
         setDone({ ...r, what: `${opts?.vehicles[pick] || 'Cab'}, ${opts?.tripTypes[trip.trip_type] || ''}`.replace(/, $/, '') });
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -180,7 +180,7 @@ export const CabsPage: React.FC = () => {
           </button>
         )}
       </div>
-      <p className="cab-note">No payment now. The driver's name and car number come to your WhatsApp before the trip.</p>
+      <p className="cab-note">No payment now. Free cancellation until {pkg ? '24 hours before the start' : '2 hours before pickup'}. The driver's name and car number come to your WhatsApp before the trip.</p>
     </div>
   );
 
@@ -204,6 +204,10 @@ export const CabsPage: React.FC = () => {
                       <strong>{done.what}</strong>, about <strong>{done.total}</strong> including GST. We have sent the trip to the cab partner. You will get a WhatsApp on{' '}
                       <strong>{who.customer_mobile}</strong> with the driver's name, car number and your trip OTP.
                     </p>
+                    <p className="cart-cancel">Free cancellation until {pkg ? '24 hours before the start' : '2 hours before pickup'}.</p>
+                    {done.manage && (
+                      <p><a className="btn btn-primary" href={`/booking/${done.manage}`} onClick={(e) => { e.preventDefault(); navigate(`/booking/${done.manage}`); }} data-testid="cab-manage">See or cancel your booking</a></p>
+                    )}
                   </>
                 ) : (
                   <>

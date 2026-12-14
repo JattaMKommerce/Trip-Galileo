@@ -17,7 +17,7 @@ import { holidayCart, useHolidayCart } from '../services/holidayCart';
 interface Options { cities: string[]; holdMinutes: number; maxRooms: number; maxNights: number }
 interface Room { id: number; name: string; meal: string; beds: string; sleeps: string; left: number; total: string; perNight: string; gstPct: number; photos?: number[] }
 interface Photo { id: number; caption: string | null }
-interface Property { id: number; name: string; type: string; city: string; locality: string | null; description: string; amenities: string[]; houseRules: string | null; checkInTime: string; checkOutTime: string; fromTotal: string; rooms: Room[]; photos?: Photo[] }
+interface Property { id: number; name: string; type: string; city: string; locality: string | null; description: string; amenities: string[]; houseRules: string | null; checkInTime: string; checkOutTime: string; fromTotal: string; rooms: Room[]; photos?: Photo[]; cancelPolicy?: string; cancelUntil?: string }
 interface Results { stay: { nights: number; rooms: number; adults: number; children: number; city: string }; properties: Property[] }
 interface HoldView {
   state: 'active' | 'expired' | 'booked' | 'released';
@@ -26,6 +26,7 @@ interface HoldView {
   room: { name: string; meal: string; beds: string };
   stay: { checkIn: string; checkOut: string; nights: number; rooms: number; adults: number; children: number };
   price: { roomCharges: string; gstPct: number; gst: string; total: string };
+  cancel?: { policy: string; until: string };
 }
 
 const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -123,7 +124,7 @@ export const HotelsPage: React.FC = () => {
   const [hold, setHold] = useState<HoldView | null>(null);
   const [left, setLeft] = useState(0);
   const [who, setWho] = useState({ customer_name: client ? String(client.display_name || client.name || '') : '', customer_mobile: String(client?.mobile || ''), customer_email: String(client?.email || ''), special_requests: '' });
-  const [done, setDone] = useState<{ ref: string; total: string } | null>(null);
+  const [done, setDone] = useState<{ ref: string; total: string; manage?: string } | null>(null);
   const top = useRef<HTMLDivElement>(null);
   const cart = useHolidayCart();
   const [added, setAdded] = useState('');
@@ -234,7 +235,7 @@ export const HotelsPage: React.FC = () => {
     setError('');
     setFields({});
     try {
-      setDone(await stayApi<{ ref: string; total: string }>(`/hold/${token}/book`, who));
+      setDone(await stayApi<{ ref: string; total: string; manage?: string }>(`/hold/${token}/book`, who));
       scrollUp();
     } catch (err) {
       fail(err);
@@ -266,6 +267,10 @@ export const HotelsPage: React.FC = () => {
                   The hotel has your booking. The confirmation is on its way to your WhatsApp on <strong>{who.customer_mobile}</strong>.
                 </p>
                 <p className="cab-note">Check-in from {hold.property.checkInTime}. Please carry a photo ID for every guest. Pay later: we will send you a payment link.</p>
+                {hold.cancel && <p className="cart-cancel">Free cancellation until {hold.cancel.until}.</p>}
+                {done.manage && (
+                  <p><a className="btn btn-primary" href={`/booking/${done.manage}`} onClick={(e) => { e.preventDefault(); navigate(`/booking/${done.manage}`); }} data-testid="stay-manage">See or cancel your booking</a></p>
+                )}
                 <button className="btn btn-outline" onClick={() => { setDone(null); setHold(null); setToken(''); setResults(null); }}>Book another stay</button>
               </div>
             ) : hold ? (
@@ -285,6 +290,7 @@ export const HotelsPage: React.FC = () => {
                     <tr className="stay-price-total"><td>Total</td><td>{hold.price.total}</td></tr>
                   </tbody>
                 </table>
+                {hold.cancel && <p className="stay-cancel" data-testid="stay-cancel"><CheckCircle2 size={15} /> {hold.cancel.policy}: you can cancel free of charge until <b>{hold.cancel.until}</b>.</p>}
                 {expired ? (
                   <div className="cab-none" role="alert">
                     <p>Your hold ran out, so the room was let go. It may still be free: go back and choose it again.</p>
@@ -431,6 +437,7 @@ export const HotelsPage: React.FC = () => {
                               ))}
                             </div>
                             <div className="cab-note">Check-in from {p.checkInTime} · check-out by {p.checkOutTime}{p.houseRules ? ` · ${p.houseRules}` : ''}</div>
+                            {p.cancelUntil && <div className="stay-cancel"><CheckCircle2 size={14} /> Free cancellation until {p.cancelUntil}</div>}
                           </article>
                         ))}
                       </>

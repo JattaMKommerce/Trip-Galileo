@@ -20,7 +20,7 @@ interface Booked { ref: string | null; token: string | null; items: Result[]; to
 interface OrderView {
   ref: string;
   name: string;
-  items: { kind: CartKind; title: string; summary: string | null; ref: string | null; booked: boolean; request: boolean; error: string | null; total: string | null; now: string }[];
+  items: { kind: CartKind; title: string; summary: string | null; ref: string | null; booked: boolean; request: boolean; error: string | null; total: string | null; now: string; cancelled?: boolean; manage?: string | null }[];
   total: string;
 }
 
@@ -112,6 +112,7 @@ const Cart: React.FC = () => {
               <div>
                 <h3>{c?.title || i.title}</h3>
                 <div className="rfq-quote-meta">{c?.summary || i.summary}</div>
+                {c?.ok && c.cancel && <div className="cart-cancel">{c.cancel}</div>}
               </div>
             </div>
             <div className="rfq-quote-price">
@@ -181,7 +182,7 @@ const Order: React.FC<{ token: string }> = ({ token }) => {
       )}
       <h2 className="enquiry-title">Your holiday · {v.ref}</h2>
       {v.items.map((i, n) => (
-        <div key={n} className={`rfq-quote cart-item${i.booked ? '' : ' is-bad'}`} data-testid="trip-part">
+        <div key={n} className={`rfq-quote cart-item${i.booked ? '' : ' is-bad'}${i.cancelled ? ' is-off' : ''}`} data-testid="trip-part">
           <div className="cart-item-main">
             <span className="cart-icon">{ICON[i.kind]}</span>
             <div>
@@ -191,13 +192,18 @@ const Order: React.FC<{ token: string }> = ({ token }) => {
           </div>
           <div className="rfq-quote-price">{i.total || ''}{i.total && <small>incl. GST</small>}</div>
           <p className={i.booked ? 'cart-now' : 'cart-why'}>
-            {i.booked ? <><CheckCircle2 size={14} /> {i.ref} · {i.now}</> : <><XCircle size={14} /> Not booked: {i.error}</>}
+            {i.booked ? <>{i.cancelled ? <XCircle size={14} /> : <CheckCircle2 size={14} />} {i.ref} · {i.now}</> : <><XCircle size={14} /> Not booked: {i.error}</>}
+            {i.manage && (
+              <a className="cart-manage" href={`/booking/${i.manage}`} onClick={(e) => { e.preventDefault(); navigate(`/booking/${i.manage}`); }} data-testid="trip-manage">
+                {i.cancelled ? 'Details' : 'See or cancel'}
+              </a>
+            )}
           </p>
         </div>
       ))}
       {failed.length > 0 && <p className="cab-note">The parts that were not booked are still in your <a href="/trip" onClick={(e) => { e.preventDefault(); navigate('/trip'); }}>holiday cart</a>: change them or choose another.</p>}
       <div className="cart-total"><span>Total booked, GST included</span><b>{v.total}</b></div>
-      <p className="cab-note">Pay later: we will send a payment link. The driver's name, car number and trip OTP come to your WhatsApp before each cab.</p>
+      <p className="cab-note">Pay later: we will send a payment link. The driver's name, car number and trip OTP come to your WhatsApp before each cab. Each part can be cancelled on its own, free of charge until the time its page shows.</p>
     </div>
   );
 };

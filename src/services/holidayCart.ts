@@ -20,6 +20,8 @@ export interface CartItem {
 export interface Checked {
   ok: boolean;
   kind: CartKind;
+  /** e.g. "Free cancellation until Thu 10 Dec 2026, 11:59 pm" */
+  cancel?: string | null;
   title?: string;
   summary?: string;
   total?: string | null;
