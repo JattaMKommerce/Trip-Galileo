@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { Car, CheckCircle2, MapPin, Search, Send } from 'lucide-react';
+import { Car, CheckCircle2, Luggage, MapPin, Search, Send } from 'lucide-react';
 import { PageHero } from '../components/site/PageHero';
 import { usePageTitle } from '../router';
 import { useSite } from '../context/SiteContext';
 import { cabApi, CabApiError as ApiError, type Fields } from '../services/cabApi';
 import { navigate } from '../router';
+import { holidayCart, useHolidayCart } from '../services/holidayCart';
 
 /**
  * Cabs: the customer picks a city and a trip, sees a price for each vehicle type, and books.
@@ -54,6 +55,8 @@ export const CabsPage: React.FC = () => {
   const [done, setDone] = useState<Done | null>(null);
   const [packages, setPackages] = useState<TourPackage[]>([]);
   const [pkg, setPkg] = useState<TourPackage | null>(null);
+  const cart = useHolidayCart();
+  const [added, setAdded] = useState('');
 
   useEffect(() => {
     cabApi<Options>('/options').then(setOpts).catch(() => setOpts({ cities: [], vehicles: {}, tripTypes: { airport: 'Airport transfer', point: 'City point to point', local: 'Local package (hours + km)', outstation: 'Outstation (per km)' } }));
@@ -70,6 +73,7 @@ export const CabsPage: React.FC = () => {
     setTrip({ ...trip, [k]: e.target.value });
     setOffers(null);
     setPick('');
+    setAdded('');
   };
   const setW = (k: keyof typeof who) => (e: React.ChangeEvent<HTMLInputElement>) => setWho({ ...who, [k]: e.target.value });
   const fail = (err: unknown) => {
@@ -115,6 +119,23 @@ export const CabsPage: React.FC = () => {
     }
   };
 
+  // the holiday cart: this cab or tour goes with a stay and other cabs into one booking (checked by the server first)
+  const addToCart = async () => {
+    setBusy(true);
+    setError('');
+    setFields({});
+    try {
+      const item = pkg
+        ? await holidayCart.add({ kind: 'tour', package_id: pkg.id, pickup_at: trip.pickup_at, pickup_address: trip.pickup_address, passengers: trip.passengers })
+        : await holidayCart.add({ kind: 'cab', ...tripBody(), vehicle_category: pick, flight_number: who.flight_number, package_title: forPackage });
+      setAdded(item.title);
+    } catch (err) {
+      fail(err);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const min = new Date(Date.now() + 2 * 3600_000 + 60_000);
   const minAt = `${min.getFullYear()}-${String(min.getMonth() + 1).padStart(2, '0')}-${String(min.getDate()).padStart(2, '0')}T${String(min.getHours()).padStart(2, '0')}:${String(min.getMinutes()).padStart(2, '0')}`;
   const types = opts?.tripTypes || {};
@@ -143,9 +164,22 @@ export const CabsPage: React.FC = () => {
         </div>
       )}
       {error && <div className="form-error" role="alert">{error}</div>}
-      <button type="submit" className="btn btn-primary cab-wide" disabled={busy}>
-        <Send size={16} /> {busy ? 'Booking…' : offers && offers.length === 0 && !pkg ? 'Send request' : 'Book now, pay later'}
-      </button>
+      {added && (
+        <div className="cart-added" role="status">
+          <CheckCircle2 size={16} /> Added to your holiday cart: {added}.{' '}
+          <a href="/trip" onClick={(e) => { e.preventDefault(); navigate('/trip'); }}>See the cart ({cart.length})</a>
+        </div>
+      )}
+      <div className="cart-choice">
+        <button type="submit" className="btn btn-primary" disabled={busy}>
+          <Send size={16} /> {busy ? 'Booking…' : offers && offers.length === 0 && !pkg ? 'Send request' : 'Book now, pay later'}
+        </button>
+        {(pkg || (offers && offers.length > 0)) && (
+          <button type="button" className="btn btn-outline" disabled={busy} onClick={() => void addToCart()} data-testid="add-to-cart">
+            <Luggage size={16} /> Add to holiday cart
+          </button>
+        )}
+      </div>
       <p className="cab-note">No payment now. The driver's name and car number come to your WhatsApp before the trip.</p>
     </div>
   );

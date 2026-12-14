@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { 
-  ChevronDown, X, Menu, UserRound, LogOut, Briefcase, Heart
+  ChevronDown, X, Menu, UserRound, LogOut, Briefcase, Heart, Luggage
 } from 'lucide-react';
 import { TenantConfig, Destination } from '../../types/travel';
 import { DOMESTIC_DESTINATIONS, INTERNATIONAL_DESTINATIONS } from '../../data/navDestinations';
@@ -10,6 +10,7 @@ import { navigate } from '../../router';
 import { useSite } from '../../context/SiteContext';
 import { clientDisplayName } from '../../services/clientAuth';
 import { MARKETPLACE_LIVE } from '../../services/marketplace';
+import { useHolidayCart } from '../../services/holidayCart';
 
 interface NavbarProps {
   tenant: TenantConfig;
@@ -39,6 +40,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [accountOpen, setAccountOpen] = useState(false);
   const { client, openSignIn, signOut } = useSite();
   const wishlist = useTripBoard();
+  const cart = useHolidayCart();
+  const showCart = MARKETPLACE_LIVE && cart.length > 0;
   const firstName = clientDisplayName(client).split(' ')[0];
 
   useEffect(() => {
@@ -431,6 +434,12 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         {/* Right CTA Button: "Explore" */}
         <div className="vita-explore-box">
+          {showCart && (
+            <button type="button" className={`nav-wish ${isWhiteNav ? 'is-white' : ''}`} onClick={() => navigate('/trip')} aria-label={`Holiday cart, ${cart.length} part${cart.length === 1 ? '' : 's'}`} title="Holiday cart" data-testid="nav-cart">
+              <Luggage size={18} />
+              <b>{cart.length}</b>
+            </button>
+          )}
           <button type="button" className={`nav-wish ${isWhiteNav ? 'is-white' : ''}`} onClick={openTripBoard} aria-label={`Wishlist, ${wishlist.ids.length} saved`} title="Wishlist">
             <Heart size={18} fill={wishlist.ids.length ? 'currentColor' : 'none'} />
             {wishlist.ids.length > 0 && <b>{wishlist.ids.length}</b>}
@@ -476,6 +485,14 @@ export const Navbar: React.FC<NavbarProps> = ({
             Explore
           </button>
         </div>
+
+        {/* Mobile holiday cart */}
+        {showCart && (
+          <button type="button" className={`nav-wish nav-wish-m d-mobile-show ${isWhiteNav ? 'is-white' : ''}`} onClick={() => navigate('/trip')} aria-label={`Holiday cart, ${cart.length} part${cart.length === 1 ? '' : 's'}`}>
+            <Luggage size={20} />
+            <b>{cart.length}</b>
+          </button>
+        )}
 
         {/* Mobile wishlist */}
         <button type="button" className={`nav-wish nav-wish-m d-mobile-show ${isWhiteNav ? 'is-white' : ''}`} onClick={openTripBoard} aria-label={`Wishlist, ${wishlist.ids.length} saved`}>

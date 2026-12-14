@@ -1,10 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { BedDouble, CheckCircle2, Clock, MapPin, Search, Send, Users } from 'lucide-react';
+import { BedDouble, CheckCircle2, Clock, Luggage, MapPin, Search, Send, Users } from 'lucide-react';
 import { PageHero } from '../components/site/PageHero';
 import { navigate, usePageTitle } from '../router';
 import { useSite } from '../context/SiteContext';
 import { stayApi, CabApiError as ApiError, type Fields } from '../services/cabApi';
 import { marketplaceUrl } from '../services/marketplace';
+import { holidayCart, useHolidayCart } from '../services/holidayCart';
 
 /**
  * Hotels and homestays: the customer searches a city and dates, sees each property's rooms with the full
@@ -67,6 +68,8 @@ export const HotelsPage: React.FC = () => {
   const [who, setWho] = useState({ customer_name: client ? String(client.display_name || client.name || '') : '', customer_mobile: String(client?.mobile || ''), customer_email: String(client?.email || ''), special_requests: '' });
   const [done, setDone] = useState<{ ref: string; total: string } | null>(null);
   const top = useRef<HTMLDivElement>(null);
+  const cart = useHolidayCart();
+  const [added, setAdded] = useState('');
 
   useEffect(() => {
     stayApi<Options>('/options').then(setOpts).catch(() => setOpts({ cities: [], holdMinutes: 15, maxRooms: 10, maxNights: 30 }));
@@ -103,6 +106,7 @@ export const HotelsPage: React.FC = () => {
       return next;
     });
     setResults(null);
+    setAdded('');
   };
   const setW = (k: keyof typeof who) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setWho({ ...who, [k]: e.target.value });
   const fail = (err: unknown) => {
@@ -118,6 +122,21 @@ export const HotelsPage: React.FC = () => {
     setFields({});
     try {
       setResults(await stayApi<Results>('/search', s));
+    } catch (err) {
+      fail(err);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // the holiday cart: this room goes with cabs and tours into one booking (checked by the server first; nothing is held yet)
+  const addToCart = async (room: Room) => {
+    setBusy(true);
+    setError('');
+    setFields({});
+    try {
+      const item = await holidayCart.add({ kind: 'stay', room_type_id: room.id, check_in: s.check_in, check_out: s.check_out, rooms: s.rooms, adults: s.adults, children: s.children });
+      setAdded(item.title);
     } catch (err) {
       fail(err);
     } finally {
@@ -298,6 +317,12 @@ export const HotelsPage: React.FC = () => {
                 {results && (
                   <div className="stay-results" data-testid="stay-results">
                     {error && <div className="form-error" role="alert">{error}</div>}
+                    {added && (
+                      <div className="cart-added" role="status">
+                        <CheckCircle2 size={16} /> Added to your holiday cart: {added}.{' '}
+                        <a href="/trip" onClick={(e) => { e.preventDefault(); navigate('/trip'); }}>See the cart ({cart.length})</a> or add a cab for your arrival.
+                      </div>
+                    )}
                     {results.properties.length === 0 ? (
                       <div className="cab-none">
                         <p>
@@ -330,7 +355,10 @@ export const HotelsPage: React.FC = () => {
                                   <div className="stay-room-buy">
                                     <b>{r.total}</b>
                                     <small>{r.perNight} a night · GST {r.gstPct}% incl.</small>
-                                    <button type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={() => void choose(r)}>Book</button>
+                                    <div className="stay-room-btns">
+                                      <button type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={() => void choose(r)}>Book</button>
+                                      <button type="button" className="btn btn-outline btn-sm" disabled={busy} onClick={() => void addToCart(r)} title="Add to holiday cart" data-testid="add-to-cart"><Luggage size={14} /> Add to cart</button>
+                                    </div>
                                   </div>
                                 </div>
                               ))}

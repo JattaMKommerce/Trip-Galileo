@@ -47,6 +47,7 @@ const VisaPage = lazy(() => import('./pages/VisaPage').then((m) => ({ default: m
 const CabsPage = lazy(() => import('./pages/CabsPage').then((m) => ({ default: m.CabsPage })));
 const QuotesPage = lazy(() => import('./pages/QuotesPage').then((m) => ({ default: m.QuotesPage })));
 const HotelsPage = lazy(() => import('./pages/HotelsPage').then((m) => ({ default: m.HotelsPage })));
+const HolidayCartPage = lazy(() => import('./pages/HolidayCartPage').then((m) => ({ default: m.HolidayCartPage })));
 const infoPages = () => import('./pages/InfoPages');
 const MicePage = lazy(() => infoPages().then((m) => ({ default: m.MicePage })));
 const AboutPage = lazy(() => infoPages().then((m) => ({ default: m.AboutPage })));
@@ -79,7 +80,7 @@ async function canAskLocation() {
 const APP_BOOK_TABS = ['flights', 'hotels', 'trains', 'buses'];
 // Pages showing packages are rebuilt when the live CRM catalogue arrives. These pages don't use it and
 // hold what the visitor is typing (or a notice), so they must never be rebuilt under them.
-const HOLDS_INPUT = /^\/(visa|enquiry|plan-my-trip|contact|account|hannah|cabs|quotes|hotels)(\/|$)/;
+const HOLDS_INPUT = /^\/(visa|enquiry|plan-my-trip|contact|account|hannah|cabs|quotes|hotels|trip)(\/|$)/;
 // a page's code arrives in a moment (and is usually fetched in the background already): keep the space, no flash
 const PageLoading = () => <div className="page-chunk-loading" aria-busy="true" />;
 /** After the first page is up, fetch the other pages' code while the browser is idle. */
@@ -466,6 +467,8 @@ export const App: React.FC = () => {
       if (p === '/hotels') return <HotelsPage />;
       if (p === '/quotes/new') return <QuotesPage />;
       if ((m = matchPath('/quotes/:token', p))) return <QuotesPage token={m.token} />;
+      if (p === '/trip') return <HolidayCartPage />;
+      if ((m = matchPath('/trip/:token', p))) return <HolidayCartPage token={m.token} />;
     }
     if (p === '/visa') return <VisaPage />;
     if ((m = matchPath('/visa/:slug', p))) return <VisaPage slug={m.slug} />;
