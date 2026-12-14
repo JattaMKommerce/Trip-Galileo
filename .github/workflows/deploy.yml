@@ -31,9 +31,10 @@ jobs:
     runs-on: ubuntu-latest
     env:
       VITE_CRM_ENABLED: '1'
-      # Cabs, Hotels and quotes need the TripGalileo_Platform (Node) server live on tripgalileo.com.
-      # Until then they are hidden on the live site. Set to '1' once it is running (docs/DEPLOY.md there).
-      VITE_MARKETPLACE_LIVE: '0'
+      # Cabs, Hotels and quotes: served by the TripGalileo_Platform (Node) server, live on tripgalileo.com
+      # since 2026-12-14 (Passenger mounts in public_html/cab-partner, cab-admin, cab-api, stay-api and
+      # the static cab-assets folder; this deploy never deletes them). '0' hides them again.
+      VITE_MARKETPLACE_LIVE: '1'
       # Its address if it gets one of its own (e.g. https://partners.tripgalileo.com); empty: same address.
       VITE_MARKETPLACE_ORIGIN: ''
       HAS_KEY: ${{ secrets.HOSTINGER_SSH_KEY != '' }}
