@@ -264,7 +264,6 @@ const TesterAccess: React.FC<{ onClose: () => void }> = ({ onClose }) => {
         <button type="button" className="tester-btn" onClick={() => go(`/hotels?city=Goa&in=${day(7)}&out=${day(9)}`)}><Building2 size={16} /> Book a room<small>demo, Goa</small></button>
         <button type="button" className="tester-btn" onClick={() => go('/quotes/new?city=Goa')}><FlaskConical size={16} /> Ask for quotes<small>demo, Goa</small></button>
       </div>
-      <a className="tester-off" href={marketplaceUrl('/cab-api/tester-off')}>Leave tester mode</a>
     </div>
   );
 };
@@ -693,7 +692,8 @@ export const SignInModal: React.FC<Props> = ({ onClose, onSuccess, onPartner, ti
 
           {tester && !addMobile && <TesterAccess onClose={onClose} />}
 
-          {!IS_APP && !addMobile && <div style={{ marginTop: '16px', paddingTop: '12px', borderTop: '1px solid #E4E2F0', display: 'flex', flexDirection: 'column', gap: '6px', textAlign: 'center', fontSize: '0.8rem', color: '#6F6C83' }}>
+          {/* a tester's browser shows the boxes above instead of these links */}
+          {!IS_APP && !addMobile && !tester && <div style={{ marginTop: '16px', paddingTop: '12px', borderTop: '1px solid #E4E2F0', display: 'flex', flexDirection: 'column', gap: '6px', textAlign: 'center', fontSize: '0.8rem', color: '#6F6C83' }}>
             {onPartner && (
               <div>
                 Travel agency?{' '}
