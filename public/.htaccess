@@ -49,6 +49,8 @@ AddType application/vnd.android.package-archive .apk
 
   # Short link to the owner portal
   RewriteRule ^owner/?$ /crm/owner [R=302,L]
+  # The Developer Portal's short address (for the CEO and invited members); the portal is on the partner server
+  RewriteRule ^internal/?$ /dev-portal/ [R=302,L]
 
   # /hannah is Hannah's tour page, never a folder (her files are in hannah-ai/). Without this, an old
   # hannah/ folder on the server turned /hannah into /hannah/ and "403 Forbidden".

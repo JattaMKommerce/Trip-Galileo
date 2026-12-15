@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback, lazy, Suspense } from 'react';
+import { trackPage, trackSignup } from './services/analytics';
 import { TenantSwitcherBar } from './components/saas/TenantSwitcherBar';
 import { Navbar } from './components/layout/Navbar';
 import { LeadEnquiryModal } from './components/forms/LeadEnquiryModal';
@@ -248,6 +249,11 @@ export const App: React.FC = () => {
       window.removeEventListener('tg:hannah-navigate', onNavigate);
     };
   }, [currentTenant.subdomain]);
+
+  // visitor analytics (no cookies, nothing personal: services/analytics.ts)
+  useEffect(() => {
+    trackPage(route.path);
+  }, [route.path]);
 
   // Legacy URL redirects
   useEffect(() => {
@@ -621,6 +627,7 @@ export const App: React.FC = () => {
               };
               const onDone = signIn.onDone;
               if (isNew) {
+                trackSignup();
                 // a new account: welcome them first, then carry on with what they were doing
                 setWelcome({ firstName, needsDetails, onDone: onDone ? () => onDone(c) : undefined });
                 return;
