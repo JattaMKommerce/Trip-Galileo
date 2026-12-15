@@ -1,0 +1,4 @@
+#!/bin/sh
+# TripGalileo Git tracking (track.mjs). Never blocks Git.
+node "$(dirname "$0")/track.mjs" post-rewrite "$@" </dev/null >/dev/null 2>&1
+exit 0

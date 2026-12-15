@@ -12,6 +12,7 @@ interface Props {
   /** isNew: the account was just created (sign up), not a returning customer */
   onSuccess: (client: Client, isNew: boolean) => void;
   /** travel agencies: close this box and open the partner form */
+  /** no longer shown (customers see only customer sign-in); kept so callers need no change */
   onPartner?: () => void;
   title?: string;
   /** which way to start: mobile code, email sign-in, or creating an account with email */
@@ -268,7 +269,7 @@ const TesterAccess: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   );
 };
 
-export const SignInModal: React.FC<Props> = ({ onClose, onSuccess, onPartner, title, start = 'otp', afterGoogle, vendor: startVendor }) => {
+export const SignInModal: React.FC<Props> = ({ onClose, onSuccess, title, start = 'otp', afterGoogle, vendor: startVendor }) => {
   const [tab, setTab] = useState<Tab>(start === 'otp' ? 'otp' : 'email');
   const [mode, setMode] = useState<EmailMode>(start === 'signup' ? 'signup' : 'login');
   const [msg, setMsg] = useState<{ kind: 'error' | 'success'; text: string } | null>(null);
@@ -692,39 +693,7 @@ export const SignInModal: React.FC<Props> = ({ onClose, onSuccess, onPartner, ti
 
           {tester && !addMobile && <TesterAccess onClose={onClose} />}
 
-          {/* a tester's browser shows the boxes above instead of these links */}
-          {!IS_APP && !addMobile && !tester && <div style={{ marginTop: '16px', paddingTop: '12px', borderTop: '1px solid #E4E2F0', display: 'flex', flexDirection: 'column', gap: '6px', textAlign: 'center', fontSize: '0.8rem', color: '#6F6C83' }}>
-            {onPartner && (
-              <div>
-                Travel agency?{' '}
-                <button type="button" className="link-btn" onClick={onPartner} style={{ fontWeight: 700 }}>
-                  Partner with us →
-                </button>
-              </div>
-            )}
-            {!vendor && MARKETPLACE_LIVE && (
-              <div>
-                Cab / Vendor?{' '}
-                <button type="button" className="link-btn" onClick={() => setVendor('signup')} style={{ fontWeight: 700 }}>
-                  Sign up →
-                </button>
-              </div>
-            )}
-            <div>
-              Staff member?{' '}
-              <button
-                type="button"
-                className="link-btn"
-                onClick={() => {
-                  onClose();
-                  navigate('/crm');
-                }}
-                style={{ fontWeight: 700 }}
-              >
-                Sign in to CRM →
-              </button>
-            </div>
-          </div>}
+          {/* customers see only customer sign-in: partners, vendors and staff get their access from the owner (Developer Portal) */}
         </div>
       </div>
     </div>
