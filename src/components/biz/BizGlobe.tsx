@@ -1,10 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  ArrowRight, BadgeCheck, BedDouble, Camera, Car, Check, Coffee, FileCheck2, Globe2, Map as MapIcon, Moon, Mountain, Plane, Ship, Sun, Sunrise,
-  Ticket, Utensils, type LucideIcon
-} from 'lucide-react';
+import { ArrowRight, BadgeCheck, Check, Globe2, Map as MapIcon, MapPin, Moon, Plane, Sun, Sunrise } from 'lucide-react';
 import { airportForCountry } from '../../services/nearMe';
-import { CrmPackage, fetchCrmPackageDetail } from '../../services/crm';
 import { useSite } from '../../context/SiteContext';
 import { Link } from '../../router';
 import { ALL_PACKAGES } from '../../data/catalog';
@@ -27,27 +23,25 @@ const DWELL_MS = 6400;                       // each country stays lit at least 
 const FLOW_MS = [700, 1500, 2300, 3100];     // the phone's booking steps, after a country lights up
 const FLOW = ['Enquiry sent', 'AI itinerary ready', 'Quote on WhatsApp', 'Booked · tickets ready'];
 
-/** an icon for one line of a package's inclusions, by what it is about */
-const INCLUDE_ICONS: Array<[RegExp, LucideIcon]> = [
-  [/flight|air ?fare|airline/i, Plane],
-  [/hotel|stay|accommodation|resort|room|night/i, BedDouble],
-  [/transfer|pick ?up|drop|cab|car|taxi|vehicle|airport/i, Car],
-  [/breakfast|lunch|dinner|meal|food/i, Utensils],
-  [/cruise|boat|ferry|houseboat|yacht|shikara/i, Ship],
-  [/visa|insurance|permit/i, FileCheck2],
-  [/safari|trek|hike|desert|snow|mountain|gondola|cable car/i, Mountain],
-  [/ticket|entry|entrance|pass/i, Ticket],
-  [/tea|coffee|drink/i, Coffee],
-  [/sightseeing|tour|guide|city|excursion|visit/i, Camera]
+/** the world's great places, nature only (each photo checked by eye to show the place named) */
+const WONDERS = [
+  { id: '1490806843957-31f4c9a91c65', name: 'Mount Fuji', where: 'Japan' },
+  { id: '1503614472-8c93d56e92ce', name: 'Moraine Lake', where: 'Canada' },
+  { id: '1528127269322-539801943592', name: 'Ha Long Bay', where: 'Vietnam' },
+  { id: '1589394815804-964ed0be2eb5', name: 'Phi Phi Islands', where: 'Thailand' },
+  { id: '1504829857797-ddff29c27927', name: 'Vestrahorn', where: 'Iceland' },
+  { id: '1476514525535-07fb3b4ae5f1', name: 'Lago di Braies', where: 'Italy' },
+  { id: '1506744038136-46273834b3fb', name: 'Yosemite', where: 'USA' },
+  { id: '1586500036706-41963de24d8b', name: 'Andaman Islands', where: 'India' },
+  { id: '1516426122078-c23e76319801', name: 'Safari plains', where: 'Kenya' },
+  { id: '1602216056096-3b40cc0c9944', name: 'Kerala backwaters', where: 'India' },
+  { id: '1544735716-392fe2489ffa', name: 'The Himalayas', where: 'Nepal' },
+  { id: '1509316785289-025f5b846b35', name: 'Monument Valley', where: 'USA' }
 ];
-/** full trip details loaded from the CRM, kept for the visit (null while loading) */
-const DETAILS = new Map<string, HolidayPackage | null>();
-const iconFor = (text: string) => INCLUDE_ICONS.find(([re]) => re.test(text))?.[1] || Check;
-/** tidy one inclusion line for a single row: no bullets, no trailing full stop, sentence case */
-const tidy = (t: string) => {
-  const x = t.replace(/^[\s•\-–*·]+/, '').replace(/[.;,\s]+$/, '').trim();
-  return x.charAt(0).toUpperCase() + x.slice(1);
-};
+const SNAPS = 3;              // photo cards in the row
+const SNAP_MS = 2600;         // one card swipes to its next place this often, in turn
+const wonderPhoto = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=320&h=320&q=72`;
+const wonderAt = (card: number, step: number) => WONDERS[(step * SNAPS + card) % WONDERS.length];
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const utcClock = (d: Date) => `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
@@ -70,6 +64,42 @@ function useClock(ms: number) {
   useEffect(() => { const t = setInterval(() => setNow(new Date()), ms); return () => clearInterval(t); }, [ms]);
   return now;
 }
+
+/* ── decor pieces (drawn, no images) ── */
+const Cloud: React.FC<{ className: string }> = ({ className }) => (
+  <svg className={className} viewBox="0 0 120 52"><path d="M22 50h78a20 20 0 0 0 1-40 26 26 0 0 0-48-4 18 18 0 0 0-27 14A15 15 0 0 0 22 50z" /></svg>
+);
+const Balloon: React.FC<{ id: string; className: string }> = ({ id, className }) => (
+  <svg className={className} viewBox="0 0 60 92">
+    <defs><clipPath id={id}><path d="M30 2C14 2 3 14 3 29c0 16 15 30 22 39h10c7-9 22-23 22-39C57 14 46 2 30 2z" /></clipPath></defs>
+    <g clipPath={`url(#${id})`}>
+      <rect x="0" y="0" width="60" height="70" fill="#C2185B" />
+      <rect x="12" y="0" width="12" height="70" fill="#F2B93B" />
+      <rect x="36" y="0" width="12" height="70" fill="#6A3FD0" />
+      <ellipse cx="22" cy="20" rx="7" ry="12" fill="#fff" opacity="0.25" />
+    </g>
+    <path d="M25 68l2 12M35 68l-2 12" stroke="#4A2FA8" strokeWidth="1.4" />
+    <rect x="25" y="80" width="10" height="9" rx="2" fill="#8A5A2B" />
+  </svg>
+);
+const Stamp: React.FC<{ className: string; top: string; mid: string; low: string }> = ({ className, top, mid, low }) => (
+  <svg className={className} viewBox="0 0 120 120">
+    <circle cx="60" cy="60" r="56" fill="none" strokeWidth="3" />
+    <circle cx="60" cy="60" r="47" fill="none" strokeWidth="1.2" strokeDasharray="3 4" />
+    <text x="60" y="36" textAnchor="middle" fontSize="10" fontWeight="800" letterSpacing="2">{top}</text>
+    <text x="60" y="68" textAnchor="middle" fontSize="22" fontWeight="900" letterSpacing="1">{mid}</text>
+    <text x="60" y="90" textAnchor="middle" fontSize="9" fontWeight="800" letterSpacing="2">{low}</text>
+    <path d="M24 76h72M24 46h72" strokeWidth="1.2" />
+  </svg>
+);
+const Compass: React.FC<{ className: string }> = ({ className }) => (
+  <svg className={className} viewBox="0 0 200 200">
+    <circle cx="100" cy="100" r="92" fill="none" strokeWidth="1.5" />
+    <circle cx="100" cy="100" r="74" fill="none" strokeWidth="1" strokeDasharray="2 6" />
+    <path d="M100 14l12 74 74 12-74 12-12 74-12-74-74-12 74-12z" />
+    <path d="M100 52l6 42 42 6-42 6-6 42-6-42-42-6 42-6z" transform="rotate(45 100 100)" opacity="0.6" />
+  </svg>
+);
 
 /** barcode bars for the sample ticket's stub (a pattern, not a real code) */
 const Bars: React.FC<{ seed: string }> = ({ seed }) => {
@@ -336,51 +366,38 @@ export const BizGlobe: React.FC = () => {
     </div>
   ) : null;
 
-  /* the lit trip's real plan: list rows carry only a summary, so load its days and inclusions once (kept per trip) */
-  const [, setDetailsTick] = useState(0);
+  /* photo cards: each swipes to the next great place in turn, so one is always moving */
+  const [snapSteps, setSnapSteps] = useState<number[]>(() => Array(SNAPS).fill(0));
   useEffect(() => {
-    const s = lead as CrmPackage | null;
-    if (!s || !s.crmId || s.detailLoaded || DETAILS.has(s.slug)) return;
-    DETAILS.set(s.slug, null);
-    fetchCrmPackageDetail(s)
-      .then((full) => { DETAILS.set(s.slug, full); setDetailsTick((n) => n + 1); })
-      .catch(() => DETAILS.delete(s.slug));
-  }, [lead]);
-  const full: HolidayPackage | null = lead ? DETAILS.get(lead.slug) || lead : null;
-
-  /* day by day when the CRM has the days, otherwise what the trip includes */
-  const plan = useMemo(() => {
-    if (!full) return null;
-    const days = (full.dayItinerary || [])
-      .map((d) => ({ n: d.dayNumber, t: tidy(d.title.replace(/^day\s*\d+\s*[:.\-–]?\s*/i, '')) }))
-      .filter((d) => d.t.length > 2);
-    if (days.length >= 2) return { kind: 'days' as const, rows: days.slice(0, 4), more: days.length };
-    const lines = (full.inclusions || []).map(tidy).filter((t) => t.length > 2 && t.length < 90);
-    const hotels = (full.hotelOptions || []).map((h) => tidy(h.split(/[–-]\s*from/i)[0]) + ' hotel');
-    const seen = new Set<string>();
-    const rows = [...lines, ...hotels].filter((t) => { const k = t.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
-    return rows.length ? { kind: 'incl' as const, rows: rows.slice(0, 4).map((t) => ({ n: 0, t })), more: 0 } : null;
-  }, [full]);
-  const pack = full && picked && plan ? (
-    <div className="bgw-pack" key={`p-${full.slug}-${plan.kind}`}>
-      <div className="bgw-pack-head">
-        <small>{plan.kind === 'days' ? 'Day by day' : 'Included in this trip'}</small>
-        <span>{full.durationNights}N / {full.durationDays}D</span>
-      </div>
-      <ul>
-        {plan.rows.map((r) => {
-          const I = iconFor(r.t);
-          return (
-            <li key={`${r.n}-${r.t}`}>
-              {plan.kind === 'days' ? <i className="is-day">D{r.n}</i> : <i><I size={14} /></i>}
-              <span>{r.t}</span>
-            </li>
-          );
-        })}
-      </ul>
-      {plan.more > 0 && <Link to={`/package/${full.slug}`} className="bgw-pack-more">See the full {plan.more}-day plan <ArrowRight size={12} /></Link>}
+    WONDERS.forEach((w) => { const im = new Image(); im.src = wonderPhoto(w.id); });
+    if (reduced) return;
+    let turn = 0;
+    const t = window.setInterval(() => {
+      if (document.hidden) return;
+      const card = turn++ % SNAPS;
+      setSnapSteps((st) => st.map((n, c) => (c === card ? n + 1 : n)));
+    }, SNAP_MS);
+    return () => window.clearInterval(t);
+  }, [reduced]);
+  const snaps = (
+    <div className="bgw-snaps">
+      {snapSteps.map((step, c) => {
+        const cur = wonderAt(c, step);
+        const before = step > 0 ? wonderAt(c, step - 1) : null;
+        return (
+          <figure className="bgw-snap" key={c} style={{ ['--i' as string]: c } as React.CSSProperties}>
+            <div className="bgw-snap-card">
+              <div className="bgw-snap-photo">
+                {before && <img key={`o${step}`} className="is-out" src={wonderPhoto(before.id)} alt="" />}
+                <img key={`i${step}`} className={step > 0 ? 'is-in' : ''} src={wonderPhoto(cur.id)} alt={`${cur.name}, ${cur.where}`} />
+              </div>
+              <figcaption key={`c${step}`}><b>{cur.name}</b><span><MapPin size={10} /> {cur.where}</span></figcaption>
+            </div>
+          </figure>
+        );
+      })}
     </div>
-  ) : null;
+  );
 
   /* on the map: the place you tapped */
   const card = mode === 'map' ? (picked ? (
@@ -418,19 +435,29 @@ export const BizGlobe: React.FC = () => {
       id="world" aria-label="TripGalileo around the world"
     >
       <div className="bgw-panel">
-        <div className="bgw-stars" aria-hidden />
-        {/* a plane crossing the sky behind the globe */}
+        {/* travel decor: soft clouds, hot-air balloons, passport stamps, a compass */}
+        <div className="bgw-decor" aria-hidden>
+          <Cloud className="bgw-cloud is-a" />
+          <Cloud className="bgw-cloud is-b" />
+          <Cloud className="bgw-cloud is-c" />
+          <Balloon id="bgw-bal-a" className="bgw-balloon is-a" />
+          <Balloon id="bgw-bal-b" className="bgw-balloon is-b" />
+          <Stamp className="bgw-stamp is-a" top="WORLD TOUR" mid="TOKYO" low="JAPAN" />
+          <Stamp className="bgw-stamp is-b" top="ARRIVED" mid="BALI" low="INDONESIA" />
+          <Compass className="bgw-compass" />
+        </div>
+        {/* a plane flying between the words and the phone, then over the globe */}
         <div className="bgw-sky" aria-hidden>
           <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
             <defs>
-              <linearGradient id="bgw-trail" x1="0" x2="1"><stop offset="0" stopColor="#3B3570" stopOpacity="0" /><stop offset="1" stopColor="#3B3570" stopOpacity="0.55" /></linearGradient>
+              <linearGradient id="bgw-trail" x1="0" x2="1"><stop offset="0" stopColor="#C2185B" stopOpacity="0" /><stop offset="1" stopColor="#6A3FD0" stopOpacity="0.7" /></linearGradient>
             </defs>
-            <path id="bgw-route" className="bgw-route" d="M-80 46 C 300 6, 760 12, 1120 50 S 1560 36, 1720 -40" />
+            <path id="bgw-route" className="bgw-route" d="M-60 880 C 260 800, 470 600, 560 420 S 760 130, 1060 96 S 1500 150, 1700 40" />
             <g className="bgw-jet">
-              <animateMotion dur="20s" repeatCount="indefinite" rotate="auto"><mpath href="#bgw-route" /></animateMotion>
-              <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.05;0.92;1" dur="20s" repeatCount="indefinite" />
-              <rect x="-230" y="-1.6" width="206" height="3.2" rx="1.6" fill="url(#bgw-trail)" />
-              <path transform="translate(-20 -20) scale(1.7)" d="M21.5 12c0-.9-.8-1.5-1.7-1.5H14L9.4 3H7.5l2.5 7.5H5.1L3.4 8H1.8L3 12l-1.2 4h1.6l1.7-2.5H10L7.5 21h1.9l4.6-7.5h5.8c.9 0 1.7-.6 1.7-1.5z" />
+              <animateMotion dur="16s" repeatCount="indefinite" rotate="auto"><mpath href="#bgw-route" /></animateMotion>
+              <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.04;0.94;1" dur="16s" repeatCount="indefinite" />
+              <rect x="-240" y="-2" width="214" height="4" rx="2" fill="url(#bgw-trail)" />
+              <path transform="translate(-22 -22) scale(1.85)" d="M21.5 12c0-.9-.8-1.5-1.7-1.5H14L9.4 3H7.5l2.5 7.5H5.1L3.4 8H1.8L3 12l-1.2 4h1.6l1.7-2.5H10L7.5 21h1.9l4.6-7.5h5.8c.9 0 1.7-.6 1.7-1.5z" />
             </g>
           </svg>
         </div>
@@ -467,7 +494,7 @@ export const BizGlobe: React.FC = () => {
               ? !failed && <button type="button" className="bgw-btn is-glass" onClick={toMap}><MapIcon size={17} /> <span><span className="bgw-long">See the </span>world map</span></button>
               : <button type="button" className="bgw-btn is-glass" onClick={toGlobe}><Globe2 size={17} /> Back to the globe</button>}
           </div>
-          <div className="bgw-pack-slot">{pack}</div>
+          <div className="bgw-snaps-slot">{snaps}</div>
         </div>
 
         <div className="bgw-foot">
