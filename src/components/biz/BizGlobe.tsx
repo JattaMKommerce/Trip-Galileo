@@ -472,11 +472,11 @@ export const BizGlobe: React.FC = () => {
 
         <div className="bgw-copy">
           <div className="bgw-head">
-            <span className="bgw-kicker"><i /> For travel agencies</span>
+            <span className="bgw-kicker"><i /> AI travel CRM <em>+</em> <span className="bgw-long">global </span>marketplace</span>
             <h1>Sell your trips <span>to the whole world.</span></h1>
-            <p>Add your packages once. Travellers anywhere can find and book them, and you manage every booking in one simple place.</p>
+            <p>Add your packages once. Travellers anywhere can find and book them, while our AI answers enquiries and sends quotes for you.</p>
             {places.length > 0 && (
-              <p className="bgw-proof"><span className="bgw-dot" /> <b>{totalTours}</b> packages live in <b>{places.length}</b> countries<span className="bgw-long"> · free to list</span></p>
+              <p className="bgw-proof"><span className="bgw-dot" /><span><b>{totalTours}</b> packages live in <b>{places.length}</b> countries<span className="bgw-long is-free"> · free to list</span></span></p>
             )}
           </div>
 

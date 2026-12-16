@@ -207,6 +207,7 @@
 .bgw-head { transition: opacity 0.5s, transform 0.6s; }
 .bgw-kicker { display: inline-flex; align-items: center; gap: 12px; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: #5D5699; margin-bottom: 18px; white-space: nowrap; }
 .bgw-kicker i { width: 28px; height: 1.5px; background: #5D5699; }
+.bgw-kicker em { font-style: normal; color: #C99A3B; }
 .bgw h1 { font-family: var(--font-display); font-size: clamp(2.2rem, 3.3vw, 3.3rem); line-height: 1.02; letter-spacing: -0.045em; font-weight: 700; color: #1F1650; margin: 0 0 20px; }
 .bgw h1 > span {
   display: block; padding: 0 0.12em 0.06em 0; margin-top: 2px;
@@ -287,6 +288,12 @@
 }
 @media (min-width: 1000px) and (max-width: 1299px) {
   .bgw-long { display: none; }
+  .bgw-kicker { letter-spacing: 0.14em; }
+}
+@media (max-width: 420px) {
+  .bgw-proof .is-free { display: none; }
+  .bgw-kicker { font-size: 0.62rem; letter-spacing: 0.1em; gap: 8px; }
+  .bgw-kicker i { width: 16px; }
 }
 @media (min-width: 1000px) and (max-height: 860px) {
   .bgw .bgw-passport { --pp-w: 240px; }
