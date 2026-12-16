@@ -40,6 +40,8 @@ export interface SceneOptions {
   reducedMotion: boolean;
   /** CSS touch-action for the canvas; 'pan-y' lets a finger still scroll the page past the globe */
   touchAction?: string;
+  /** cap on the canvas's pixel ratio (a big canvas renders more smoothly at 1.5) */
+  maxPixelRatio?: number;
 }
 
 const MAP_HW = 2;                      // the flat map is 4 × 2 (lon -180..180 → x -2..2)
@@ -377,6 +379,8 @@ export class GlobeScene {
   private pitch = START.pitch;
   private turnTo: { yaw: number; pitch: number } | null = null;   // gliding to a chosen place
   private hold = false;                 // a place is chosen: stop turning by itself
+  /** how fast the globe turns by itself (radians a second) */
+  spinRate = 0.06;
   private spin = 0;                     // drag momentum
   private trans: { to: 0 | 1; start: number; yaw0: number; pitch0: number; yaw1: number; from: View; dest: View } | null = null;
   private view: View = { x: 0, y: 0, d: 5, tilt: 0 };      // where the camera is going
@@ -403,7 +407,7 @@ export class GlobeScene {
   constructor(private host: HTMLElement, private opts: SceneOptions) {
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
     const phone = window.innerWidth < 760;
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, phone ? 1.75 : 2));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, phone ? 1.75 : 2, opts.maxPixelRatio || 2));
     this.renderer.setClearColor(0x000000, 0);
     host.appendChild(this.renderer.domElement);
     this.renderer.domElement.setAttribute('aria-hidden', 'true');
@@ -563,6 +567,26 @@ export class GlobeScene {
     }
     if (!country && this.mode === 'globe') this.turnTo = null;
     this.dirty = true;
+  }
+
+  /**
+   * Light a country up and draw the flight from New Delhi, without stopping the globe
+   * (select() turns to the place and holds it there).
+   */
+  highlight(country: string | null, at?: { lat: number; lon: number }) {
+    this.picked = country ? this.countries.find((c) => c.name === country) || null : null;
+    this.paint();
+    this.setArc(country ? at || this.picked?.center || null : null);
+    this.dirty = true;
+  }
+
+  /** 'globe', 'map', or 'moving' while it unfolds or folds back */
+  get viewMode() { return this.mode; }
+
+  /** the longitude facing the viewer on the globe, -180..180 */
+  frontLon() {
+    const lon = -this.yaw / DEG;
+    return ((lon % 360) + 540) % 360 - 180;
   }
 
   /** another pin is so close to this one that a finger could hit either */
@@ -731,7 +755,7 @@ export class GlobeScene {
         this.pitch += (this.turnTo.pitch - this.pitch) * k;
         if (Math.abs(this.turnTo.yaw - this.yaw) + Math.abs(this.turnTo.pitch - this.pitch) < 0.0005) this.turnTo = null;
       } else if (Math.abs(this.spin) > 0.0001) { this.yaw += this.spin; this.spin *= 0.94; }
-      else if (!reduced && !this.hold) this.yaw += dt * 0.06;
+      else if (!reduced && !this.hold) this.yaw += dt * this.spinRate;
       this.dirty = true;
     }
     const rot = this.shared.uRot.value.makeRotationX(this.pitch).multiply(new THREE.Matrix4().makeRotationY(this.yaw));

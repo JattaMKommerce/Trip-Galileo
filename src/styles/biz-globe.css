@@ -47,17 +47,106 @@
 .bgw-pin.is-on b { opacity: 1; transform: none; }
 @keyframes bgw-ping { from { transform: scale(0.4); opacity: 1; } to { transform: scale(1.8); opacity: 0; } }
 
+/* ── the sky behind: a plane on its way, with a fading trail ── */
+.bgw-sky { position: absolute; inset: 0; z-index: 0; pointer-events: none; transition: opacity 0.6s; }
+.bgw-sky svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.bgw-route { fill: none; stroke: rgba(93, 86, 153, 0.22); stroke-width: 1.5; stroke-dasharray: 2 9; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.bgw-jet { fill: #5D5699; }
+
+/* ── around the globe: the phone, the voucher and travel moments ── */
+.bgw-deco { position: absolute; inset: 0; z-index: 3; pointer-events: none; transition: opacity 0.6s, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
+.bgw-moment {
+  position: absolute; margin: 0; width: 124px; padding: 5px 5px 0; border-radius: 18px; background: #fff;
+  box-shadow: 0 18px 40px -18px rgba(38, 35, 58, 0.45), 0 0 0 1px rgba(38, 35, 58, 0.05);
+  opacity: 0; transform: translateY(16px) rotate(var(--r, 0deg)); transition: opacity 1s ease, transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(0.9s + var(--i) * 0.25s);
+}
+.bgw-moment img { display: block; width: 100%; aspect-ratio: 5 / 6; object-fit: cover; border-radius: 14px; }
+.bgw-moment figcaption { padding: 6px 4px 7px; font-size: 0.72rem; font-weight: 650; color: #26233A; text-align: center; letter-spacing: 0.01em; }
+.bgw.is-shown .bgw-moment { opacity: 1; transform: rotate(var(--r, 0deg)); animation: bgw-bob 7s ease-in-out infinite; animation-delay: calc(var(--i) * -2.3s); }
+@keyframes bgw-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8px; } }
+.bgw-moment.m1 { --r: 5deg; top: 7%; right: 3.4%; }
+.bgw-moment.m2 { --r: -4deg; bottom: 11%; right: 4.2%; width: 134px; }
+.bgw-moment.m3 { --r: -5deg; top: 5%; left: 61%; width: 104px; }
+
+.bgw-device {
+  position: absolute; left: 41%; top: 50%; width: 248px; height: 508px; pointer-events: auto;
+  transform: translateY(-46%) rotate(-2deg); opacity: 0; transition: opacity 1s ease 0.5s, transform 1.4s cubic-bezier(0.22, 1, 0.36, 1) 0.5s;
+}
+.bgw.is-shown .bgw-device { opacity: 1; transform: translateY(-50%) rotate(-2deg); }
+.bgw-phone {
+  position: relative; z-index: 2; width: 100%; height: 100%; padding: 9px; border-radius: 42px; background: #1E1B30;
+  box-shadow: 0 40px 70px -30px rgba(30, 25, 70, 0.55), 0 0 0 1.5px #3A3652 inset, 0 0 0 1px rgba(255, 255, 255, 0.5);
+}
+.bgw-phone-screen { position: relative; height: 100%; border-radius: 34px; overflow: hidden; background: #FBFAFE; display: flex; flex-direction: column; }
+.bgw-phone-bar { display: flex; align-items: center; justify-content: space-between; padding: 10px 18px 6px; font-size: 0.66rem; color: #26233A; }
+.bgw-phone-bar b { font-weight: 700; }
+.bgw-phone-island { width: 74px; height: 20px; border-radius: 12px; background: #1E1B30; }
+.bgw-phone-bar em { font-style: normal; font-size: 0.56rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #8A6418; background: #FBF1D2; padding: 2px 6px; border-radius: 6px; }
+.bgw-phone-trip { flex: 1; display: flex; flex-direction: column; padding: 4px 10px 12px; animation: bgw-swap 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes bgw-swap { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
+.bgw-phone-photo { position: relative; height: 188px; border-radius: 22px; overflow: hidden; flex: none; }
+.bgw-phone-photo img { width: 100%; height: 100%; object-fit: cover; display: block; animation: bgw-kb 6s ease-out forwards; }
+@keyframes bgw-kb { from { transform: scale(1.12); } to { transform: scale(1); } }
+.bgw-phone-photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgba(20, 16, 40, 0.65)); }
+.bgw-phone-chip { position: absolute; z-index: 1; top: 10px; left: 10px; padding: 3px 8px; border-radius: 999px; font-size: 0.62rem; font-weight: 700; color: #26233A; background: rgba(255, 255, 255, 0.92); }
+.bgw-phone-place { position: absolute; z-index: 1; left: 14px; bottom: 11px; color: #fff; }
+.bgw-phone-place small { display: block; font-size: 0.6rem; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.85; }
+.bgw-phone-place b { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 600; font-size: 1.7rem; line-height: 1; }
+.bgw-phone-title { display: block; margin: 12px 4px 3px; font-size: 0.9rem; font-weight: 700; color: #26233A; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bgw-phone-sub { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 0 4px 10px; font-size: 0.66rem; color: #8F8CA3; }
+.bgw-phone-sub span { display: inline-flex; align-items: center; gap: 4px; }
+.bgw-phone-sub svg { color: #5D5699; }
+.bgw-flow { list-style: none; margin: 0 4px; padding: 0; display: grid; gap: 7px; }
+.bgw-flow li { display: flex; align-items: center; gap: 8px; font-size: 0.7rem; font-weight: 600; color: #B3B0C2; transition: color 0.4s; }
+.bgw-flow li i { display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid #DAD7E6; color: #fff; transition: background 0.4s, border-color 0.4s; flex: none; }
+.bgw-flow li.is-now { color: #26233A; }
+.bgw-flow li.is-now i { border-color: #5D5699; box-shadow: 0 0 0 3px rgba(93, 86, 153, 0.15); }
+.bgw-flow li.is-done { color: #26233A; }
+.bgw-flow li.is-done i { background: #5D5699; border-color: #5D5699; }
+.bgw-phone-btn { margin: auto 2px 0; display: flex; align-items: center; justify-content: center; gap: 6px; height: 38px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; color: #8F8CA3; background: #EFEDF8; transition: background 0.5s, color 0.5s; }
+.bgw-phone-btn.is-on { background: #26233A; color: #fff; }
+.bgw-phone-wait { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: #8F8CA3; font-size: 0.78rem; }
+.bgw-phone-wait svg { color: #5D5699; animation: bgw-spin 6s linear infinite; }
+@keyframes bgw-spin { to { transform: rotate(360deg); } }
+
+/* the voucher slides out from behind the phone once the trip is booked */
+.bgw-voucher {
+  position: absolute; z-index: 1; left: 96px; bottom: 54px; width: 252px; display: flex; border-radius: 16px; background: #fff; color: #26233A;
+  box-shadow: 0 24px 50px -22px rgba(38, 35, 58, 0.5), 0 0 0 1px rgba(38, 35, 58, 0.06);
+  transform: translateX(0) rotate(0deg); opacity: 0; transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s;
+}
+.bgw-voucher.is-out { opacity: 1; transform: translateX(166px) rotate(5deg); }
+.bgw-voucher-main { flex: 1; min-width: 0; padding: 12px 12px 12px 14px; display: grid; gap: 3px; }
+.bgw-voucher-main small { font-size: 0.56rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #8F8CA3; }
+.bgw-voucher-main small em { font-style: normal; color: #8A6418; }
+.bgw-voucher-main b { font-size: 0.84rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bgw-voucher-main span { font-size: 0.66rem; color: #5A5770; }
+.bgw-voucher-main .bgw-voucher-ok { display: inline-flex; align-items: center; gap: 4px; margin-top: 2px; color: #5D5699; font-weight: 700; }
+.bgw-voucher-stub { position: relative; display: grid; place-items: center; padding: 0 12px; border-left: 1.5px dashed #DAD7E6; }
+.bgw-voucher-stub::before, .bgw-voucher-stub::after { content: ''; position: absolute; left: -8px; width: 14px; height: 14px; border-radius: 50%; background: #F4F2FB; }
+.bgw-voucher-stub::before { top: -7px; }
+.bgw-voucher-stub::after { bottom: -7px; }
+.bgw-qr { display: grid; grid-template-columns: repeat(9, 5px); gap: 1px; }
+.bgw-qr i { width: 5px; height: 5px; border-radius: 1px; background: transparent; }
+.bgw-qr i.on { background: #26233A; }
+
 /* the words, on the left */
 .bgw-copy {
-  position: absolute; z-index: 3; left: 0; top: 0; bottom: 0; width: min(520px, 42%); padding: 64px 0 96px 64px;
+  position: absolute; z-index: 4; left: 0; top: 0; bottom: 0; width: 40%; padding: 64px 24px 96px clamp(36px, 4.4vw, 68px);
   display: flex; flex-direction: column; justify-content: center; gap: 26px; pointer-events: none;
 }
 .bgw-copy > * { pointer-events: auto; }
 .bgw-head { transition: opacity 0.5s, transform 0.6s; }
-.bgw-kicker { display: inline-flex; align-items: center; gap: 8px; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #5D5699; margin-bottom: 16px; }
-.bgw h2 { font-family: var(--font-display); font-size: clamp(2.1rem, 3.6vw, 3.2rem); line-height: 1.04; letter-spacing: -0.04em; font-weight: 700; color: #26233A; margin: 0 0 16px; text-wrap: balance; }
-.bgw h2 em { background: linear-gradient(100deg, #5D5699 0%, #7A6FC0 100%); -webkit-background-clip: text; background-clip: text; color: transparent; font-style: normal; }
-.bgw-head p { margin: 0; font-size: 1.04rem; line-height: 1.6; max-width: 430px; }
+.bgw-kicker { display: inline-flex; align-items: center; gap: 12px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: #5D5699; margin-bottom: 18px; }
+.bgw-kicker i { width: 28px; height: 1.5px; background: linear-gradient(90deg, #E8C56A, #5D5699); }
+.bgw h2 { font-family: var(--font-display); font-size: clamp(2.3rem, 3.5vw, 3.5rem); line-height: 1.02; letter-spacing: -0.045em; font-weight: 700; color: #26233A; margin: 0 0 20px; }
+.bgw h2 > span {
+  display: block; padding: 0 0.12em 0.06em 0; margin-top: 2px;
+  font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 600; font-size: 1.16em; letter-spacing: -0.015em; line-height: 0.98;
+  background: linear-gradient(100deg, #5D5699 0%, #8A7FD0 55%, #C99A3B 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.bgw-head p { margin: 0; font-size: 1.04rem; line-height: 1.7; max-width: 420px; color: #5A5770; }
 .bgw-head p b { color: #8A6418; background: #FBF1D2; padding: 1px 7px; border-radius: 6px; font-weight: 650; }
 .bgw-card p b { color: #26233A; font-weight: 650; }
 
@@ -120,17 +209,35 @@
 .bgw.is-map .bgw-head { opacity: 0; transform: translateY(-10px); pointer-events: none; }
 .bgw.is-map .bgw-copy { justify-content: flex-end; padding-bottom: 80px; }
 .bgw.is-map .bgw-card { background: rgba(255, 255, 255, 0.94); }
+.bgw.is-map .bgw-deco { opacity: 0; transform: scale(0.96); pointer-events: none; }
+.bgw.is-map .bgw-sky { opacity: 0; }
 
+@media (min-width: 1000px) and (max-width: 1279px) {
+  .bgw-device { left: 40%; transform-origin: 0 50%; scale: 0.84; }
+  .bgw-moment.m3 { display: none; }
+  .bgw-kicker { letter-spacing: 0.14em; white-space: nowrap; font-size: 0.66rem; }
+  .bgw-moment { width: 108px; }
+  .bgw-moment.m2 { width: 116px; }
+}
 @media (max-width: 999px) {
   .bgw { padding: 6px 10px 0; }
+  .bgw-moment { width: 84px; padding: 4px 4px 0; border-radius: 14px; }
+  .bgw-moment img { border-radius: 11px; }
+  .bgw-moment figcaption { font-size: 0.6rem; padding: 4px 2px 5px; }
+  .bgw-moment.m1 { top: 2%; right: 3%; left: auto; }
+  .bgw-moment.m2 { top: 2%; left: 3%; right: auto; bottom: auto; width: 84px; }
+  .bgw-moment.m3 { display: none; }
+  .bgw-device { left: 6%; top: auto; bottom: 0; transform-origin: 0 100%; scale: 0.6; transform: translateY(20px) rotate(-3deg); }
+  .bgw.is-shown .bgw-device { transform: rotate(-3deg); }
+  .bgw-voucher.is-out { transform: translateX(190px) translateY(-30px) rotate(5deg); }
   .bgw-panel { height: auto; border-radius: 26px; display: flex; flex-direction: column; }
-  .bgw.is-waiting .bgw-panel { height: 1000px; }
-  .bgw-stage { position: relative; inset: auto; order: 2; height: min(92vw, 520px); }
+  .bgw.is-waiting .bgw-panel { height: 1100px; }
+  .bgw-stage { position: relative; inset: auto; order: 2; height: calc(min(92vw, 520px) + 210px); }
   .bgw-copy { display: contents; }
   .bgw-head { order: 1; padding: 40px 24px 0; text-align: center; position: relative; z-index: 3; }
   .bgw-head p { margin: 0 auto; }
   .bgw h2 { font-size: clamp(1.9rem, 7.4vw, 2.6rem); }
-  .bgw-card { order: 3; margin: -10px 16px 0; max-width: none; z-index: 3; }
+  .bgw-card { order: 3; margin: 12px 16px 0; max-width: none; z-index: 3; }
   .bgw-chips { order: 3; padding: 0 20px; justify-content: center; }
   .bgw-cta { order: 4; padding: 20px 16px 0; justify-content: center; position: relative; z-index: 3; }
   .bgw-foot { order: 5; position: relative; left: auto; right: auto; bottom: auto; padding: 20px 20px 24px; flex-direction: column; gap: 8px; text-align: center; }
@@ -145,8 +252,9 @@
   .bgw-cta .bgw-btn { flex: 1 1 auto; justify-content: center; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .bgw-jet { display: none; }
   .bgw-panel, .bgw.is-shown .bgw-panel { transform: none; transition: opacity 0.6s; }
-  .bgw-dot, .bgw-pin.is-on i::after { animation: none; }
+  .bgw-dot, .bgw-pin.is-on i::after, .bgw-moment, .bgw-phone-photo img, .bgw-phone-wait svg { animation: none !important; }
 }
 @media (max-width: 520px) {
   .bgw-kicker { font-size: 0.66rem; letter-spacing: 0.1em; }

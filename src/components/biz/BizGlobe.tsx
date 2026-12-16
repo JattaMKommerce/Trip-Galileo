@@ -1,23 +1,40 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, Globe2, Map as MapIcon, Moon, Plane, Sun, Sunrise } from 'lucide-react';
+import { ArrowRight, BadgeCheck, Check, Globe2, Map as MapIcon, Moon, Plane, Sun, Sunrise } from 'lucide-react';
 import { useSite } from '../../context/SiteContext';
 import { Link, navigate } from '../../router';
 import { ALL_PACKAGES } from '../../data/catalog';
+import type { HolidayPackage } from '../../types/travel';
 import { niceTitle } from '../voyage/travelMeta';
 import { GlobeScene, HOME, Pin } from '../explore/globe/GlobeScene';
 import { CITY, PIN_AT, Place, displayName, placesFrom } from '../explore/globe/places';
 import { daylight, distanceKm, subsolar } from '../explore/globe/sun';
 
 /**
- * The B2B landing's world: the same live Earth as /explore (real day and night, real clouds),
- * on a night-sky panel. It tours the countries that have packages live on the marketplace,
- * flying from New Delhi to each one; tap it and it unfolds into the world map.
+ * The B2B landing opens on the live Earth (the same satellite globe as /explore), shown in daylight
+ * on a light "big screen". The globe never stops turning: whichever country with live packages
+ * comes round to the front lights up, a flight is drawn to it from New Delhi, and the traveller's
+ * phone beside it books that trip (a labelled sample flow) until the voucher slides out.
+ * Small travel moments float around it and a plane crosses the sky behind.
+ * Tap the globe and it unfolds into the world map.
  */
 
-const STEP_MS = 5200;
+const DWELL_MS = 4600;                       // each country stays lit at least this long
+const FLOW_MS = [700, 1500, 2300, 3100];     // the phone's booking steps, after a country lights up
+const FLOW = ['Enquiry sent', 'AI itinerary ready', 'Quote on WhatsApp', 'Booked · voucher ready'];
+
+const photo = (id: string, w = 360) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&h=${Math.round(w * 1.2)}&q=70`;
+// travel moments (checked by eye: a couple at sunset, friends round a bonfire, a tent under the Milky Way)
+const MOMENTS = [
+  { id: '1494774157365-9e04c6720e47', label: 'Honeymoons', cls: 'm1' },
+  { id: '1475483768296-6163e08872a1', label: 'Bonfire nights', cls: 'm2' },
+  { id: '1517824806704-9040b037703b', label: 'Under the stars', cls: 'm3' }
+];
+
 const pad = (n: number) => String(n).padStart(2, '0');
 const utcClock = (d: Date) => `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
 const timeIn = (d: Date, tz: string) => d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: tz });
+/** signed degrees from a to b, -180..180 */
+const lonGap = (a: number, b: number) => ((b - a + 540) % 360) - 180;
 
 function useWidth() {
   const [w, setW] = useState(() => window.innerWidth);
@@ -35,6 +52,23 @@ function useClock(ms: number) {
   return now;
 }
 
+/** a small QR-like square for the sample voucher (a pattern, not a real code) */
+const QrMark: React.FC<{ seed: string }> = ({ seed }) => {
+  const cells = useMemo(() => {
+    let h = 2166136261;
+    for (const ch of seed) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+    const out: boolean[] = [];
+    for (let i = 0; i < 81; i++) {
+      const x = i % 9, y = Math.floor(i / 9);
+      const corner = (x < 3 && y < 3) || (x > 5 && y < 3) || (x < 3 && y > 5);
+      h = Math.imul(h ^ (h >>> 13), 1274126177);
+      out.push(corner ? !(x % 6 === 1 && y % 6 === 1) : (h & 3) === 0 || (h & 7) === 5);
+    }
+    return out;
+  }, [seed]);
+  return <span className="bgw-qr" aria-hidden>{cells.map((on, i) => <i key={i} className={on ? 'on' : ''} />)}</span>;
+};
+
 export const BizGlobe: React.FC = () => {
   const { catalogStatus } = useSite();
   const stage = useRef<HTMLDivElement>(null);
@@ -44,9 +78,10 @@ export const BizGlobe: React.FC = () => {
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const [mode, setMode] = useState<'globe' | 'map'>('globe');
+  const modeRef = useRef(mode);
+  modeRef.current = mode;
   const [picked, setPicked] = useState<string | null>(null);
-  const [paused, setPaused] = useState(false);
-  const [step, setStep] = useState(0);
+  const [flow, setFlow] = useState(0);
   const section = useRef<HTMLElement>(null);
   const [shown, setShown] = useState(false);
   const [settled, setSettled] = useState(false);
@@ -76,7 +111,7 @@ export const BizGlobe: React.FC = () => {
   // the CRM's packages replace the built-in ones once they arrive (catalogStatus changes then)
   const places = useMemo(() => placesFrom(ALL_PACKAGES), [catalogStatus]);
   const tourCountries = useMemo(() => new Set(places.map((p) => p.country)), [places]);
-  // the tour flies out of New Delhi, so it visits every country but India
+  // the flights leave from New Delhi, so the tour lights every country but India
   const stops = useMemo(() => places.filter((p) => p.country !== 'India'), [places]);
   const totalTours = useMemo(() => ALL_PACKAGES.length, [catalogStatus]);
 
@@ -88,10 +123,13 @@ export const BizGlobe: React.FC = () => {
     return scene.current?.centerOf(country) || null;
   }, []);
 
+  /** on the globe a country only lights up (the globe keeps turning); on the map it is zoomed to */
   const show = useCallback((country: string | null) => {
     setPicked(country);
-    scene.current?.select(country, country ? spotOf(country) || undefined : undefined);
-  }, [spotOf]);
+    const at = country ? spotOf(country) || undefined : undefined;
+    if (modeRef.current === 'map' || reduced) scene.current?.select(country, at);
+    else scene.current?.highlight(country, at);
+  }, [spotOf, reduced]);
   const showRef = useRef(show);
   showRef.current = show;
 
@@ -104,8 +142,9 @@ export const BizGlobe: React.FC = () => {
         tourCountries,
         reducedMotion: reduced,
         touchAction: 'pan-y',
+        maxPixelRatio: 1.5,
         onPick: (c) => showRef.current(c),
-        onMode: (m) => setMode(m),
+        onMode: (m) => { setMode(m); if (m === 'map') { setPicked(null); scene.current?.select(null); } },
         onReady: () => setReady(true)
       });
     } catch {
@@ -114,13 +153,14 @@ export const BizGlobe: React.FC = () => {
     }
     // the landing shows the whole Earth in daylight (no night side), so the page stays bright
     s.setLayers({ night: false });
+    s.spinRate = 0.11;
     scene.current = s;
     return () => { s.dispose(); scene.current = null; };
   }, []);
 
   useEffect(() => { scene.current?.setTourCountries(tourCountries); }, [tourCountries]);
 
-  // a gold dot on every country with tours; the one being shown carries its name
+  // a gold dot on every country with tours; the lit one carries its name
   useEffect(() => {
     const layer = pinLayer.current;
     if (!layer || !scene.current) return;
@@ -141,35 +181,65 @@ export const BizGlobe: React.FC = () => {
     pinEls.current.forEach((el, c) => el.classList.toggle('is-on', c === picked));
   }, [picked, places]);
 
-  // keep the globe clear of the words beside it (on wide screens the map slides up, in CSS, to leave room for the buttons)
-  const insetsFor = (m: 'globe' | 'map') => {
-    const h = stage.current?.clientHeight || 640;
-    if (m === 'map') return { left: 0, right: 0, top: 10, bottom: 10 };
-    if (wide) return { left: Math.min(520, width * 0.42), right: 0, top: 50, bottom: 50 };
-    return { left: 0, right: 0, top: Math.round(h * 0.04), bottom: Math.round(h * 0.04) };
-  };
-  useEffect(() => { scene.current?.setInsets(insetsFor(mode)); }, [wide, width, mode, ready]);
-
-  // the tour: a new country every few seconds while the globe is shown and nobody is holding it
-  const touring = ready && !failed && !reduced && mode === 'globe' && !paused && stops.length > 0;
+  // where the globe sits: right of the words and the phone on wide screens; above the phone on small ones
   useEffect(() => {
-    if (!touring) return;
-    showRef.current(stops[step % stops.length].country);
-    const t = setTimeout(() => setStep((i) => (i + 1) % stops.length), STEP_MS);
-    return () => clearTimeout(t);
-  }, [touring, step, stops]);
+    const s = scene.current;
+    if (!s) return;
+    const h = stage.current?.clientHeight || 640;
+    const panel = section.current?.querySelector('.bgw-panel')?.clientWidth || width;
+    if (mode === 'map') s.setInsets({ left: 0, right: 0, top: 10, bottom: 10 });
+    else if (wide) s.setInsets({ left: Math.round(panel * (panel >= 1280 ? 0.45 : 0.44)), right: Math.round(panel * 0.035), top: 60, bottom: 60 });
+    else s.setInsets({ left: 0, right: 0, top: 6, bottom: Math.round(h * 0.3) });
+  }, [wide, width, mode, ready]);
 
-  // grabbing the globe stops the tour; it picks up again after a quiet while
-  const idle = useRef<number>();
-  const hold = () => {
-    setPaused(true);
-    window.clearTimeout(idle.current);
-    idle.current = window.setTimeout(() => setPaused(false), 12000);
-  };
-  useEffect(() => () => window.clearTimeout(idle.current), []);
+  // the turning globe lights the country with tours that is coming round to the front;
+  // it turns gently past countries with tours and quicker over the open sea
+  useEffect(() => {
+    if (!ready || failed || mode !== 'globe' || !stops.length) return;
+    if (reduced) {
+      let i = 0;
+      showRef.current(stops[0].country);
+      const t = setInterval(() => { i = (i + 1) % stops.length; showRef.current(stops[i].country); }, DWELL_MS + 800);
+      return () => clearInterval(t);
+    }
+    let lastAt = 0;
+    const recent: string[] = [];
+    const t = setInterval(() => {
+      const s = scene.current;
+      if (!s || s.viewMode !== 'globe') return;
+      const front = s.frontLon();
+      const busy = stops.some((p) => Math.abs(lonGap(front, p.lon)) < 38);
+      const target = busy ? 0.11 : 0.34;
+      s.spinRate += (target - s.spinRate) * 0.12;
+      if (performance.now() - lastAt < DWELL_MS) return;
+      // the globe turns west to east under the viewer, so the next place in view is a little west of the front
+      let best: Place | null = null, score = 99;
+      for (const p of stops) {
+        if (recent.includes(p.country)) continue;
+        const g = lonGap(front, p.lon);
+        if (g < -32 || g > 10) continue;
+        const sc = Math.abs(g + 8) + Math.abs(p.lat - 25) * 0.15;
+        if (sc < score) { score = sc; best = p; }
+      }
+      if (!best) return;
+      lastAt = performance.now();
+      recent.push(best.country);
+      if (recent.length > Math.min(6, stops.length - 1)) recent.shift();
+      showRef.current(best.country);
+    }, 160);
+    return () => clearInterval(t);
+  }, [ready, failed, mode, stops, reduced]);
 
-  const toMap = () => { setPaused(true); window.clearTimeout(idle.current); show(null); scene.current?.toMap(); };
-  const toGlobe = () => { setPaused(false); scene.current?.toGlobe(); setPicked(null); };
+  // the phone books the lit trip, step by step
+  useEffect(() => {
+    setFlow(0);
+    if (!picked || mode !== 'globe') return;
+    const ts = FLOW_MS.map((ms, i) => setTimeout(() => setFlow(i + 1), ms));
+    return () => ts.forEach(clearTimeout);
+  }, [picked, mode]);
+
+  const toMap = () => { show(null); scene.current?.toMap(); };
+  const toGlobe = () => { scene.current?.toGlobe(); setPicked(null); };
 
   /* ── what it says ── */
 
@@ -178,35 +248,76 @@ export const BizGlobe: React.FC = () => {
     const c = scene.current?.countryAtPoint(sun.lat, sun.lon);
     return c ? displayName(c) : null;
   }, [sun.lat.toFixed(1), sun.lon.toFixed(1), ready]);
-  const inDay = places.filter((p) => daylight(now, p.lat, p.lon) === 'day').length;
 
   const place: Place | null = picked ? places.find((p) => p.country === picked) || null : null;
   const at = picked ? spotOf(picked) : null;
   const city = picked ? CITY[picked] : undefined;
   const light = at ? daylight(now, at.lat, at.lon) : null;
   const km = at && picked !== 'India' ? Math.round(distanceKm(HOME, at) / 10) * 10 : 0;
-  // the card names two of the place's tours: no repeats, and none that is plainly about somewhere else
+  const LightIcon = light === 'day' ? Sun : light === 'twilight' ? Sunrise : Moon;
+  // two of the place's tours: no repeats, and none that is plainly about somewhere else
   const shownTours = useMemo(() => {
-    if (!place) return [];
+    if (!place) return [] as HolidayPackage[];
     const elsewhere = places.filter((p) => p.country !== place.country)
       .flatMap((p) => [displayName(p.country), CITY[p.country]?.city].filter(Boolean) as string[])
       .map((n) => n.toLowerCase());
     const seen = new Set<string>();
-    const ok = place.tours.filter((t) => {
+    return place.tours.filter((t) => {
       const name = niceTitle(t.title).toLowerCase();
       if (seen.has(name)) return false;
       seen.add(name);
       return !elsewhere.some((n) => name.includes(n));
-    });
-    return ok.slice(0, 2);
+    }).slice(0, 2);
   }, [place, places]);
-  const LightIcon = light === 'day' ? Sun : light === 'twilight' ? Sunrise : Moon;
+  const lead = shownTours[0] || place?.tours[0] || null;
 
-  const card = picked ? (
+  /* the traveller's phone, booking the lit trip (sample flow) */
+  const phone = (
+    <div className={`bgw-phone${lead ? '' : ' is-empty'}`} aria-hidden={!lead}>
+      <div className="bgw-phone-screen">
+        <div className="bgw-phone-bar"><b>9:41</b><span className="bgw-phone-island" /><em>Sample</em></div>
+        {lead && picked ? (
+          <div className="bgw-phone-trip" key={picked}>
+            <div className="bgw-phone-photo">
+              <img src={lead.imageUrl} alt="" />
+              <span className="bgw-phone-chip">{lead.durationNights}N / {lead.durationDays}D</span>
+              <div className="bgw-phone-place"><small>Flying to</small><b>{displayName(picked)}</b></div>
+            </div>
+            <Link to={`/package/${lead.slug}`} className="bgw-phone-title">{niceTitle(lead.title)}</Link>
+            <p className="bgw-phone-sub">
+              <span><Plane size={11} /> {km ? `${km.toLocaleString('en-IN')} km from Delhi` : 'From New Delhi'}</span>
+              {city && <span><LightIcon size={11} /> {timeIn(now, city.tz)}</span>}
+            </p>
+            <ol className="bgw-flow">
+              {FLOW.map((f, i) => <li key={f} className={flow > i ? 'is-done' : flow === i ? 'is-now' : ''}><i>{flow > i && <Check size={10} strokeWidth={3} />}</i>{f}</li>)}
+            </ol>
+            <span className={`bgw-phone-btn${flow >= 4 ? ' is-on' : ''}`}>{flow >= 4 ? <><BadgeCheck size={14} /> Voucher ready</> : 'Booking…'}</span>
+          </div>
+        ) : (
+          <div className="bgw-phone-wait"><Globe2 size={26} /><span>Finding your next trip…</span></div>
+        )}
+      </div>
+    </div>
+  );
+
+  const voucher = lead && picked ? (
+    <div className={`bgw-voucher${flow >= 4 ? ' is-out' : ''}`} key={`v-${picked}`} aria-hidden>
+      <div className="bgw-voucher-main">
+        <small>E-voucher · <em>sample</em></small>
+        <b>{niceTitle(lead.title)}</b>
+        <span>{displayName(picked)} · {lead.durationNights}N / {lead.durationDays}D</span>
+        <span className="bgw-voucher-ok"><BadgeCheck size={13} /> Confirmed</span>
+      </div>
+      <div className="bgw-voucher-stub"><QrMark seed={lead.slug} /></div>
+    </div>
+  ) : null;
+
+  /* on the map: the place you tapped */
+  const card = mode === 'map' ? (picked ? (
     <div className="bgw-card" key={picked}>
-      {(shownTours[0] || place?.tours[0])?.imageUrl && <img src={(shownTours[0] || place!.tours[0]).imageUrl} alt="" />}
+      {lead && <img src={lead.imageUrl} alt="" />}
       <div className="bgw-card-body">
-        <small>{mode === 'globe' && !paused ? 'Flying from New Delhi to' : 'You picked'}</small>
+        <small>You picked</small>
         <h3>{displayName(picked)}{city && city.city !== displayName(picked) ? <span> · {city.city}</span> : null}</h3>
         <p className="bgw-facts">
           {city && <span><LightIcon size={14} /> {timeIn(now, city.tz)} there</span>}
@@ -225,27 +336,55 @@ export const BizGlobe: React.FC = () => {
           <p className="bgw-count">No packages here yet. <b>Be the first partner to sell it.</b></p>
         )}
       </div>
-      {mode === 'globe' && touring && <i className="bgw-timer" key={`${picked}-${step}`} style={{ animationDuration: `${STEP_MS}ms` }} />}
     </div>
-  ) : mode === 'map' ? (
+  ) : (
     <div className="bgw-card is-hint"><MapIcon size={18} /><p>Tap a <b>gold</b> country to see what partners sell there.</p></div>
-  ) : null;
+  )) : null;
 
   return (
-    <section ref={section} className={`bgw${mode === 'map' ? ' is-map' : ''}${ready ? ' is-ready' : ''}${shown ? ' is-shown' : ''}${settled ? ' is-settled' : ''}`} id="world" aria-label="TripGalileo around the world">
+    <section
+      ref={section}
+      className={`bgw${mode === 'map' ? ' is-map' : ''}${ready ? ' is-ready' : ''}${shown ? ' is-shown' : ''}${settled ? ' is-settled' : ''}`}
+      id="world" aria-label="TripGalileo around the world"
+    >
       <div className="bgw-panel">
         <div className="bgw-stars" aria-hidden />
-        <div className="bgw-stage" ref={stage} onPointerDown={hold}>
+        {/* a plane crossing the sky behind the globe */}
+        <div className="bgw-sky" aria-hidden>
+          <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="bgw-trail" x1="0" x2="1"><stop offset="0" stopColor="#5D5699" stopOpacity="0" /><stop offset="1" stopColor="#5D5699" stopOpacity="0.35" /></linearGradient>
+            </defs>
+            <path id="bgw-route" className="bgw-route" d="M-80 880 C 520 830, 760 260, 1700 30" />
+            <g className="bgw-jet">
+              <animateMotion dur="24s" repeatCount="indefinite" rotate="auto"><mpath href="#bgw-route" /></animateMotion>
+              <animate attributeName="opacity" values="0;0.7;0.7;0" keyTimes="0;0.06;0.9;1" dur="24s" repeatCount="indefinite" />
+              <rect x="-190" y="-1.2" width="176" height="2.4" rx="1.2" fill="url(#bgw-trail)" />
+              <path transform="translate(-13 -13) scale(1.1)" d="M21.5 12c0-.9-.8-1.5-1.7-1.5H14L9.4 3H7.5l2.5 7.5H5.1L3.4 8H1.8L3 12l-1.2 4h1.6l1.7-2.5H10L7.5 21h1.9l4.6-7.5h5.8c.9 0 1.7-.6 1.7-1.5z" />
+            </g>
+          </svg>
+        </div>
+
+        <div className="bgw-stage" ref={stage}>
           <div className="bgw-pins" ref={pinLayer} aria-hidden />
+          <div className="bgw-deco">
+            {MOMENTS.map((m, i) => (
+              <figure key={m.id} className={`bgw-moment ${m.cls}`} style={{ ['--i' as string]: i } as React.CSSProperties}>
+                <img src={photo(m.id)} alt="" loading="lazy" />
+                <figcaption>{m.label}</figcaption>
+              </figure>
+            ))}
+            {!failed && <div className="bgw-device">{phone}{voucher}</div>}
+          </div>
         </div>
 
         <div className="bgw-copy">
           <div className="bgw-head">
-            <span className="bgw-kicker"><Globe2 size={14} /> One marketplace · the whole world</span>
-            <h2>Your packages, <em>in front of the world.</em></h2>
+            <span className="bgw-kicker"><i /> One marketplace · the whole world</span>
+            <h2>Your packages, <span>in front of the world.</span></h2>
             <p>
-              List a tour once and travellers everywhere can find it. Every enquiry lands in your CRM.
-              {' '}Countries in <b>gold</b> have packages live right now.
+              List a tour once and travellers everywhere can find it, book it and get their voucher,
+              while every enquiry lands in your CRM. Countries in <b>gold</b> have packages live right now.
             </p>
           </div>
 
@@ -269,7 +408,6 @@ export const BizGlobe: React.FC = () => {
           <p className="bgw-live">
             <span className="bgw-dot" /> Live Earth · <b>{utcClock(now)}</b> UTC
             {sunOver && <> · Sun over {sunOver}</>}
-            {inDay > 0 && <> · Daytime in {inDay} of {places.length} destinations</>}
           </p>
           <div className="bgw-stats">
             <span><b>{places.length}</b> countries</span>
