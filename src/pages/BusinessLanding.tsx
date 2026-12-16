@@ -17,7 +17,6 @@ import { InteractiveDemos } from '../components/biz/InteractiveDemos';
 import { BizNav } from '../components/biz/BizNav';
 import { IS_APP } from '../services/apiBase';
 import { HeroShowcase } from '../components/biz/HeroShowcase';
-import { WorldStage } from '../components/biz/world/WorldStage';
 import { WordRotator, useParallax, Tilt, SkyRoute, JourneyScroll, JourneyList, AiPlayground } from '../components/biz/Playful';
 
 export const BrandMark: React.FC<{ size?: number }> = ({ size = 22 }) => (
@@ -100,7 +99,7 @@ export const BusinessLanding: React.FC = () => {
       {!IS_APP && <BizNav onBookDemo={() => setDemo(true)} onProduct={() => go('product')} />}
 
       {/* ── Hero ── */}
-      <section className="bz-hero bz-hero-world" ref={heroRef}>
+      <section className="bz-hero" ref={heroRef}>
         <SkyRoute />
         <div className="bz-wrap bz-hero-grid">
           <In className="bz-hero-text">
@@ -123,7 +122,7 @@ export const BusinessLanding: React.FC = () => {
           <In className="bz-hero-demo">
             {content.settings.demo_video_url || content.settings.product_video_url
               ? <ProductDemo videoUrl={content.settings.demo_video_url || content.settings.product_video_url} />
-              : <WorldStage fallback={<HeroShowcase />} />}
+              : <HeroShowcase />}
           </In>
         </div>
         <div className="bz-wrap">
