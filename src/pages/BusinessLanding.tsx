@@ -3,12 +3,11 @@ import {
   ArrowRight, Inbox, Sparkles, BarChart3, Smartphone, MessageCircle, ShieldCheck,
   Users, Check, Bell, CalendarCheck, Globe2, Play
 } from 'lucide-react';
-import { Link, navigate, usePageTitle } from '../router';
+import { navigate, usePageTitle } from '../router';
 import { ALL_PACKAGES, destinationsWithPackages } from '../data/catalog';
 import { partnerApi } from '../services/crm';
 import { useSiteContent } from '../services/siteContent';
 import { useInView, CountUp } from '../components/voyage/motion';
-import { niceTitle } from '../components/voyage/travelMeta';
 import { ProductDemo } from '../components/biz/ProductDemo';
 import { BookDemo, DemoPrefill } from '../components/biz/BookDemo';
 import { StepsLine } from '../components/biz/Explainers';
@@ -16,10 +15,8 @@ import { IntroVideo } from '../components/biz/IntroVideo';
 import { InteractiveDemos } from '../components/biz/InteractiveDemos';
 import { BizNav } from '../components/biz/BizNav';
 import { IS_APP } from '../services/apiBase';
-import { PlanetHorizon, Postcards } from '../components/biz/fun/TravelHero';
-import { DepartureBoard } from '../components/biz/fun/DepartureBoard';
-import { BoardingPass } from '../components/biz/fun/BoardingPass';
-import { WordRotator, useParallax, Tilt, SkyRoute, JourneyScroll, JourneyList, AiPlayground } from '../components/biz/Playful';
+import { HeroGallery, DestinationMosaic, PhotoCta } from '../components/biz/editorial/Editorial';
+import { WordRotator, Tilt, JourneyScroll, JourneyList, AiPlayground } from '../components/biz/Playful';
 
 export const BrandMark: React.FC<{ size?: number }> = ({ size = 22 }) => (
   <svg width={size} height={size} viewBox="0 0 20 20" fill="#fff" aria-hidden>
@@ -79,7 +76,6 @@ export const BusinessLanding: React.FC = () => {
   const [statRef, statSeen] = useInView<HTMLDivElement>(0.4);
 
   const preview = useMemo(() => ALL_PACKAGES.slice(0, 8), []);
-  const heroRef = useParallax<HTMLElement>();
   const [mobile, setMobile] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 860px)').matches);
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 860px)');
@@ -100,34 +96,24 @@ export const BusinessLanding: React.FC = () => {
       {/* in the app, the app's own top bar is the header */}
       {!IS_APP && <BizNav onBookDemo={() => setDemo(true)} onProduct={() => go('product')} />}
 
-      {/* ── Hero: a sky full of postcards over a little clay planet ── */}
-      <section className="bz-hero tv-hero" ref={heroRef}>
-        <div className="tv-sky" aria-hidden><span className="tv-sun" /><i /><i /><i /><i /></div>
-        <SkyRoute />
-        <div className="bz-wrap tv-stage">
-          <Postcards side="left" />
-          <In className="bz-hero-text tv-copy">
-            <span className="bz-pill tv-pill"><Sparkles size={14} /> For travel agencies, tour operators & DMCs</span>
-            <h1>
-              Sell more <WordRotator words={['holidays', 'honeymoons', 'tours', 'getaways']} /><br />
-              <em>Run your business</em><br />in one place.
-            </h1>
-            <p>Put your packages on the TripGalileo marketplace, handle every enquiry in one CRM, and plan trips faster with AI.</p>
-            <div className="bz-hero-cta">
-              <button type="button" className="bz-btn is-primary is-lg" onClick={getStarted}>Get started <ArrowRight size={18} /></button>
-              <button type="button" className="bz-btn is-glass is-lg" onClick={() => setDemo(true)}><CalendarCheck size={18} /> Book a demo</button>
-            </div>
-            <ul className="bz-ticks">
-              <li><Check size={15} /> AI built in</li>
-              <li><Check size={15} /> WhatsApp-ready</li>
-              <li><Check size={15} /> Mobile app coming soon</li>
-            </ul>
-            <span className="tv-sample">Postcards show sample trips</span>
-          </In>
-          <Postcards side="right" />
+      {/* ── Hero: real places from the marketplace, full bleed ── */}
+      <HeroGallery>
+        <span className="ed-eyebrow">For travel agencies, tour operators &amp; DMCs</span>
+        <h1>
+          Sell more <WordRotator words={['holidays', 'honeymoons', 'tours', 'getaways']} /><br />
+          Run your business<br />in one place.
+        </h1>
+        <p>Put your packages on the TripGalileo marketplace, handle every enquiry in one CRM, and plan trips faster with AI.</p>
+        <div className="ed-cta-btns">
+          <button type="button" className="ed-btn is-light" onClick={getStarted}>Get started <ArrowRight size={18} /></button>
+          <button type="button" className="ed-btn is-ghost" onClick={() => setDemo(true)}><CalendarCheck size={18} /> Book a demo</button>
         </div>
-        <PlanetHorizon />
-      </section>
+        <ul className="ed-ticks">
+          <li><Check size={15} /> AI built in</li>
+          <li><Check size={15} /> WhatsApp-ready</li>
+          <li><Check size={15} /> Mobile app coming soon</li>
+        </ul>
+      </HeroGallery>
 
       <section className="tv-after">
         {(content.settings.demo_video_url || content.settings.product_video_url) && (
@@ -160,14 +146,6 @@ export const BusinessLanding: React.FC = () => {
             </div>
           </div>
         )}
-      </section>
-
-      {/* ── Departures board: the automation, the airport way ── */}
-      <section className="bz-sec tv-departures" id="automation">
-        <div className="bz-wrap">
-          <Head kicker="Automation, live" title={<>Every trip <em>takes off on time</em></>} sub="Enquiries come in, itineraries and quotes go out, payments land. TripGalileo moves each trip along by itself." />
-          <In><DepartureBoard /></In>
-        </div>
       </section>
 
       {/* ── 20-second brand film ── */}
@@ -278,20 +256,9 @@ export const BusinessLanding: React.FC = () => {
       {preview.length > 0 && (
         <section className="bz-sec" id="marketplace">
           <div className="bz-wrap">
-            <Head kicker="The marketplace" title={<>Where travellers <em>discover trips</em></>} sub="A look at what’s live right now." />
+            <Head kicker="The marketplace" title={<>Where travellers <em>discover trips</em></>} sub="A few of the packages live on TripGalileo right now." />
           </div>
-          <div className="bz-marquee" aria-label="Packages on the marketplace">
-            <div className="bz-marquee-track">
-              {[...preview, ...preview].map((p, i) => (
-                <Tilt key={`${p.id}-${i}`} className="bz-tile-tilt" max={12}>
-                  <Link to={`/package/${p.slug}`} className="bz-tile" tabIndex={i >= preview.length ? -1 : 0}>
-                    <img src={p.imageUrl} alt="" loading="lazy" />
-                    <span><b>{niceTitle(p.title)}</b><small>{p.durationNights}N / {p.durationDays}D</small></span>
-                  </Link>
-                </Tilt>
-              ))}
-            </div>
-          </div>
+          <div className="bz-wrap"><In><DestinationMosaic /></In></div>
           <div className="bz-wrap bz-center">
             <button type="button" className="bz-btn is-primary is-lg" onClick={getStarted}>Open the marketplace <ArrowRight size={18} /></button>
           </div>
@@ -301,7 +268,7 @@ export const BusinessLanding: React.FC = () => {
       {/* ── Final CTA ── */}
       <section className="bz-sec bz-last">
         <div className="bz-wrap">
-          <In><BoardingPass onBookDemo={() => setDemo(true)} onGetStarted={getStarted} /></In>
+          <In><PhotoCta onBookDemo={() => setDemo(true)} onGetStarted={getStarted} /></In>
         </div>
       </section>
 
