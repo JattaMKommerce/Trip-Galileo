@@ -46,6 +46,60 @@ function useClock(ms: number) {
   return now;
 }
 
+/* ── the passport: ink stamps for real countries with live packages ── */
+type PassStamp = { id: number; country: string; code: string; date: string; kind: number; ink: number; slot: number; fresh: boolean };
+const INKS = ['#22409C', '#A3262F', '#583A98', '#1E2A44'];
+/** where stamps land on the open spread (% of the passport), and their tilt */
+const SLOTS = [
+  { x: 5, y: 14, r: -11 }, { x: 19, y: 50, r: 7 }, { x: 54, y: 9, r: 6 },
+  { x: 69, y: 44, r: -8 }, { x: 52, y: 55, r: 13 }, { x: 4, y: 58, r: -4 }
+];
+const stampDate = (d: Date) => d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: '2-digit' }).toUpperCase();
+const hashOf = (t: string) => [...t].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
+
+const InkStamp: React.FC<{ s: PassStamp }> = ({ s }) => {
+  const name = displayName(s.country).toUpperCase();
+  const at = SLOTS[s.slot];
+  const style = { left: `${at.x}%`, top: `${at.y}%`, color: INKS[s.ink], ['--r' as string]: `${at.r}deg` } as React.CSSProperties;
+  const fit = (max: number, size: number) => Math.min(size, (max / Math.max(name.length, 1)) * 1.7);
+  const cls = `bgw-ink${s.fresh ? ' is-fresh' : ''}`;
+  if (s.kind === 0) return (
+    <svg className={cls} style={{ ...style, width: '24%' }} viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" strokeWidth="3.2" />
+      <circle cx="50" cy="50" r="38" fill="none" stroke="currentColor" strokeWidth="1.3" />
+      <text x="50" y="31" fontSize="9" letterSpacing="2">ARRIVAL</text>
+      <text x="50" y="57" fontSize={fit(70, 15)}>{name}</text>
+      <text x="50" y="74" fontSize="9">{s.date}</text>
+    </svg>
+  );
+  if (s.kind === 1) return (
+    <svg className={cls} style={{ ...style, width: '30%' }} viewBox="0 0 120 76">
+      <rect x="3" y="3" width="114" height="70" rx="8" fill="none" stroke="currentColor" strokeWidth="3.2" />
+      <rect x="9" y="9" width="102" height="58" rx="4" fill="none" stroke="currentColor" strokeWidth="1.2" />
+      <text x="60" y="23" fontSize="8.5" letterSpacing="2">IMMIGRATION</text>
+      <text x="60" y="47" fontSize="22" letterSpacing="2">{s.code}</text>
+      <text x="60" y="61" fontSize={fit(90, 8.5)}>{name} · {s.date}</text>
+    </svg>
+  );
+  if (s.kind === 2) return (
+    <svg className={cls} style={{ ...style, width: '31%' }} viewBox="0 0 124 80">
+      <ellipse cx="62" cy="40" rx="58" ry="36" fill="none" stroke="currentColor" strokeWidth="3" />
+      <ellipse cx="62" cy="40" rx="50" ry="29" fill="none" stroke="currentColor" strokeWidth="1.1" strokeDasharray="3 3" />
+      <text x="62" y="27" fontSize="8.5" letterSpacing="2">DEPARTED</text>
+      <text x="62" y="46" fontSize={fit(84, 14)}>{name}</text>
+      <text x="62" y="61" fontSize="8.5">{s.date}</text>
+    </svg>
+  );
+  return (
+    <svg className={cls} style={{ ...style, width: '28%' }} viewBox="0 0 116 72">
+      <path d="M10 3h96l7 7v52l-7 7H10l-7-7V10z" fill="none" stroke="currentColor" strokeWidth="3" />
+      <text x="58" y="22" fontSize="9" letterSpacing="3">ENTRY</text>
+      <text x="58" y="44" fontSize={fit(84, 15)}>{name}</text>
+      <text x="58" y="60" fontSize="8.5">{s.code} · {s.date}</text>
+    </svg>
+  );
+};
+
 /** barcode bars for the sample ticket's stub (a pattern, not a real code) */
 const Bars: React.FC<{ seed: string }> = ({ seed }) => {
   const bars = useMemo(() => {
@@ -294,7 +348,47 @@ export const BizGlobe: React.FC = () => {
     </div>
   );
 
+  /* the passport: seeded with countries partners sell most, then stamped each time the phone books a trip */
+  const [stamps, setStamps] = useState<PassStamp[]>([]);
+  useEffect(() => {
+    if (stamps.length || places.length === 0) return;
+    const top = [...places].filter((p) => p.country !== 'India').sort((a, b) => b.tours.length - a.tours.length).slice(0, 4);
+    setStamps(top.map((p, i) => ({
+      id: i, country: p.country, code: airportForCountry(p.country, CITY[p.country]?.city)?.code || p.country.slice(0, 3).toUpperCase(),
+      date: stampDate(new Date(Date.now() - (i + 1) * 23 * 86400000)), kind: hashOf(p.country) % 4, ink: i % INKS.length, slot: i, fresh: false
+    })));
+  }, [places, stamps.length]);
+
   const toCode = picked ? (airportForCountry(picked, city?.city)?.code || (city?.city || displayName(picked)).slice(0, 3).toUpperCase()) : '';
+  useEffect(() => {
+    if (flow < 4 || !picked || picked === 'India' || mode !== 'globe') return;   // travellers leave from India: stamps are for abroad
+    setStamps((st) => {
+      if (st.some((x) => x.country === picked)) return st;
+      const n = (st.length ? st[st.length - 1].id : 0) + 1;
+      const slot = n % SLOTS.length;
+      const next: PassStamp = { id: n, country: picked, code: toCode, date: stampDate(new Date()), kind: hashOf(picked) % 4, ink: n % INKS.length, slot, fresh: true };
+      return [...st.filter((x) => x.slot !== slot).map((x) => ({ ...x, fresh: false })), next];
+    });
+  }, [flow, picked, mode, toCode]);
+  const passport = stamps.length > 0 ? (
+    <div className="bgw-passport" aria-hidden>
+      <svg width="0" height="0" className="bgw-ink-defs">
+        <filter id="bgw-ink-rough" x="-10%" y="-10%" width="120%" height="120%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="4" result="grain" />
+          <feDisplacementMap in="SourceGraphic" in2="grain" scale="1.8" result="wobble" />
+          <feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="1" seed="9" result="speck" />
+          <feColorMatrix in="speck" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -2.6 0 0 0 2.05" result="mask" />
+          <feComposite in="wobble" in2="mask" operator="in" />
+        </filter>
+      </svg>
+      <div className="bgw-pp-book">
+        <div className="bgw-pp-page is-l"><span className="bgw-pp-head">VISAS · VISAS</span><span className="bgw-pp-num">14</span></div>
+        <div className="bgw-pp-page is-r"><span className="bgw-pp-head">VISAS · VISAS</span><span className="bgw-pp-num">15</span></div>
+        {stamps.map((st) => <InkStamp key={st.id} s={st} />)}
+      </div>
+    </div>
+  ) : null;
+
   const ticket = lead && picked ? (
     <div className={`bgw-ticket${flow >= 4 ? ' is-out' : ''}`} key={`t-${picked}`} aria-hidden>
       <div className="bgw-ticket-main">
@@ -376,6 +470,9 @@ export const BizGlobe: React.FC = () => {
             <span className="bgw-kicker"><i /> For travel agencies</span>
             <h1>Sell your trips <span>to the whole world.</span></h1>
             <p>Add your packages once. Travellers anywhere can find and book them, and you manage every booking in one simple place.</p>
+            {places.length > 0 && (
+              <p className="bgw-proof"><span className="bgw-dot" /> <b>{totalTours}</b> packages live in <b>{places.length}</b> countries<span className="bgw-long"> · free to list</span></p>
+            )}
           </div>
 
           {card}
@@ -392,13 +489,7 @@ export const BizGlobe: React.FC = () => {
               ? !failed && <button type="button" className="bgw-btn is-glass" onClick={toMap}><MapIcon size={17} /> <span><span className="bgw-long">See the </span>world map</span></button>
               : <button type="button" className="bgw-btn is-glass" onClick={toGlobe}><Globe2 size={17} /> Back to the globe</button>}
           </div>
-          {places.length > 0 && (
-            <dl className="bgw-facts-row">
-              <div><dt>{totalTours}</dt><dd>packages live</dd></div>
-              <div><dt>{places.length}</dt><dd>countries</dd></div>
-              <div><dt>Free</dt><dd>to list your trips</dd></div>
-            </dl>
-          )}
+          <div className="bgw-pp-slot">{passport}</div>
         </div>
 
         <div className="bgw-foot">
