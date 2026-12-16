@@ -1,11 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { X, ShieldCheck, Smartphone, Mail, ArrowLeft, Eye, EyeOff, Check, Loader2, RotateCw, Car, Building2, LayoutDashboard, FlaskConical } from 'lucide-react';
+import { X, ShieldCheck, Smartphone, Mail, ArrowLeft, Eye, EyeOff, Check, Loader2, RotateCw } from 'lucide-react';
 import { clientAuth, humanCheck, Client, AuthResponse, passwordProblem, passwordStrength } from '../../services/clientAuth';
 import { HumanState } from '../../services/humanCheck';
 import { googleSignInMode, googleNativeToken, renderGoogleButton, GoogleMode } from '../../services/googleSignIn';
 import { navigate } from '../../router';
 import { IS_APP } from '../../services/apiBase';
-import { MARKETPLACE_LIVE, marketplaceUrl } from '../../services/marketplace';
+import { marketplaceUrl } from '../../services/marketplace';
 
 interface Props {
   onClose: () => void;
@@ -232,43 +232,6 @@ const VendorAuth: React.FC<{ mode: 'signup' | 'login'; setMode: (m: '' | 'signup
 };
 
 /** Customer sign-in: Google, mobile code, or email and password (sign up, forgot password). */
-/**
- * Tester mode (the partner server's src/demo.ts): after opening the private tester link, this browser is
- * a tester's and the window offers one-click sign-ins as the demo partners and as demo staff, plus the
- * demo bookings in Goa. Everyone else never sees this. No password is in this code: the server checks.
- */
-function useTester(): boolean {
-  const [tester, setTester] = useState(false);
-  useEffect(() => {
-    if (!MARKETPLACE_LIVE || IS_APP) return;
-    let live = true;
-    fetch(marketplaceUrl('/cab-api/tester'), { cache: 'no-store' })
-      .then((r) => (r.ok ? r.json() : { tester: false }))
-      .then((d: { tester?: boolean }) => live && setTester(d.tester === true))
-      .catch(() => undefined);
-    return () => { live = false; };
-  }, []);
-  return tester;
-}
-
-const TesterAccess: React.FC<{ onClose: () => void }> = ({ onClose }) => {
-  const go = (path: string) => { onClose(); navigate(path); };
-  const day = (n: number) => { const d = new Date(Date.now() + n * 86400000); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-  return (
-    <div className="tester-box" role="region" aria-label="Tester quick access">
-      <div className="tester-head"><FlaskConical size={15} /> Tester quick access <span>only testers see this</span></div>
-      <div className="tester-grid">
-        <a className="tester-btn" href={marketplaceUrl('/cab-partner/demo/cab')}><Car size={16} /> Cab partner<small>demo portal</small></a>
-        <a className="tester-btn" href={marketplaceUrl('/cab-partner/demo/stay')}><Building2 size={16} /> Hotel partner<small>demo portal</small></a>
-        <a className="tester-btn" href={marketplaceUrl('/cab-admin/demo')}><LayoutDashboard size={16} /> Cab Admin<small>as demo staff</small></a>
-        <button type="button" className="tester-btn" onClick={() => go('/cabs?city=Goa')}><Car size={16} /> Book a cab<small>demo, Goa</small></button>
-        <button type="button" className="tester-btn" onClick={() => go(`/hotels?city=Goa&in=${day(7)}&out=${day(9)}`)}><Building2 size={16} /> Book a room<small>demo, Goa</small></button>
-        <button type="button" className="tester-btn" onClick={() => go('/quotes/new?city=Goa')}><FlaskConical size={16} /> Ask for quotes<small>demo, Goa</small></button>
-      </div>
-    </div>
-  );
-};
-
 export const SignInModal: React.FC<Props> = ({ onClose, onSuccess, title, start = 'otp', afterGoogle, vendor: startVendor }) => {
   const [tab, setTab] = useState<Tab>(start === 'otp' ? 'otp' : 'email');
   const [mode, setMode] = useState<EmailMode>(start === 'signup' ? 'signup' : 'login');
@@ -297,7 +260,6 @@ export const SignInModal: React.FC<Props> = ({ onClose, onSuccess, title, start 
   const [addMobile, setAddMobile] = useState<{ client: Client; isNew: boolean } | null>(afterGoogle || null);
   const [numberTaken, setNumberTaken] = useState(false);
   const [vendor, setVendor] = useState<'' | 'signup' | 'login'>(startVendor?.mode || '');
-  const tester = useTester();
 
   // the human check starts solving as soon as the screen opens
   useEffect(() => { humanCheck.prepare(); }, []);
@@ -691,9 +653,8 @@ export const SignInModal: React.FC<Props> = ({ onClose, onSuccess, title, start 
             </>
           )}
 
-          {tester && !addMobile && <TesterAccess onClose={onClose} />}
-
-          {/* customers see only customer sign-in: partners, vendors and staff get their access from the owner (Developer Portal) */}
+          {/* customers see only customer sign-in. Partners sign in at /cab-partner/login; testers' shortcuts (demo portals,
+              demo bookings) are in the Developer Portal, never here */}
         </div>
       </div>
     </div>
