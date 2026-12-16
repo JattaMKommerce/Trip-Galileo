@@ -1,8 +1,8 @@
 /* The B2B landing opens on the live Earth (BizGlobe), shown like a film on a big screen:
    a light screen in the site's white and soft purple, with a gentle glow onto the page.
-   Desktop: words (+ swiping photo cards of great places) | phone (+ flight ticket) | globe, on a warm sky with
-   travel decor (clouds, balloons, passport stamps, compass) and a plane flying between the columns.
-   Phones: words, globe, the phone and ticket, photo cards, buttons. */
+   Desktop: words (+ a row of real figures on the bottom line) | phone (+ flight ticket) | globe,
+   with one plane flying between the columns. Calm and plain: brand purples, no ornaments.
+   Phones: words, globe, the phone and ticket, figures, buttons. */
 
 /* ── the red strip under the menu ── */
 .bgw-strip { position: relative; z-index: 2; background: linear-gradient(90deg, #7F1230, #A3193B 50%, #7F1230); color: #fff; }
@@ -35,30 +35,11 @@
   transform: rotateX(14deg) translateY(30px) scale(0.94); opacity: 0;
   transition: transform 1.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 1s ease;
   background:
-    radial-gradient(ellipse 45% 65% at 76% 46%, rgba(120, 140, 255, 0.22), transparent 70%),
-    radial-gradient(ellipse 40% 45% at 30% 0%, rgba(206, 150, 255, 0.30), transparent 70%),
-    radial-gradient(ellipse 50% 55% at 0% 100%, rgba(255, 170, 150, 0.32), transparent 70%),
-    radial-gradient(ellipse 40% 40% at 100% 100%, rgba(255, 208, 110, 0.32), transparent 70%),
-    linear-gradient(170deg, #EFE8FF 0%, #F9F4FF 55%, #FFF5EE 100%);
+    radial-gradient(ellipse 45% 65% at 76% 46%, rgba(93, 86, 153, 0.14), transparent 70%),
+    linear-gradient(180deg, #F5F3FB 0%, #FFFFFF 100%);
   box-shadow: 0 40px 100px -50px rgba(60, 50, 120, 0.35), 0 0 0 1px rgba(74, 47, 168, 0.06);
   color: #4E4590;
 }
-.bgw-decor { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; transition: opacity 0.6s; }
-.bgw-cloud { position: absolute; left: -220px; fill: #fff; filter: drop-shadow(0 10px 18px rgba(106, 63, 208, 0.18)); animation: bgw-drift linear infinite; }
-.bgw-cloud.is-a { width: 160px; top: 5%; animation-duration: 80s; animation-delay: -18s; }
-.bgw-cloud.is-b { width: 104px; top: 40%; animation-duration: 110s; animation-delay: -70s; opacity: 0.9; }
-.bgw-cloud.is-c { width: 136px; top: 78%; animation-duration: 95s; animation-delay: -40s; }
-@keyframes bgw-drift { from { transform: translateX(0); } to { transform: translateX(calc(min(100vw, 1520px) + 440px)); } }
-.bgw-balloon { position: absolute; filter: drop-shadow(0 12px 14px rgba(74, 47, 168, 0.28)); animation: bgw-bob 7s ease-in-out infinite; }
-.bgw-balloon.is-a { width: 46px; right: 4.5%; top: 6%; }
-.bgw-balloon.is-b { width: 27px; right: 11%; top: 13%; opacity: 0.85; animation-duration: 9s; animation-delay: -3s; }
-@keyframes bgw-bob { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-14px) rotate(2deg); } }
-.bgw-stamp { position: absolute; fill: currentColor; stroke: currentColor; opacity: 0.3; }
-.bgw-stamp circle { fill: none; }
-.bgw-stamp text { stroke: none; font-family: var(--font-display); }
-.bgw-stamp.is-a { width: 112px; right: 9%; bottom: 5%; color: #C2185B; transform: rotate(-14deg); }
-.bgw-stamp.is-b { width: 92px; left: 27%; top: 3%; color: #6A3FD0; transform: rotate(12deg); }
-.bgw-compass { position: absolute; left: -80px; bottom: -80px; width: 290px; fill: #E79A1E; stroke: #E79A1E; opacity: 0.17; animation: bgw-spin 140s linear infinite; }
 /* in place; then, scrolling on, it leans back and settles, like a screen you are walking away from */
 .bgw.is-shown .bgw-panel { opacity: 1; transform: rotateX(calc(var(--away) * 7deg)) scale(calc(1 - var(--away) * 0.05)); }
 .bgw.is-shown.is-settled .bgw-panel { transition: opacity 1s ease; }
@@ -67,8 +48,8 @@
 /* ── the sky: a plane on a dotted route, with a trail ── */
 .bgw-sky { position: absolute; inset: 0; z-index: 0; pointer-events: none; transition: opacity 0.6s; }
 .bgw-sky svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.bgw-route { fill: none; stroke: rgba(106, 63, 208, 0.42); stroke-width: 2; stroke-dasharray: 4 10; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-.bgw-jet { fill: #4A2FA8; filter: drop-shadow(0 4px 6px rgba(74, 47, 168, 0.35)); }
+.bgw-route { fill: none; stroke: rgba(43, 31, 110, 0.26); stroke-width: 1.6; stroke-dasharray: 3 9; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.bgw-jet { fill: #2B1F6E; }
 
 /* ── the globe ── */
 .bgw-stage { position: absolute; inset: 0; z-index: 1; opacity: 0; transform: scale(0.96); transition: opacity 1.4s ease, transform 1.8s cubic-bezier(0.22, 1, 0.36, 1); }
@@ -88,30 +69,12 @@
 /* ── the phone and its ticket, between the words and the globe ── */
 .bgw-deco { position: absolute; inset: 0; z-index: 3; pointer-events: none; transition: opacity 0.6s, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
 
-/* ── photo cards: the world's great places, swiping one card at a time ── */
-.bgw-snaps-slot { margin-top: auto; display: flex; align-items: flex-end; }
-.bgw-snaps { display: flex; gap: 16px; width: 100%; max-width: 420px; padding: 0 4px 4px; }
-.bgw-snap { position: relative; flex: 1 1 0; min-width: 0; margin: 0; transform: rotate(var(--r, 0deg)); transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
-.bgw-snap:nth-child(1) { --r: -3deg; }
-.bgw-snap:nth-child(2) { --r: 2deg; margin-top: -10px; }
-.bgw-snap:nth-child(3) { --r: -1.5deg; }
-.bgw-snap:hover { transform: rotate(0deg) translateY(-6px) scale(1.04); }
-/* a second card peeking out behind, like a deck you swipe */
-.bgw-snap::before {
-  content: ''; position: absolute; inset: 4px -4px -4px 4px; border-radius: 16px; transform: rotate(5deg);
-  background: linear-gradient(140deg, #FFD3E2, #DCCBFF 60%, #FFE6A8);
-}
-.bgw-snap:nth-child(2)::before { transform: rotate(-6deg); background: linear-gradient(140deg, #CFE0FF, #E2CCFF 55%, #FFD3E2); }
-.bgw-snap-card { position: relative; padding: 6px 6px 0; border-radius: 16px; background: #fff; box-shadow: 0 18px 34px -18px rgba(74, 47, 168, 0.5), 0 0 0 1px rgba(106, 63, 208, 0.08); }
-.bgw-snap-photo { position: relative; aspect-ratio: 1; border-radius: 11px; overflow: hidden; background: #E6DDFF; }
-.bgw-snap-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-.bgw-snap-photo img.is-in { animation: bgw-snap-in 1s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.bgw-snap-photo img.is-out { z-index: 1; animation: bgw-snap-out 0.9s cubic-bezier(0.55, 0, 0.45, 1) both; }
-@keyframes bgw-snap-in { from { transform: scale(1.18); filter: saturate(0.6); } to { transform: none; filter: none; } }
-@keyframes bgw-snap-out { from { transform: none; } to { transform: translateX(-118%) rotate(-14deg); } }
-.bgw-snap figcaption { display: flex; flex-direction: column; gap: 1px; padding: 7px 4px 8px; animation: bgw-swap 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
-.bgw-snap figcaption b { font-size: 0.8rem; font-weight: 750; line-height: 1.15; color: #2B1F6E; letter-spacing: -0.01em; text-wrap: balance; }
-.bgw-snap figcaption span { display: inline-flex; align-items: center; gap: 3px; font-size: 0.6rem; font-weight: 750; letter-spacing: 0.1em; text-transform: uppercase; color: #C2185B; }
+/* ── real figures from the live catalogue, on the bottom line under the words ── */
+.bgw-facts-row { margin: auto 0 0; display: flex; max-width: 430px; padding-top: 18px; border-top: 1px solid rgba(43, 31, 110, 0.12); }
+.bgw-facts-row > div { flex: 1 1 auto; padding-right: 18px; }
+.bgw-facts-row > div + div { padding-left: 20px; border-left: 1px solid rgba(43, 31, 110, 0.12); }
+.bgw-facts-row dt { font-family: var(--font-display); font-size: 2rem; font-weight: 700; letter-spacing: -0.035em; line-height: 1; color: #2B1F6E; }
+.bgw-facts-row dd { margin: 7px 0 0; font-size: 0.84rem; line-height: 1.35; color: #4E4590; }
 
 .bgw-device {
   position: absolute; left: 35.5%; top: var(--line-top, 9%); width: 248px; height: 508px; pointer-events: auto;
@@ -148,9 +111,9 @@
 .bgw-flow li.is-now { color: #2B1F6E; }
 .bgw-flow li.is-now i { border-color: #5D5699; box-shadow: 0 0 0 3px rgba(93, 86, 153, 0.15); }
 .bgw-flow li.is-done { color: #2B1F6E; }
-.bgw-flow li.is-done i { background: #6A3FD0; border-color: #6A3FD0; }
+.bgw-flow li.is-done i { background: #5D5699; border-color: #5D5699; }
 .bgw-phone-btn { margin: auto 2px 0; display: flex; align-items: center; justify-content: center; gap: 6px; height: 38px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; color: #7A6FB5; background: #EFEDF8; transition: background 0.5s, color 0.5s; }
-.bgw-phone-btn.is-on { background: linear-gradient(100deg, #5B3FC4, #C2185B); color: #fff; }
+.bgw-phone-btn.is-on { background: #2B1F6E; color: #fff; }
 .bgw-phone-wait { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: #7A6FB5; font-size: 0.78rem; }
 .bgw-phone-wait svg { color: #5D5699; animation: bgw-spin 6s linear infinite; }
 @keyframes bgw-spin { to { transform: rotate(360deg); } }
@@ -190,18 +153,18 @@
 }
 .bgw-copy > * { pointer-events: auto; }
 .bgw-head { transition: opacity 0.5s, transform 0.6s; }
-.bgw-kicker { display: inline-flex; align-items: center; gap: 12px; font-size: 0.74rem; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; color: #C2185B; margin-bottom: 18px; white-space: nowrap; }
-.bgw-kicker i { width: 28px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #E79A1E, #C2185B); }
-.bgw h1 { font-family: var(--font-display); font-size: clamp(2.2rem, 3.3vw, 3.3rem); line-height: 1.02; letter-spacing: -0.045em; font-weight: 700; color: #2B1F6E; margin: 0 0 20px; }
+.bgw-kicker { display: inline-flex; align-items: center; gap: 12px; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: #5D5699; margin-bottom: 18px; white-space: nowrap; }
+.bgw-kicker i { width: 28px; height: 1.5px; background: #5D5699; }
+.bgw h1 { font-family: var(--font-display); font-size: clamp(2.2rem, 3.3vw, 3.3rem); line-height: 1.02; letter-spacing: -0.045em; font-weight: 700; color: #1F1650; margin: 0 0 20px; }
 .bgw h1 > span {
   display: block; padding: 0 0.12em 0.06em 0; margin-top: 2px;
   font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 600; font-size: 1.16em; letter-spacing: -0.015em; line-height: 0.98;
-  background: linear-gradient(100deg, #6A3FD0 0%, #C2185B 58%, #E58A1A 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  color: #5D5699;
 }
-.bgw-head > p { margin: 0; font-size: 1.08rem; line-height: 1.65; max-width: 400px; color: #4E4590; }
-.bgw-head > p.bgw-proof { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; padding: 7px 14px 7px 12px; border-radius: 999px; background: linear-gradient(90deg, #FFF1CF, #FFE1EC); font-size: 0.86rem; font-weight: 600; color: #4A2FA8; box-shadow: 0 0 0 1px rgba(194, 24, 91, 0.12); }
-.bgw-proof b { color: #C2185B; font-weight: 800; }
-.bgw-dot { width: 7px; height: 7px; border-radius: 50%; background: #E79A1E; box-shadow: 0 0 0 3px rgba(231, 154, 30, 0.25); animation: bgw-blink 2.4s ease-in-out infinite; }
+.bgw-head > p { margin: 0; font-size: 1.08rem; line-height: 1.65; max-width: 400px; color: #3E3670; }
+.bgw-head > p.bgw-proof { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; padding: 7px 14px 7px 12px; border-radius: 999px; background: #fff; font-size: 0.86rem; color: #3E3670; box-shadow: 0 0 0 1px rgba(43, 31, 110, 0.1); }
+.bgw-proof b { color: #2B1F6E; }
+.bgw-dot { width: 7px; height: 7px; border-radius: 50%; background: #E8C56A; }
 @keyframes bgw-blink { 50% { box-shadow: 0 0 0 6px rgba(231, 154, 30, 0.08); } }
 
 /* on the map: the place you tapped */
@@ -239,20 +202,19 @@
   transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s, border-color 0.2s, box-shadow 0.3s;
 }
 .bgw-btn:hover { transform: translateY(-2px); }
-.bgw-btn.is-gold { background: linear-gradient(100deg, #5B3FC4, #C2185B); color: #fff; border: 0; box-shadow: 0 14px 30px -12px rgba(194, 24, 91, 0.6); }
-.bgw-btn.is-gold:hover { box-shadow: 0 18px 36px -12px rgba(194, 24, 91, 0.7); }
-.bgw-btn.is-glass { background: #fff; color: #4A2FA8; border: 1.5px solid rgba(106, 63, 208, 0.35); }
-.bgw-btn.is-glass:hover { border-color: #6A3FD0; }
+.bgw-btn.is-gold { background: #2B1F6E; color: #fff; border: 0; box-shadow: 0 12px 28px -14px rgba(43, 31, 110, 0.7); }
+.bgw-btn.is-gold:hover { background: #3A2C8A; }
+.bgw-btn.is-glass { background: #fff; color: #2B1F6E; border: 1px solid rgba(43, 31, 110, 0.2); }
+.bgw-btn.is-glass:hover { border-color: #2B1F6E; }
 
-.bgw-foot { position: absolute; z-index: 4; left: calc(35.5% + 252px * var(--dev-s) + 44px); bottom: 18px; pointer-events: none; font-size: 0.72rem; font-weight: 600; color: #6E63B0; }
+.bgw-foot { position: absolute; z-index: 4; left: calc(35.5% + 252px * var(--dev-s) + 44px); bottom: 18px; pointer-events: none; font-size: 0.72rem; font-weight: 500; color: #6E63B0; }
 .bgw-live { margin: 0; }
-.bgw-live b { color: #C2185B; font-weight: 750; }
+.bgw-live b { color: #2B1F6E; font-weight: 700; }
 
 /* on the map, the words, phone and photos step back */
 .bgw.is-map .bgw-head { opacity: 0; transform: translateY(-10px); pointer-events: none; }
 .bgw.is-map .bgw-copy { justify-content: flex-end; padding-bottom: 80px; width: 40%; }
-.bgw.is-map .bgw-snaps-slot { display: none; }
-.bgw.is-map .bgw-decor { opacity: 0.35; }
+.bgw.is-map .bgw-facts-row { display: none; }
 .bgw.is-map .bgw-deco { opacity: 0; transform: scale(0.96); pointer-events: none; }
 .bgw.is-map .bgw-deco * { pointer-events: none !important; }
 .bgw.is-map .bgw-sky { opacity: 0; }
@@ -267,19 +229,13 @@
   .bgw h1 { margin-bottom: 14px; }
   .bgw-head > p { font-size: 1rem; line-height: 1.6; }
   .bgw-head > p.bgw-proof { margin-top: 12px; }
-  .bgw-snaps { max-width: 350px; gap: 14px; }
-  .bgw-snap figcaption { padding: 5px 3px 6px; }
-  .bgw-snap figcaption b { font-size: 0.72rem; }
+  .bgw-facts-row { padding-top: 14px; }
+  .bgw-facts-row dt { font-size: 1.7rem; }
   .bgw-btn { padding: 0 18px; }
   .bgw-copy { padding-left: clamp(36px, 3.9vw, 60px); padding-right: 14px; }
 }
 @media (min-width: 1000px) and (max-width: 1299px) {
   .bgw-long { display: none; }
-}
-/* very short screens: smaller photo cards, so they stay clear of the buttons */
-@media (min-width: 1000px) and (max-height: 740px) {
-  .bgw-snaps { max-width: 310px; gap: 12px; }
-  .bgw-snap figcaption span { font-size: 0.54rem; }
 }
 @media (min-width: 1000px) and (max-width: 1099px) {
   .bgw-cta { gap: 8px; }
@@ -290,7 +246,9 @@
   .bgw-copy { width: 35%; padding-left: 40px; }
   .bgw-kicker { letter-spacing: 0.14em; font-size: 0.68rem; }
   .bgw-device { left: 36%; }
-  .bgw-snaps { gap: 12px; }
+  .bgw-facts-row dt { font-size: 1.55rem; }
+  .bgw-facts-row dd { font-size: 0.76rem; }
+  .bgw-facts-row > div + div { padding-left: 14px; }
 }
 @media (max-width: 999px) {
   .bgw { padding: 10px 10px 0; }
@@ -302,12 +260,10 @@
   .bgw-head > p { margin: 0 auto; }
   .bgw h1 { font-size: clamp(2rem, 8vw, 2.7rem); }
   .bgw-deco { display: contents; }
-  .bgw-snaps-slot { order: 5; margin: 18px 16px 0; justify-content: center; position: relative; z-index: 3; }
-  .bgw-snaps { max-width: 380px; }
-  /* phones: keep the decor to the edges, never over the words */
-  .bgw-sky, .bgw-stamp, .bgw-compass, .bgw-cloud.is-a, .bgw-cloud.is-b, .bgw-balloon.is-b { display: none; }
-  .bgw-balloon.is-a { width: 30px; right: 14px; top: 14px; }
-  .bgw-cloud.is-c { top: 46%; width: 110px; }
+  .bgw-facts-row { order: 5; margin: 26px 20px 0; max-width: none; justify-content: center; text-align: center; position: relative; z-index: 3; }
+  .bgw-facts-row > div { flex: 1 1 0; padding: 0 8px; }
+  .bgw-facts-row > div + div { padding-left: 8px; }
+  .bgw-sky { display: none; }
   .bgw-device { position: relative; order: 4; left: auto; top: auto; scale: none; width: 100%; height: 336px; margin-top: 20px; z-index: 3; transform: translateY(20px); }
   .bgw.is-shown .bgw-device { transform: none; }
   .bgw-phone { position: absolute; left: 22px; top: 0; transform-origin: 0 0; scale: 0.64; }
@@ -318,7 +274,7 @@
   .bgw-cta { order: 6; padding: 18px 16px 0; justify-content: center; position: relative; z-index: 3; }
   .bgw-foot { order: 7; position: relative; right: auto; bottom: auto; padding: 18px 20px 22px; text-align: center; }
   .bgw.is-map .bgw-head { opacity: 1; transform: none; }
-  .bgw.is-map .bgw-device, .bgw.is-map .bgw-snaps-slot { display: none; }
+  .bgw.is-map .bgw-device { display: none; }
 }
 @media (max-width: 520px) {
   .bgw-kicker { font-size: 0.68rem; letter-spacing: 0.14em; }
@@ -329,6 +285,5 @@
 @media (prefers-reduced-motion: reduce) {
   .bgw-panel, .bgw.is-shown .bgw-panel { transform: none; transition: opacity 0.6s; }
   .bgw-jet { display: none; }
-  .bgw-cloud, .bgw-balloon, .bgw-compass, .bgw-dot { animation: none !important; }
   .bgw-phone-photo img, .bgw-phone-wait svg { animation: none !important; }
 }
