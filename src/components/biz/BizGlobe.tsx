@@ -49,10 +49,10 @@ function useClock(ms: number) {
 /* ── the passport: ink stamps for real countries with live packages ── */
 type PassStamp = { id: number; country: string; code: string; date: string; kind: number; ink: number; slot: number; fresh: boolean };
 const INKS = ['#22409C', '#A3262F', '#583A98', '#1E2A44'];
-/** where stamps land on the open spread (% of the passport), and their tilt */
+/** where stamps land: which page, where on it (% of the page), their tilt and how strongly the ink took */
 const SLOTS = [
-  { x: 5, y: 14, r: -11 }, { x: 19, y: 50, r: 7 }, { x: 54, y: 9, r: 6 },
-  { x: 69, y: 44, r: -8 }, { x: 52, y: 55, r: 13 }, { x: 4, y: 58, r: -4 }
+  { p: 0, x: 8, y: 12, r: -11, a: 0.86 }, { p: 0, x: 36, y: 50, r: 7, a: 0.7 }, { p: 1, x: 10, y: 9, r: 6, a: 0.82 },
+  { p: 1, x: 38, y: 42, r: -8, a: 0.9 }, { p: 1, x: 4, y: 56, r: 13, a: 0.62 }, { p: 0, x: 5, y: 60, r: -4, a: 0.78 }
 ];
 const stampDate = (d: Date) => d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: '2-digit' }).toUpperCase();
 const hashOf = (t: string) => [...t].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
@@ -60,11 +60,11 @@ const hashOf = (t: string) => [...t].reduce((h, ch) => (h * 31 + ch.charCodeAt(0
 const InkStamp: React.FC<{ s: PassStamp }> = ({ s }) => {
   const name = displayName(s.country).toUpperCase();
   const at = SLOTS[s.slot];
-  const style = { left: `${at.x}%`, top: `${at.y}%`, color: INKS[s.ink], ['--r' as string]: `${at.r}deg` } as React.CSSProperties;
+  const style = { left: `${at.x}%`, top: `${at.y}%`, color: INKS[s.ink], ['--r' as string]: `${at.r}deg`, ['--a' as string]: at.a } as React.CSSProperties;
   const fit = (max: number, size: number) => Math.min(size, (max / Math.max(name.length, 1)) * 1.7);
   const cls = `bgw-ink${s.fresh ? ' is-fresh' : ''}`;
   if (s.kind === 0) return (
-    <svg className={cls} style={{ ...style, width: '24%' }} viewBox="0 0 100 100">
+    <svg className={cls} style={{ ...style, width: '46%' }} viewBox="0 0 100 100">
       <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" strokeWidth="3.2" />
       <circle cx="50" cy="50" r="38" fill="none" stroke="currentColor" strokeWidth="1.3" />
       <text x="50" y="31" fontSize="9" letterSpacing="2">ARRIVAL</text>
@@ -73,7 +73,7 @@ const InkStamp: React.FC<{ s: PassStamp }> = ({ s }) => {
     </svg>
   );
   if (s.kind === 1) return (
-    <svg className={cls} style={{ ...style, width: '30%' }} viewBox="0 0 120 76">
+    <svg className={cls} style={{ ...style, width: '58%' }} viewBox="0 0 120 76">
       <rect x="3" y="3" width="114" height="70" rx="8" fill="none" stroke="currentColor" strokeWidth="3.2" />
       <rect x="9" y="9" width="102" height="58" rx="4" fill="none" stroke="currentColor" strokeWidth="1.2" />
       <text x="60" y="23" fontSize="8.5" letterSpacing="2">IMMIGRATION</text>
@@ -82,7 +82,7 @@ const InkStamp: React.FC<{ s: PassStamp }> = ({ s }) => {
     </svg>
   );
   if (s.kind === 2) return (
-    <svg className={cls} style={{ ...style, width: '31%' }} viewBox="0 0 124 80">
+    <svg className={cls} style={{ ...style, width: '60%' }} viewBox="0 0 124 80">
       <ellipse cx="62" cy="40" rx="58" ry="36" fill="none" stroke="currentColor" strokeWidth="3" />
       <ellipse cx="62" cy="40" rx="50" ry="29" fill="none" stroke="currentColor" strokeWidth="1.1" strokeDasharray="3 3" />
       <text x="62" y="27" fontSize="8.5" letterSpacing="2">DEPARTED</text>
@@ -91,7 +91,7 @@ const InkStamp: React.FC<{ s: PassStamp }> = ({ s }) => {
     </svg>
   );
   return (
-    <svg className={cls} style={{ ...style, width: '28%' }} viewBox="0 0 116 72">
+    <svg className={cls} style={{ ...style, width: '55%' }} viewBox="0 0 116 72">
       <path d="M10 3h96l7 7v52l-7 7H10l-7-7V10z" fill="none" stroke="currentColor" strokeWidth="3" />
       <text x="58" y="22" fontSize="9" letterSpacing="3">ENTRY</text>
       <text x="58" y="44" fontSize={fit(84, 15)}>{name}</text>
@@ -382,9 +382,14 @@ export const BizGlobe: React.FC = () => {
         </filter>
       </svg>
       <div className="bgw-pp-book">
-        <div className="bgw-pp-page is-l"><span className="bgw-pp-head">VISAS · VISAS</span><span className="bgw-pp-num">14</span></div>
-        <div className="bgw-pp-page is-r"><span className="bgw-pp-head">VISAS · VISAS</span><span className="bgw-pp-num">15</span></div>
-        {stamps.map((st) => <InkStamp key={st.id} s={st} />)}
+        {[0, 1].map((pg) => (
+          <div key={pg} className={`bgw-pp-page ${pg ? 'is-r' : 'is-l'}`}>
+            <span className="bgw-pp-frame" />
+            <span className="bgw-pp-head">VISAS</span>
+            <span className="bgw-pp-num">{14 + pg}</span>
+            {stamps.filter((st) => SLOTS[st.slot].p === pg).map((st) => <InkStamp key={st.id} s={st} />)}
+          </div>
+        ))}
       </div>
     </div>
   ) : null;
