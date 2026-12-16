@@ -828,3 +828,52 @@ html, body { max-width: 100%; }
 .manage-live-stage { font-size: 0.9rem; margin: 0 0 10px; }
 .account-driver { margin: 18px 0 0; font-size: 0.88rem; }
 .account-driver a { display: inline-flex; gap: 6px; align-items: center; }
+
+/* ---- hotels worldwide (WorldHotels.tsx) */
+.world-tabs { display: inline-flex; gap: 4px; padding: 4px; margin-bottom: 18px; border-radius: 999px; background: #f1f0f7; }
+.world-tabs button { border: 0; background: transparent; padding: 9px 18px; border-radius: 999px; font-weight: 600; color: #4a4760; cursor: pointer; }
+.world-tabs button.on { background: #26233a; color: #fff; }
+.world-search { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.world-ages { margin: 4px 0 14px; }
+.world-ages > div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.world-ages select { width: auto; min-width: 96px; }
+.world-test-note { margin: 10px 0; padding: 10px 12px; border-radius: 10px; background: #f4f1ff; color: #3b3566; font-size: 14px; }
+.world-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.world-card { display: flex; flex-direction: column; text-align: left; padding: 0; border: 1px solid #e6e4ef; border-radius: 14px; background: #fff; overflow: hidden; cursor: pointer; transition: box-shadow .15s, transform .15s; }
+.world-card:hover { box-shadow: 0 8px 24px rgba(38, 35, 58, .12); transform: translateY(-2px); }
+.world-card:disabled { cursor: progress; opacity: .8; }
+.world-card-photo { height: 170px; background: #f1f0f7; display: flex; align-items: center; justify-content: center; color: #9a97ad; }
+.world-card-photo img { width: 100%; height: 100%; object-fit: cover; }
+.world-card-body { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px 14px; }
+.world-card-name { font-size: 16px; color: #26233a; }
+.world-card-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.world-card-addr { color: #6b6880; }
+.world-card-price { margin-top: 4px; }
+.world-card-price b { font-size: 18px; color: #26233a; }
+.world-card-price span, .world-card-price small { color: #6b6880; font-size: 12px; }
+.world-stars { color: #e0a100; display: inline-flex; gap: 1px; vertical-align: middle; }
+.world-rating b { display: inline-block; padding: 1px 7px; border-radius: 6px; background: #5d5699; color: #fff; font-size: 13px; }
+.world-rating small { color: #6b6880; }
+.world-cancel { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; }
+.world-cancel.ok { color: #2f6b3a; }
+.world-cancel.no { color: #8a3b3b; }
+.world-desc { white-space: pre-line; }
+.world-important { margin-top: 12px; font-size: 14px; }
+.world-important p { white-space: pre-line; margin-top: 6px; }
+.world-agree { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0 4px; font-size: 14px; }
+.world-agree input { margin-top: 3px; }
+.world-pay { min-height: 120px; margin: 14px 0; }
+.world-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+@media print { .site-header, .site-footer, .world-actions, .page-hero { display: none !important; } }
+
+/* Tester quick access in the sign-in window (only after the private tester link) */
+.tester-box { margin-top: 16px; padding: 12px; border: 1px dashed #5D5699; border-radius: 14px; background: #F6F5FB; }
+.tester-head { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 0.85rem; color: #26233A; margin-bottom: 10px; }
+.tester-head span { margin-left: auto; font-weight: 500; font-size: 0.72rem; color: #6F6C83; }
+.tester-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.tester-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 9px 6px; border: 1px solid #E4E2F0; border-radius: 10px; background: #fff; color: #26233A; font: inherit; font-size: 0.8rem; font-weight: 600; text-align: center; text-decoration: none; cursor: pointer; }
+.tester-btn small { font-size: 0.7rem; font-weight: 500; color: #6F6C83; }
+.tester-btn svg { color: #5D5699; }
+.tester-btn:hover { border-color: #5D5699; }
+.tester-off { display: block; margin-top: 8px; text-align: center; font-size: 0.75rem; color: #6F6C83; }
+@media (max-width: 480px) { .tester-grid { grid-template-columns: repeat(2, 1fr); } }

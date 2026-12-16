@@ -6,6 +6,7 @@ import { useSite } from '../context/SiteContext';
 import { stayApi, CabApiError as ApiError, type Fields } from '../services/cabApi';
 import { marketplaceUrl } from '../services/marketplace';
 import { holidayCart, useHolidayCart } from '../services/holidayCart';
+import { WorldHotels, type WorldOptions } from './WorldHotels';
 
 /**
  * Hotels and homestays: the customer searches a city and dates, sees each property's rooms with the full
@@ -128,6 +129,21 @@ export const HotelsPage: React.FC = () => {
   const top = useRef<HTMLDivElement>(null);
   const cart = useHolidayCart();
   const [added, setAdded] = useState('');
+
+  // hotels worldwide (Nuitee): shown first when switched on on the server
+  const [world, setWorld] = useState<WorldOptions | null>(null);
+  const [tab, setTab] = useState<'world' | 'partners'>(() => (q.get('tab') === 'partners' ? 'partners' : 'world'));
+  useEffect(() => {
+    stayApi<WorldOptions>('/world/options').then(setWorld).catch(() => setWorld(null));
+  }, []);
+  const pick = (t: 'world' | 'partners') => {
+    setTab(t);
+    const u = new URL(window.location.href);
+    if (t === 'partners') u.searchParams.set('tab', 'partners');
+    else u.searchParams.delete('tab');
+    window.history.replaceState(window.history.state, '', u.pathname + u.search);
+  };
+  const showWorld = !!world?.on && tab === 'world';
 
   useEffect(() => {
     stayApi<Options>('/options').then(setOpts).catch(() => setOpts({ cities: [], holdMinutes: 15, maxRooms: 10, maxNights: 30 }));
@@ -252,13 +268,21 @@ export const HotelsPage: React.FC = () => {
     <>
       <PageHero
         title="Hotels & Homestays"
-        subtitle="Verified hotels and homestays from local partners. The full price with GST before you book, your room held while you fill in your details, pay later."
+        subtitle="Hotels anywhere in the world, and homestays from local partners. The full price before you book, and free cancellation on many rooms."
         crumbs={[{ label: 'Home', to: '/' }, { label: 'Hotels' }]}
       />
       <div className="site-content-white">
         <section className="section-wrapper">
           <div className="container stay-wrap" ref={top}>
-            {done && hold ? (
+            {world?.on && !hold && !done && (
+              <div className="world-tabs" role="tablist" aria-label="Kind of stay">
+                <button type="button" role="tab" aria-selected={tab === 'world'} className={tab === 'world' ? 'on' : ''} onClick={() => pick('world')}>Hotels worldwide</button>
+                <button type="button" role="tab" aria-selected={tab === 'partners'} className={tab === 'partners' ? 'on' : ''} onClick={() => pick('partners')}>Homestays &amp; local stays</button>
+              </div>
+            )}
+            {showWorld && world ? (
+              <WorldHotels opts={world} />
+            ) : done && hold ? (
               <div className="enquiry-card enquiry-success" data-testid="stay-done">
                 <CheckCircle2 size={44} className="enquiry-success-icon" />
                 <h3>Booked! Your reference is {done.ref}</h3>
