@@ -9,23 +9,19 @@ import { MARKETPLACE_LIVE, marketplaceUrl } from './marketplace';
  * Signing out turns it off again.
  */
 const ON = MARKETPLACE_LIVE && !IS_APP;
-const ASKED = 'tg-tester-asked';
+/** sent on window when tester mode may have changed (the account menu then asks again) */
+export const TESTER_EVENT = 'tg-tester-changed';
 
-/** after a sign-in (or, once per visit, for someone already signed in): true if tester mode just came on */
-export async function claimTester(clientId?: string | number, onceThisVisit = false): Promise<boolean> {
+/** after a sign-in, or when the site opens for someone signed in: true if tester mode just came on */
+export async function claimTester(): Promise<boolean> {
   if (!ON) return false;
-  const key = `${ASKED}:${clientId ?? ''}`;
-  if (onceThisVisit) {
-    try {
-      if (sessionStorage.getItem(key)) return false;
-      sessionStorage.setItem(key, '1');
-    } catch { /* private mode: ask anyway */ }
-  }
   try {
     const r = await fetch(marketplaceUrl('/cab-api/tester/claim'), { method: 'POST', cache: 'no-store', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: '{}' });
     if (!r.ok) return false;
     const d = (await r.json()) as { tester?: boolean; already?: boolean };
-    return d.tester === true && !d.already;
+    const on = d.tester === true && !d.already;
+    if (on) window.dispatchEvent(new Event(TESTER_EVENT));
+    return on;
   } catch {
     return false;
   }
@@ -34,9 +30,6 @@ export async function claimTester(clientId?: string | number, onceThisVisit = fa
 /** after signing out: this browser is a customer's again */
 export async function testerOff(): Promise<void> {
   if (!ON) return;
-  try {
-    sessionStorage.removeItem(ASKED);
-    for (let i = sessionStorage.length - 1; i >= 0; i--) { const k = sessionStorage.key(i); if (k?.startsWith(`${ASKED}:`)) sessionStorage.removeItem(k); }
-  } catch { /* private mode */ }
   await fetch(marketplaceUrl('/cab-api/tester-off'), { cache: 'no-store', credentials: 'same-origin', redirect: 'manual' }).catch(() => undefined);
+  window.dispatchEvent(new Event(TESTER_EVENT));
 }

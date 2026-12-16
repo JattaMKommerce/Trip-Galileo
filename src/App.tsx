@@ -329,8 +329,8 @@ export const App: React.FC = () => {
       const signedInNow = r.status === 'success' && r.authenticated && r.client;
       if (signedInNow) setClient(r.client as Client);
       setClientReady(true);
-      // someone the owner added, already signed in: tester mode (asked once a visit; customers: no change)
-      if (signedInNow) claimTester((r.client as Client).id, true).then((on) => on && window.location.reload());
+      // someone the owner added, already signed in: tester mode each time the site opens (customers: no change)
+      if (signedInNow) claimTester().then((on) => on && window.location.reload());
       if (!IS_APP) return;
       if (!signedInNow && !onboardingDone()) setOnboard('welcome');
       else {
@@ -633,7 +633,7 @@ export const App: React.FC = () => {
               };
               const onDone = signIn.onDone;
               // someone the owner added (Developer Portal): tester mode now, and this page again with it
-              claimTester(c.id).then((on) => on && !isNew && !onDone && window.location.reload());
+              claimTester().then((on) => on && !isNew && !onDone && window.location.reload());
               if (isNew) {
                 trackSignup();
                 // a new account: welcome them first, then carry on with what they were doing

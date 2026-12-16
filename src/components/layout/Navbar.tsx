@@ -10,6 +10,7 @@ import { navigate } from '../../router';
 import { useSite } from '../../context/SiteContext';
 import { clientDisplayName } from '../../services/clientAuth';
 import { MARKETPLACE_LIVE } from '../../services/marketplace';
+import { TesterAccess, useTester } from '../auth/TesterAccess';
 import { useHolidayCart } from '../../services/holidayCart';
 
 interface NavbarProps {
@@ -39,6 +40,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const { client, openSignIn, signOut } = useSite();
+  // people the owner added (Developer Portal): the test shortcuts, in the account menu
+  const tester = useTester();
   const wishlist = useTripBoard();
   const cart = useHolidayCart();
   const showCart = MARKETPLACE_LIVE && cart.length > 0;
@@ -458,10 +461,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <ChevronDown size={14} />
               </button>
               {accountOpen && (
-                <div className="nav-account-menu">
+                <div className={`nav-account-menu${tester ? ' with-tester' : ''}`}>
                   <button type="button" onClick={() => { setAccountOpen(false); navigate('/account'); }}><Briefcase size={15} /> My bookings</button>
                   <button type="button" onClick={() => { setAccountOpen(false); navigate('/account/profile'); }}><UserRound size={15} /> Profile</button>
                   <button type="button" onClick={async () => { setAccountOpen(false); await signOut(); }}><LogOut size={15} /> Sign out</button>
+                  {tester && <TesterAccess onClose={() => setAccountOpen(false)} />}
                 </div>
               )}
             </div>
@@ -608,6 +612,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           >
             {client ? `My account (${firstName})` : 'Sign in'}
           </button>
+          {client && tester && <TesterAccess onClose={() => setMobileMenuOpen(false)} />}
           <button
             type="button"
             onClick={() => {
