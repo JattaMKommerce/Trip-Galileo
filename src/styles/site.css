@@ -908,3 +908,14 @@ html, body { max-width: 100%; }
 .ride-otp b { font-size: 1.3rem; letter-spacing: 3px; color: #5D5699; margin: 0 6px; }
 .ride-otp span { color: #6B6880; font-size: 0.85rem; }
 @media (max-width: 640px) { .ride-modes { gap: 8px; } .ride-mode { padding: 10px; } }
+
+/* worldwide hotels: filter by class (5 to 2 stars), and the note while only looking is open */
+.world-stars-filter { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+.world-star-chip { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--border-card); background: #fff; color: #26233A; border-radius: 999px; padding: 7px 14px; font-weight: 600; font-size: 0.88rem; cursor: pointer; }
+.world-star-chip svg { color: #E8A93A; }
+.world-star-chip small { color: #6B6880; font-weight: 500; margin-left: 2px; }
+.world-star-chip.is-on { background: #5D5699; border-color: #5D5699; color: #fff; }
+.world-star-chip.is-on svg { color: #FFD84D; }
+.world-star-chip.is-on small { color: rgba(255,255,255,0.8); }
+.world-star-chip:disabled { opacity: 0.45; cursor: default; }
+.world-showcase-note { background: #F3F1FA; border-color: #DAD7EA; color: #26233A; }

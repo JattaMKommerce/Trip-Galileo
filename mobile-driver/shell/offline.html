@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>TripGalileo Driver</title>
+  <style>
+    body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #F6F5FA; color: #26233A; font: 16px/1.5 system-ui, -apple-system, Roboto, sans-serif; text-align: center; }
+    main { padding: 32px 24px; max-width: 360px; }
+    .badge { width: 72px; height: 72px; border-radius: 20px; background: #5D5699; color: #fff; display: flex; align-items: center; justify-content: center; margin: 0 auto 18px; font-size: 34px; }
+    h1 { font-size: 1.3rem; margin: 0 0 8px; }
+    p { color: #6B6880; margin: 0 0 22px; }
+    button { border: 0; border-radius: 999px; background: #5D5699; color: #fff; font: 600 1rem system-ui, sans-serif; padding: 14px 28px; width: 100%; }
+    button:disabled { opacity: .6; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="badge" aria-hidden="true">&#128663;</div>
+    <h1>No internet</h1>
+    <p>Check your mobile data or Wi-Fi. The driver app reconnects by itself, and your trips are safe.</p>
+    <button id="again" type="button">Try again</button>
+  </main>
+  <script>
+    var b = document.getElementById('again');
+    function go() { b.disabled = true; b.textContent = 'Connecting…'; location.replace('https://tripgalileo.com/driver'); }
+    b.onclick = go;
+    window.addEventListener('online', go);
+    setInterval(function () {
+      fetch('https://tripgalileo.com/favicon.svg?ping=' + Date.now(), { mode: 'no-cors', cache: 'no-store' }).then(go).catch(function () {});
+    }, 8000);
+  </script>
+</body>
+</html>

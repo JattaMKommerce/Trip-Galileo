@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { BedDouble, CheckCircle2, ChevronLeft, ChevronRight, Lock, MapPin, Printer, Search, Star, Users, X, XCircle } from 'lucide-react';
 import { PageHero } from '../components/site/PageHero';
-import { usePageTitle } from '../router';
+import { navigate, usePageTitle } from '../router';
 import { useSite } from '../context/SiteContext';
 import { stayApi, CabApiError as ApiError, type Fields } from '../services/cabApi';
 
@@ -11,7 +11,8 @@ import { stayApi, CabApiError as ApiError, type Fields } from '../services/cabAp
  * Prices, the hold and the booking are all decided on the server; this page only shows them.
  */
 
-export interface WorldOptions { on: boolean; sandbox: boolean; currency: string }
+/** canBook: false while only looking is open (NUITEE_SHOWCASE): the visitor asks us to book instead */
+export interface WorldOptions { on: boolean; canBook?: boolean; sandbox: boolean; currency: string }
 interface Offer { offerId: string; name: string; board: string; sleeps: number; rooms: number; total: number; currency: string; payAtHotel: number; refundable: boolean; freeCancelUntil: string | null }
 interface HotelCard { id: string; name: string; address: string; stars: number; rating: number; reviewCount: number; photo: string; from: Offer }
 interface StayInfo { checkIn: string; checkOut: string; nights: number; rooms: number; adults: number; children: number; city?: string; country?: string }
@@ -143,6 +144,12 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [fields, setFields] = useState<Fields>({});
+  // the star filter on the results: 0 = every hotel
+  const [starPick, setStarPick] = useState(0);
+  const canBook = opts.canBook !== false;
+  /** booking is not open to this visitor yet: the hotel goes to our team as a request */
+  const askUs = (hotelName: string, city: string, nights: number) =>
+    navigate(`/enquiry?${new URLSearchParams({ destination: `${hotelName}, ${city}`.slice(0, 120), nights: String(nights || 3) })}`);
   const top = useRef<HTMLDivElement>(null);
   const scrollUp = () => top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
@@ -180,6 +187,7 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
     setHotel(null);
     setOffer(null);
     try {
+      setStarPick(0);
       setResults(await stayApi<{ stay: StayInfo; hotels: HotelCard[] }>('/world/search', { country: s.country, city: s.city, ...stayBody() }));
     } catch (err) {
       setResults(null);
@@ -363,7 +371,9 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
                   <div className="stay-room-buy">
                     <b>{money(o.total, o.currency)}</b>
                     <small>total for {plural(hotel.stay.nights, 'night')}{o.payAtHotel > 0 ? ` + ${money(o.payAtHotel, o.currency)} local tax at the hotel` : ''}</small>
-                    <button type="button" className="btn btn-primary btn-sm" onClick={() => { setOffer(o); setError(''); setFields({}); scrollUp(); }}>Choose</button>
+                    {canBook
+                      ? <button type="button" className="btn btn-primary btn-sm" onClick={() => { setOffer(o); setError(''); setFields({}); scrollUp(); }}>Choose</button>
+                      : <button type="button" className="btn btn-primary btn-sm" onClick={() => askUs(h.name, h.city, hotel.stay.nights)}>Ask us to book</button>}
                   </div>
                 </div>
               ))}
@@ -383,6 +393,7 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
       <form className="enquiry-card" onSubmit={find} noValidate data-testid="world-search">
         <h2 className="enquiry-title">Find a hotel anywhere in the world</h2>
         {opts.sandbox && <div className="world-test-note">Test mode, shown only to testers: bookings made here are tests and no real money is taken.</div>}
+        {!canBook && <div className="world-test-note world-showcase-note">Look through hotels in every country and city, from 5-star to 2-star. Online booking opens soon: choose a room and tap <b>Ask us to book</b>, and our team books it for you.</div>}
         <div className="stay-search world-search">
           <div className="form-group">
             <label className="form-label" htmlFor="wh-country">Country *</label>
@@ -454,8 +465,18 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
           ) : (
             <>
               <h2 className="stay-results-title">{plural(results.hotels.length, 'hotel')} in {results.stay.city} · {plural(results.stay.nights, 'night')}, {guests(results.stay)}</h2>
+              <div className="world-stars-filter" role="radiogroup" aria-label="Hotel class">
+                {[0, 5, 4, 3, 2].map((n) => {
+                  const count = n ? results.hotels.filter((h) => Math.round(h.stars) === n).length : results.hotels.length;
+                  return (
+                    <button type="button" key={n} role="radio" aria-checked={starPick === n} className={`world-star-chip${starPick === n ? ' is-on' : ''}`} onClick={() => setStarPick(n)} disabled={n > 0 && count === 0}>
+                      {n ? <>{n} <Star size={12} fill="currentColor" /></> : 'All'} <small>{count}</small>
+                    </button>
+                  );
+                })}
+              </div>
               <div className="world-grid">
-                {results.hotels.map((h) => (
+                {results.hotels.filter((h) => !starPick || Math.round(h.stars) === starPick).map((h) => (
                   <button type="button" className="world-card" key={h.id} onClick={() => void openHotel(h.id)} disabled={busy}>
                     <div className="world-card-photo">{h.photo ? <img src={h.photo} alt={h.name} loading="lazy" referrerPolicy="no-referrer" /> : <BedDouble size={36} />}</div>
                     <div className="world-card-body">

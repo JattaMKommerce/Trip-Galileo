@@ -1,0 +1,37 @@
+{
+  "appId": "com.tripgalileo.driver",
+  "appName": "TripGalileo Driver",
+  "webDir": "www",
+  "server": {
+    "url": "https://tripgalileo.com/driver",
+    "errorPath": "offline.html"
+  },
+  "backgroundColor": "#FFFFFF",
+  "appendUserAgent": "TripGalileoDriver/1.0",
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false,
+    "useLegacyBridge": true
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1500,
+      "launchFadeOutDuration": 200,
+      "launchAutoHide": true,
+      "backgroundColor": "#27234A",
+      "showSpinner": false,
+      "androidScaleType": "CENTER_CROP"
+    },
+    "SystemBars": {
+      "insetsHandling": "native",
+      "style": "DARK"
+    },
+    "CapacitorCookies": {
+      "enabled": true
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_driver",
+      "iconColor": "#5D5699"
+    }
+  }
+}

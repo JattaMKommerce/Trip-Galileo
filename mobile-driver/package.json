@@ -1,0 +1,31 @@
+{
+  "name": "tripgalileo-driver-app",
+  "private": true,
+  "version": "1.0.0",
+  "description": "TripGalileo Driver for Android: the live tripgalileo.com/driver app in a native shell (Capacitor), with location while the screen is off and ringing ride requests.",
+  "scripts": {
+    "build:web": "./build-web.sh",
+    "sync": "npm run build:web && cap sync android",
+    "android": "npm run sync && cd android && JAVA_HOME=$(/usr/libexec/java_home -v 21) ./gradlew assembleDebug",
+    "android:apk": "npm run sync && cd android && JAVA_HOME=$(/usr/libexec/java_home -v 21) ./gradlew assembleRelease",
+    "android:release": "npm run sync && cd android && JAVA_HOME=$(/usr/libexec/java_home -v 21) ./gradlew bundleRelease",
+    "assets": "python3 assets/make-icon.py assets && node assets/render.mjs && capacitor-assets generate --android --iconBackgroundColor '#5D5699' --iconBackgroundColorDark '#5D5699' --splashBackgroundColor '#27234A' --splashBackgroundColorDark '#27234A'"
+  },
+  "dependencies": {
+    "@capacitor-community/background-geolocation": "^2.0.0",
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/local-notifications": "^9.0.0",
+    "@capacitor/splash-screen": "^9.0.2",
+    "@capacitor/status-bar": "^9.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.2.0",
+    "node": "^24.24.0"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}
