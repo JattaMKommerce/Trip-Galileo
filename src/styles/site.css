@@ -814,3 +814,17 @@ html, body { max-width: 100%; }
 .cart-total b { font-size: 1.45rem; color: #26233A; }
 .cart-booked { margin-bottom: 18px; }
 @media (max-width: 640px) { .cart-item { grid-template-columns: 1fr; } .cart-item .rfq-quote-price { text-align: left; } }
+
+/* Google Maps on the cabs page and the booking page (components/maps) */
+.place-search gmp-place-autocomplete, .place-search > * { width: 100%; }
+.place-chosen { display: flex; gap: 6px; align-items: flex-start; margin-top: 6px; font-size: 0.82rem; color: var(--text-muted); }
+.place-chosen svg { flex: none; margin-top: 2px; }
+.cab-soonest { padding: 4px 0 0; font-size: 0.82rem; display: inline-flex; gap: 4px; align-items: center; }
+.cab-map { margin: 4px 0 16px; }
+.trip-map { width: 100%; border-radius: 12px; overflow: hidden; border: 1px solid var(--border-card); }
+.cab-route { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: 0.88rem; margin: 8px 0 0; }
+.manage-live { margin-bottom: 14px; }
+.manage-live .trip-map { margin-bottom: 10px; }
+.manage-live-stage { font-size: 0.9rem; margin: 0 0 10px; }
+.account-driver { margin: 18px 0 0; font-size: 0.88rem; }
+.account-driver a { display: inline-flex; gap: 6px; align-items: center; }

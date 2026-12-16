@@ -1,11 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { Car, CheckCircle2, Luggage, MapPin, Search, Send } from 'lucide-react';
+import { Car, CheckCircle2, Clock, Luggage, MapPin, Route as RouteIcon, Search, Send } from 'lucide-react';
 import { PageHero } from '../components/site/PageHero';
 import { usePageTitle } from '../router';
 import { useSite } from '../context/SiteContext';
 import { cabApi, CabApiError as ApiError, type Fields } from '../services/cabApi';
 import { navigate } from '../router';
 import { holidayCart, useHolidayCart } from '../services/holidayCart';
+import { mapsKey, roadRoute, loadMaps, type Point, type Route } from '../services/googleMaps';
+import { PlaceSearch } from '../components/maps/PlaceSearch';
+import { TripMap } from '../components/maps/TripMap';
 
 /**
  * Cabs: the customer picks a city and a trip, sees a price for each vehicle type, and books.
@@ -13,6 +16,8 @@ import { holidayCart, useHolidayCart } from '../services/holidayCart';
  * With no cab in that city a request goes to the TripGalileo team instead.
  * The prices come from TripGalileo_Platform (/cab-api), worked out there, never here.
  * Holiday package pages open this with ?city=…&type=…&pkg=<package title>.
+ * With a Google Maps key (from /cab-api/options): pickup and drop are searched on Google, shown on a map
+ * with the road route, and the route's distance is used for the price. Without one: typed addresses.
  */
 
 interface Options { cities: string[]; vehicles: Record<string, string>; tripTypes: Record<string, string> }
@@ -57,7 +62,30 @@ export const CabsPage: React.FC = () => {
   const [pkg, setPkg] = useState<TourPackage | null>(null);
   const cart = useHolidayCart();
   const [added, setAdded] = useState('');
+  const [mapsOn, setMapsOn] = useState(false);
+  const [points, setPoints] = useState<{ pickup: Point | null; drop: Point | null }>({ pickup: null, drop: null });
+  const [route, setRoute] = useState<Route | null>(null);
 
+  useEffect(() => {
+    void mapsKey().then((k) => setMapsOn(!!k));
+  }, []);
+  // the road route between the two places chosen on the map: its km are used for the price
+  useEffect(() => {
+    const { pickup, drop } = points;
+    if (!pickup || !drop || !NEEDS_DROP(trip.trip_type) || pkg) return setRoute(null);
+    let gone = false;
+    void loadMaps().then(async (g) => {
+      if (!g || gone) return;
+      const r = await roadRoute(g, pickup, drop);
+      if (gone) return;
+      setRoute(r);
+      setTrip((cur) => ({ ...cur, est_km: String(Math.max(1, Math.ceil(r.km))) }));
+      setOffers(null);
+    });
+    return () => {
+      gone = true;
+    };
+  }, [points, trip.trip_type, pkg]);
   useEffect(() => {
     cabApi<Options>('/options').then(setOpts).catch(() => setOpts({ cities: [], vehicles: {}, tripTypes: { airport: 'Airport transfer', point: 'City point to point', local: 'Local package (hours + km)', outstation: 'Outstation (per km)' } }));
   }, []);
@@ -80,7 +108,27 @@ export const CabsPage: React.FC = () => {
     setError((err as Error).message);
     setFields(err instanceof ApiError ? err.fields : {});
   };
-  const tripBody = () => ({ ...trip, drop_address: NEEDS_DROP(trip.trip_type) ? trip.drop_address : trip.pickup_address });
+  const dropPoint = NEEDS_DROP(trip.trip_type) ? points.drop : points.pickup;
+  const tripBody = () => ({
+    ...trip,
+    drop_address: NEEDS_DROP(trip.trip_type) ? trip.drop_address : trip.pickup_address,
+    ...(points.pickup ? { pickup_lat: points.pickup.lat, pickup_lng: points.pickup.lng } : {}),
+    ...(dropPoint ? { drop_lat: dropPoint.lat, drop_lng: dropPoint.lng } : {})
+  });
+  /** an address typed by hand (no point on the map), or a place chosen in Google's search */
+  const typed = (k: 'pickup' | 'drop') => (text: string) => {
+    setTrip((cur) => ({ ...cur, [`${k}_address`]: text }));
+    setPoints((cur) => ({ ...cur, [k]: null }));
+    setOffers(null);
+    setPick('');
+  };
+  const picked = (k: 'pickup' | 'drop') => (text: string, p: Point) => {
+    setTrip((cur) => ({ ...cur, [`${k}_address`]: text }));
+    setPoints((cur) => ({ ...cur, [k]: p }));
+    setOffers(null);
+    setPick('');
+    setAdded('');
+  };
 
   const seePrices = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -136,8 +184,19 @@ export const CabsPage: React.FC = () => {
     }
   };
 
+  const atText = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}T${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
   const min = new Date(Date.now() + 2 * 3600_000 + 60_000);
-  const minAt = `${min.getFullYear()}-${String(min.getMonth() + 1).padStart(2, '0')}-${String(min.getDate()).padStart(2, '0')}T${String(min.getHours()).padStart(2, '0')}:${String(min.getMinutes()).padStart(2, '0')}`;
+  const minAt = atText(min);
+  /** the earliest pickup: 2 hours from now (the partner accepts and sends a driver), on the next quarter hour */
+  const soonest = () => {
+    const d = new Date(Date.now() + 2 * 3600_000 + 5 * 60_000);
+    d.setMinutes(Math.ceil(d.getMinutes() / 15) * 15, 0, 0);
+    setTrip((cur) => ({ ...cur, pickup_at: atText(d) }));
+    setOffers(null);
+  };
+  const whenButtons = (
+    <button type="button" className="btn btn-link btn-sm cab-soonest" onClick={soonest}><Clock size={13} /> Soonest (in about 2 hours)</button>
+  );
   const types = opts?.tripTypes || {};
   const t = trip.trip_type;
   const choosing = offers !== null || !!pkg;
@@ -180,7 +239,7 @@ export const CabsPage: React.FC = () => {
           </button>
         )}
       </div>
-      <p className="cab-note">No payment now. Free cancellation until {pkg ? '24 hours before the start' : '2 hours before pickup'}. The driver's name and car number come to your WhatsApp before the trip.</p>
+      <p className="cab-note">No payment now. Free cancellation until {pkg ? '24 hours before the start' : '2 hours before pickup'}. The driver's name and car number come to your WhatsApp before the trip, and you can watch the driver coming on the map from your booking page.</p>
     </div>
   );
 
@@ -230,11 +289,12 @@ export const CabsPage: React.FC = () => {
                       <div className="form-group">
                         <label className="form-label" htmlFor="pkg-at">Pickup date and time *</label>
                         <input id="pkg-at" type="datetime-local" min={minAt} className="form-control" value={trip.pickup_at} onChange={setT('pickup_at')} />
+                        {whenButtons}
                         <FieldError f={fields} k="pickup_at" />
                       </div>
                       <div className="form-group">
                         <label className="form-label" htmlFor="pkg-from">Pickup from *</label>
-                        <input id="pkg-from" className="form-control" value={trip.pickup_address} onChange={setT('pickup_address')} placeholder="Hotel or address" />
+                        <PlaceSearch id="pkg-from" value={trip.pickup_address} placeholder="Hotel or address" onType={typed('pickup')} onPick={picked('pickup')} />
                         <FieldError f={fields} k="pickup_address" />
                       </div>
                     </div>
@@ -260,19 +320,20 @@ export const CabsPage: React.FC = () => {
                       <div className="form-group">
                         <label className="form-label" htmlFor="cab-at">Pickup date and time *</label>
                         <input id="cab-at" type="datetime-local" min={minAt} className="form-control" value={trip.pickup_at} onChange={setT('pickup_at')} />
+                        {whenButtons}
                         <FieldError f={fields} k="pickup_at" />
                       </div>
                     </div>
                     <div className="form-grid-2">
                       <div className="form-group">
                         <label className="form-label" htmlFor="cab-from">{t === 'airport' ? 'Pickup (airport or address) *' : 'Pickup from *'}</label>
-                        <input id="cab-from" className="form-control" value={trip.pickup_address} onChange={setT('pickup_address')} placeholder={t === 'airport' ? 'e.g. Goa Airport (GOI)' : 'Hotel or address'} />
+                        <PlaceSearch id="cab-from" value={trip.pickup_address} placeholder={t === 'airport' ? 'e.g. Goa Airport (GOI)' : 'Hotel or address'} onType={typed('pickup')} onPick={picked('pickup')} />
                         <FieldError f={fields} k="pickup_address" />
                       </div>
                       {NEEDS_DROP(t) ? (
                         <div className="form-group">
                           <label className="form-label" htmlFor="cab-to">Drop at *</label>
-                          <input id="cab-to" className="form-control" value={trip.drop_address} onChange={setT('drop_address')} placeholder={t === 'outstation' ? 'Destination city' : 'Hotel or address'} />
+                          <PlaceSearch id="cab-to" value={trip.drop_address} placeholder={t === 'outstation' ? 'Destination city' : 'Hotel or address'} onType={typed('drop')} onPick={picked('drop')} />
                           <FieldError f={fields} k="drop_address" />
                         </div>
                       ) : (
@@ -285,6 +346,16 @@ export const CabsPage: React.FC = () => {
                         </div>
                       )}
                     </div>
+                    {mapsOn && (points.pickup || points.drop) && (
+                      <div className="cab-map">
+                        <TripMap pickup={points.pickup} drop={NEEDS_DROP(t) ? points.drop : null} path={route?.path} />
+                        {route && (
+                          <p className="cab-route" data-testid="cab-route">
+                            <RouteIcon size={14} /> {route.byRoad ? 'By road' : 'About'}: <b>{Math.ceil(route.km)} km</b>{route.minutes ? `, about ${route.minutes >= 60 ? `${Math.floor(route.minutes / 60)} h ${route.minutes % 60} min` : `${route.minutes} min`}` : ''}. The price uses this distance.
+                          </p>
+                        )}
+                      </div>
+                    )}
                     <div className="form-grid-2">
                       <div className="form-group">
                         <label className="form-label" htmlFor="cab-km">Approx. distance (km)</label>

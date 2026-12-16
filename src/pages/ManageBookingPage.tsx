@@ -1,10 +1,12 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { BedDouble, Car, CheckCircle2, Download, Map as MapIcon, Phone, XCircle } from 'lucide-react';
+import { BedDouble, Car, CheckCircle2, Download, Map as MapIcon, Navigation, Phone, XCircle } from 'lucide-react';
 import { PageHero } from '../components/site/PageHero';
 import { usePageTitle } from '../router';
 import { useSite } from '../context/SiteContext';
 import { cabApi } from '../services/cabApi';
 import { marketplaceUrl } from '../services/marketplace';
+import { mapsKey, mapsLink, type Point } from '../services/googleMaps';
+import { TripMap } from '../components/maps/TripMap';
 
 /**
  * The customer's own page for one booking (/booking/<link>): a cab, a tour or a hotel stay booked on the
@@ -24,7 +26,37 @@ interface BookingView {
   lines: string[];
   total: string;
   cancel: { policy: string; until: string; can: boolean; why: string | null };
+  /** cabs: pickup, drop and the driver's live place while the trip is on the road (the driver app) */
+  map?: { stage: string; onRoad: boolean; pickup: Point | null; drop: Point | null; driver: (Point & { ageSeconds: number }) | null } | null;
 }
+
+const STAGE: Record<string, string> = {
+  assigned: 'Your driver is on the way to the pickup.',
+  arrived: 'Your driver is at the pickup point.',
+  started: 'On the trip.'
+};
+const ago = (s: number) => (s < 60 ? 'just now' : `${Math.round(s / 60)} min ago`);
+
+/** the map on a cab booking, with the driver coming; refreshed every 15 seconds while the trip is on the road */
+const LiveMap: React.FC<{ m: NonNullable<BookingView['map']> }> = ({ m }) => {
+  const [mapsOn, setMapsOn] = useState(false);
+  useEffect(() => {
+    void mapsKey().then((k) => setMapsOn(!!k));
+  }, []);
+  // without a Maps key there is no map; the driver's place is still a link to Google Maps
+  if (!m.onRoad && !mapsOn) return null;
+  if (!m.pickup && !m.drop && !m.driver && !m.onRoad) return null;
+  return (
+    <div className="cab-step manage-live" data-testid="live-map">
+      <h3 className="cab-step-title">{m.onRoad ? 'Where your driver is' : 'Your trip on the map'}</h3>
+      {m.onRoad && <p className="manage-live-stage">{STAGE[m.stage] || ''} {m.driver ? `Updated ${ago(m.driver.ageSeconds)}.` : 'The driver’s place shows here once they open the trip in the TripGalileo driver app.'}</p>}
+      <TripMap pickup={m.pickup} drop={m.drop} driver={m.driver} height={300} label="Map with your pickup, drop and driver" />
+      {m.driver && (
+        <a className="btn btn-outline btn-sm" href={mapsLink(m.driver)} target="_blank" rel="noopener noreferrer"><Navigation size={14} /> Open the driver’s place in Google Maps</a>
+      )}
+    </div>
+  );
+};
 
 const ICON = { cab: <Car size={22} />, tour: <MapIcon size={22} />, stay: <BedDouble size={22} /> };
 const WHAT = { cab: 'cab', tour: 'tour', stay: 'stay' };
@@ -42,6 +74,15 @@ const Booking: React.FC<{ token: string }> = ({ token }) => {
   useEffect(() => {
     void load();
   }, [load]);
+  // while the cab is on the road, the driver's place is fetched again every 15 seconds
+  const live = !!v?.map?.onRoad;
+  useEffect(() => {
+    if (!live) return;
+    const t = setInterval(() => {
+      if (document.visibilityState === 'visible') cabApi<BookingView>(`/booking/${encodeURIComponent(token)}`).then(setV).catch(() => undefined);
+    }, 15000);
+    return () => clearInterval(t);
+  }, [live, token]);
 
   const cancel = async () => {
     setBusy(true);
@@ -81,6 +122,7 @@ const Booking: React.FC<{ token: string }> = ({ token }) => {
       <ul className="manage-lines">
         {v.lines.map((l) => <li key={l}>{l}</li>)}
       </ul>
+      {v.map && !v.cancelled && <LiveMap m={v.map} />}
       <div className="cart-total"><span>{v.cancelled ? 'Price (not charged)' : 'Price, GST included · pay later'}</span><b>{v.total}</b></div>
       <a className="btn btn-outline btn-sm manage-voucher" href={marketplaceUrl(`/cab-api/booking/${encodeURIComponent(token)}/voucher.pdf`)} download data-testid="voucher">
         <Download size={15} /> {v.kind === 'stay' ? 'Download hotel voucher (PDF)' : 'Download voucher (PDF)'}

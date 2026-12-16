@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { Briefcase, Plane, Hotel, User, LogOut, FileText, Map, Ticket, CalendarDays, Users, CalendarX, Lock, Mail, MapPin, ShieldCheck, Check, ArrowRight, Upload, X, MessageCircle } from 'lucide-react';
+import { Briefcase, Plane, Hotel, User, LogOut, FileText, Map, Ticket, CalendarDays, Users, CalendarX, Lock, Mail, MapPin, ShieldCheck, Check, ArrowRight, Upload, X, MessageCircle, Car } from 'lucide-react';
 import { useSite } from '../context/SiteContext';
 import { usePageTitle, navigate, useRoute } from '../router';
 import { clientAuth, clientDisplayName, Booking, Client, Quotation, BillingSchedule } from '../services/clientAuth';
 import { generateWhatsAppLink } from '../utils/whatsapp';
 
-import { apiUrl } from '../services/apiBase';
+import { apiUrl, IS_APP } from '../services/apiBase';
 type Cat = 'all' | 'package' | 'flight' | 'hotel';
 const CATS: Array<{ key: Cat; label: string; icon: React.ReactNode; idLabel: string }> = [
   { key: 'all', label: 'All bookings', icon: <Briefcase size={16} />, idLabel: 'Booking Ref' },
@@ -366,6 +366,8 @@ export const AccountPage: React.FC<{ tab?: 'bookings' | 'profile' }> = ({ tab = 
               <h2>Please sign in</h2>
               <p>Use your mobile number (OTP) or email to see your trips, payments and documents.</p>
               <button type="button" className="btn btn-primary" onClick={() => openSignIn()}>Sign in</button>
+              {/* in the app only: drivers of TripGalileo's cab partners open the driver app (TripGalileo_Platform /driver) */}
+              {IS_APP && <p className="account-driver"><a href="/driver/login"><Car size={15} /> Driving for a TripGalileo cab partner? Driver sign in</a></p>}
             </div>
           </section>
         </div>
@@ -395,6 +397,7 @@ export const AccountPage: React.FC<{ tab?: 'bookings' | 'profile' }> = ({ tab = 
               </div>
               <button type="button" className={tab === 'bookings' ? 'is-active' : ''} onClick={() => navigate('/account')}><Briefcase size={16} /> My Bookings</button>
               <button type="button" className={tab === 'profile' ? 'is-active' : ''} onClick={() => navigate('/account/profile')}><User size={16} /> Profile &amp; Passport</button>
+              {IS_APP && <button type="button" onClick={() => { window.location.href = '/driver'; }}><Car size={16} /> Driver app</button>}
               <button type="button" onClick={async () => { await signOut(); }}><LogOut size={16} /> Sign Out</button>
             </aside>
 
