@@ -15,7 +15,9 @@ import { IntroVideo } from '../components/biz/IntroVideo';
 import { InteractiveDemos } from '../components/biz/InteractiveDemos';
 import { BizNav } from '../components/biz/BizNav';
 import { IS_APP } from '../services/apiBase';
-import { HeroGallery, DestinationMosaic, PhotoCta } from '../components/biz/editorial/Editorial';
+import { DestinationMosaic, PhotoCta } from '../components/biz/editorial/Editorial';
+import { ProductHero } from '../components/biz/editorial/ProductHero';
+import { img } from '../data/images';
 import { WordRotator, Tilt, JourneyScroll, JourneyList, AiPlayground } from '../components/biz/Playful';
 
 export const BrandMark: React.FC<{ size?: number }> = ({ size = 22 }) => (
@@ -96,24 +98,33 @@ export const BusinessLanding: React.FC = () => {
       {/* in the app, the app's own top bar is the header */}
       {!IS_APP && <BizNav onBookDemo={() => setDemo(true)} onProduct={() => go('product')} />}
 
-      {/* ── Hero: real places from the marketplace, full bleed ── */}
-      <HeroGallery>
-        <span className="ed-eyebrow">For travel agencies, tour operators &amp; DMCs</span>
-        <h1>
-          Sell more <WordRotator words={['holidays', 'honeymoons', 'tours', 'getaways']} /><br />
-          Run your business<br />in one place.
-        </h1>
-        <p>Put your packages on the TripGalileo marketplace, handle every enquiry in one CRM, and plan trips faster with AI.</p>
-        <div className="ed-cta-btns">
-          <button type="button" className="ed-btn is-light" onClick={getStarted}>Get started <ArrowRight size={18} /></button>
-          <button type="button" className="ed-btn is-ghost" onClick={() => setDemo(true)}><CalendarCheck size={18} /> Book a demo</button>
+      {/* ── Hero: the product at work, over the places it sells ── */}
+      <section className="ap-hero">
+        <div className="ap-bg" aria-hidden>
+          <img src={img('maldives2', 2000)} alt="" />
+          <i className="ap-glow a" /><i className="ap-glow b" /><i className="ap-glow c" />
+          <span className="ap-grid" />
         </div>
-        <ul className="ed-ticks">
-          <li><Check size={15} /> AI built in</li>
-          <li><Check size={15} /> WhatsApp-ready</li>
-          <li><Check size={15} /> Mobile app coming soon</li>
-        </ul>
-      </HeroGallery>
+        <div className="bz-wrap ap-top">
+          <span className="ap-pill"><Sparkles size={14} /> For travel agencies, tour operators &amp; DMCs</span>
+          <h1>
+            Sell more <WordRotator words={['holidays', 'honeymoons', 'tours', 'getaways']} /><br />
+            Run your business in one place.
+          </h1>
+          <p>Put your packages on the TripGalileo marketplace, handle every enquiry in one CRM, and plan trips faster with AI.</p>
+          <div className="ed-cta-btns">
+            <button type="button" className="ed-btn is-light" onClick={getStarted}>Get started <ArrowRight size={18} /></button>
+            <button type="button" className="ed-btn is-ghost" onClick={() => setDemo(true)}><CalendarCheck size={18} /> Book a demo</button>
+          </div>
+          <ul className="ed-ticks">
+            <li><Check size={15} /> AI built in</li>
+            <li><Check size={15} /> WhatsApp-ready</li>
+            <li><Check size={15} /> Mobile app coming soon</li>
+          </ul>
+        </div>
+        <div className="bz-wrap ap-stage"><ProductHero /></div>
+      </section>
+
 
       <section className="tv-after">
         {(content.settings.demo_video_url || content.settings.product_video_url) && (
