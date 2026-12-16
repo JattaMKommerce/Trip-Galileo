@@ -630,3 +630,7 @@
 .hx-card.is-hero .hx-meta strong.is-l + .hx-ok { margin-left: auto; }
 .hx-chat { -webkit-mask-image: linear-gradient(transparent, #000 26px); mask-image: linear-gradient(transparent, #000 26px); }
 @media (max-width: 600px) { .hx-steps { gap: 6px; } .hx-steps button { font-size: 11px; } }
+
+/* room kept for the live Earth before it loads (BizGlobe) */
+.bgw-slot { height: 808px; }
+@media (max-width: 999px) { .bgw-slot { height: 1100px; } }

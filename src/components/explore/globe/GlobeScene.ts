@@ -38,6 +38,8 @@ export interface SceneOptions {
   onMode: (mode: 'globe' | 'map') => void;
   onReady?: () => void;
   reducedMotion: boolean;
+  /** CSS touch-action for the canvas; 'pan-y' lets a finger still scroll the page past the globe */
+  touchAction?: string;
 }
 
 const MAP_HW = 2;                      // the flat map is 4 × 2 (lon -180..180 → x -2..2)
@@ -467,7 +469,7 @@ export class GlobeScene {
     this.updateSun(true);
 
     const el = this.renderer.domElement;
-    el.style.touchAction = 'none';
+    el.style.touchAction = opts.touchAction || 'none';
     el.addEventListener('pointerdown', this.onDown);
     el.addEventListener('pointermove', this.onMove);
     el.addEventListener('pointerup', this.onUp);

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight, Inbox, Sparkles, BarChart3, Smartphone, MessageCircle, ShieldCheck, Plane,
   Users, Check, Bell, CalendarCheck, Globe2, Play
@@ -18,6 +18,22 @@ import { BizNav } from '../components/biz/BizNav';
 import { IS_APP } from '../services/apiBase';
 import { HeroShowcase } from '../components/biz/HeroShowcase';
 import { WordRotator, useParallax, Tilt, SkyRoute, JourneyScroll, JourneyList, AiPlayground } from '../components/biz/Playful';
+
+// the live Earth (three.js) loads only when the visitor scrolls near it
+const BizGlobe = lazy(() => import('../components/biz/BizGlobe'));
+const GlobeSlot: React.FC = () => {
+  const ref = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || near) return;
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) setNear(true); }, { rootMargin: '900px 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [near]);
+  const blank = <div className="bgw-slot" aria-hidden />;
+  return <div ref={ref}>{near ? <Suspense fallback={blank}><BizGlobe /></Suspense> : blank}</div>;
+};
 
 export const BrandMark: React.FC<{ size?: number }> = ({ size = 22 }) => (
   <svg width={size} height={size} viewBox="0 0 20 20" fill="#fff" aria-hidden>
@@ -153,6 +169,9 @@ export const BusinessLanding: React.FC = () => {
           </div>
         )}
       </section>
+
+      {/* ── The live Earth: where partners' packages are sold ── */}
+      <GlobeSlot />
 
       {/* ── 20-second brand film ── */}
       <section className="bz-sec bz-video" id="video">
