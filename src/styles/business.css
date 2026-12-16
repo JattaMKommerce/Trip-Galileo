@@ -630,3 +630,6 @@
 .hx-card.is-hero .hx-meta strong.is-l + .hx-ok { margin-left: auto; }
 .hx-chat { -webkit-mask-image: linear-gradient(transparent, #000 26px); mask-image: linear-gradient(transparent, #000 26px); }
 @media (max-width: 600px) { .hx-steps { gap: 6px; } .hx-steps button { font-size: 11px; } }
+
+/* the original hero, now the "How it works" section under the globe */
+.bz-hero .bz-hero-h2 { font-family: var(--font-display); font-size: clamp(2rem, 3.2vw, 2.8rem); line-height: 1.08; letter-spacing: -0.035em; font-weight: 700; margin: 0 0 18px; color: var(--bz-ink); text-wrap: balance; }

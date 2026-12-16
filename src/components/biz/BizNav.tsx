@@ -40,7 +40,7 @@ export const BizNav: React.FC<{ onBookDemo: () => void; onProduct?: () => void; 
         </nav>
         <div className="bz-nav-cta">
           <button type="button" className="bz-btn is-glass bz-hide-sm" onClick={onBookDemo}>Book a demo</button>
-          <button type="button" className="bz-btn is-primary" onClick={() => navigate('/explore')}>Get started <ArrowRight size={16} /></button>
+          <button type="button" className="bz-btn is-primary" onClick={() => openAgencyPortal('signup')}>Get started <ArrowRight size={16} /></button>
           <button type="button" className="bz-burger" onClick={() => setMenu(!menu)} aria-label="Menu">{menu ? <X size={20} /> : <Menu size={20} />}</button>
         </div>
       </div>

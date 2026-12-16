@@ -4,12 +4,12 @@
    Phones: words, globe, a row of photos, the phone and ticket, buttons. */
 
 /* ── the red strip under the menu ── */
-.bgw-strip { position: relative; z-index: 2; background: linear-gradient(90deg, #C8102E, #E5383B 50%, #C8102E); color: #fff; }
+.bgw-strip { position: relative; z-index: 2; background: linear-gradient(90deg, #7F1230, #A3193B 50%, #7F1230); color: #fff; }
 .bgw-strip-in { max-width: 1520px; margin: 0 auto; padding: 7px 20px; display: flex; align-items: center; justify-content: center; gap: 14px; font-size: 0.86rem; font-weight: 550; }
 .bgw-strip-in b { font-weight: 750; }
 .bgw-strip button {
   display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 14px; border-radius: 999px; border: 0; cursor: pointer;
-  background: #fff; color: #C8102E; font-weight: 750; font-size: 0.8rem; white-space: nowrap; transition: transform 0.25s, box-shadow 0.25s;
+  background: #fff; color: #8E1535; font-weight: 750; font-size: 0.8rem; white-space: nowrap; transition: transform 0.25s, box-shadow 0.25s;
 }
 .bgw-strip button:hover { transform: translateY(-1px); box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.4); }
 .bgw-strip .is-short { display: none; }
@@ -68,34 +68,30 @@
   background: #FFE3A1; box-shadow: 0 8px 22px rgba(38, 35, 58, 0.22); opacity: 0; transform: translateX(-6px); transition: opacity 0.4s, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .bgw-pin.is-on i { width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; }
-.bgw-pin.is-on i::after { content: ''; position: absolute; inset: -9px; border-radius: 50%; border: 1.5px solid rgba(255, 227, 161, 0.8); animation: bgw-ping 1.8s ease-out infinite; }
+.bgw-pin.is-on i::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 1.5px solid rgba(255, 227, 161, 0.85); }
 .bgw-pin.is-on b { opacity: 1; transform: none; }
-@keyframes bgw-ping { from { transform: scale(0.4); opacity: 1; } to { transform: scale(1.8); opacity: 0; } }
 
-/* ── around the globe: square photos, the phone and the ticket ── */
+/* ── the phone and its ticket, between the words and the globe ── */
 .bgw-deco { position: absolute; inset: 0; z-index: 3; pointer-events: none; transition: opacity 0.6s, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
-.bgw-moments { position: absolute; inset: 0; }
+
+/* ── square photos: one even row at the foot of the words, on the bottom line ── */
+.bgw-moments { display: flex; gap: 12px; margin-top: auto; }
 .bgw-moment {
-  position: absolute; margin: 0; width: 118px; padding: 6px 6px 0; border-radius: 16px; background: #fff;
-  box-shadow: 0 18px 40px -20px rgba(38, 35, 58, 0.45), 0 0 0 1px rgba(38, 35, 58, 0.05);
-  opacity: 0; transform: translateY(16px); transition: opacity 1s ease, transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
-  transition-delay: calc(0.9s + var(--i) * 0.25s);
+  flex: 1 1 0; max-width: 124px; margin: 0; padding: 5px 5px 0; border-radius: 14px; background: #fff;
+  box-shadow: 0 14px 30px -18px rgba(38, 35, 58, 0.45), 0 0 0 1px rgba(38, 35, 58, 0.05);
+  opacity: 0; transform: translateY(12px); transition: opacity 0.9s ease, transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(0.8s + var(--i) * 0.15s);
 }
-.bgw-moment img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 11px; }
-.bgw-moment figcaption { padding: 7px 2px 8px; font-size: 0.74rem; font-weight: 650; color: #26233A; text-align: center; }
-.bgw.is-shown .bgw-moment { opacity: 1; transform: none; animation: bgw-bob 7s ease-in-out infinite; animation-delay: calc(var(--i) * -2.3s); }
-@keyframes bgw-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -6px; } }
-/* in the corners the globe leaves free */
-.bgw-moment.m1 { top: 3%; right: 1.8%; }
-.bgw-moment.m2 { bottom: 5%; right: 6%; }
-.bgw-moment.m3 { bottom: 4%; left: 65%; }
+.bgw-moment img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; }
+.bgw-moment figcaption { padding: 6px 2px 7px; font-size: 0.72rem; font-weight: 650; color: #26233A; text-align: center; white-space: nowrap; }
+.bgw.is-shown .bgw-moment { opacity: 1; transform: none; }
 
 .bgw-device {
-  position: absolute; left: 37%; top: 50%; width: 248px; height: 508px; pointer-events: auto;
-  translate: 0 calc(-50% - 66px * var(--dev-s)); scale: var(--dev-s); transform-origin: 50% 40%;
-  transform: translateY(24px) rotate(-2deg); opacity: 0; transition: opacity 1s ease 0.5s, transform 1.4s cubic-bezier(0.22, 1, 0.36, 1) 0.5s;
+  position: absolute; left: 35.5%; top: var(--line-top, 9%); width: 248px; height: 508px; pointer-events: auto;
+  scale: var(--dev-s); transform-origin: 0 0;
+  transform: translateY(16px); opacity: 0; transition: opacity 1s ease 0.5s, transform 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.5s;
 }
-.bgw.is-shown .bgw-device { opacity: 1; transform: rotate(-2deg); }
+.bgw.is-shown .bgw-device { opacity: 1; transform: none; }
 .bgw-phone {
   position: relative; z-index: 2; width: 248px; height: 508px; padding: 9px; border-radius: 42px; background: #1E1B30;
   box-shadow: 0 40px 70px -30px rgba(30, 25, 70, 0.55), 0 0 0 1.5px #3A3652 inset, 0 0 0 1px rgba(255, 255, 255, 0.5);
@@ -134,12 +130,12 @@
 
 /* the flight ticket slides out from under the phone once the trip is booked */
 .bgw-ticket {
-  position: absolute; z-index: 1; left: 118px; top: calc(100% - 4px); width: 252px; display: flex; border-radius: 16px; background: #fff; color: #26233A;
+  position: absolute; z-index: 1; left: 0; top: calc(100% + 16px); width: 248px; display: flex; border-radius: 16px; background: #fff; color: #26233A;
   box-shadow: 0 24px 50px -22px rgba(38, 35, 58, 0.5), 0 0 0 1px rgba(38, 35, 58, 0.06); overflow: hidden;
-  transform: translate(-90px, -150px); opacity: 0; transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s;
+  transform: translateY(-28px); opacity: 0; transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s;
 }
 .bgw-ticket::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: linear-gradient(180deg, #5D5699, #E8C56A); }
-.bgw-ticket.is-out { opacity: 1; transform: translate(0, 0) rotate(-3deg); }
+.bgw-ticket.is-out { opacity: 1; transform: none; }
 .bgw-ticket-main { flex: 1; min-width: 0; padding: 10px 10px 10px 16px; }
 .bgw-ticket-main small { display: flex; align-items: center; gap: 5px; font-size: 0.56rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #8F8CA3; }
 .bgw-ticket-main small svg { color: #5D5699; }
@@ -162,15 +158,16 @@
 
 /* ── the words, on the left ── */
 .bgw-copy {
-  position: absolute; z-index: 4; left: 0; top: 0; bottom: 0; width: 36%; padding: 64px 20px 90px clamp(36px, 4.4vw, 68px);
-  display: flex; flex-direction: column; justify-content: center; gap: 28px; pointer-events: none;
+  position: absolute; z-index: 4; left: 0; top: 0; bottom: 0; width: 34%;
+  padding: var(--line-top, 9%) 20px var(--line-bottom, 8%) clamp(36px, 4.4vw, 68px);
+  display: flex; flex-direction: column; justify-content: flex-start; gap: 26px; pointer-events: none;
 }
 .bgw-copy > * { pointer-events: auto; }
 .bgw-head { transition: opacity 0.5s, transform 0.6s; }
 .bgw-kicker { display: inline-flex; align-items: center; gap: 12px; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: #5D5699; margin-bottom: 18px; white-space: nowrap; }
 .bgw-kicker i { width: 28px; height: 1.5px; background: linear-gradient(90deg, #E8C56A, #5D5699); }
-.bgw h2 { font-family: var(--font-display); font-size: clamp(2.3rem, 3.5vw, 3.5rem); line-height: 1.02; letter-spacing: -0.045em; font-weight: 700; color: #26233A; margin: 0 0 20px; }
-.bgw h2 > span {
+.bgw h1 { font-family: var(--font-display); font-size: clamp(2.2rem, 3.3vw, 3.3rem); line-height: 1.02; letter-spacing: -0.045em; font-weight: 700; color: #26233A; margin: 0 0 20px; }
+.bgw h1 > span {
   display: block; padding: 0 0.12em 0.06em 0; margin-top: 2px;
   font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 600; font-size: 1.16em; letter-spacing: -0.015em; line-height: 0.98;
   background: linear-gradient(100deg, #5D5699 0%, #8A7FD0 55%, #C99A3B 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
@@ -178,8 +175,7 @@
 .bgw-head > p { margin: 0; font-size: 1.08rem; line-height: 1.65; max-width: 400px; color: #5A5770; }
 .bgw-head > p.bgw-proof { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; padding: 7px 14px 7px 12px; border-radius: 999px; background: #fff; font-size: 0.86rem; color: #5A5770; box-shadow: 0 0 0 1px rgba(38, 35, 58, 0.07); }
 .bgw-proof b { color: #26233A; }
-.bgw-dot { width: 7px; height: 7px; border-radius: 50%; background: #E8C56A; box-shadow: 0 0 0 3px rgba(232, 197, 106, 0.25); animation: bgw-blink 2s ease-in-out infinite; }
-@keyframes bgw-blink { 50% { opacity: 0.35; } }
+.bgw-dot { width: 7px; height: 7px; border-radius: 50%; background: #E8C56A; box-shadow: 0 0 0 3px rgba(232, 197, 106, 0.25); }
 
 /* on the map: the place you tapped */
 .bgw-card {
@@ -220,13 +216,14 @@
 .bgw-btn.is-glass { background: rgba(255, 255, 255, 0.9); color: #26233A; border: 1px solid rgba(38, 35, 58, 0.14); }
 .bgw-btn.is-glass:hover { border-color: #26233A; }
 
-.bgw-foot { position: absolute; z-index: 4; left: clamp(36px, 4.4vw, 68px); bottom: 22px; pointer-events: none; font-size: 0.74rem; color: #A3A0B5; }
+.bgw-foot { position: absolute; z-index: 4; left: calc(35.5% + 252px * var(--dev-s) + 44px); bottom: 18px; pointer-events: none; font-size: 0.72rem; color: #A3A0B5; }
 .bgw-live { margin: 0; }
 .bgw-live b { color: #5A5770; font-weight: 650; }
 
 /* on the map, the words, phone and photos step back */
 .bgw.is-map .bgw-head { opacity: 0; transform: translateY(-10px); pointer-events: none; }
 .bgw.is-map .bgw-copy { justify-content: flex-end; padding-bottom: 80px; width: 40%; }
+.bgw.is-map .bgw-moments { display: none; }
 .bgw.is-map .bgw-deco { opacity: 0; transform: scale(0.96); pointer-events: none; }
 .bgw.is-map .bgw-deco * { pointer-events: none !important; }
 .bgw.is-map .bgw-sky { opacity: 0; }
@@ -234,15 +231,26 @@
 @media (min-width: 1000px) {
   .bgw.is-ready.is-map .bgw-stage { transform: translateY(-56px); }
 }
-@media (min-width: 1000px) and (max-width: 1239px) {
-  .bgw-copy { width: 37%; }
-  .bgw-kicker { letter-spacing: 0.14em; font-size: 0.68rem; }
-  .bgw-device { left: 37.5%; scale: calc(var(--dev-s) * 0.84); }
-  .bgw-moment { width: 92px; padding: 5px 5px 0; }
+/* short laptop screens: a little tighter so the photos keep to the bottom line */
+@media (min-width: 1000px) and (max-height: 860px) {
+  .bgw-copy { gap: 20px; }
+  .bgw-kicker { margin-bottom: 12px; }
+  .bgw h1 { margin-bottom: 14px; }
+  .bgw-head > p { font-size: 1rem; line-height: 1.6; }
+  .bgw-head > p.bgw-proof { margin-top: 12px; }
+  .bgw-moment { max-width: 100px; }
+  .bgw-btn { padding: 0 18px; }
+  .bgw-copy { padding-left: clamp(36px, 3.9vw, 60px); padding-right: 14px; }
   .bgw-moment figcaption { font-size: 0.64rem; padding: 5px 2px 6px; }
-  .bgw-moment.m1 { top: 2%; right: 1%; }
-  .bgw-moment.m2 { bottom: 3%; right: 1.2%; }
-  .bgw-moment.m3 { display: none; }
+}
+@media (min-width: 1000px) and (max-width: 1239px) {
+  .bgw-long { display: none; }
+  .bgw-btn { padding: 0 18px; font-size: 0.9rem; }
+  .bgw-copy { width: 35%; padding-left: 40px; }
+  .bgw-kicker { letter-spacing: 0.14em; font-size: 0.68rem; }
+  .bgw-device { left: 36%; }
+  .bgw-moments { gap: 8px; }
+  .bgw-moment figcaption { font-size: 0.6rem; }
 }
 @media (max-width: 999px) {
   .bgw { padding: 10px 10px 0; }
@@ -252,24 +260,23 @@
   .bgw-copy { display: contents; }
   .bgw-head { order: 1; padding: 36px 22px 4px; text-align: center; position: relative; z-index: 3; }
   .bgw-head > p { margin: 0 auto; }
-  .bgw h2 { font-size: clamp(2rem, 8vw, 2.7rem); }
+  .bgw h1 { font-size: clamp(2rem, 8vw, 2.7rem); }
   .bgw-deco { display: contents; }
-  .bgw-moments { position: relative; inset: auto; order: 3; display: flex; justify-content: center; gap: 10px; padding: 6px 16px 0; z-index: 3; }
-  .bgw-moment { position: relative; inset: auto !important; width: 30%; max-width: 128px; padding: 5px 5px 0; }
-  .bgw-moment.m3 { display: block; }
-  .bgw-moment figcaption { font-size: 0.66rem; padding: 5px 2px 6px; }
-  .bgw-device { position: relative; order: 4; left: auto; top: auto; translate: none; scale: none; width: 100%; height: 336px; margin-top: 20px; z-index: 3; transform: translateY(20px); }
+  .bgw-moments { order: 3; justify-content: center; gap: 10px; margin: 0; padding: 6px 16px 0; position: relative; z-index: 3; }
+  .bgw-moment { max-width: 128px; }
+  .bgw-moment figcaption { font-size: 0.64rem; padding: 5px 2px 6px; }
+  .bgw-device { position: relative; order: 4; left: auto; top: auto; scale: none; width: 100%; height: 336px; margin-top: 20px; z-index: 3; transform: translateY(20px); }
   .bgw.is-shown .bgw-device { transform: none; }
-  .bgw-phone { position: absolute; left: 22px; top: 0; transform-origin: 0 0; scale: 0.64; rotate: -2deg; }
+  .bgw-phone { position: absolute; left: 22px; top: 0; transform-origin: 0 0; scale: 0.64; }
   /* on phones the ticket stays beside the phone (its details follow the trip) */
-  .bgw-ticket { left: 186px; top: 118px; transform-origin: 0 0; scale: 0.72; opacity: 1; transform: rotate(-3deg); }
-  .bgw-ticket.is-out { transform: rotate(-3deg) translateY(-6px); }
+  .bgw-ticket { left: 186px; top: 116px; transform-origin: 0 0; scale: 0.72; opacity: 1; transform: none; }
+  .bgw-ticket.is-out { transform: none; }
   .bgw-card { order: 3; margin: 12px 16px 0; max-width: none; z-index: 3; }
   .bgw-chips { order: 3; padding: 0 20px; justify-content: center; }
   .bgw-cta { order: 5; padding: 18px 16px 0; justify-content: center; position: relative; z-index: 3; }
-  .bgw-foot { order: 6; position: relative; left: auto; bottom: auto; padding: 18px 20px 22px; text-align: center; }
+  .bgw-foot { order: 6; position: relative; right: auto; bottom: auto; padding: 18px 20px 22px; text-align: center; }
   .bgw.is-map .bgw-head { opacity: 1; transform: none; }
-  .bgw.is-map .bgw-moments, .bgw.is-map .bgw-device { display: none; }
+  .bgw.is-map .bgw-device { display: none; }
 }
 @media (max-width: 520px) {
   .bgw-kicker { font-size: 0.68rem; letter-spacing: 0.14em; }
@@ -280,5 +287,5 @@
 @media (prefers-reduced-motion: reduce) {
   .bgw-panel, .bgw.is-shown .bgw-panel { transform: none; transition: opacity 0.6s; }
   .bgw-jet { display: none; }
-  .bgw-dot, .bgw-pin.is-on i::after, .bgw-moment, .bgw-phone-photo img, .bgw-phone-wait svg { animation: none !important; }
+  .bgw-phone-photo img, .bgw-phone-wait svg { animation: none !important; }
 }

@@ -175,16 +175,21 @@ export const BizGlobe: React.FC = () => {
     pinEls.current.forEach((el, c) => el.classList.toggle('is-on', c === picked));
   }, [picked, places]);
 
-  // where the globe sits: on the right, clear of the words, the phone and the photos; on phones, alone in its own box
+  // one layout grid: words | phone with its ticket | globe. The words, the phone and the globe share a top line,
+  // and the photos under the words share a bottom line with the ticket. On phones the globe has its own box.
   useEffect(() => {
     const s = scene.current;
     const panelEl = section.current?.querySelector<HTMLElement>('.bgw-panel');
     if (!s || !panelEl) return;
     const W = panelEl.clientWidth, H = panelEl.clientHeight;
-    // the phone and the ticket under it shrink a little on short screens
-    panelEl.style.setProperty('--dev-s', String(Math.max(0.7, Math.min(1, (H - 60) / 660))));
+    const top = Math.round(H * 0.09), bottom = Math.round(H * 0.08);
+    // the phone (508) + gap (16) + ticket (~116) fill the height between the lines; a little smaller on narrower screens
+    const k = Math.max(0.66, Math.min(W >= 1240 ? 1 : 0.8, (H - top - bottom) / 640));
+    panelEl.style.setProperty('--dev-s', k.toFixed(3));
+    panelEl.style.setProperty('--line-top', `${top}px`);
+    panelEl.style.setProperty('--line-bottom', `${bottom}px`);
     if (mode === 'map') s.setInsets({ left: 0, right: 0, top: 10, bottom: 10 });
-    else if (wide) s.setInsets({ left: Math.round(W * (W >= 1240 ? 0.57 : 0.585)), right: Math.round(W * 0.03), top: Math.round(H * 0.08), bottom: Math.round(H * 0.2) });
+    else if (wide) s.setInsets({ left: Math.round(W * 0.355 + 252 * k + 40), right: Math.round(W * 0.03), top, bottom });
     else s.setInsets({ left: 0, right: 0, top: 6, bottom: 6 });
   }, [wide, width, mode, ready]);
 
@@ -356,7 +361,7 @@ export const BizGlobe: React.FC = () => {
             <defs>
               <linearGradient id="bgw-trail" x1="0" x2="1"><stop offset="0" stopColor="#3B3570" stopOpacity="0" /><stop offset="1" stopColor="#3B3570" stopOpacity="0.55" /></linearGradient>
             </defs>
-            <path id="bgw-route" className="bgw-route" d="M-80 150 C 300 40, 760 30, 1120 64 S 1560 40, 1720 -40" />
+            <path id="bgw-route" className="bgw-route" d="M-80 46 C 300 6, 760 12, 1120 50 S 1560 36, 1720 -40" />
             <g className="bgw-jet">
               <animateMotion dur="20s" repeatCount="indefinite" rotate="auto"><mpath href="#bgw-route" /></animateMotion>
               <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.05;0.92;1" dur="20s" repeatCount="indefinite" />
@@ -371,21 +376,13 @@ export const BizGlobe: React.FC = () => {
         </div>
 
         <div className="bgw-deco">
-          <div className="bgw-moments">
-            {MOMENTS.map((m, i) => (
-              <figure key={m.id} className={`bgw-moment ${m.cls}`} style={{ ['--i' as string]: i } as React.CSSProperties}>
-                <img src={photo(m.id)} alt="" loading="lazy" />
-                <figcaption>{m.label}</figcaption>
-              </figure>
-            ))}
-          </div>
           {!failed && <div className="bgw-device">{phone}{ticket}</div>}
         </div>
 
         <div className="bgw-copy">
           <div className="bgw-head">
             <span className="bgw-kicker"><i /> For travel agencies</span>
-            <h2>Sell your trips <span>to the whole world.</span></h2>
+            <h1>Sell your trips <span>to the whole world.</span></h1>
             <p>Add your packages once. Travellers anywhere can find and book them, and you manage every booking in one simple place.</p>
             {places.length > 0 && (
               <p className="bgw-proof"><span className="bgw-dot" /> <b>{totalTours}</b> packages live in <b>{places.length}</b> countries</p>
@@ -403,8 +400,16 @@ export const BizGlobe: React.FC = () => {
           <div className="bgw-cta">
             <button type="button" className="bgw-btn is-gold" onClick={() => openAgencyPortal('signup')}>Sign up free <ArrowRight size={17} /></button>
             {mode === 'globe'
-              ? !failed && <button type="button" className="bgw-btn is-glass" onClick={toMap}><MapIcon size={17} /> See the world map</button>
+              ? !failed && <button type="button" className="bgw-btn is-glass" onClick={toMap}><MapIcon size={17} /> <span><span className="bgw-long">See the </span>world map</span></button>
               : <button type="button" className="bgw-btn is-glass" onClick={toGlobe}><Globe2 size={17} /> Back to the globe</button>}
+          </div>
+          <div className="bgw-moments">
+            {MOMENTS.map((m, i) => (
+              <figure key={m.id} className={`bgw-moment ${m.cls}`} style={{ ['--i' as string]: i } as React.CSSProperties}>
+                <img src={photo(m.id)} alt="" loading="lazy" />
+                <figcaption>{m.label}</figcaption>
+              </figure>
+            ))}
           </div>
         </div>
 
