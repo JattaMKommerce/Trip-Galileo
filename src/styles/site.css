@@ -889,7 +889,7 @@ html, body { max-width: 100%; }
 .ride-mode small { color: #6B6880; font-size: 0.8rem; }
 .ride-mode.is-on { border-color: #5D5699; background: #F3F1FA; }
 .ride-mode.is-on svg { color: #5D5699; }
-.ride-here { padding-left: 0; }
+.ride-here { padding-left: 0; width: auto; justify-content: flex-start; display: inline-flex; align-items: center; gap: 4px; }
 .ride-wait { color: #6B6880; display: flex; align-items: center; gap: 6px; }
 .ride-options { margin: 6px 0 14px; }
 .ride-box { text-align: center; padding: 10px 0; }

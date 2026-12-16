@@ -256,7 +256,7 @@ export const RideNow: React.FC<{ name: string; mobile: string; onLater: () => vo
         <div className="cab-map">
           <TripMap pickup={from.point} drop={to.point} path={route?.path} />
           {quote && (
-            <p className="cab-route"><RouteIcon size={14} /> About <b>{quote.km} km</b>, {mins(quote.minutes)}.</p>
+            <p className="cab-route"><RouteIcon size={14} /> <span>About <b>{quote.km} km</b>, {mins(quote.minutes)} by car.</span></p>
           )}
         </div>
       )}
