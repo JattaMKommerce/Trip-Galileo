@@ -578,3 +578,247 @@ export class ClayWorld {
     this.renderer.dispose();
   }
 }
+
+// ---------------------------------------------------------------------------------------------------
+// The little planet: the same clay Earth rising at the bottom of the hero like a tiny planet, the
+// world's favourite places standing on its edge (seen from the side, like a skyline) as it rolls by,
+// clay trees between them, paper planes hopping from place to place, and clouds drifting over.
+
+/** a small clay tree */
+function tree(tint: string) {
+  const g = new THREE.Group();
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 0.4, 10), clay('#C9925E'));
+  trunk.position.y = 0.2;
+  const top = new THREE.Mesh(new THREE.SphereGeometry(0.32, 20, 16), clay(tint));
+  top.position.y = 0.62; top.scale.set(1, 1.2, 1);
+  g.add(trunk, top);
+  return g;
+}
+
+export interface PlanetMark { l: Landmark; x: number; y: number }
+
+export class ClayPlanet {
+  private renderer: THREE.WebGLRenderer;
+  private scene = new THREE.Scene();
+  private camera = new THREE.PerspectiveCamera(20, 1, 0.1, 50);
+  private wheel = new THREE.Group();   // the planet, rolling about the axis that points at you
+  private sky = new THREE.Group();     // planes and clouds (they keep their own pace)
+  private marks: { l: Landmark; obj: THREE.Group; angle: number }[] = [];
+  private planes: { obj: THREE.Group; curve: THREE.QuadraticBezierCurve3; t: number; speed: number; trail: THREE.Line }[] = [];
+  private clouds: { obj: THREE.Group; a: number; r: number; z: number; speed: number }[] = [];
+  private roll = 0; private vRoll = 0;
+  private drag: { x: number; roll: number } | null = null;
+  private raf = 0; private running = false; private last = performance.now();
+  private hovered: Landmark | null = null;
+  private ray = new THREE.Raycaster();
+  private static TILT = 18 * DEG; // the ring of places leans a little towards you, so their feet show
+
+  constructor(private host: HTMLElement, private opts: ClayWorldOptions) {
+    this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    this.renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.1;
+    host.appendChild(this.renderer.domElement);
+
+    this.scene.add(new THREE.HemisphereLight('#FFFFFF', '#C9BEFF', 1.6));
+    const sun = new THREE.DirectionalLight('#FFE7C2', 2.3); sun.position.set(-4, 5, 4); this.scene.add(sun);
+    const rim = new THREE.DirectionalLight('#9FD8FF', 1.2); rim.position.set(5, 1, -2); this.scene.add(rim);
+
+    const { map, bump } = earthTextures();
+    const earth = new THREE.Mesh(new THREE.SphereGeometry(R, 160, 120), new THREE.MeshStandardMaterial({ map, bumpMap: bump, bumpScale: 2.2, roughness: 0.78, metalness: 0 }));
+    earth.rotation.set(0.5, -1.6, 0); // show Asia, Africa and Europe on the face
+    this.wheel.add(earth);
+
+    // the planet's glow
+    const halo = new THREE.Mesh(new THREE.SphereGeometry(R * 1.1, 96, 64), new THREE.ShaderMaterial({
+      transparent: true, side: THREE.BackSide, depthWrite: false,
+      uniforms: { c: { value: new THREE.Color('#9AD8FF') } },
+      vertexShader: 'varying vec3 n; void main(){ n = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+      fragmentShader: 'uniform vec3 c; varying vec3 n; void main(){ float i = pow(0.75 - dot(n, vec3(0.0,0.0,1.0)), 3.0); gl_FragColor = vec4(c, clamp(i,0.0,1.0)*0.85); }'
+    }));
+    this.scene.add(halo);
+
+    const ring = (a: number, r = R) => new THREE.Vector3(Math.sin(a) * Math.cos(ClayPlanet.TILT) * r, Math.cos(a) * Math.cos(ClayPlanet.TILT) * r, Math.sin(ClayPlanet.TILT) * r);
+    const stand = (obj: THREE.Object3D, a: number, r = R * 0.995) => {
+      const p = ring(a, r);
+      obj.position.copy(p);
+      obj.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p.clone().normalize());
+    };
+
+    // the places, evenly round the ring, each turned to show its best side
+    LANDMARKS.forEach((l, i) => {
+      const a = (i / LANDMARKS.length) * Math.PI * 2;
+      const model = BUILD[l.key]();
+      model.scale.setScalar(0.2);
+      model.rotation.y = 0.5;
+      const holder = new THREE.Group();
+      holder.add(model);
+      holder.userData.landmark = l;
+      stand(holder, a);
+      this.wheel.add(holder);
+      this.marks.push({ l, obj: holder, angle: a });
+    });
+    // clay trees between them
+    const tints = ['#7FD88A', '#A6E77A', '#5CC98E', '#FFB3D1', '#9BE3C2'];
+    for (let i = 0; i < 48; i++) {
+      const a = ((i + 0.5) / 48) * Math.PI * 2 + Math.sin(i * 7.3) * 0.03;
+      if (i % 4 === 1) continue; // leave room round each place
+      const t = tree(tints[i % tints.length]);
+      t.scale.setScalar(0.045 + ((i * 13) % 5) * 0.006);
+      stand(t, a);
+      t.position.z += (i % 2 ? 0.03 : -0.03);
+      this.wheel.add(t);
+    }
+
+    // paper planes hop to the place three stops along
+    LANDMARKS.forEach((_, i) => {
+      if (i % 2) return;
+      const a0 = (i / LANDMARKS.length) * Math.PI * 2, a1 = ((i + 3) / LANDMARKS.length) * Math.PI * 2;
+      const A = ring(a0, R * 1.05), B = ring(a1, R * 1.05);
+      const mid = ring((a0 + a1) / 2, R * 1.42);
+      const curve = new THREE.QuadraticBezierCurve3(A, mid, B);
+      const trail = new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(80)), new THREE.LineDashedMaterial({ color: ['#FF8A3D', '#7B6FE0', '#FF4D9A', '#2FB8FF'][(i / 2) % 4], dashSize: 0.025, gapSize: 0.02, transparent: true, opacity: 0.9 }));
+      trail.computeLineDistances();
+      trail.geometry.setDrawRange(0, 0);
+      this.wheel.add(trail);
+      const obj = paperPlane();
+      obj.scale.setScalar(0.07);
+      this.wheel.add(obj);
+      this.planes.push({ obj, curve, trail, t: (i * 0.29) % 1.3, speed: 0.12 + (i % 3) * 0.02 });
+    });
+
+    // clouds over the horizon
+    for (let i = 0; i < 9; i++) {
+      const obj = cloud();
+      obj.scale.setScalar(0.08 + (i % 3) * 0.025);
+      this.sky.add(obj);
+      this.clouds.push({ obj, a: (i / 9) * Math.PI * 2, r: R * (1.2 + (i % 3) * 0.08), z: 0.15 + (i % 4) * 0.12, speed: 0.025 + (i % 3) * 0.012 });
+    }
+
+    this.scene.add(this.wheel, this.sky);
+    this.resize();
+    const el = this.renderer.domElement;
+    el.style.touchAction = 'pan-y';
+    el.addEventListener('pointerdown', this.down);
+    el.addEventListener('pointerleave', () => this.setHover(null, 0, 0));
+    window.addEventListener('pointermove', this.move);
+    window.addEventListener('pointerup', this.up);
+    window.addEventListener('resize', this.resize);
+  }
+
+  private down = (e: PointerEvent) => { if (e.pointerType !== 'touch') this.drag = { x: e.clientX, roll: this.roll }; };
+  private up = () => { this.drag = null; };
+  private move = (e: PointerEvent) => {
+    if (this.drag) {
+      const n = this.drag.roll - (e.clientX - this.drag.x) * 0.004;
+      this.vRoll = (n - this.roll) * 0.5;
+      this.roll = n;
+      return;
+    }
+    const r = this.renderer.domElement.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+    this.ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), this.camera);
+    const hit = this.ray.intersectObjects(this.marks.map((m) => m.obj), true)[0];
+    let o: THREE.Object3D | null = hit?.object ?? null;
+    while (o && !o.userData.landmark) o = o.parent;
+    this.setHover(o ? (o.userData.landmark as Landmark) : null, e.clientX - r.left, e.clientY - r.top);
+  };
+  private setHover(l: Landmark | null, x: number, y: number) {
+    if (l === this.hovered && !l) return;
+    this.hovered = l;
+    this.renderer.domElement.style.cursor = l ? 'pointer' : 'grab';
+    this.opts.onHover?.(l, x, y);
+  }
+
+  resize = () => {
+    const w = this.host.clientWidth || 1200, h = this.host.clientHeight || 360;
+    this.renderer.setSize(w, h, false);
+    this.renderer.domElement.style.width = '100%';
+    this.renderer.domElement.style.height = '100%';
+    const d = 3.2, top = R + 0.36;
+    // a wide screen shows a long, gentle horizon; a phone a rounder one
+    const half = Math.min(0.62, Math.max(0.3, 1.25 / (w / h)));
+    this.camera.aspect = w / h;
+    this.camera.fov = (2 * Math.atan(half / d)) / DEG;
+    this.camera.position.set(0, top - half, d + Math.sin(ClayPlanet.TILT));
+    this.camera.lookAt(0, top - half, 0);
+    this.camera.updateProjectionMatrix();
+  };
+
+  /** the places near the top of the planet right now, where they are on screen */
+  onTop(): PlanetMark[] {
+    const out: PlanetMark[] = [];
+    for (const m of this.marks) {
+      const a = Math.atan2(Math.sin(m.angle + this.roll), Math.cos(m.angle + this.roll));
+      if (Math.abs(a) > 0.32) continue;
+      const p = m.obj.localToWorld(new THREE.Vector3(0, 0.2, 0)).project(this.camera);
+      out.push({ l: m.l, x: ((p.x + 1) / 2) * this.host.clientWidth, y: ((1 - p.y) / 2) * this.host.clientHeight });
+    }
+    return out;
+  }
+
+  start() {
+    if (this.running) return;
+    this.running = true;
+    this.last = performance.now();
+    const tick = (now: number) => {
+      if (!this.running) return;
+      const dt = Math.min(0.05, (now - this.last) / 1000);
+      this.last = now;
+      this.step(dt, now / 1000);
+      this.renderer.render(this.scene, this.camera);
+      this.raf = requestAnimationFrame(tick);
+    };
+    this.raf = requestAnimationFrame(tick);
+  }
+  stop() { this.running = false; cancelAnimationFrame(this.raf); }
+
+  private step(dt: number, t: number) {
+    const slow = this.opts.reducedMotion ? 0.2 : 1;
+    if (!this.drag) {
+      this.roll += 0.075 * slow * dt + this.vRoll;
+      this.vRoll *= 0.94;
+      if (Math.abs(this.vRoll) < 0.0003) this.vRoll = 0;
+    }
+    this.wheel.rotation.z = -this.roll;
+    this.marks.forEach((m, i) => {
+      const k = this.hovered?.key === m.l.key ? 1.25 : 1;
+      const c = m.obj.children[0];
+      const s = c.scale.x + (0.2 * k - c.scale.x) * Math.min(1, dt * 6);
+      c.scale.setScalar(s);
+      c.position.y = Math.abs(Math.sin(t * 1.6 + i)) * 0.012 * slow; // a little hop
+    });
+    for (const p of this.planes) {
+      p.t += p.speed * dt * slow;
+      if (p.t > 1.3) p.t = 0;
+      const u = Math.min(1, p.t);
+      const pos = p.curve.getPoint(u);
+      p.obj.position.copy(pos);
+      p.obj.up.copy(pos.clone().normalize());
+      p.obj.lookAt(this.wheel.localToWorld(p.curve.getPoint(Math.min(1, u + 0.01))));
+      p.obj.visible = p.t < 1;
+      p.trail.geometry.setDrawRange(0, Math.floor(u * 81));
+      (p.trail.material as THREE.LineDashedMaterial).opacity = p.t < 1 ? 0.9 : Math.max(0, 0.9 - (p.t - 1) * 3);
+    }
+    for (const c of this.clouds) {
+      c.a += c.speed * dt * slow;
+      c.obj.position.set(Math.sin(c.a) * c.r, Math.cos(c.a) * c.r, c.z);
+    }
+  }
+
+  dispose() {
+    this.stop();
+    window.removeEventListener('pointermove', this.move);
+    window.removeEventListener('pointerup', this.up);
+    window.removeEventListener('resize', this.resize);
+    this.renderer.domElement.remove();
+    this.scene.traverse((o) => {
+      const m = o as THREE.Mesh;
+      m.geometry?.dispose();
+      const mat = m.material as THREE.Material | THREE.Material[] | undefined;
+      (Array.isArray(mat) ? mat : mat ? [mat] : []).forEach((x) => x.dispose());
+    });
+    this.renderer.dispose();
+  }
+}

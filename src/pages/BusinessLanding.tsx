@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  ArrowRight, Inbox, Sparkles, BarChart3, Smartphone, MessageCircle, ShieldCheck, Plane,
+  ArrowRight, Inbox, Sparkles, BarChart3, Smartphone, MessageCircle, ShieldCheck,
   Users, Check, Bell, CalendarCheck, Globe2, Play
 } from 'lucide-react';
 import { Link, navigate, usePageTitle } from '../router';
@@ -16,8 +16,9 @@ import { IntroVideo } from '../components/biz/IntroVideo';
 import { InteractiveDemos } from '../components/biz/InteractiveDemos';
 import { BizNav } from '../components/biz/BizNav';
 import { IS_APP } from '../services/apiBase';
-import { HeroShowcase } from '../components/biz/HeroShowcase';
-import { WorldStage } from '../components/biz/world/WorldStage';
+import { PlanetHorizon, Postcards } from '../components/biz/fun/TravelHero';
+import { DepartureBoard } from '../components/biz/fun/DepartureBoard';
+import { BoardingPass } from '../components/biz/fun/BoardingPass';
 import { WordRotator, useParallax, Tilt, SkyRoute, JourneyScroll, JourneyList, AiPlayground } from '../components/biz/Playful';
 
 export const BrandMark: React.FC<{ size?: number }> = ({ size = 22 }) => (
@@ -99,12 +100,14 @@ export const BusinessLanding: React.FC = () => {
       {/* in the app, the app's own top bar is the header */}
       {!IS_APP && <BizNav onBookDemo={() => setDemo(true)} onProduct={() => go('product')} />}
 
-      {/* ── Hero ── */}
-      <section className="bz-hero bz-hero-world" ref={heroRef}>
+      {/* ── Hero: a sky full of postcards over a little clay planet ── */}
+      <section className="bz-hero tv-hero" ref={heroRef}>
+        <div className="tv-sky" aria-hidden><span className="tv-sun" /><i /><i /><i /><i /></div>
         <SkyRoute />
-        <div className="bz-wrap bz-hero-grid">
-          <In className="bz-hero-text">
-            <span className="bz-pill"><Sparkles size={14} /> For travel agencies, tour operators & DMCs</span>
+        <div className="bz-wrap tv-stage">
+          <Postcards side="left" />
+          <In className="bz-hero-text tv-copy">
+            <span className="bz-pill tv-pill"><Sparkles size={14} /> For travel agencies, tour operators & DMCs</span>
             <h1>
               Sell more <WordRotator words={['holidays', 'honeymoons', 'tours', 'getaways']} /><br />
               <em>Run your business</em><br />in one place.
@@ -119,13 +122,17 @@ export const BusinessLanding: React.FC = () => {
               <li><Check size={15} /> WhatsApp-ready</li>
               <li><Check size={15} /> Mobile app coming soon</li>
             </ul>
+            <span className="tv-sample">Postcards show sample trips</span>
           </In>
-          <In className="bz-hero-demo">
-            {content.settings.demo_video_url || content.settings.product_video_url
-              ? <ProductDemo videoUrl={content.settings.demo_video_url || content.settings.product_video_url} />
-              : <WorldStage fallback={<HeroShowcase />} />}
-          </In>
+          <Postcards side="right" />
         </div>
+        <PlanetHorizon />
+      </section>
+
+      <section className="tv-after">
+        {(content.settings.demo_video_url || content.settings.product_video_url) && (
+          <div className="bz-wrap"><In><ProductDemo videoUrl={content.settings.demo_video_url || content.settings.product_video_url} /></In></div>
+        )}
         <div className="bz-wrap">
           <div className="bz-yellow-agent">
             <div className="bz-yellow-bubble">
@@ -153,6 +160,14 @@ export const BusinessLanding: React.FC = () => {
             </div>
           </div>
         )}
+      </section>
+
+      {/* ── Departures board: the automation, the airport way ── */}
+      <section className="bz-sec tv-departures" id="automation">
+        <div className="bz-wrap">
+          <Head kicker="Automation, live" title={<>Every trip <em>takes off on time</em></>} sub="Enquiries come in, itineraries and quotes go out, payments land. TripGalileo moves each trip along by itself." />
+          <In><DepartureBoard /></In>
+        </div>
       </section>
 
       {/* ── 20-second brand film ── */}
@@ -286,15 +301,7 @@ export const BusinessLanding: React.FC = () => {
       {/* ── Final CTA ── */}
       <section className="bz-sec bz-last">
         <div className="bz-wrap">
-          <In className="bz-cta">
-            <span className="bz-cta-orbit" aria-hidden><i><Plane size={18} /></i><b><Globe2 size={44} strokeWidth={1.4} /></b></span>
-            <h2>Let’s see what TripGalileo <em>can do for you</em></h2>
-            <p>Book a live demo with your own packages, or jump straight into the marketplace.</p>
-            <div className="bz-hero-cta">
-              <button type="button" className="bz-btn is-primary is-lg" onClick={() => setDemo(true)}><CalendarCheck size={18} /> Book a demo</button>
-              <button type="button" className="bz-btn is-glass is-lg" onClick={getStarted}>Get started <ArrowRight size={18} /></button>
-            </div>
-          </In>
+          <In><BoardingPass onBookDemo={() => setDemo(true)} onGetStarted={getStarted} /></In>
         </div>
       </section>
 
