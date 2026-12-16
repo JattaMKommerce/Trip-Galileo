@@ -21,6 +21,9 @@ interface Trip { ref: string; status: string; otp: string | null; driver: string
 interface Status { status: 'searching' | 'accepted' | 'expired' | 'cancelled'; pickup: Point & { address: string }; drop: Point & { address: string }; vehicle: string; km: number; total: string; secondsLeft: number; trip?: Trip }
 
 const SAVED = 'tg:ride';
+const MY_LOCATION = 'My current location';
+/** the address sent: none for the customer's own location (the server writes the pin for the driver) */
+const addressOf = (s: Spot) => (s.address === MY_LOCATION ? '' : s.address);
 const mins = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`);
 const FieldError: React.FC<{ f: Fields; k: string }> = ({ f, k }) => (f[k] ? <div className="cab-field-error">{f[k]}</div> : null);
 
@@ -73,7 +76,7 @@ export const RideNow: React.FC<{ name: string; mobile: string; onLater: () => vo
     setFields({});
     try {
       const q = await cabApi<Quote>('/ride/quote', {
-        pickup_lat: a.lat, pickup_lng: a.lng, drop_lat: b.lat, drop_lng: b.lng, pickup_address: from.address, drop_address: to.address,
+        pickup_lat: a.lat, pickup_lng: a.lng, drop_lat: b.lat, drop_lng: b.lng, pickup_address: addressOf(from), drop_address: addressOf(to),
         ...(r?.byRoad ? { road_km: r.km, road_minutes: r.minutes } : {})
       });
       if (quoted.current !== key) return;
@@ -94,7 +97,7 @@ export const RideNow: React.FC<{ name: string; mobile: string; onLater: () => vo
     navigator.geolocation.getCurrentPosition(
       (p) => {
         setLocating(false);
-        setFrom({ address: 'My current location', point: { lat: Math.round(p.coords.latitude * 1e6) / 1e6, lng: Math.round(p.coords.longitude * 1e6) / 1e6 } });
+        setFrom({ address: MY_LOCATION, point: { lat: Math.round(p.coords.latitude * 1e6) / 1e6, lng: Math.round(p.coords.longitude * 1e6) / 1e6 } });
       },
       (e) => {
         setLocating(false);
@@ -142,7 +145,7 @@ export const RideNow: React.FC<{ name: string; mobile: string; onLater: () => vo
     try {
       const r = await cabApi<{ token: string }>('/ride/request', {
         pickup_lat: from.point.lat, pickup_lng: from.point.lng, drop_lat: to.point.lat, drop_lng: to.point.lng,
-        pickup_address: from.address, drop_address: to.address, vehicle_category: pick, ...who,
+        pickup_address: addressOf(from), drop_address: addressOf(to), vehicle_category: pick, ...who,
         ...(route?.byRoad ? { road_km: route.km, road_minutes: route.minutes } : {})
       });
       sessionStorage.setItem(SAVED, r.token);
