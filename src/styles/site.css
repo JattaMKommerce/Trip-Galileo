@@ -881,3 +881,30 @@ html, body { max-width: 100%; }
 .tester-btn:hover { border-color: #5D5699; }
 .tester-off { display: block; margin-top: 8px; text-align: center; font-size: 0.75rem; color: #6F6C83; }
 @media (max-width: 480px) { .tester-grid { grid-template-columns: repeat(2, 1fr); } }
+
+/* Ride now (cabs page): the two modes, the search and the driver on the way */
+.ride-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.ride-mode { display: flex; align-items: center; gap: 10px; text-align: left; border: 2px solid var(--border-card); border-radius: 14px; background: #fff; color: #26233A; padding: 12px 14px; cursor: pointer; }
+.ride-mode span { display: flex; flex-direction: column; line-height: 1.25; }
+.ride-mode small { color: #6B6880; font-size: 0.8rem; }
+.ride-mode.is-on { border-color: #5D5699; background: #F3F1FA; }
+.ride-mode.is-on svg { color: #5D5699; }
+.ride-here { padding-left: 0; }
+.ride-wait { color: #6B6880; display: flex; align-items: center; gap: 6px; }
+.ride-options { margin: 6px 0 14px; }
+.ride-box { text-align: center; padding: 10px 0; }
+.ride-box h3 { margin: 10px 0 6px; color: #26233A; }
+.ride-meta { color: #6B6880; font-size: 0.9rem; }
+.ride-count { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: #5D5699; }
+.ride-pulse { width: 72px; height: 72px; margin: 6px auto; border-radius: 50%; background: #5D5699; color: #fff; display: flex; align-items: center; justify-content: center; animation: ridePulse 1.6s ease-out infinite; }
+@keyframes ridePulse { 0% { box-shadow: 0 0 0 0 rgba(93, 86, 153, 0.45); } 100% { box-shadow: 0 0 0 26px rgba(93, 86, 153, 0); } }
+@media (prefers-reduced-motion: reduce) { .ride-pulse { animation: none; } }
+.ride-found { text-align: left; }
+.ride-found .enquiry-success-icon { display: block; }
+.ride-driver { display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 1px solid var(--border-card); border-radius: 12px; padding: 12px 14px; margin: 10px 0; }
+.ride-driver-name { font-weight: 700; color: #26233A; }
+.ride-driver-car { color: #6B6880; font-size: 0.9rem; }
+.ride-otp { background: #F3F1FA; border-radius: 10px; padding: 10px 14px; }
+.ride-otp b { font-size: 1.3rem; letter-spacing: 3px; color: #5D5699; margin: 0 6px; }
+.ride-otp span { color: #6B6880; font-size: 0.85rem; }
+@media (max-width: 640px) { .ride-modes { gap: 8px; } .ride-mode { padding: 10px; } }

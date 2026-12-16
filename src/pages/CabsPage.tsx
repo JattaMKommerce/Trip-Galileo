@@ -9,6 +9,7 @@ import { holidayCart, useHolidayCart } from '../services/holidayCart';
 import { mapsKey, roadRoute, loadMaps, type Point, type Route } from '../services/googleMaps';
 import { PlaceSearch } from '../components/maps/PlaceSearch';
 import { TripMap } from '../components/maps/TripMap';
+import { RideNow } from '../components/maps/RideNow';
 
 /**
  * Cabs: the customer picks a city and a trip, sees a price for each vehicle type, and books.
@@ -65,6 +66,22 @@ export const CabsPage: React.FC = () => {
   const [mapsOn, setMapsOn] = useState(false);
   const [points, setPoints] = useState<{ pickup: Point | null; drop: Point | null }>({ pickup: null, drop: null });
   const [route, setRoute] = useState<Route | null>(null);
+  // Ride now (a car in minutes) next to booking for later: only while the platform says it is on
+  const [rideOn, setRideOn] = useState(false);
+  const [mode, setMode] = useState<'now' | 'later'>(() => (sessionStorage.getItem('tg:ride') ? 'now' : 'later'));
+  useEffect(() => {
+    if (q.get('pkg') || q.get('type')) return;
+    cabApi<{ on: boolean }>('/ride/enabled').then((r) => {
+      setRideOn(!!r.on);
+      if (r.on && !sessionStorage.getItem('tg:ride-seen')) setMode('now');
+    }).catch(() => setRideOn(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const later = () => {
+    sessionStorage.setItem('tg:ride-seen', '1');
+    setMode('later');
+    setTrip((cur) => ({ ...cur, trip_type: 'point' }));
+  };
 
   useEffect(() => {
     void mapsKey().then((k) => setMapsOn(!!k));
@@ -253,7 +270,22 @@ export const CabsPage: React.FC = () => {
       <div className="site-content-white">
         <section className="section-wrapper">
           <div className="container cab-wrap">
-            {done ? (
+            {rideOn && !done && !pkg && (
+              <div className="ride-modes" role="tablist" aria-label="When">
+                <button type="button" role="tab" aria-selected={mode === 'now'} className={`ride-mode${mode === 'now' ? ' is-on' : ''}`} onClick={() => setMode('now')} data-testid="mode-now">
+                  <Car size={18} /> <span><b>Ride now</b><small>A car in minutes</small></span>
+                </button>
+                <button type="button" role="tab" aria-selected={mode === 'later'} className={`ride-mode${mode === 'later' ? ' is-on' : ''}`} onClick={() => { sessionStorage.setItem('tg:ride-seen', '1'); setMode('later'); }} data-testid="mode-later">
+                  <Clock size={18} /> <span><b>Book for later</b><small>Airport, local, outstation</small></span>
+                </button>
+              </div>
+            )}
+            {rideOn && mode === 'now' && !done && !pkg ? (
+              <div className="enquiry-card">
+                <h2 className="enquiry-title">Ride now</h2>
+                <RideNow name={who.customer_name} mobile={who.customer_mobile} onLater={later} />
+              </div>
+            ) : done ? (
               <div className="enquiry-card enquiry-success" data-testid="cab-done">
                 <CheckCircle2 size={44} className="enquiry-success-icon" />
                 {done.kind === 'booking' ? (
@@ -415,7 +447,7 @@ export const CabsPage: React.FC = () => {
               </form>
             )}
 
-            {!done && !pkg && (
+            {!done && !pkg && !(rideOn && mode === 'now') && (
               <div className="cab-rfq-card">
                 <div>
                   <h3>Planning something bigger?</h3>
@@ -427,7 +459,7 @@ export const CabsPage: React.FC = () => {
               </div>
             )}
 
-            {!done && !pkg && packages.length > 0 && (
+            {!done && !pkg && !(rideOn && mode === 'now') && packages.length > 0 && (
               <div className="cab-packages">
                 <h2 className="cab-packages-title">Cab tour packages in {packages[0].city}</h2>
                 <div className="cab-package-grid">
