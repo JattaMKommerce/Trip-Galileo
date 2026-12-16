@@ -7,13 +7,15 @@ import { partnerApi, PartnerAgency, PartnerPackage, PartnerBooking, PartnerStats
 interface AgencyPortalModalProps {
   tenant: TenantConfig;
   onClose: () => void;
+  /** open on the create-account form instead of sign-in */
+  initialMode?: 'login' | 'signup';
 }
 
 const TOKEN_KEY = 'tg_partner_token';
 const BOOKING_STAGES = ['open', 'contacted', 'quoted', 'confirmed', 'completed', 'cancelled'] as const;
 
-export const AgencyPortalModal: React.FC<AgencyPortalModalProps> = ({ tenant, onClose }) => {
-  const [authMode, setAuthMode] = useState<'login' | 'signup'>('login');
+export const AgencyPortalModal: React.FC<AgencyPortalModalProps> = ({ tenant, onClose, initialMode }) => {
+  const [authMode, setAuthMode] = useState<'login' | 'signup'>(initialMode || 'login');
   const [token, setToken] = useState<string>(() => (typeof window !== 'undefined' ? window.localStorage.getItem(TOKEN_KEY) || '' : ''));
   const [agency, setAgency] = useState<PartnerAgency | null>(null);
   const [packages, setPackages] = useState<PartnerPackage[]>([]);

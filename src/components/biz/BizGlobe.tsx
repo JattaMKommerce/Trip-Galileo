@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, BadgeCheck, Check, Globe2, Map as MapIcon, Moon, Plane, Sun, Sunrise } from 'lucide-react';
+import { airportForCountry } from '../../services/nearMe';
 import { useSite } from '../../context/SiteContext';
-import { Link, navigate } from '../../router';
+import { Link } from '../../router';
 import { ALL_PACKAGES } from '../../data/catalog';
 import type { HolidayPackage } from '../../types/travel';
 import { niceTitle } from '../voyage/travelMeta';
@@ -13,14 +14,14 @@ import { daylight, distanceKm, subsolar } from '../explore/globe/sun';
  * The B2B landing opens on the live Earth (the same satellite globe as /explore), shown in daylight
  * on a light "big screen". The globe never stops turning: whichever country with live packages
  * comes round to the front lights up, a flight is drawn to it from New Delhi, and the traveller's
- * phone beside it books that trip (a labelled sample flow) until the voucher slides out.
- * Small travel moments float around it and a plane crosses the sky behind.
+ * phone beside it books that trip (a labelled sample flow) until the flight ticket slides out.
+ * Small square travel photos sit around it (never on the globe) and a plane crosses the sky.
  * Tap the globe and it unfolds into the world map.
  */
 
-const DWELL_MS = 4600;                       // each country stays lit at least this long
+const DWELL_MS = 6400;                       // each country stays lit at least this long
 const FLOW_MS = [700, 1500, 2300, 3100];     // the phone's booking steps, after a country lights up
-const FLOW = ['Enquiry sent', 'AI itinerary ready', 'Quote on WhatsApp', 'Booked · voucher ready'];
+const FLOW = ['Enquiry sent', 'AI itinerary ready', 'Quote on WhatsApp', 'Booked · tickets ready'];
 
 const photo = (id: string, w = 360) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&h=${Math.round(w * 1.2)}&q=70`;
 // travel moments (checked by eye: a couple at sunset, friends round a bonfire, a tent under the Milky Way)
@@ -52,25 +53,18 @@ function useClock(ms: number) {
   return now;
 }
 
-/** a small QR-like square for the sample voucher (a pattern, not a real code) */
-const QrMark: React.FC<{ seed: string }> = ({ seed }) => {
-  const cells = useMemo(() => {
+/** barcode bars for the sample ticket's stub (a pattern, not a real code) */
+const Bars: React.FC<{ seed: string }> = ({ seed }) => {
+  const bars = useMemo(() => {
     let h = 2166136261;
     for (const ch of seed) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
-    const out: boolean[] = [];
-    for (let i = 0; i < 81; i++) {
-      const x = i % 9, y = Math.floor(i / 9);
-      const corner = (x < 3 && y < 3) || (x > 5 && y < 3) || (x < 3 && y > 5);
-      h = Math.imul(h ^ (h >>> 13), 1274126177);
-      out.push(corner ? !(x % 6 === 1 && y % 6 === 1) : (h & 3) === 0 || (h & 7) === 5);
-    }
-    return out;
+    return Array.from({ length: 22 }, () => { h = Math.imul(h ^ (h >>> 13), 1274126177); return 1 + ((h >>> 4) % 3); });
   }, [seed]);
-  return <span className="bgw-qr" aria-hidden>{cells.map((on, i) => <i key={i} className={on ? 'on' : ''} />)}</span>;
+  return <span className="bgw-bars" aria-hidden>{bars.map((w, i) => <i key={i} style={{ height: w }} />)}</span>;
 };
 
 export const BizGlobe: React.FC = () => {
-  const { catalogStatus } = useSite();
+  const { catalogStatus, openAgencyPortal } = useSite();
   const stage = useRef<HTMLDivElement>(null);
   const pinLayer = useRef<HTMLDivElement>(null);
   const scene = useRef<GlobeScene | null>(null);
@@ -181,15 +175,17 @@ export const BizGlobe: React.FC = () => {
     pinEls.current.forEach((el, c) => el.classList.toggle('is-on', c === picked));
   }, [picked, places]);
 
-  // where the globe sits: right of the words and the phone on wide screens; above the phone on small ones
+  // where the globe sits: on the right, clear of the words, the phone and the photos; on phones, alone in its own box
   useEffect(() => {
     const s = scene.current;
-    if (!s) return;
-    const h = stage.current?.clientHeight || 640;
-    const panel = section.current?.querySelector('.bgw-panel')?.clientWidth || width;
+    const panelEl = section.current?.querySelector<HTMLElement>('.bgw-panel');
+    if (!s || !panelEl) return;
+    const W = panelEl.clientWidth, H = panelEl.clientHeight;
+    // the phone and the ticket under it shrink a little on short screens
+    panelEl.style.setProperty('--dev-s', String(Math.max(0.7, Math.min(1, (H - 60) / 660))));
     if (mode === 'map') s.setInsets({ left: 0, right: 0, top: 10, bottom: 10 });
-    else if (wide) s.setInsets({ left: Math.round(panel * (panel >= 1280 ? 0.45 : 0.44)), right: Math.round(panel * 0.035), top: 60, bottom: 60 });
-    else s.setInsets({ left: 0, right: 0, top: 6, bottom: Math.round(h * 0.3) });
+    else if (wide) s.setInsets({ left: Math.round(W * (W >= 1240 ? 0.57 : 0.585)), right: Math.round(W * 0.03), top: Math.round(H * 0.08), bottom: Math.round(H * 0.2) });
+    else s.setInsets({ left: 0, right: 0, top: 6, bottom: 6 });
   }, [wide, width, mode, ready]);
 
   // the turning globe lights the country with tours that is coming round to the front;
@@ -209,7 +205,7 @@ export const BizGlobe: React.FC = () => {
       if (!s || s.viewMode !== 'globe') return;
       const front = s.frontLon();
       const busy = stops.some((p) => Math.abs(lonGap(front, p.lon)) < 38);
-      const target = busy ? 0.11 : 0.34;
+      const target = busy ? 0.09 : 0.34;
       s.spinRate += (target - s.spinRate) * 0.12;
       if (performance.now() - lastAt < DWELL_MS) return;
       // the globe turns west to east under the viewer, so the next place in view is a little west of the front
@@ -291,7 +287,7 @@ export const BizGlobe: React.FC = () => {
             <ol className="bgw-flow">
               {FLOW.map((f, i) => <li key={f} className={flow > i ? 'is-done' : flow === i ? 'is-now' : ''}><i>{flow > i && <Check size={10} strokeWidth={3} />}</i>{f}</li>)}
             </ol>
-            <span className={`bgw-phone-btn${flow >= 4 ? ' is-on' : ''}`}>{flow >= 4 ? <><BadgeCheck size={14} /> Voucher ready</> : 'Booking…'}</span>
+            <span className={`bgw-phone-btn${flow >= 4 ? ' is-on' : ''}`}>{flow >= 4 ? <><BadgeCheck size={14} /> Tickets ready</> : 'Booking…'}</span>
           </div>
         ) : (
           <div className="bgw-phone-wait"><Globe2 size={26} /><span>Finding your next trip…</span></div>
@@ -300,15 +296,20 @@ export const BizGlobe: React.FC = () => {
     </div>
   );
 
-  const voucher = lead && picked ? (
-    <div className={`bgw-voucher${flow >= 4 ? ' is-out' : ''}`} key={`v-${picked}`} aria-hidden>
-      <div className="bgw-voucher-main">
-        <small>E-voucher · <em>sample</em></small>
-        <b>{niceTitle(lead.title)}</b>
-        <span>{displayName(picked)} · {lead.durationNights}N / {lead.durationDays}D</span>
-        <span className="bgw-voucher-ok"><BadgeCheck size={13} /> Confirmed</span>
+  const toCode = picked ? (airportForCountry(picked, city?.city)?.code || (city?.city || displayName(picked)).slice(0, 3).toUpperCase()) : '';
+  const ticket = lead && picked ? (
+    <div className={`bgw-ticket${flow >= 4 ? ' is-out' : ''}`} key={`t-${picked}`} aria-hidden>
+      <div className="bgw-ticket-main">
+        <small><Plane size={11} /> Boarding pass · <em>sample</em></small>
+        <div className="bgw-ticket-route">
+          <b>DEL</b>
+          <span className="bgw-ticket-line"><Plane size={13} /></span>
+          <b>{toCode}</b>
+        </div>
+        <div className="bgw-ticket-cities"><span>New Delhi</span><span>{city?.city || displayName(picked)}</span></div>
+        <div className="bgw-ticket-meta"><span><i>Seat</i>12A</span><span><i>Gate</i>4</span><span><i>Trip</i>{lead.durationNights}N</span></div>
       </div>
-      <div className="bgw-voucher-stub"><QrMark seed={lead.slug} /></div>
+      <div className="bgw-ticket-stub"><Bars seed={lead.slug} /><span>TG</span></div>
     </div>
   ) : null;
 
@@ -353,39 +354,42 @@ export const BizGlobe: React.FC = () => {
         <div className="bgw-sky" aria-hidden>
           <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
             <defs>
-              <linearGradient id="bgw-trail" x1="0" x2="1"><stop offset="0" stopColor="#5D5699" stopOpacity="0" /><stop offset="1" stopColor="#5D5699" stopOpacity="0.35" /></linearGradient>
+              <linearGradient id="bgw-trail" x1="0" x2="1"><stop offset="0" stopColor="#3B3570" stopOpacity="0" /><stop offset="1" stopColor="#3B3570" stopOpacity="0.55" /></linearGradient>
             </defs>
-            <path id="bgw-route" className="bgw-route" d="M-80 880 C 520 830, 760 260, 1700 30" />
+            <path id="bgw-route" className="bgw-route" d="M-80 150 C 300 40, 760 30, 1120 64 S 1560 40, 1720 -40" />
             <g className="bgw-jet">
-              <animateMotion dur="24s" repeatCount="indefinite" rotate="auto"><mpath href="#bgw-route" /></animateMotion>
-              <animate attributeName="opacity" values="0;0.7;0.7;0" keyTimes="0;0.06;0.9;1" dur="24s" repeatCount="indefinite" />
-              <rect x="-190" y="-1.2" width="176" height="2.4" rx="1.2" fill="url(#bgw-trail)" />
-              <path transform="translate(-13 -13) scale(1.1)" d="M21.5 12c0-.9-.8-1.5-1.7-1.5H14L9.4 3H7.5l2.5 7.5H5.1L3.4 8H1.8L3 12l-1.2 4h1.6l1.7-2.5H10L7.5 21h1.9l4.6-7.5h5.8c.9 0 1.7-.6 1.7-1.5z" />
+              <animateMotion dur="20s" repeatCount="indefinite" rotate="auto"><mpath href="#bgw-route" /></animateMotion>
+              <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.05;0.92;1" dur="20s" repeatCount="indefinite" />
+              <rect x="-230" y="-1.6" width="206" height="3.2" rx="1.6" fill="url(#bgw-trail)" />
+              <path transform="translate(-20 -20) scale(1.7)" d="M21.5 12c0-.9-.8-1.5-1.7-1.5H14L9.4 3H7.5l2.5 7.5H5.1L3.4 8H1.8L3 12l-1.2 4h1.6l1.7-2.5H10L7.5 21h1.9l4.6-7.5h5.8c.9 0 1.7-.6 1.7-1.5z" />
             </g>
           </svg>
         </div>
 
         <div className="bgw-stage" ref={stage}>
           <div className="bgw-pins" ref={pinLayer} aria-hidden />
-          <div className="bgw-deco">
+        </div>
+
+        <div className="bgw-deco">
+          <div className="bgw-moments">
             {MOMENTS.map((m, i) => (
               <figure key={m.id} className={`bgw-moment ${m.cls}`} style={{ ['--i' as string]: i } as React.CSSProperties}>
                 <img src={photo(m.id)} alt="" loading="lazy" />
                 <figcaption>{m.label}</figcaption>
               </figure>
             ))}
-            {!failed && <div className="bgw-device">{phone}{voucher}</div>}
           </div>
+          {!failed && <div className="bgw-device">{phone}{ticket}</div>}
         </div>
 
         <div className="bgw-copy">
           <div className="bgw-head">
-            <span className="bgw-kicker"><i /> One marketplace · the whole world</span>
-            <h2>Your packages, <span>in front of the world.</span></h2>
-            <p>
-              List a tour once and travellers everywhere can find it, book it and get their voucher,
-              while every enquiry lands in your CRM. Countries in <b>gold</b> have packages live right now.
-            </p>
+            <span className="bgw-kicker"><i /> For travel agencies</span>
+            <h2>Sell your trips <span>to the whole world.</span></h2>
+            <p>Add your packages once. Travellers anywhere can find and book them, and you manage every booking in one simple place.</p>
+            {places.length > 0 && (
+              <p className="bgw-proof"><span className="bgw-dot" /> <b>{totalTours}</b> packages live in <b>{places.length}</b> countries</p>
+            )}
           </div>
 
           {card}
@@ -397,23 +401,17 @@ export const BizGlobe: React.FC = () => {
           )}
 
           <div className="bgw-cta">
+            <button type="button" className="bgw-btn is-gold" onClick={() => openAgencyPortal('signup')}>Sign up free <ArrowRight size={17} /></button>
             {mode === 'globe'
-              ? !failed && <button type="button" className="bgw-btn is-glass" onClick={toMap}><MapIcon size={17} /> Unfold the world map</button>
+              ? !failed && <button type="button" className="bgw-btn is-glass" onClick={toMap}><MapIcon size={17} /> See the world map</button>
               : <button type="button" className="bgw-btn is-glass" onClick={toGlobe}><Globe2 size={17} /> Back to the globe</button>}
-            <button type="button" className="bgw-btn is-gold" onClick={() => navigate('/explore')}>Open the marketplace <ArrowRight size={17} /></button>
           </div>
         </div>
 
         <div className="bgw-foot">
           <p className="bgw-live">
-            <span className="bgw-dot" /> Live Earth · <b>{utcClock(now)}</b> UTC
-            {sunOver && <> · Sun over {sunOver}</>}
+            Live Earth · <b>{utcClock(now)}</b> UTC{sunOver && <> · Sun over {sunOver}</>} · Imagery NASA
           </p>
-          <div className="bgw-stats">
-            <span><b>{places.length}</b> countries</span>
-            <span><b>{totalTours}</b> packages</span>
-          </div>
-          <small className="bgw-credit">Imagery NASA</small>
         </div>
       </div>
     </section>

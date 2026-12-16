@@ -16,6 +16,7 @@ import { IntroVideo } from '../components/biz/IntroVideo';
 import { InteractiveDemos } from '../components/biz/InteractiveDemos';
 import { BizNav } from '../components/biz/BizNav';
 import { IS_APP } from '../services/apiBase';
+import { useSite } from '../context/SiteContext';
 import { HeroShowcase } from '../components/biz/HeroShowcase';
 import '../styles/biz-globe.css';
 import { WordRotator, useParallax, Tilt, SkyRoute, JourneyScroll, JourneyList, AiPlayground } from '../components/biz/Playful';
@@ -56,6 +57,7 @@ const WHY = [
 
 export const BusinessLanding: React.FC = () => {
   const content = useSiteContent();
+  const { openAgencyPortal } = useSite();
   usePageTitle('TripGalileo for Business | Travel marketplace, CRM & AI for travel companies', 'List holiday packages on the TripGalileo marketplace and run your travel business with our CRM and AI itineraries.');
 
   const [demo, setDemo] = useState(false);
@@ -102,6 +104,17 @@ export const BusinessLanding: React.FC = () => {
       {/* ── Header ── */}
       {/* in the app, the app's own top bar is the header */}
       {!IS_APP && <BizNav onBookDemo={() => setDemo(true)} onProduct={() => go('product')} />}
+
+      {/* ── A thin red strip under the menu: sign up ── */}
+      {!IS_APP && (
+        <div className="bgw-strip" role="note">
+          <div className="bgw-strip-in">
+            <span className="is-long"><b>Free for travel agencies:</b> list your packages and start getting bookings from travellers worldwide.</span>
+            <span className="is-short"><b>Agencies:</b> list your packages free</span>
+            <button type="button" onClick={() => openAgencyPortal('signup')}>Sign up free <ArrowRight size={14} /></button>
+          </div>
+        </div>
+      )}
 
       {/* ── The live Earth, on the big screen: where partners' packages are sold ── */}
       <Suspense fallback={screenWaiting}><BizGlobe /></Suspense>

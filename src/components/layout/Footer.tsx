@@ -41,7 +41,7 @@ export const Footer: React.FC<FooterProps> = ({ tenant }) => {
             <Link to="/visa">Visa</Link>
             <Link to="/about">About</Link>
             <Link to="/contact">Contact</Link>
-            <button type="button" onClick={openAgencyPortal}>Partner sign in</button>
+            <button type="button" onClick={() => openAgencyPortal()}>Partner sign in</button>
             <a href="/driver/login">Driver sign in</a>
           </nav>
           {/* Get the app: a QR code on computers, a button on phones; not shown inside the app itself */}
