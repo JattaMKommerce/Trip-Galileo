@@ -1,11 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { X, ShieldCheck, Smartphone, Mail, ArrowLeft, Eye, EyeOff, Check, Loader2, RotateCw, Car, Building2, LayoutDashboard, FlaskConical } from 'lucide-react';
+import { X, ShieldCheck, Smartphone, Mail, ArrowLeft, Eye, EyeOff, Check, Loader2, RotateCw, Car, Building2, FlaskConical } from 'lucide-react';
 import { clientAuth, humanCheck, Client, AuthResponse, passwordProblem, passwordStrength } from '../../services/clientAuth';
 import { HumanState } from '../../services/humanCheck';
 import { googleSignInMode, googleNativeToken, renderGoogleButton, GoogleMode } from '../../services/googleSignIn';
 import { navigate } from '../../router';
 import { IS_APP } from '../../services/apiBase';
 import { MARKETPLACE_LIVE, marketplaceUrl } from '../../services/marketplace';
+import { testerOff } from '../../services/tester';
 
 interface Props {
   onClose: () => void;
@@ -232,10 +233,10 @@ const VendorAuth: React.FC<{ mode: 'signup' | 'login'; setMode: (m: '' | 'signup
 };
 
 /**
- * Tester mode: a person the owner added in the Developer Portal (Access management) signs in once at
- * tripgalileo.com/dev-portal; their browser then gets a personal tester pass and this window shows
- * "Tester quick access" (demo partner portals, demo bookings). Customers see nothing of it. Removing the
- * person in the portal ends it. No password is in this code: the server checks the pass.
+ * Tester mode: a person the owner added in the Developer Portal signs in on this website with that email
+ * (services/tester.ts); their browser then gets a personal tester pass and this window shows "Tester
+ * quick access" (demo partner portals, demo bookings). Customers see nothing of it. Removing the person
+ * in the portal, or signing out, ends it. No password is in this code: the server checks the pass.
  */
 function useTester(): boolean {
   const [tester, setTester] = useState(false);
@@ -260,7 +261,6 @@ const TesterAccess: React.FC<{ onClose: () => void }> = ({ onClose }) => {
       <div className="tester-grid">
         <a className="tester-btn" href={marketplaceUrl('/cab-partner/demo/cab')}><Car size={16} /> Cab partner<small>demo portal</small></a>
         <a className="tester-btn" href={marketplaceUrl('/cab-partner/demo/stay')}><Building2 size={16} /> Hotel partner<small>demo portal</small></a>
-        <a className="tester-btn" href={marketplaceUrl('/dev-portal/testing')}><LayoutDashboard size={16} /> Developer Portal<small>testing page</small></a>
         <button type="button" className="tester-btn" onClick={() => go('/cabs?city=Goa')}><Car size={16} /> Book a cab<small>demo, Goa</small></button>
         <button type="button" className="tester-btn" onClick={() => go(`/hotels?city=Goa&tab=partners&in=${day(7)}&out=${day(9)}`)}><Building2 size={16} /> Book a room<small>demo, Goa</small></button>
         <button type="button" className="tester-btn" onClick={() => go('/quotes/new?city=Goa')}><FlaskConical size={16} /> Ask for quotes<small>demo, Goa</small></button>
@@ -400,6 +400,7 @@ export const SignInModal: React.FC<Props> = ({ onClose, onSuccess, title, start 
   // this number already has an account: sign in to that one instead (one account per number)
   const useThatAccount = async () => {
     await clientAuth.logout();
+    await testerOff();
     setAddMobile(null);
     setNumberTaken(false);
     setTab('otp');

@@ -27,6 +27,7 @@ import { NotFoundPage } from './pages/NotFoundPage';
 
 import { IS_APP } from './services/apiBase';
 import { MARKETPLACE_LIVE } from './services/marketplace';
+import { claimTester, testerOff } from './services/tester';
 import { AppTopBar, AppTabBar, appHidesTabs } from './app/AppChrome';
 import { AppOffline, preloadOfflineDog } from './app/AppOffline';
 import { reportOpen, reportSignIn } from './services/appTelemetry';
@@ -328,6 +329,8 @@ export const App: React.FC = () => {
       const signedInNow = r.status === 'success' && r.authenticated && r.client;
       if (signedInNow) setClient(r.client as Client);
       setClientReady(true);
+      // someone the owner added, already signed in: tester mode (asked once a visit; customers: no change)
+      if (signedInNow) claimTester((r.client as Client).id, true).then((on) => on && window.location.reload());
       if (!IS_APP) return;
       if (!signedInNow && !onboardingDone()) setOnboard('welcome');
       else {
@@ -385,6 +388,7 @@ export const App: React.FC = () => {
   const openSignIn = useCallback((onDone?: (c: Client) => void, start?: 'otp' | 'email' | 'signup') => setSignIn({ onDone, start }), []);
   const signOut = useCallback(async () => {
     await clientAuth.logout();
+    await testerOff();
     void googleNativeSignOut();
     setClient(null);
     if (window.location.pathname.startsWith('/account')) navigate('/');
@@ -628,6 +632,8 @@ export const App: React.FC = () => {
                 navigate('/account/profile?complete=1');
               };
               const onDone = signIn.onDone;
+              // someone the owner added (Developer Portal): tester mode now, and this page again with it
+              claimTester(c.id).then((on) => on && !isNew && !onDone && window.location.reload());
               if (isNew) {
                 trackSignup();
                 // a new account: welcome them first, then carry on with what they were doing
