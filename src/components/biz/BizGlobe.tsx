@@ -7,7 +7,6 @@ import { niceTitle } from '../voyage/travelMeta';
 import { GlobeScene, HOME, Pin } from '../explore/globe/GlobeScene';
 import { CITY, PIN_AT, Place, displayName, placesFrom } from '../explore/globe/places';
 import { daylight, distanceKm, subsolar } from '../explore/globe/sun';
-import '../../styles/biz-globe.css';
 
 /**
  * The B2B landing's world: the same live Earth as /explore (real day and night, real clouds),
@@ -48,6 +47,27 @@ export const BizGlobe: React.FC = () => {
   const [picked, setPicked] = useState<string | null>(null);
   const [paused, setPaused] = useState(false);
   const [step, setStep] = useState(0);
+  const section = useRef<HTMLElement>(null);
+  const [shown, setShown] = useState(false);
+  const [settled, setSettled] = useState(false);
+  useEffect(() => { if (!shown) return; const t = setTimeout(() => setSettled(true), 1700); return () => clearTimeout(t); }, [shown]);
+  // the screen rises into place, then leans back a little as the visitor scrolls on (like a cinema screen)
+  useEffect(() => {
+    const t = requestAnimationFrame(() => requestAnimationFrame(() => setShown(true)));
+    let raf = 0;
+    const on = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const el = section.current;
+        if (!el) return;
+        const p = Math.min(1, Math.max(0, window.scrollY / Math.max(1, el.offsetHeight)));
+        el.style.setProperty('--away', p.toFixed(3));
+      });
+    };
+    window.addEventListener('scroll', on, { passive: true });
+    on();
+    return () => { cancelAnimationFrame(t); cancelAnimationFrame(raf); window.removeEventListener('scroll', on); };
+  }, []);
   const width = useWidth();
   const wide = width >= 1000;
   const now = useClock(20000);
@@ -210,7 +230,7 @@ export const BizGlobe: React.FC = () => {
   ) : null;
 
   return (
-    <section className={`bgw${mode === 'map' ? ' is-map' : ''}${ready ? ' is-ready' : ''}`} id="world" aria-label="TripGalileo around the world">
+    <section ref={section} className={`bgw${mode === 'map' ? ' is-map' : ''}${ready ? ' is-ready' : ''}${shown ? ' is-shown' : ''}${settled ? ' is-settled' : ''}`} id="world" aria-label="TripGalileo around the world">
       <div className="bgw-panel">
         <div className="bgw-stars" aria-hidden />
         <div className="bgw-stage" ref={stage} onPointerDown={hold}>

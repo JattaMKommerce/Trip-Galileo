@@ -1,13 +1,24 @@
-/* The B2B landing's live Earth (BizGlobe): a night-sky panel between the hero and the brand film. */
+/* The B2B landing opens on the live Earth (BizGlobe), shown like a film on a big cinema screen:
+   the page around it stays light, and the screen's glow spills onto it. */
 
-.bgw { padding: 88px 16px 0; position: relative; }
+.bgw { --away: 0; padding: 10px 20px 0; position: relative; perspective: 2000px; }
+/* the light from the screen, falling on the (white) room around it */
+.bgw::before {
+  content: ''; position: absolute; z-index: 0; left: 8%; right: 8%; bottom: -90px; height: 220px; pointer-events: none; border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 30%, rgba(93, 86, 153, 0.30), rgba(232, 197, 106, 0.12) 45%, transparent 72%);
+  filter: blur(40px); opacity: 0; transition: opacity 2s ease 0.4s;
+}
+.bgw.is-shown::before { opacity: calc(1 - var(--away)); }
 .bgw-panel {
-  position: relative; max-width: 1400px; height: 720px; margin: 0 auto; border-radius: 32px; overflow: hidden; isolation: isolate;
+  position: relative; z-index: 1; max-width: 1520px; height: clamp(620px, calc(100vh - 100px), 880px); margin: 0 auto; border-radius: 36px; overflow: hidden; isolation: isolate;
+  transform-origin: 50% 100%;
+  transform: rotateX(14deg) translateY(30px) scale(0.94); opacity: 0;
+  transition: transform 1.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 1s ease;
   background:
     radial-gradient(ellipse 60% 80% at 70% 50%, rgba(93, 86, 153, 0.42), transparent 70%),
     radial-gradient(ellipse 50% 60% at 10% 100%, rgba(232, 197, 106, 0.10), transparent 70%),
     linear-gradient(160deg, #15122B 0%, #0B0A18 55%, #110E22 100%);
-  box-shadow: 0 40px 100px -40px rgba(20, 16, 50, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+  box-shadow: 0 50px 120px -50px rgba(40, 32, 90, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.06) inset, 0 0 0 1px rgba(93, 86, 153, 0.12);
   color: rgba(255, 255, 255, 0.72);
 }
 .bgw-stars {
@@ -21,6 +32,10 @@
     radial-gradient(1.3px 1.3px at 20% 92%, #fff, transparent 60%), radial-gradient(1px 1px at 96% 60%, rgba(255,255,255,0.6), transparent 60%);
   animation: bgw-twinkle 6s ease-in-out infinite alternate;
 }
+/* in place; then, scrolling on, it leans back and settles, like a screen you are walking away from */
+.bgw.is-shown .bgw-panel { opacity: 1; transform: rotateX(calc(var(--away) * 7deg)) scale(calc(1 - var(--away) * 0.05)); transition: transform 1.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 1s ease; }
+.bgw.is-shown.is-settled .bgw-panel { transition: opacity 1s ease; }
+.bgw.is-waiting .bgw-panel { opacity: 0; }
 @keyframes bgw-twinkle { from { opacity: 0.45; } to { opacity: 0.85; } }
 
 .bgw-stage { position: absolute; inset: 0; z-index: 1; opacity: 0; transform: scale(0.96); transition: opacity 1.4s ease, transform 1.8s cubic-bezier(0.22, 1, 0.36, 1); }
@@ -113,8 +128,9 @@
 .bgw.is-map .bgw-card { background: rgba(14, 12, 30, 0.78); }
 
 @media (max-width: 999px) {
-  .bgw { padding: 72px 12px 0; }
+  .bgw { padding: 6px 10px 0; }
   .bgw-panel { height: auto; border-radius: 26px; display: flex; flex-direction: column; }
+  .bgw.is-waiting .bgw-panel { height: 1000px; }
   .bgw-stage { position: relative; inset: auto; order: 2; height: min(92vw, 520px); }
   .bgw-copy { display: contents; }
   .bgw-head { order: 1; padding: 40px 24px 0; text-align: center; position: relative; z-index: 3; }
@@ -135,6 +151,7 @@
   .bgw-cta .bgw-btn { flex: 1 1 auto; justify-content: center; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .bgw-panel, .bgw.is-shown .bgw-panel { transform: none; transition: opacity 0.6s; }
   .bgw-stars, .bgw-dot, .bgw-pin.is-on i::after { animation: none; }
 }
 @media (max-width: 520px) {

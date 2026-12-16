@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight, Inbox, Sparkles, BarChart3, Smartphone, MessageCircle, ShieldCheck, Plane,
   Users, Check, Bell, CalendarCheck, Globe2, Play
@@ -17,23 +17,12 @@ import { InteractiveDemos } from '../components/biz/InteractiveDemos';
 import { BizNav } from '../components/biz/BizNav';
 import { IS_APP } from '../services/apiBase';
 import { HeroShowcase } from '../components/biz/HeroShowcase';
+import '../styles/biz-globe.css';
 import { WordRotator, useParallax, Tilt, SkyRoute, JourneyScroll, JourneyList, AiPlayground } from '../components/biz/Playful';
 
-// the live Earth (three.js) loads only when the visitor scrolls near it
+// the live Earth (three.js) opens the page, like a film on a big screen; its code loads separately
 const BizGlobe = lazy(() => import('../components/biz/BizGlobe'));
-const GlobeSlot: React.FC = () => {
-  const ref = useRef<HTMLDivElement>(null);
-  const [near, setNear] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || near) return;
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) setNear(true); }, { rootMargin: '900px 0px' });
-    io.observe(el);
-    return () => io.disconnect();
-  }, [near]);
-  const blank = <div className="bgw-slot" aria-hidden />;
-  return <div ref={ref}>{near ? <Suspense fallback={blank}><BizGlobe /></Suspense> : blank}</div>;
-};
+const screenWaiting = <section className="bgw is-waiting" aria-hidden><div className="bgw-panel"><div className="bgw-stars" /></div></section>;
 
 export const BrandMark: React.FC<{ size?: number }> = ({ size = 22 }) => (
   <svg width={size} height={size} viewBox="0 0 20 20" fill="#fff" aria-hidden>
@@ -114,6 +103,9 @@ export const BusinessLanding: React.FC = () => {
       {/* in the app, the app's own top bar is the header */}
       {!IS_APP && <BizNav onBookDemo={() => setDemo(true)} onProduct={() => go('product')} />}
 
+      {/* ── The live Earth, on the big screen: where partners' packages are sold ── */}
+      <Suspense fallback={screenWaiting}><BizGlobe /></Suspense>
+
       {/* ── Hero ── */}
       <section className="bz-hero" ref={heroRef}>
         <SkyRoute />
@@ -169,9 +161,6 @@ export const BusinessLanding: React.FC = () => {
           </div>
         )}
       </section>
-
-      {/* ── The live Earth: where partners' packages are sold ── */}
-      <GlobeSlot />
 
       {/* ── 20-second brand film ── */}
       <section className="bz-sec bz-video" id="video">
