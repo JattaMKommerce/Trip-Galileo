@@ -112,6 +112,8 @@ export const BizGlobe: React.FC = () => {
       setFailed(true);
       return;
     }
+    // the landing shows the whole Earth in daylight (no night side), so the page stays bright
+    s.setLayers({ night: false });
     scene.current = s;
     return () => { s.dispose(); scene.current = null; };
   }, []);
