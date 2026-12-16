@@ -74,17 +74,24 @@
 /* ── the phone and its ticket, between the words and the globe ── */
 .bgw-deco { position: absolute; inset: 0; z-index: 3; pointer-events: none; transition: opacity 0.6s, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
 
-/* ── square photos: one even row at the foot of the words, on the bottom line ── */
-.bgw-moments { display: flex; gap: 12px; margin-top: auto; }
-.bgw-moment {
-  flex: 1 1 0; max-width: 124px; margin: 0; padding: 5px 5px 0; border-radius: 14px; background: #fff;
-  box-shadow: 0 14px 30px -18px rgba(38, 35, 58, 0.45), 0 0 0 1px rgba(38, 35, 58, 0.05);
-  opacity: 0; transform: translateY(12px); transition: opacity 0.9s ease, transform 1s cubic-bezier(0.22, 1, 0.36, 1);
-  transition-delay: calc(0.8s + var(--i) * 0.15s);
+/* ── what the lit trip includes: a real itinerary card on the bottom line, under the words ── */
+.bgw-pack-slot { margin-top: auto; min-height: 150px; display: flex; align-items: flex-end; }
+.bgw-pack {
+  width: 100%; max-width: 400px; padding: 12px 14px 10px; border-radius: 18px; background: #fff;
+  box-shadow: 0 18px 40px -24px rgba(38, 35, 58, 0.45), 0 0 0 1px rgba(38, 35, 58, 0.06);
+  animation: bgw-swap 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.bgw-moment img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; }
-.bgw-moment figcaption { padding: 6px 2px 7px; font-size: 0.72rem; font-weight: 650; color: #26233A; text-align: center; white-space: nowrap; }
-.bgw.is-shown .bgw-moment { opacity: 1; transform: none; }
+.bgw-pack-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 8px; margin-bottom: 4px; border-bottom: 1px solid #EFEDF5; }
+.bgw-pack-head small { font-size: 0.62rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #8F8CA3; }
+.bgw-pack-head span { font-size: 0.7rem; font-weight: 700; color: #5D5699; background: #EFEDF8; padding: 2px 8px; border-radius: 999px; }
+.bgw-pack ul { list-style: none; margin: 0; padding: 0; }
+.bgw-pack li { display: flex; align-items: center; gap: 10px; padding: 5px 0; font-size: 0.8rem; font-weight: 550; color: #26233A; }
+.bgw-pack li + li { border-top: 1px dashed #EFEDF5; }
+.bgw-pack li i { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 8px; background: #F4F2FB; color: #5D5699; }
+.bgw-pack li i.is-day { font-style: normal; font-size: 0.66rem; font-weight: 800; letter-spacing: 0.02em; background: #5D5699; color: #fff; }
+.bgw-pack-more { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; font-size: 0.72rem; font-weight: 650; color: #5D5699; text-decoration: none; }
+.bgw-pack-more:hover { text-decoration: underline; }
+.bgw-pack li span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .bgw-device {
   position: absolute; left: 35.5%; top: var(--line-top, 9%); width: 248px; height: 508px; pointer-events: auto;
@@ -132,10 +139,9 @@
 .bgw-ticket {
   position: absolute; z-index: 1; left: 0; top: calc(100% + 16px); width: 248px; display: flex; border-radius: 16px; background: #fff; color: #26233A;
   box-shadow: 0 24px 50px -22px rgba(38, 35, 58, 0.5), 0 0 0 1px rgba(38, 35, 58, 0.06); overflow: hidden;
-  transform: translateY(-28px); opacity: 0; transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s;
+  animation: bgw-swap 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .bgw-ticket::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: linear-gradient(180deg, #5D5699, #E8C56A); }
-.bgw-ticket.is-out { opacity: 1; transform: none; }
 .bgw-ticket-main { flex: 1; min-width: 0; padding: 10px 10px 10px 16px; }
 .bgw-ticket-main small { display: flex; align-items: center; gap: 5px; font-size: 0.56rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #8F8CA3; }
 .bgw-ticket-main small svg { color: #5D5699; }
@@ -223,7 +229,7 @@
 /* on the map, the words, phone and photos step back */
 .bgw.is-map .bgw-head { opacity: 0; transform: translateY(-10px); pointer-events: none; }
 .bgw.is-map .bgw-copy { justify-content: flex-end; padding-bottom: 80px; width: 40%; }
-.bgw.is-map .bgw-moments { display: none; }
+.bgw.is-map .bgw-pack-slot { display: none; }
 .bgw.is-map .bgw-deco { opacity: 0; transform: scale(0.96); pointer-events: none; }
 .bgw.is-map .bgw-deco * { pointer-events: none !important; }
 .bgw.is-map .bgw-sky { opacity: 0; }
@@ -231,26 +237,40 @@
 @media (min-width: 1000px) {
   .bgw.is-ready.is-map .bgw-stage { transform: translateY(-56px); }
 }
-/* short laptop screens: a little tighter so the photos keep to the bottom line */
+/* short laptop screens: a little tighter so the trip card keeps to the bottom line */
 @media (min-width: 1000px) and (max-height: 860px) {
   .bgw-copy { gap: 20px; }
   .bgw-kicker { margin-bottom: 12px; }
   .bgw h1 { margin-bottom: 14px; }
   .bgw-head > p { font-size: 1rem; line-height: 1.6; }
   .bgw-head > p.bgw-proof { margin-top: 12px; }
-  .bgw-moment { max-width: 100px; }
+  .bgw-pack-slot { min-height: 0; }
+  .bgw-pack { padding: 9px 12px 8px; }
+  .bgw-pack-head { padding-bottom: 6px; margin-bottom: 2px; }
+  .bgw-pack li { padding: 3px 0; font-size: 0.76rem; }
+  .bgw-pack li i { width: 20px; height: 20px; border-radius: 6px; }
+  .bgw-pack li:nth-child(n+4) { display: none; }
+  .bgw-pack-more { margin-top: 4px; }
   .bgw-btn { padding: 0 18px; }
   .bgw-copy { padding-left: clamp(36px, 3.9vw, 60px); padding-right: 14px; }
-  .bgw-moment figcaption { font-size: 0.64rem; padding: 5px 2px 6px; }
+}
+@media (min-width: 1000px) and (max-width: 1299px) {
+  .bgw-long { display: none; }
+}
+/* very short screens: two days of the plan, so the card stays clear of the buttons */
+@media (min-width: 1000px) and (max-height: 740px) {
+  .bgw-pack li:nth-child(n+3) { display: none; }
+}
+@media (min-width: 1000px) and (max-width: 1099px) {
+  .bgw-cta { gap: 8px; }
+  .bgw-btn { padding: 0 14px; gap: 6px; }
 }
 @media (min-width: 1000px) and (max-width: 1239px) {
-  .bgw-long { display: none; }
   .bgw-btn { padding: 0 18px; font-size: 0.9rem; }
   .bgw-copy { width: 35%; padding-left: 40px; }
   .bgw-kicker { letter-spacing: 0.14em; font-size: 0.68rem; }
   .bgw-device { left: 36%; }
-  .bgw-moments { gap: 8px; }
-  .bgw-moment figcaption { font-size: 0.6rem; }
+  .bgw-pack li { font-size: 0.74rem; }
 }
 @media (max-width: 999px) {
   .bgw { padding: 10px 10px 0; }
@@ -262,21 +282,19 @@
   .bgw-head > p { margin: 0 auto; }
   .bgw h1 { font-size: clamp(2rem, 8vw, 2.7rem); }
   .bgw-deco { display: contents; }
-  .bgw-moments { order: 3; justify-content: center; gap: 10px; margin: 0; padding: 6px 16px 0; position: relative; z-index: 3; }
-  .bgw-moment { max-width: 128px; }
-  .bgw-moment figcaption { font-size: 0.64rem; padding: 5px 2px 6px; }
+  .bgw-pack-slot { order: 5; margin: 14px 16px 0; min-height: 0; justify-content: center; position: relative; z-index: 3; }
+  .bgw-pack { max-width: 460px; }
   .bgw-device { position: relative; order: 4; left: auto; top: auto; scale: none; width: 100%; height: 336px; margin-top: 20px; z-index: 3; transform: translateY(20px); }
   .bgw.is-shown .bgw-device { transform: none; }
   .bgw-phone { position: absolute; left: 22px; top: 0; transform-origin: 0 0; scale: 0.64; }
   /* on phones the ticket stays beside the phone (its details follow the trip) */
-  .bgw-ticket { left: 186px; top: 116px; transform-origin: 0 0; scale: 0.72; opacity: 1; transform: none; }
-  .bgw-ticket.is-out { transform: none; }
+  .bgw-ticket { left: 186px; top: 116px; transform-origin: 0 0; scale: 0.72; }
   .bgw-card { order: 3; margin: 12px 16px 0; max-width: none; z-index: 3; }
   .bgw-chips { order: 3; padding: 0 20px; justify-content: center; }
-  .bgw-cta { order: 5; padding: 18px 16px 0; justify-content: center; position: relative; z-index: 3; }
-  .bgw-foot { order: 6; position: relative; right: auto; bottom: auto; padding: 18px 20px 22px; text-align: center; }
+  .bgw-cta { order: 6; padding: 18px 16px 0; justify-content: center; position: relative; z-index: 3; }
+  .bgw-foot { order: 7; position: relative; right: auto; bottom: auto; padding: 18px 20px 22px; text-align: center; }
   .bgw.is-map .bgw-head { opacity: 1; transform: none; }
-  .bgw.is-map .bgw-device { display: none; }
+  .bgw.is-map .bgw-device, .bgw.is-map .bgw-pack-slot { display: none; }
 }
 @media (max-width: 520px) {
   .bgw-kicker { font-size: 0.68rem; letter-spacing: 0.14em; }

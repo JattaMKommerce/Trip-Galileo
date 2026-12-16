@@ -1,6 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, BadgeCheck, Check, Globe2, Map as MapIcon, Moon, Plane, Sun, Sunrise } from 'lucide-react';
+import {
+  ArrowRight, BadgeCheck, BedDouble, Camera, Car, Check, Coffee, FileCheck2, Globe2, Map as MapIcon, Moon, Mountain, Plane, Ship, Sun, Sunrise,
+  Ticket, Utensils, type LucideIcon
+} from 'lucide-react';
 import { airportForCountry } from '../../services/nearMe';
+import { CrmPackage, fetchCrmPackageDetail } from '../../services/crm';
 import { useSite } from '../../context/SiteContext';
 import { Link } from '../../router';
 import { ALL_PACKAGES } from '../../data/catalog';
@@ -23,13 +27,27 @@ const DWELL_MS = 6400;                       // each country stays lit at least 
 const FLOW_MS = [700, 1500, 2300, 3100];     // the phone's booking steps, after a country lights up
 const FLOW = ['Enquiry sent', 'AI itinerary ready', 'Quote on WhatsApp', 'Booked · tickets ready'];
 
-const photo = (id: string, w = 360) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&h=${Math.round(w * 1.2)}&q=70`;
-// travel moments (checked by eye: a couple at sunset, friends round a bonfire, a tent under the Milky Way)
-const MOMENTS = [
-  { id: '1494774157365-9e04c6720e47', label: 'Honeymoons', cls: 'm1' },
-  { id: '1475483768296-6163e08872a1', label: 'Bonfire nights', cls: 'm2' },
-  { id: '1517824806704-9040b037703b', label: 'Under the stars', cls: 'm3' }
+/** an icon for one line of a package's inclusions, by what it is about */
+const INCLUDE_ICONS: Array<[RegExp, LucideIcon]> = [
+  [/flight|air ?fare|airline/i, Plane],
+  [/hotel|stay|accommodation|resort|room|night/i, BedDouble],
+  [/transfer|pick ?up|drop|cab|car|taxi|vehicle|airport/i, Car],
+  [/breakfast|lunch|dinner|meal|food/i, Utensils],
+  [/cruise|boat|ferry|houseboat|yacht|shikara/i, Ship],
+  [/visa|insurance|permit/i, FileCheck2],
+  [/safari|trek|hike|desert|snow|mountain|gondola|cable car/i, Mountain],
+  [/ticket|entry|entrance|pass/i, Ticket],
+  [/tea|coffee|drink/i, Coffee],
+  [/sightseeing|tour|guide|city|excursion|visit/i, Camera]
 ];
+/** full trip details loaded from the CRM, kept for the visit (null while loading) */
+const DETAILS = new Map<string, HolidayPackage | null>();
+const iconFor = (text: string) => INCLUDE_ICONS.find(([re]) => re.test(text))?.[1] || Check;
+/** tidy one inclusion line for a single row: no bullets, no trailing full stop, sentence case */
+const tidy = (t: string) => {
+  const x = t.replace(/^[\s•\-–*·]+/, '').replace(/[.;,\s]+$/, '').trim();
+  return x.charAt(0).toUpperCase() + x.slice(1);
+};
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const utcClock = (d: Date) => `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
@@ -318,6 +336,52 @@ export const BizGlobe: React.FC = () => {
     </div>
   ) : null;
 
+  /* the lit trip's real plan: list rows carry only a summary, so load its days and inclusions once (kept per trip) */
+  const [, setDetailsTick] = useState(0);
+  useEffect(() => {
+    const s = lead as CrmPackage | null;
+    if (!s || !s.crmId || s.detailLoaded || DETAILS.has(s.slug)) return;
+    DETAILS.set(s.slug, null);
+    fetchCrmPackageDetail(s)
+      .then((full) => { DETAILS.set(s.slug, full); setDetailsTick((n) => n + 1); })
+      .catch(() => DETAILS.delete(s.slug));
+  }, [lead]);
+  const full: HolidayPackage | null = lead ? DETAILS.get(lead.slug) || lead : null;
+
+  /* day by day when the CRM has the days, otherwise what the trip includes */
+  const plan = useMemo(() => {
+    if (!full) return null;
+    const days = (full.dayItinerary || [])
+      .map((d) => ({ n: d.dayNumber, t: tidy(d.title.replace(/^day\s*\d+\s*[:.\-–]?\s*/i, '')) }))
+      .filter((d) => d.t.length > 2);
+    if (days.length >= 2) return { kind: 'days' as const, rows: days.slice(0, 4), more: days.length };
+    const lines = (full.inclusions || []).map(tidy).filter((t) => t.length > 2 && t.length < 90);
+    const hotels = (full.hotelOptions || []).map((h) => tidy(h.split(/[–-]\s*from/i)[0]) + ' hotel');
+    const seen = new Set<string>();
+    const rows = [...lines, ...hotels].filter((t) => { const k = t.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
+    return rows.length ? { kind: 'incl' as const, rows: rows.slice(0, 4).map((t) => ({ n: 0, t })), more: 0 } : null;
+  }, [full]);
+  const pack = full && picked && plan ? (
+    <div className="bgw-pack" key={`p-${full.slug}-${plan.kind}`}>
+      <div className="bgw-pack-head">
+        <small>{plan.kind === 'days' ? 'Day by day' : 'Included in this trip'}</small>
+        <span>{full.durationNights}N / {full.durationDays}D</span>
+      </div>
+      <ul>
+        {plan.rows.map((r) => {
+          const I = iconFor(r.t);
+          return (
+            <li key={`${r.n}-${r.t}`}>
+              {plan.kind === 'days' ? <i className="is-day">D{r.n}</i> : <i><I size={14} /></i>}
+              <span>{r.t}</span>
+            </li>
+          );
+        })}
+      </ul>
+      {plan.more > 0 && <Link to={`/package/${full.slug}`} className="bgw-pack-more">See the full {plan.more}-day plan <ArrowRight size={12} /></Link>}
+    </div>
+  ) : null;
+
   /* on the map: the place you tapped */
   const card = mode === 'map' ? (picked ? (
     <div className="bgw-card" key={picked}>
@@ -403,14 +467,7 @@ export const BizGlobe: React.FC = () => {
               ? !failed && <button type="button" className="bgw-btn is-glass" onClick={toMap}><MapIcon size={17} /> <span><span className="bgw-long">See the </span>world map</span></button>
               : <button type="button" className="bgw-btn is-glass" onClick={toGlobe}><Globe2 size={17} /> Back to the globe</button>}
           </div>
-          <div className="bgw-moments">
-            {MOMENTS.map((m, i) => (
-              <figure key={m.id} className={`bgw-moment ${m.cls}`} style={{ ['--i' as string]: i } as React.CSSProperties}>
-                <img src={photo(m.id)} alt="" loading="lazy" />
-                <figcaption>{m.label}</figcaption>
-              </figure>
-            ))}
-          </div>
+          <div className="bgw-pack-slot">{pack}</div>
         </div>
 
         <div className="bgw-foot">
