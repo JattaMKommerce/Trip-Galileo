@@ -14,6 +14,9 @@ import { niceTitle } from '../voyage/travelMeta';
 import { useTripBoard } from '../voyage/tripBoard';
 import { useSite } from '../../context/SiteContext';
 import { Tab, prefillSearch } from './SuperSearch';
+import { useTester } from '../auth/TesterAccess';
+import { byPrice, demoDestinationPrice, shownPrice } from '../../data/demoPrices';
+import { DOMESTIC_DESTINATIONS, INTERNATIONAL_DESTINATIONS } from '../../data/navDestinations';
 
 /* ───────── building blocks ───────── */
 const Rail: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className = '' }) => {
@@ -49,8 +52,9 @@ const ViewAll: React.FC<{ to: string; label?: string }> = ({ to, label = 'View a
 );
 
 /** Compact package card (travel-portal style) */
-const PkgCard: React.FC<{ pkg: HolidayPackage; onOpen: (p: HolidayPackage) => void }> = ({ pkg, onOpen }) => {
+const PkgCard: React.FC<{ pkg: HolidayPackage; onOpen: (p: HolidayPackage) => void; tester?: boolean }> = ({ pkg, onOpen, tester = false }) => {
   const board = useTripBoard();
+  const price = shownPrice(pkg, tester);
   const { client } = useSite();
   const saved = board.has(pkg.slug);
   return (
@@ -66,7 +70,7 @@ const PkgCard: React.FC<{ pkg: HolidayPackage; onOpen: (p: HolidayPackage) => vo
       <div className="mx-pkg-body">
         <b>{niceTitle(pkg.title)}</b>
         <small>{pkg.destinationName}</small>
-        <span className="mx-pkg-price">{pkg.startingPrice > 0 ? <>from <em>{priceLabel(pkg)}</em><i>/person</i></> : <em className="is-muted">Price on request</em>}</span>
+        <span className="mx-pkg-price">{pkg.startingPrice > 0 ? <>from <em>{priceLabel(pkg)}</em><i>/person</i></> : price.demo ? <>from <em>{formatPrice(price.amount)}</em><i>/person</i> <span className="mx-demo">Demo price</span></> : <em className="is-muted">Price on request</em>}</span>
       </div>
     </article>
   );
@@ -102,11 +106,15 @@ export const ExploreBelow: React.FC<Props> = ({ tab, packages, onOpen, picks, te
   const [destRegion, setDestRegion] = useState<'international' | 'domestic'>('international');
   const [faqOpen, setFaqOpen] = useState(0);
 
-  const pkgList = useMemo(() => packages.filter((p) => pkgRegion === 'all' || p.region === pkgRegion).slice(0, 12), [packages, pkgRegion]);
+  // testers (tester mode) see demo prices on unpriced trips and every destination; everyone sees cheapest first
+  const tester = useTester();
+  const pkgList = useMemo(() => packages.filter((p) => pkgRegion === 'all' || p.region === pkgRegion)
+    .map((p, i) => ({ p, i, price: shownPrice(p, tester).amount }))
+    .sort((a, b) => byPrice(a.price, b.price) || a.i - b.i).map((x) => x.p).slice(0, 12), [packages, pkgRegion, tester]);
   const departures = useMemo(() => allUpcomingDepartures().slice(0, 10), []);
   const dests = useMemo(() => {
     const stats = new Map(destinationsWithPackages(destRegion).map((d) => [d.slug, d]));
-    const out: Array<{ slug: string; name: string; image: string; count: number; from: number }> = [];
+    const out: Array<{ slug: string; name: string; image: string; count: number; from: number; demo?: boolean }> = [];
     const seen = new Set<string>();
     [...picks].sort((a, b) => a.order - b.order).forEach((p) => {
       const info = findDestination(p.slug);
@@ -116,8 +124,15 @@ export const ExploreBelow: React.FC<Props> = ({ tab, packages, onOpen, picks, te
       out.push({ slug: p.slug, name: p.title || info.name, image: p.image || destinationImage(p.slug, 600), count: st?.count || 0, from: st?.from ?? Infinity });
     });
     stats.forEach((d) => { if (!seen.has(d.slug)) out.push({ slug: d.slug, name: d.name, image: destinationImage(d.slug, 600), count: d.count, from: d.from }); });
-    return out.slice(0, 14);
-  }, [destRegion, picks]);
+    if (tester) {
+      // every destination we cover, priced (demo price where the CRM has none)
+      const all = destRegion === 'domestic' ? DOMESTIC_DESTINATIONS.map((d) => ({ slug: d.slug, name: d.state })) : INTERNATIONAL_DESTINATIONS.map((d) => ({ slug: d.slug, name: d.country }));
+      all.forEach((d) => { if (!seen.has(d.slug) && !stats.has(d.slug)) out.push({ slug: d.slug, name: d.name, image: destinationImage(d.slug, 600), count: 0, from: Infinity }); });
+      out.forEach((d) => { if (!isFinite(d.from) || !(d.from > 0)) { d.from = demoDestinationPrice(d.slug, destRegion); d.demo = true; } });
+    }
+    const sorted = out.map((d, i) => ({ d, i })).sort((a, b) => byPrice(isFinite(a.d.from) ? a.d.from : 0, isFinite(b.d.from) ? b.d.from : 0) || a.i - b.i).map((x) => x.d);
+    return tester ? sorted : sorted.slice(0, 14);
+  }, [destRegion, picks, tester]);
 
   /* the block that follows the selected search tab */
   const tabBlock = (() => {
@@ -212,7 +227,7 @@ export const ExploreBelow: React.FC<Props> = ({ tab, packages, onOpen, picks, te
           sub="Handpicked trips, planned day by day."
           right={<><Chips value={pkgRegion} onChange={setPkgRegion} options={[['all', 'All'], ['domestic', 'India'], ['international', 'International']]} /><ViewAll to={pkgRegion === 'all' ? '/packages' : `/${pkgRegion}`} /></>}
         >
-          {pkgList.length ? <Rail>{pkgList.map((p) => <PkgCard key={p.id} pkg={p} onOpen={onOpen} />)}</Rail> : <div className="mx-empty"><p>No packages here yet.</p></div>}
+          {pkgList.length ? <Rail>{pkgList.map((p) => <PkgCard key={p.id} pkg={p} onOpen={onOpen} tester={tester} />)}</Rail> : <div className="mx-empty"><p>No packages here yet.</p></div>}
         </Card>
 
         <Card
@@ -224,7 +239,7 @@ export const ExploreBelow: React.FC<Props> = ({ tab, packages, onOpen, picks, te
             {dests.map((d) => (
               <Link key={d.slug} to={`/${destRegion}/${d.slug}`} className="mx-dest">
                 <img src={d.image} alt="" loading="lazy" onError={(e) => { const fb = destinationImage(d.slug, 600); if (e.currentTarget.src !== fb) e.currentTarget.src = fb; }} />
-                <span><b>{d.name}</b><small>{d.count > 0 ? `${d.count} ${d.count === 1 ? 'package' : 'packages'}${isFinite(d.from) && d.from > 0 ? ` · from ${formatPrice(d.from)}` : ''}` : 'Plan a trip'}</small></span>
+                <span><b>{d.name}</b><small>{d.demo ? `${d.count > 0 ? `${d.count} ${d.count === 1 ? 'package' : 'packages'} · ` : ''}from ${formatPrice(d.from)} · demo price` : d.count > 0 ? `${d.count} ${d.count === 1 ? 'package' : 'packages'}${isFinite(d.from) && d.from > 0 ? ` · from ${formatPrice(d.from)}` : ''}` : 'Plan a trip'}</small></span>
               </Link>
             ))}
           </Rail>

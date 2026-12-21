@@ -462,3 +462,5 @@
 @media (prefers-reduced-motion: reduce) {
   .wx-panel, .wx-stage, .wx-intro { transition: none; }
 }
+/* tester mode only: a sample price on a trip the CRM has not priced yet */
+.mx-demo { display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 6px; background: #FFF3DF; color: #8A5300; font-size: 0.68rem; font-weight: 700; vertical-align: 1px; }
