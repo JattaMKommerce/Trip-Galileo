@@ -380,7 +380,7 @@ export const App: React.FC = () => {
 
   // Keep Hannah aware of which part of TripGalileo the user is on + their name if signed in.
   useEffect(() => {
-    const page = route.path === '/' || route.path === '/business' ? 'business' : route.path === '/hannah' ? 'demo' : route.path.startsWith('/account') ? 'customer' : 'marketplace';
+    const page = route.path === '/business' ? 'business' : route.path === '/hannah' ? 'demo' : route.path.startsWith('/account') ? 'customer' : 'marketplace';
     const name = client ? String(client.first_name || client.display_name || client.name || '') : '';
     (window as unknown as { HANNAH_CONTEXT?: { page: string; name: string } }).HANNAH_CONTEXT = { page, name };
   }, [route.path, client]);
@@ -463,10 +463,11 @@ export const App: React.FC = () => {
       if (p === '/account') return <AppTrips />;
       if ((m = matchPath('/book/:tab', p)) && APP_BOOK_TABS.includes(m.tab)) return <AppBook tab={m.tab as 'flights'} />;
     }
-    if (p === '/' || p === '/business') return <BusinessLanding />;
+    // B2C is the main product: travellers land on the marketplace; the page for travel businesses lives at /business
+    if (p === '/business') return <BusinessLanding />;
+    if (p === '/' || p === '/explore' || p === '/marketplace') return <HomePage />;
     if ((m = matchPath('/interactive-demo/:slug', p))) return <InteractiveDemoPage slug={m.slug} />;
     if (p === '/hannah') return <HannahDemoPage question={route.query.get('q') || undefined} />;
-    if (p === '/explore' || p === '/marketplace') return <HomePage />;
     if (p === '/packages') return <PackagesListPage query={route.query} />;
     if (p === '/domestic') return <PackagesListPage region="domestic" query={route.query} />;
     if (p === '/international') return <PackagesListPage region="international" query={route.query} />;
@@ -508,7 +509,7 @@ export const App: React.FC = () => {
     <SiteContext.Provider value={siteValue}>
       <div className={IS_APP ? `app-frame${appHidesTabs(route.path) ? ' no-tabs' : ''}` : undefined} style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
         {IS_APP && <AppTopBar path={route.path} />}
-        {!IS_APP && route.path !== '/' && route.path !== '/hannah' && !route.path.startsWith('/interactive-demo') && <Navbar
+        {!IS_APP && route.path !== '/business' && route.path !== '/hannah' && !route.path.startsWith('/interactive-demo') && <Navbar
           tenant={siteTenant}
           destinations={footerDestinations}
           onSelectDestination={goToDestination}
@@ -545,7 +546,7 @@ export const App: React.FC = () => {
         <ContactDock tenant={siteTenant} launcher={!IS_APP && route.path !== '/hannah'} />
         {!IS_APP && route.path !== '/hannah' && <TripBoardDock />}
         {!IS_APP && route.path !== '/hannah' && <SignupNudge />}
-        {!IS_APP && route.path === '/explore' && <CrmPopup settings={siteContent.settings} />}
+        {!IS_APP && (route.path === '/' || route.path === '/explore') && <CrmPopup settings={siteContent.settings} />}
 
         {leadOptions && IS_APP && (
           <AppEnquirySheet

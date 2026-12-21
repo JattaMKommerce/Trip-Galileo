@@ -50,6 +50,8 @@
     context: null,
     // her full-page product tour (the React page at this path drives it); opening Hannah anywhere else goes there
     demoPath: '/hannah',
+    // the business page (her tour sections live there); travellers' marketplace is '/'
+    homePath: '/business',
     knowledgeUrl: BASE + 'hannah-knowledge.json?v=' + V,
     plateUrl: BASE + 'video/poster.jpg?v=' + V,   // her still picture if the videos can't play
     rigUrl: null,

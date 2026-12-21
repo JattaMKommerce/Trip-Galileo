@@ -123,7 +123,7 @@ const ChatEnquiry: React.FC<{ onSend: (d: { name: string; mobile: string; trip: 
 /** launcher={false}: no floating button or greeting; the chat opens only when Hannah hands a question over (her tour page). */
 export const ContactDock: React.FC<{ tenant: TenantConfig; launcher?: boolean }> = ({ tenant, launcher = true }) => {
   const { path } = useRoute();
-  const page = path === '/' && !IS_APP ? 'business' : path.startsWith('/account') ? 'customer' : 'marketplace';
+  const page = path === '/business' && !IS_APP ? 'business' : path.startsWith('/account') ? 'customer' : 'marketplace';
   const [open, setOpen] = useState(false);
   const [msgs, setMsgs] = useState<Msg[]>(() => {
     try { return JSON.parse(sessionStorage.getItem(STORE) || '[]') as Msg[]; } catch { return []; }

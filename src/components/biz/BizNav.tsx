@@ -25,17 +25,17 @@ export const BizNav: React.FC<{ onBookDemo: () => void; onProduct?: () => void; 
   const product = () => {
     setMenu(false);
     if (onProduct) { onProduct(); return; }
-    navigate('/');
+    navigate('/business');
     window.setTimeout(() => document.getElementById('product')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350);
   };
 
   return (
     <header className={`bz-nav ${solid || scrolled ? 'is-scrolled' : ''}`}>
       <div className="bz-wrap bz-nav-in">
-        <ShiningLogo to="/" height={40} className="bz-brand nav-logo" />
+        <ShiningLogo to="/business" height={40} className="bz-brand nav-logo" />
         <nav className={`bz-links ${menu ? 'is-open' : ''}`}>
           <button type="button" onClick={product}>Product</button>
-          <Link to="/explore" onClick={() => setMenu(false)}>Marketplace</Link>
+          <Link to="/" onClick={() => setMenu(false)}>Marketplace</Link>
           <button type="button" onClick={() => { setMenu(false); openAgencyPortal(); }}>Partner sign in</button>
         </nav>
         <div className="bz-nav-cta">

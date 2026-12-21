@@ -171,7 +171,7 @@ export const InteractiveDemoPage: React.FC<{ slug: string }> = ({ slug }) => {
           )}
         </div>
         <div className="dmp-top-r">
-          <button type="button" className="dmp-back" onClick={() => navigate('/')}><X size={16} /> Close demo</button>
+          <button type="button" className="dmp-back" onClick={() => navigate('/business')}><X size={16} /> Close demo</button>
         </div>
       </div>
 

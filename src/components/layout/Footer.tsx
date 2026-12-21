@@ -36,7 +36,7 @@ export const Footer: React.FC<FooterProps> = ({ tenant }) => {
           <ShiningLogo />
           <nav className="ft-links" aria-label="Footer">
             <Link to="/explore">Marketplace</Link>
-            <Link to="/">For business</Link>
+            <Link to="/business">For business</Link>
             <Link to="/group-tours">Group tours</Link>
             <Link to="/visa">Visa</Link>
             <Link to="/about">About</Link>

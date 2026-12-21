@@ -1,0 +1,75 @@
+/* ==========================================================================
+   Traveller home, first screen (in place of the globe): sign-up ribbon,
+   then one framed travel photo; the search box (.ss-wrap) overlaps its bottom.
+   ========================================================================== */
+.th-ribbon { margin-top: 72px; background: linear-gradient(90deg, #B5121B, #D7262E 50%, #B5121B); color: #fff; }
+.th-ribbon-in { max-width: 1320px; margin: 0 auto; padding: 8px 20px; display: flex; align-items: center; justify-content: center; gap: 14px; font-size: 0.9rem; line-height: 1.35; text-align: center; }
+.th-ribbon-in b { font-weight: 750; }
+.th-ribbon button { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 14px; border: 0; border-radius: 999px; background: #fff; color: #B5121B; font: inherit; font-size: 0.84rem; font-weight: 750; cursor: pointer; transition: transform 0.15s; }
+.th-ribbon button:hover { transform: translateY(-1px); }
+
+/* when the ribbon is hidden (signed in) the hero clears the fixed menu itself */
+.th { padding: 16px 16px 0; }
+main > .th:first-child { padding-top: 88px; }
+
+.th-frame { position: relative; isolation: isolate; overflow: hidden; height: clamp(540px, calc(100svh - 150px), 700px); border-radius: 28px; background: #1E2130; }
+.th-photo { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.06); transition: opacity 1.4s ease, transform 8s ease-out; }
+.th-photo.is-on { opacity: 1; transform: scale(1); }
+.th-shade { position: absolute; inset: 0; z-index: -1; background:
+  linear-gradient(90deg, rgba(16, 18, 30, 0.72) 0%, rgba(16, 18, 30, 0.38) 45%, rgba(16, 18, 30, 0.05) 75%),
+  linear-gradient(0deg, rgba(16, 18, 30, 0.55) 0%, rgba(16, 18, 30, 0) 40%); }
+
+.th-in { position: relative; height: 100%; max-width: 1320px; margin: 0 auto; padding: clamp(40px, 6vw, 80px) clamp(24px, 4vw, 56px) 108px; display: flex; flex-direction: column; justify-content: center; }
+.th-copy { max-width: 600px; color: #fff; }
+.th-eyebrow { margin: 0; font-size: 0.74rem; font-weight: 650; letter-spacing: 0.22em; text-transform: uppercase; color: #F0D08A; }
+.th h1 { margin: 16px 0 16px; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 500; font-size: clamp(3rem, 5.6vw, 5rem); line-height: 0.98; letter-spacing: -0.01em; color: #fff; text-shadow: 0 2px 30px rgba(0, 0, 0, 0.25); }
+.th h1 em { font-style: italic; color: #fff; }
+.th-lede { margin: 0; max-width: 46ch; font-size: clamp(1rem, 1.3vw, 1.14rem); line-height: 1.6; color: rgba(255, 255, 255, 0.9); }
+.th-acts { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.th-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 26px; border-radius: 999px; font: inherit; font-size: 0.98rem; font-weight: 650; cursor: pointer; transition: background 0.2s, color 0.2s, transform 0.15s; }
+.th-btn:active { transform: translateY(1px); }
+.th-btn.is-light { border: 0; background: #fff; color: #1E2130; }
+.th-btn.is-light:hover { background: #F7F4EE; }
+.th-btn.is-ghost { border: 1.5px solid rgba(255, 255, 255, 0.7); background: rgba(255, 255, 255, 0.08); color: #fff; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.th-btn.is-ghost:hover { background: rgba(255, 255, 255, 0.18); }
+.th-trust { list-style: none; margin: 26px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 0.88rem; color: rgba(255, 255, 255, 0.88); }
+.th-trust li { display: inline-flex; align-items: center; gap: 7px; }
+.th-trust svg { color: #F0D08A; }
+
+/* the place now on screen: bottom right, above the search box */
+.th-place { position: absolute; right: clamp(24px, 4vw, 56px); bottom: 104px; display: flex; align-items: center; gap: 14px; max-width: 340px; padding: 12px 16px 12px 18px; border-radius: 16px; background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.28); color: #fff; text-decoration: none; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); transition: background 0.2s; }
+.th-place:hover { background: rgba(255, 255, 255, 0.24); color: #fff; }
+.th-place span { display: grid; gap: 2px; }
+.th-place b { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.5rem; font-weight: 600; line-height: 1; }
+.th-place small { font-size: 0.8rem; color: rgba(255, 255, 255, 0.85); }
+.th-dots { position: absolute; left: clamp(24px, 4vw, 56px); bottom: 104px; display: flex; gap: 6px; }
+.th-dots button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 999px; background: rgba(255, 255, 255, 0.45); cursor: pointer; transition: width 0.3s, background 0.3s; }
+.th-dots button.is-on { width: 26px; background: #fff; }
+
+/* the search box overlaps the photo: let the photo show through the overlap strip */
+.th ~ .site-content-white .ss-wrap, .th ~ .site-content-white:has(.mx) .ss-wrap { background: transparent; }
+
+@media (max-width: 999px) {
+  .th-place { display: none; }
+}
+@media (max-width: 760px) {
+  .th-ribbon-in { padding: 8px 14px; font-size: 0.82rem; gap: 10px; justify-content: space-between; text-align: left; }
+  .th-ribbon-more { display: none; }
+  .th { padding: 0; }
+  main > .th:first-child { padding-top: 72px; }
+  .th-frame { height: auto; min-height: 520px; border-radius: 0; }
+  .th-in { padding: 40px 20px 112px; justify-content: flex-end; }
+  .th-shade { background: linear-gradient(0deg, rgba(16, 18, 30, 0.82) 0%, rgba(16, 18, 30, 0.45) 55%, rgba(16, 18, 30, 0.2) 100%); }
+  .th-eyebrow { font-size: 0.62rem; letter-spacing: 0.13em; white-space: nowrap; }
+  .th h1 { font-size: 2.6rem; margin: 12px 0; }
+  .th-lede { font-size: 0.96rem; }
+  .th-acts { margin-top: 22px; }
+  .th-acts { gap: 10px; }
+  .th-acts .th-btn { flex: 1 1 0; padding: 0 10px; min-height: 50px; font-size: 0.92rem; white-space: nowrap; gap: 6px; }
+  .th-trust { margin-top: 16px; gap: 6px 12px; font-size: 0.78rem; }
+  .th-trust li:nth-child(3) { display: none; }
+  .th-dots { left: 20px; bottom: 92px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .th-photo { transition: opacity 0.4s ease; transform: none; }
+}

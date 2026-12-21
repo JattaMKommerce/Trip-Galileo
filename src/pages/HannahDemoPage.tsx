@@ -319,7 +319,7 @@ const Tour: React.FC<{ question?: string }> = ({ question }) => {
       setPrefill(v ? { name: `${v.first} ${v.last}`.trim(), email: v.email, phone: v.mobile, ...d } : d);
       setDemo(true);
     };
-    const onClosed = () => navigate('/');
+    const onClosed = () => navigate('/business');
     window.addEventListener('tg:hannah-ready', onReady);
     window.addEventListener('tg:hannah-asked', onAsked);
     window.addEventListener('tg:hannah-tour', resume);

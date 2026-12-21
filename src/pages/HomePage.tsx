@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { SuperSearch, Tab } from '../components/explore/SuperSearch';
 import { ExploreBelow } from '../components/explore/ExploreBelow';
 import { useSite } from '../context/SiteContext';
@@ -7,9 +7,9 @@ import { featuredPackages } from '../data/catalog';
 import { HolidayPackage } from '../types/travel';
 import { QuickView } from '../components/lux/QuickView';
 import { useSiteContent } from '../services/siteContent';
+import { SignupRibbon, TravelHero } from '../components/explore/TravelHero';
+import '../styles/travel-hero.css';
 
-// three.js and the world map load only on this page
-const WorldExplorer = lazy(() => import('../components/explore/WorldExplorer').then((m) => ({ default: m.WorldExplorer })));
 
 
 export const HomePage: React.FC = () => {
@@ -28,10 +28,9 @@ export const HomePage: React.FC = () => {
 
   return (
     <>
-      {/* Section 1 — the globe: tap it for the world map, tap a country for its tours */}
-      <Suspense fallback={<section className="wx" aria-hidden="true"><div className="wx-stars" /></section>}>
-        <WorldExplorer onSeeAll={() => search.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />
-      </Suspense>
+      {/* Section 1 — sign up free, then one large travel photo with the promise (in place of the globe) */}
+      <SignupRibbon />
+      <TravelHero onExplore={() => { setTab('holidays'); search.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} />
 
       <div className="site-content-white" ref={search}>
         {/* Section 2 — search: flights, hotels, holidays, trains, buses, visa, group tours */}
