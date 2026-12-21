@@ -467,7 +467,6 @@ export const HotelsPage: React.FC = () => {
                               ))}
                             </div>
                             <div className="cab-note">Check-in from {p.checkInTime} · check-out by {p.checkOutTime}{p.houseRules ? ` · ${p.houseRules}` : ''}</div>
-                            {p.sample && <div className="cab-note">Sample hotel: shown so you can see how hotel booking works. Enquire and our team finds you a real hotel like it, at today's price.</div>}
                             {p.cancelUntil && !p.sample && <div className="stay-cancel"><CheckCircle2 size={14} /> Free cancellation until {p.cancelUntil}</div>}
                           </article>
                         ))}
