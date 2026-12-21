@@ -77,6 +77,8 @@ export interface HolidayPackage {
   imageUrl: string;
   galleryImages?: string[];
   badges?: string[];
+  /** a sample holiday from the CRM (title ends in "(Sample)"): shown with a Sample tag */
+  sample?: boolean;
   overview: string;
   dayItinerary: ItineraryDay[];
   inclusions: string[];

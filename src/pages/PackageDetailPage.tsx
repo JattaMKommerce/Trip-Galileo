@@ -14,6 +14,7 @@ import { CrmPackage, fetchCrmPackageDetail } from '../services/crm';
 import { MARKETPLACE_LIVE } from '../services/marketplace';
 import { HolidayPackage } from '../types/travel';
 import { formatPrice } from '../utils/currency';
+import { demoPackagePrice } from '../data/demoPrices';
 import { generateWhatsAppLink, createPackageWhatsAppMessage } from '../utils/whatsapp';
 import { NotFoundPage } from './NotFoundPage';
 
@@ -383,11 +384,12 @@ export const PackageDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
 
           {/* Booking sidebar */}
           <aside className="booking-card" aria-label="Price and enquiry">
-            <span className="booking-from">{hasPrice ? 'Starting from' : 'Price'}</span>
+            {pkg.sample && <span className="tg-sample-tag is-inline">Sample holiday</span>}
+            <span className="booking-from">{hasPrice ? 'Starting from' : 'Sample price'}</span>
             <div className="booking-price">
-              {hasPrice ? <>{formatPrice(pkg.startingPrice)} <small>/ person</small></> : 'On request'}
+              {formatPrice(hasPrice ? pkg.startingPrice : demoPackagePrice(pkg))} <small>/ person</small>
             </div>
-            <span className="booking-note">{hasPrice ? 'Twin sharing · taxes extra' : 'Tell us your dates for the best price'}</span>
+            <span className="booking-note">{hasPrice ? 'Twin sharing · taxes extra' : 'Sample price: our team confirms the real price for your dates'}</span>
 
             <div className="form-group" style={{ marginTop: 18 }}>
               <label className="form-label" htmlFor="bk-date"><CalendarDays size={14} /> Travel date</label>
@@ -452,8 +454,8 @@ export const PackageDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
       {/* Mobile sticky action bar */}
       <div className="mobile-book-bar">
         <div>
-          <span>{hasPrice ? 'From' : 'Price'}</span>
-          <strong>{hasPrice ? formatPrice(pkg.startingPrice) : 'On request'}</strong>
+          <span>{hasPrice ? 'From' : 'Sample price'}</span>
+          <strong>{formatPrice(hasPrice ? pkg.startingPrice : demoPackagePrice(pkg))}</strong>
         </div>
         <button type="button" className={`btn pd-save-m ${savedHere ? 'is-on' : ''}`} aria-pressed={savedHere} aria-label={savedHere ? 'Remove from wishlist' : 'Save to wishlist'} onClick={toggleSave}>
           <Heart size={16} fill={savedHere ? 'currentColor' : 'none'} />

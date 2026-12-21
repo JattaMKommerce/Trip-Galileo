@@ -13,7 +13,7 @@
 main > .th:first-child { padding-top: 88px; }
 
 .th-frame { position: relative; isolation: isolate; overflow: hidden; height: clamp(540px, calc(100svh - 150px), 700px); border-radius: 28px; background: #1E2130; }
-.th-photo { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.06); transition: opacity 1.4s ease, transform 8s ease-out; }
+.th-photo { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.06); transition: opacity 0.9s ease, transform 4.5s ease-out; }
 .th-photo.is-on { opacity: 1; transform: scale(1); }
 .th-shade { position: absolute; inset: 0; z-index: -1; background:
   linear-gradient(90deg, rgba(16, 18, 30, 0.72) 0%, rgba(16, 18, 30, 0.38) 45%, rgba(16, 18, 30, 0.05) 75%),

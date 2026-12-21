@@ -145,7 +145,10 @@ export interface CrmPackage extends HolidayPackage {
 
 function mapPackageSummary(row: Row, themeNames: Record<string, string>): CrmPackage {
   const id = str(row, ['id', 'itinerary_id']);
-  const title = str(row, ['website_title', 'title', 'itinerary_name', 'package_name', 'name'], 'Holiday Package');
+  const rawTitle = str(row, ['website_title', 'title', 'itinerary_name', 'package_name', 'name'], 'Holiday Package');
+  // sample holidays added in the CRM end in "(Sample)": the tag shows on the site instead
+  const sample = /\(\s*sample\s*\)/i.test(rawTitle);
+  const title = sample ? rawTitle.replace(/\s*\(\s*sample\s*\)\s*/i, ' ').trim() : rawTitle;
   const nights = num(row, ['nights', 'total_nights', 'no_of_nights', 'night'], 0);
   const days = num(row, ['days', 'total_days', 'no_of_days', 'day'], nights ? nights + 1 : 1);
   const destNames = splitDestinations(pick(row, ['destinations', 'destination', 'destination_names', 'cities', 'locations']));
@@ -168,6 +171,7 @@ function mapPackageSummary(row: Row, themeNames: Record<string, string>): CrmPac
     durationDays: days,
     durationNights: nights || Math.max(days - 1, 0),
     startingPrice: price,
+    sample,
     currency: str(row, ['currency_code', 'currency'], 'INR'),
     imageUrl: resolveCrmImage(image, img('plane')),
     galleryImages: [],

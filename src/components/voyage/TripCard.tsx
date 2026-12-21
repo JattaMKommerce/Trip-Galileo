@@ -3,6 +3,8 @@ import { Heart, ArrowUpRight, MapPin, Clock } from 'lucide-react';
 import { HolidayPackage } from '../../types/travel';
 import { useSite } from '../../context/SiteContext';
 import { priceLabel } from '../lux/util';
+import { formatPrice } from '../../utils/currency';
+import { demoPackagePrice } from '../../data/demoPrices';
 import { useTripBoard, openTripBoard } from './tripBoard';
 import { nextDeparture, themeWords, niceTitle } from './travelMeta';
 
@@ -25,6 +27,7 @@ export const TripCard: React.FC<Props> = ({ pkg, onOpen, onEnquire }) => {
     <article className="tc">
       <div className="tc-img" onClick={open} role="button" tabIndex={0} aria-label={`View ${pkg.title}`} onKeyDown={(e) => e.key === 'Enter' && open()}>
         <img src={pkg.imageUrl} alt="" loading="lazy" />
+        {pkg.sample && <span className="tg-sample-tag">Sample</span>}
         <span className="tc-dur"><Clock size={13} /> {pkg.durationNights}N / {pkg.durationDays}D</span>
         {dep && dep.remainingSeats <= 10 && <span className="tc-tag">{dep.remainingSeats} seats left</span>}
         <button
@@ -55,7 +58,7 @@ export const TripCard: React.FC<Props> = ({ pkg, onOpen, onEnquire }) => {
             {pkg.startingPrice > 0 ? (
               <><small>Starting from</small><b>{priceLabel(pkg)}</b></>
             ) : (
-              <><small>Price</small><b>On request</b></>
+              <><small>Sample price</small><b>{formatPrice(demoPackagePrice(pkg))}</b></>
             )}
           </span>
           <span className="tc-actions">

@@ -464,3 +464,7 @@
 }
 /* tester mode only: a sample price on a trip the CRM has not priced yet */
 .mx-demo { display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 6px; background: #FFF3DF; color: #8A5300; font-size: 0.68rem; font-weight: 700; vertical-align: 1px; }
+/* a sample holiday added in the CRM ("(Sample)" in its title) */
+.tg-sample-tag { position: absolute; top: 10px; left: 10px; z-index: 2; padding: 3px 9px; border-radius: 999px; background: #FFF3DF; color: #8A5300; font-size: 0.7rem; font-weight: 750; letter-spacing: 0.02em; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12); }
+.tg-sample-tag.is-inline { position: static; display: inline-block; margin-bottom: 8px; box-shadow: none; }
+.tc-img, .mx-pkg-img { position: relative; }

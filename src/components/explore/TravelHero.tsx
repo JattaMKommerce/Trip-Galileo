@@ -24,7 +24,7 @@ export const TravelHero: React.FC<{ onExplore: () => void }> = () => {
   const [i, setI] = useState(0);
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const t = window.setInterval(() => setI((n) => (n + 1) % SLIDES.length), 6000);
+    const t = window.setInterval(() => setI((n) => (n + 1) % SLIDES.length), 3500);
     return () => window.clearInterval(t);
   }, [i]);
   const s = SLIDES[i];

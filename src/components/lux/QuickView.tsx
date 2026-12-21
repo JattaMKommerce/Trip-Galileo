@@ -5,6 +5,8 @@ import { useSite } from '../../context/SiteContext';
 import { navigate } from '../../router';
 import { generateWhatsAppLink, createPackageWhatsAppMessage } from '../../utils/whatsapp';
 import { priceLabel, routeOf, pad2 } from './util';
+import { formatPrice } from '../../utils/currency';
+import { demoPackagePrice } from '../../data/demoPrices';
 
 /** Side drawer to preview a journey without leaving the page. */
 export const QuickView: React.FC<{ pkg: HolidayPackage; onClose: () => void }> = ({ pkg, onClose }) => {
@@ -84,8 +86,8 @@ export const QuickView: React.FC<{ pkg: HolidayPackage; onClose: () => void }> =
       </aside>
       <div className="qv-bar">
         <div className="journey-price">
-          <span>{pkg.startingPrice > 0 ? 'From / person' : 'Price'}</span>
-          <strong>{priceLabel(pkg)}</strong>
+          <span>{pkg.startingPrice > 0 ? 'From / person' : 'Sample price / person'}</span>
+          <strong>{pkg.startingPrice > 0 ? priceLabel(pkg) : formatPrice(demoPackagePrice(pkg))}</strong>
         </div>
         <a href={wa} target="_blank" rel="noopener noreferrer" className="icon-btn is-wa" aria-label="Ask on WhatsApp"><MessageCircle size={18} /></a>
         <button type="button" className="lux-btn lux-btn-line" style={{ padding: '12px 18px' }} onClick={() => { onClose(); openLead({ pkg }); }}>Enquire</button>

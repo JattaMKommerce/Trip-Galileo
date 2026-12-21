@@ -1,9 +1,9 @@
 import { HolidayPackage } from '../types/travel';
 
 /**
- * Sample "from" prices for TESTERS ONLY (tester mode, see components/auth/TesterAccess.tsx), so the
- * team can see the site with every trip priced while most CRM trips are still "Price on request".
- * Never shown to customers and never sent anywhere: the CRM price always wins when there is one.
+ * Sample "from" prices for trips the CRM has not priced yet (the owner chose to show them to every
+ * visitor, 2026-12-22), always labelled "Sample price". Display only: never sent with an enquiry.
+ * The CRM price always wins when there is one.
  * A price is steady for a trip (worked out from its slug and length), rounded to ₹500.
  */
 const PER_NIGHT = { domestic: 4500, international: 9500 } as const;

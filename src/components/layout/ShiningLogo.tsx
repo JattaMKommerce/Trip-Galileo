@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from '../../router';
 
-export const LOGO_SRC = '/images/brand/tripgalileo-logo.png';
+export const LOGO_SRC = '/images/brand/tripgalileo-logo-black.png';
 
 /** Gold TripGalileo logo with a light sweep that keeps running across it (used in navbars and footer). */
 export const ShiningLogo: React.FC<{ to?: string; height?: number; className?: string; id?: string }> = ({ to = '/', height = 44, className = '', id }) => (
