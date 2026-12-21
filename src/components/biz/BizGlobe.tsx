@@ -4,6 +4,7 @@ import { airportForCountry } from '../../services/nearMe';
 import { useSite } from '../../context/SiteContext';
 import { Link } from '../../router';
 import { ALL_PACKAGES } from '../../data/catalog';
+import { destinationImage, img } from '../../data/images';
 import type { HolidayPackage } from '../../types/travel';
 import { niceTitle } from '../voyage/travelMeta';
 import { GlobeScene, HOME, Pin } from '../explore/globe/GlobeScene';
@@ -18,6 +19,30 @@ import { daylight, distanceKm, subsolar } from '../explore/globe/sun';
  * Small square travel photos sit around it (never on the globe) and a plane crosses the sky.
  * Tap the globe and it unfolds into the world map.
  */
+
+/** the phone shows the site's own checked photo of the country (CRM trip photos vary a lot); null = none, use the trip's */
+const COUNTRY_SLUG: Record<string, string> = {
+  uae: 'dubai', unitedarabemirates: 'dubai', unitedstates: 'usa', unitedstatesofamerica: 'usa', unitedkingdom: 'uk',
+  southkorea: 'seoul', korea: 'seoul', indonesia: 'bali'
+};
+/** countries the site's list has no photo of its own for (checked by eye: Neuschwanstein Castle) */
+const OWN_PHOTO: Record<string, string> = { germany: '1534313314376-a72289b6181e' };
+/** these share another country's photo in the site's list: keep the trip's own photo for them */
+const BORROWED = new Set(['germany', 'austria', 'philippines', 'seychelles']);
+const countryPhoto = (country: string): string | null => {
+  const key = displayName(country).toLowerCase().replace(/[^a-z]/g, '');
+  if (OWN_PHOTO[key]) return `https://images.unsplash.com/photo-${OWN_PHOTO[key]}?auto=format&fit=crop&w=700&q=75`;
+  if (BORROWED.has(key)) return null;
+  const url = destinationImage(COUNTRY_SLUG[key] || key, 700);
+  return url === img('plane', 700) ? null : url;
+};
+
+/** sample enquiries Hannah answers while the globe crosses open sea (labelled Sample on the phone) */
+const CHATS: Array<[string, string]> = [
+  ['Hi! 2 of us, 6 nights in March. Somewhere with beaches?', 'Lovely! I have 3 beach trips that fit your dates. Sending the quotes to your WhatsApp now.'],
+  ['Family of 4, kids 8 and 11. Mountains in May?', 'Great pick! Here are 2 family trips with hotels and transfers included. Want me to hold the dates?'],
+  ['Honeymoon in October, around 7 nights?', 'Congratulations! I have put together 3 honeymoon plans. Quotes are on their way.']
+];
 
 const DWELL_MS = 6400;                       // each country stays lit at least this long
 const FLOW_MS = [700, 1500, 2300, 3100];     // the phone's booking steps, after a country lights up
@@ -171,6 +196,10 @@ export const BizGlobe: React.FC = () => {
     if (modeRef.current === 'map' || reduced) scene.current?.select(country, at);
     else scene.current?.highlight(country, at);
   }, [spotOf, reduced]);
+  const [chatTurn, setChatTurn] = useState(0);
+  useEffect(() => { if (!picked) setChatTurn((n) => n + 1); }, [picked]);
+  const pickedRef = useRef<string | null>(null);
+  pickedRef.current = picked;
   const showRef = useRef(show);
   showRef.current = show;
 
@@ -256,8 +285,11 @@ export const BizGlobe: React.FC = () => {
       const s = scene.current;
       if (!s || s.viewMode !== 'globe') return;
       const front = s.frontLon();
+      // a lit country that has turned away goes dark, so the phone never names a place you can't see
+      const lit = pickedRef.current ? spotOf(pickedRef.current) : null;
+      if (lit && Math.abs(lonGap(front, lit.lon)) > 54) { showRef.current(null); lastAt = 0; }
       const busy = stops.some((p) => Math.abs(lonGap(front, p.lon)) < 38);
-      const target = busy ? 0.09 : 0.34;
+      const target = busy ? 0.09 : 0.5;
       s.spinRate += (target - s.spinRate) * 0.12;
       if (performance.now() - lastAt < DWELL_MS) return;
       // the globe turns west to east under the viewer, so the next place in view is a little west of the front
@@ -276,7 +308,7 @@ export const BizGlobe: React.FC = () => {
       showRef.current(best.country);
     }, 160);
     return () => clearInterval(t);
-  }, [ready, failed, mode, stops, reduced]);
+  }, [ready, failed, mode, stops, reduced, spotOf]);
 
   // the phone books the lit trip, step by step
   useEffect(() => {
@@ -327,7 +359,7 @@ export const BizGlobe: React.FC = () => {
         {lead && picked ? (
           <div className="bgw-phone-trip" key={picked}>
             <div className="bgw-phone-photo">
-              <img src={lead.imageUrl} alt="" />
+              <img src={countryPhoto(picked) || lead.imageUrl} alt="" />
               <span className="bgw-phone-chip">{lead.durationNights}N / {lead.durationDays}D</span>
               <div className="bgw-phone-place"><small>Flying to</small><b>{displayName(picked)}</b></div>
             </div>
@@ -342,7 +374,14 @@ export const BizGlobe: React.FC = () => {
             <span className={`bgw-phone-btn${flow >= 4 ? ' is-on' : ''}`}>{flow >= 4 ? <><BadgeCheck size={14} /> Tickets ready</> : 'Booking…'}</span>
           </div>
         ) : (
-          <div className="bgw-phone-wait"><Globe2 size={26} /><span>Finding your next trip…</span></div>
+          <div className="bgw-chat" key={`chat-${chatTurn}`}>
+            <div className="bgw-chat-head"><span className="bgw-chat-av">H</span><div><b>Hannah</b><small>AI assistant · replies in seconds</small></div></div>
+            <div className="bgw-chat-body">
+              <p className="bgw-msg is-them">{CHATS[chatTurn % CHATS.length][0]}</p>
+              <p className="bgw-msg is-typing" aria-hidden><i /><i /><i /></p>
+              <p className="bgw-msg is-ai">{CHATS[chatTurn % CHATS.length][1]}</p>
+            </div>
+          </div>
         )}
       </div>
     </div>
@@ -413,7 +452,7 @@ export const BizGlobe: React.FC = () => {
   /* on the map: the place you tapped */
   const card = mode === 'map' ? (picked ? (
     <div className="bgw-card" key={picked}>
-      {lead && <img src={lead.imageUrl} alt="" />}
+      {lead && <img src={countryPhoto(picked) || lead.imageUrl} alt="" />}
       <div className="bgw-card-body">
         <small>You picked</small>
         <h3>{displayName(picked)}{city && city.city !== displayName(picked) ? <span> · {city.city}</span> : null}</h3>

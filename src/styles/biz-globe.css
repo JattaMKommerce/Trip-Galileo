@@ -166,6 +166,23 @@
 .bgw-flow li.is-done i { background: #5D5699; border-color: #5D5699; }
 .bgw-phone-btn { margin: auto 2px 0; display: flex; align-items: center; justify-content: center; gap: 6px; height: 38px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; color: #7A6FB5; background: #EFEDF8; transition: background 0.5s, color 0.5s; }
 .bgw-phone-btn.is-on { background: #2B1F6E; color: #fff; }
+.bgw-chat { flex: 1; display: flex; flex-direction: column; padding: 2px 10px 12px; }
+.bgw-chat-head { display: flex; align-items: center; gap: 9px; padding: 8px 4px 10px; border-bottom: 1px solid #EEEAF8; }
+.bgw-chat-av { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #2B1F6E; color: #fff; font-size: 0.78rem; font-weight: 800; position: relative; }
+.bgw-chat-av::after { content: ''; position: absolute; right: -1px; bottom: -1px; width: 8px; height: 8px; border-radius: 50%; background: #E8C56A; box-shadow: 0 0 0 2px #FBFAFE; }
+.bgw-chat-head b { display: block; font-size: 0.8rem; color: #2B1F6E; }
+.bgw-chat-head small { display: block; font-size: 0.6rem; color: #7A6FB5; }
+.bgw-chat-body { flex: 1; display: flex; flex-direction: column; gap: 8px; padding-top: 14px; }
+.bgw-msg { margin: 0; max-width: 84%; padding: 8px 11px; border-radius: 14px; font-size: 0.7rem; line-height: 1.4; }
+.bgw-msg.is-them { align-self: flex-end; background: #2B1F6E; color: #fff; border-bottom-right-radius: 4px; animation: bgw-msg 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both; }
+.bgw-msg.is-ai { align-self: flex-start; background: #EFEDF8; color: #2B1F6E; border-bottom-left-radius: 4px; animation: bgw-msg 0.45s cubic-bezier(0.22, 1, 0.36, 1) 2.1s both; }
+.bgw-msg.is-typing { align-self: flex-start; display: flex; gap: 4px; padding: 10px 12px; background: #EFEDF8; border-bottom-left-radius: 4px; animation: bgw-typing 1.6s ease 0.7s both; }
+.bgw-msg.is-typing i { width: 5px; height: 5px; border-radius: 50%; background: #7A6FB5; animation: bgw-dot 0.9s ease-in-out infinite; }
+.bgw-msg.is-typing i:nth-child(2) { animation-delay: 0.15s; }
+.bgw-msg.is-typing i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes bgw-msg { from { opacity: 0; transform: translateY(8px) scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes bgw-typing { 0% { opacity: 0; max-height: 0; padding-block: 0; } 15%, 80% { opacity: 1; max-height: 30px; padding-block: 10px; } 100% { opacity: 0; max-height: 0; padding-block: 0; margin-top: -8px; } }
+@keyframes bgw-dot { 0%, 100% { transform: translateY(0); opacity: 0.5; } 50% { transform: translateY(-3px); opacity: 1; } }
 .bgw-phone-wait { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: #7A6FB5; font-size: 0.78rem; }
 .bgw-phone-wait svg { color: #5D5699; animation: bgw-spin 6s linear infinite; }
 @keyframes bgw-spin { to { transform: rotate(360deg); } }
