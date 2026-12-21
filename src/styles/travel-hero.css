@@ -22,7 +22,7 @@ main > .th:first-child { padding-top: 88px; }
 .th-in { position: relative; height: 100%; max-width: 1320px; margin: 0 auto; padding: clamp(40px, 6vw, 80px) clamp(24px, 4vw, 56px) 108px; display: flex; flex-direction: column; justify-content: center; }
 .th-copy { max-width: 600px; color: #fff; }
 .th-eyebrow { margin: 0; font-size: 0.74rem; font-weight: 650; letter-spacing: 0.22em; text-transform: uppercase; color: #F0D08A; }
-.th h1 { margin: 16px 0 16px; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 500; font-size: clamp(3rem, 5.6vw, 5rem); line-height: 0.98; letter-spacing: -0.01em; color: #fff; text-shadow: 0 2px 30px rgba(0, 0, 0, 0.25); }
+.th h1 { margin: 14px 0 14px; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 500; font-size: clamp(3.6rem, 8vw, 7rem); line-height: 0.98; letter-spacing: -0.01em; color: #fff; text-shadow: 0 2px 30px rgba(0, 0, 0, 0.25); }
 .th h1 em { font-style: italic; color: #fff; }
 .th-lede { margin: 0; max-width: 46ch; font-size: clamp(1rem, 1.3vw, 1.14rem); line-height: 1.6; color: rgba(255, 255, 255, 0.9); }
 .th-acts { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
@@ -73,3 +73,9 @@ main > .th:first-child { padding-top: 88px; }
 @media (prefers-reduced-motion: reduce) {
   .th-photo { transition: opacity 0.4s ease; transform: none; }
 }
+
+/* the words change with each photo */
+.th-copy { animation: th-in 0.9s ease both; }
+@keyframes th-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@media (max-width: 760px) { .th h1 { font-size: 3.6rem; } }
+@media (prefers-reduced-motion: reduce) { .th-copy { animation: none; } }
