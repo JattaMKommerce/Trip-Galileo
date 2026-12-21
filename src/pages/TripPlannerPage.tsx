@@ -1,4 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
+import { chosenLanguage, languageName } from '../utils/language';
 import { Sparkles, MapPin, CalendarDays, Users, Wallet, Heart, Mountain, Baby, User, PartyPopper, Palmtree, BedDouble, Lightbulb, CheckCircle2, RotateCcw, Loader2, ArrowRight, Mic, Square, PiggyBank } from 'lucide-react';
 import { PageHero } from '../components/site/PageHero';
 import { EnquiryForm } from '../components/site/EnquiryForm';
@@ -110,7 +111,7 @@ export const TripPlannerPage: React.FC = () => {
     try {
       const r = await fetch(apiUrl('/api/trip-planner.php'), {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ destination: dest, from, days, month: month === 'Any month' ? '' : month, travellers, budget, style, interests, request: said, language: lang, max_budget: budgetInr })
+        body: JSON.stringify({ destination: dest, from, days, month: month === 'Any month' ? '' : month, travellers, budget, style, interests, request: said, language: lang || (chosenLanguage() !== 'en' ? languageName() : ''), max_budget: budgetInr })
       });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.plan) throw new Error(ERRORS[j.error] || 'Our planner could not finish this plan. Try again, or send your details below and our team will plan it for you.');

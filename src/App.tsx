@@ -7,6 +7,7 @@ import { LeadEnquiryModal } from './components/forms/LeadEnquiryModal';
 import { AppEnquirySheet } from './app/AppEnquiry';
 import { Footer } from './components/layout/Footer';
 import { ContactDock } from './components/common/ContactDock';
+import { LanguageSuggest } from './components/layout/LocalePicker';
 import { TripBoardDock } from './components/voyage/TripBoardDock';
 import { CrmPopup } from './components/voyage/CrmPopup';
 import { useSiteContent } from './services/siteContent';
@@ -552,6 +553,7 @@ export const App: React.FC = () => {
         <ContactDock tenant={siteTenant} launcher={!IS_APP && route.path !== '/hannah'} />
         {!IS_APP && route.path !== '/hannah' && <TripBoardDock />}
         {!IS_APP && route.path !== '/hannah' && <SignupNudge />}
+        {!IS_APP && <LanguageSuggest />}
         {!IS_APP && (route.path === '/' || route.path === '/explore') && <CrmPopup settings={siteContent.settings} />}
 
         {leadOptions && IS_APP && (

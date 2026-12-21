@@ -28,7 +28,6 @@ export const TravelHero: React.FC<{ onExplore: () => void }> = () => {
     const t = window.setInterval(() => setI((n) => (n + 1) % SLIDES.length), 3500);
     return () => window.clearInterval(t);
   }, [i]);
-  const s = SLIDES[i];
 
   return (
     <section className="th" aria-label="TripGalileo">
@@ -39,12 +38,24 @@ export const TravelHero: React.FC<{ onExplore: () => void }> = () => {
         <div className="th-shade" aria-hidden="true" />
 
         <div className="th-in">
-          <div className="th-copy" key={s.title}>
+          {/* Every slide's words stay on the page (only the current one shows), so a translated page
+              has them all translated already when the photo changes. */}
+          <div className="th-copy">
             <p className="th-eyebrow">Holidays · Flights · Hotels · Cabs · Visas</p>
-            <h1>{s.title}</h1>
-            <p className="th-lede">{s.line}</p>
+            <div className="th-stack">
+              {SLIDES.map((x, n) => (
+                <div key={x.image} className={`th-slide${n === i ? ' is-on' : ''}`} aria-hidden={n !== i}>
+                  <h1>{x.title}</h1>
+                  <p className="th-lede">{x.line}</p>
+                </div>
+              ))}
+            </div>
             <div className="th-acts">
-              <button type="button" className="th-btn is-light" onClick={() => navigate(s.to)}>{s.button} <ArrowRight size={17} /></button>
+              <span className="th-stack">
+                {SLIDES.map((x, n) => (
+                  <button key={x.image} type="button" className={`th-btn is-light th-slide${n === i ? ' is-on' : ''}`} aria-hidden={n !== i} tabIndex={n === i ? 0 : -1} onClick={() => navigate(x.to)}>{x.button} <ArrowRight size={17} /></button>
+                ))}
+              </span>
               <button type="button" className="th-btn is-ghost" onClick={() => navigate('/make-your-own-package')}><Sparkles size={15} /> Make your own package</button>
             </div>
             <ul className="th-trust">

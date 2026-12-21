@@ -16,13 +16,18 @@ import './styles/contact.css';
 import './styles/classic.css';
 import './styles/welcome.css';
 import './styles/app.css';
+import './styles/language.css';
 import { IS_APP, APP_SHELL_VERSION } from './services/apiBase';
+import { startLanguage } from './utils/language';
 
 // The phone app gets its own look (styles/app.css, all under html.is-app) and behaves like an app: no pinch zoom.
 if (IS_APP) {
   document.documentElement.classList.add('is-app');
   document.querySelector('meta[name="viewport"]')?.setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover');
 }
+
+// The visitor's chosen language (if not English) is switched on before the first screen is drawn.
+startLanguage();
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
