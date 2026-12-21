@@ -1,10 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, BadgeCheck, Check, Globe2, Map as MapIcon, Moon, Plane, Sun, Sunrise } from 'lucide-react';
+import { ArrowRight, BadgeCheck, Check, FileCheck2, Globe2, LayoutDashboard, Map as MapIcon, MapPin, MessageCircle, Moon, Plane, Sparkles, Sun, Sunrise } from 'lucide-react';
+import { formatPrice } from '../../utils/currency';
 import { airportForCountry } from '../../services/nearMe';
 import { useSite } from '../../context/SiteContext';
 import { Link } from '../../router';
 import { ALL_PACKAGES } from '../../data/catalog';
-import { destinationImage, img } from '../../data/images';
+import { destinationImage, img, placeImageFromTitle } from '../../data/images';
 import type { HolidayPackage } from '../../types/travel';
 import { niceTitle } from '../voyage/travelMeta';
 import { GlobeScene, HOME, Pin } from '../explore/globe/GlobeScene';
@@ -42,6 +43,14 @@ const CHATS: Array<[string, string]> = [
   ['Hi! 2 of us, 6 nights in March. Somewhere with beaches?', 'Lovely! I have 3 beach trips that fit your dates. Sending the quotes to your WhatsApp now.'],
   ['Family of 4, kids 8 and 11. Mountains in May?', 'Great pick! Here are 2 family trips with hotels and transfers included. Want me to hold the dates?'],
   ['Honeymoon in October, around 7 nights?', 'Congratulations! I have put together 3 honeymoon plans. Quotes are on their way.']
+];
+
+/** what the AI does for an agency (features the product has today) */
+const AUTOPILOT = [
+  { icon: MessageCircle, t: 'Replies in seconds', d: 'Hannah, our AI, answers every new enquiry on WhatsApp and your website, day or night.' },
+  { icon: Sparkles, t: 'Itineraries in one click', d: 'Day-by-day plans with hotels and photos, ready to edit and send.' },
+  { icon: FileCheck2, t: 'Quotes and vouchers on WhatsApp', d: 'Travellers get prices, vouchers and updates where they already chat.' },
+  { icon: LayoutDashboard, t: 'One place for every booking', d: 'Enquiries from your site, WhatsApp and the marketplace land in one pipeline.' }
 ];
 
 const DWELL_MS = 6400;                       // each country stays lit at least this long
@@ -387,6 +396,30 @@ export const BizGlobe: React.FC = () => {
     </div>
   );
 
+  /* trending trips: a real package from each of the countries partners sell most, with its real price */
+  const trending = useMemo(() => {
+    const out: Array<{ t: HolidayPackage; country: string; photo: string }> = [];
+    const seen = new Set<string>();
+    /* names of every other country and its main city, so an India-listed "Dubai trip" is not shown as India */
+    const abroad = (country: string) => places.filter((q) => q.country !== country)
+      .flatMap((q) => [displayName(q.country), CITY[q.country]?.city || ''])
+      .filter((n) => n.length > 2).map((n) => n.toLowerCase());
+    for (const p of [...places].sort((a, b) => b.tours.length - a.tours.length)) {
+      const other = abroad(p.country);
+      const own = p.tours.filter((x) => !other.some((n) => x.title.toLowerCase().includes(n)));
+      const t = own.find((x) => x.startingPrice > 0) || own[0];
+      if (!t) continue;
+      const indiaPhoto = p.country === 'India' ? (placeImageFromTitle(t.title, 600) || img('keralaHouseboat', 600)) : null;
+      const photo = (p.country === 'India' ? (indiaPhoto !== img('plane', 600) ? indiaPhoto : null) : countryPhoto(p.country)) || t.imageUrl;
+      const src = photo.replace(/w=\d+/, 'w=600');
+      if (seen.has(src)) continue;
+      seen.add(src);
+      out.push({ t, country: p.country, photo: src });
+      if (out.length === 6) break;
+    }
+    return out;
+  }, [places]);
+
   /* the passport: seeded with countries partners sell most, then stamped each time the phone books a trip */
   const [stamps, setStamps] = useState<PassStamp[]>([]);
   useEffect(() => {
@@ -542,6 +575,43 @@ export const BizGlobe: React.FC = () => {
           </p>
         </div>
       </div>
+
+      {trending.length > 0 && (
+        <div className="bgw-trips">
+          <div className="bgw-trips-head">
+            <div>
+              <span className="bgw-eyebrow">Live on the TripGalileo marketplace</span>
+              <h2>Trending trips <em>right now</em></h2>
+            </div>
+            <Link to="/explore" className="bgw-trips-all">See all {totalTours} trips <ArrowRight size={16} /></Link>
+          </div>
+          <div className="bgw-trips-row">
+            {trending.map(({ t, country, photo }) => (
+              <Link key={t.id} to={`/package/${t.slug}`} className="bgw-trip">
+                <img src={photo} alt={displayName(country)} loading="lazy" />
+                <span className="bgw-trip-nights">{t.durationNights}N / {t.durationDays}D</span>
+                <span className="bgw-trip-body">
+                  <small><MapPin size={12} /> {displayName(country)}</small>
+                  <b>{niceTitle(t.title)}</b>
+                  <span className="bgw-trip-price">{t.startingPrice > 0 ? <>from <strong>{formatPrice(t.startingPrice, t.currency)}</strong></> : 'Get a quote'}</span>
+                </span>
+              </Link>
+            ))}
+          </div>
+
+          <div className="bgw-auto">
+            <div className="bgw-auto-head">
+              <span className="bgw-eyebrow">Runs on autopilot</span>
+              <h3>Your agency, <em>automated by AI</em></h3>
+            </div>
+            <ul>
+              {AUTOPILOT.map(({ icon: I, t, d }) => (
+                <li key={t}><i><I size={20} /></i><b>{t}</b><span>{d}</span></li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      )}
     </section>
   );
 };
