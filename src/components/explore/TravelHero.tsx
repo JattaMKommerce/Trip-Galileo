@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, BadgeCheck, MessageCircle, UserPlus } from 'lucide-react';
+import { PROMO } from '../../data/promo';
+import { ArrowRight, BadgeCheck, MessageCircle, UserPlus, Sparkles } from 'lucide-react';
 import { navigate } from '../../router';
 import { useSite } from '../../context/SiteContext';
 
@@ -44,7 +45,7 @@ export const TravelHero: React.FC<{ onExplore: () => void }> = () => {
             <p className="th-lede">{s.line}</p>
             <div className="th-acts">
               <button type="button" className="th-btn is-light" onClick={() => navigate(s.to)}>{s.button} <ArrowRight size={17} /></button>
-              <button type="button" className="th-btn is-ghost" onClick={() => navigate('/enquiry')}>Plan my trip</button>
+              <button type="button" className="th-btn is-ghost" onClick={() => navigate('/make-your-own-package')}><Sparkles size={15} /> Make your own package</button>
             </div>
             <ul className="th-trust">
               <li><BadgeCheck size={16} /> Real travel experts</li>
@@ -68,7 +69,7 @@ export const SignupRibbon: React.FC = () => {
   return (
     <div className="th-ribbon">
       <div className="th-ribbon-in">
-        <span><b>Sign up for free</b><span className="th-ribbon-more"> and save trips, get quotes on WhatsApp and track every booking in one place.</span></span>
+        <span><b>Sign up for free</b> and get <b>{PROMO.short}</b> with code <b className="th-code">{PROMO.code}</b><span className="th-ribbon-more"> · quotes on WhatsApp, every booking in one place</span></span>
         <button type="button" onClick={() => openSignIn(undefined, 'signup')}>Sign up free <ArrowRight size={14} /></button>
       </div>
     </div>

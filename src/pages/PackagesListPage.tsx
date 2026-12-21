@@ -247,34 +247,32 @@ export const PackagesListPage: React.FC<Props> = ({ region: routeRegion, destina
         <section className="section-wrapper listing-section">
           <div className="container">
             {base.length === 0 && destination ? (
-              /* Destination with no ready packages yet → custom quote */
-              <div className="listing-empty-dest">
-                <div>
-                  <div className="section-eyebrow"><Sparkles size={14} /> Custom trip</div>
-                  <h2 className="section-title" style={{ fontSize: '2rem' }}>We'll build your {destination.name} itinerary</h2>
-                  <p className="section-subtitle" style={{ marginBottom: 20 }}>
-                    We don't have a fixed package for {destination.name} on the website yet, but our team plans trips here regularly.
-                    Share your dates and budget and you'll get a day-by-day plan with prices — usually the same day.
-                  </p>
-                  <ul className="tick-list">
-                    <li>Hand-picked hotels in your budget</li>
-                    <li>Private car with driver and all sightseeing</li>
-                    <li>Flights / trains added on request</li>
-                    <li>Free changes until you confirm</li>
-                  </ul>
-                </div>
-                <EnquiryForm source="destination" idPrefix="dest" title={`Plan my ${destination.name} trip`} defaults={{ destination: destination.name }} fields={['email', 'date', 'travellers', 'budget', 'notes']} />
-              </div>
-            ) : null}
-            {base.length === 0 && destination ? (
-              <div style={{ marginTop: 72 }}>
+              /* No package for this place yet: ready-to-book trips first, then a custom quote */
+              <div>
                 <SectionHeader
                   align="left"
                   eyebrow="Ready to book"
-                  title={`Popular ${destination.region === 'domestic' ? 'India' : 'international'} trips`}
+                  title={`Popular ${destination.region === 'domestic' ? 'India' : 'international'} holidays`}
+                  subtitle={`No fixed ${destination.name} package yet. These are ready with prices, or ask us for a ${destination.name} plan below.`}
                   action={<Link to={`/${destination.region}`} className="btn btn-outline">View all</Link>}
                 />
-                <PackageGrid packages={ALL_PACKAGES.filter((p) => p.region === destination.region).slice(0, 3)} />
+                <PackageGrid packages={[...ALL_PACKAGES].filter((p) => p.region === destination.region).sort((x, y) => (x.startingPrice || Infinity) - (y.startingPrice || Infinity)).slice(0, 6)} />
+                <div className="listing-empty-dest" style={{ marginTop: 72 }}>
+                  <div>
+                    <div className="section-eyebrow"><Sparkles size={14} /> Custom trip</div>
+                    <h2 className="section-title" style={{ fontSize: '2rem' }}>We'll build your {destination.name} itinerary</h2>
+                    <p className="section-subtitle" style={{ marginBottom: 20 }}>
+                      Share your dates and budget and you'll get a day-by-day plan with prices, usually the same day.
+                    </p>
+                    <ul className="tick-list">
+                      <li>Hand-picked hotels in your budget</li>
+                      <li>Private car with driver and all sightseeing</li>
+                      <li>Flights / trains added on request</li>
+                      <li>Free changes until you confirm</li>
+                    </ul>
+                  </div>
+                  <EnquiryForm source="destination" idPrefix="dest" title={`Plan my ${destination.name} trip`} defaults={{ destination: destination.name }} fields={['email', 'date', 'travellers', 'budget', 'notes']} />
+                </div>
               </div>
             ) : (
               <div className="listing-layout">

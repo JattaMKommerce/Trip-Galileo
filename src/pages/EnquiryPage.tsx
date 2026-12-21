@@ -66,7 +66,8 @@ export const EnquiryPage: React.FC = () => {
       who: query.get('who') || '',
       budget: budgetFromNumber(Number(query.get('budget') || 0)),
       nights: pkg?.durationNights || Number(query.get('nights') || 0) || 5,
-      region: query.get('region') || ''
+      region: query.get('region') || '',
+      notes: (query.get('notes') || '').slice(0, 500)
     };
   }, [query]);
 
@@ -107,7 +108,7 @@ export const EnquiryPage: React.FC = () => {
     budget: pre.budget,
     hotel: '',
     interests: pre.themes,
-    notes: '',
+    notes: pre.notes,
     name: client ? String(client.display_name || client.name || '') : '',
     mobile: String(client?.mobile || ''),
     email: String(client?.email || '')

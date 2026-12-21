@@ -264,6 +264,20 @@ export default defineConfig(({ mode }) => {
           rewrite: (path) => path.replace('/api/client-document.php', '/client-document.php'),
           cookieDomainRewrite: '',
           configure: (proxy) => proxy.on('proxyRes', stripSecureCookie)
+        },
+        // exchange rates and voice → the live endpoints (keys and caches live only on the server)
+        '^/api/(fx|voice)\\.php': {
+          target: 'https://tripgalileo.com',
+          changeOrigin: true,
+          secure: true,
+          headers: { Origin: 'https://tripgalileo.com', Referer: 'https://tripgalileo.com/' }
+        },
+        // "Make your own package" AI planner → the live endpoint (the AI key lives only on the server)
+        '/api/trip-planner.php': {
+          target: 'https://tripgalileo.com',
+          changeOrigin: true,
+          secure: true,
+          headers: { Origin: 'https://tripgalileo.com', Referer: 'https://tripgalileo.com/' }
         }
       }
     }

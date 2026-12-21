@@ -1,7 +1,9 @@
 import React from 'react';
-import { Phone, Mail, ArrowUp, Instagram, Facebook, Youtube, MessageCircle, Download } from 'lucide-react';
+import { Phone, Mail, ArrowUp, Instagram, Facebook, Youtube, MessageCircle, Download, Tag } from 'lucide-react';
+import { PROMO } from '../../data/promo';
+import { prefillSearch } from '../explore/SuperSearch';
 import { TenantConfig, Destination } from '../../types/travel';
-import { Link } from '../../router';
+import { Link, navigate } from '../../router';
 import { useSite } from '../../context/SiteContext';
 import { generateWhatsAppLink } from '../../utils/whatsapp';
 import { ShiningLogo } from './ShiningLogo';
@@ -20,7 +22,12 @@ interface FooterProps {
   onOpenLeadModal: () => void;
 }
 
-/** Slim footer: logo, a few links, contact, and one bottom line. */
+const HUBS: Array<[string, string]> = [
+  ['Dubai', '/international/dubai'], ['Bali', '/international/bali'], ['Thailand', '/international/thailand'], ['Maldives', '/international/maldives'],
+  ['Kashmir', '/domestic/kashmir'], ['Kerala', '/domestic/munnar'], ['Goa', '/domestic/goa'], ['Rajasthan', '/domestic/rajasthan']
+];
+
+/** Footer: brand, every way to book, top destinations, company, help & contact, legal. */
 export const Footer: React.FC<FooterProps> = ({ tenant }) => {
   const { openAgencyPortal } = useSite();
   const social = [
@@ -33,17 +40,11 @@ export const Footer: React.FC<FooterProps> = ({ tenant }) => {
     <footer className="ft" id="contact">
       <div className="container">
         <div className="ft-top">
-          <ShiningLogo />
-          <nav className="ft-links" aria-label="Footer">
-            <Link to="/explore">Marketplace</Link>
-            <Link to="/business">For business</Link>
-            <Link to="/group-tours">Group tours</Link>
-            <Link to="/visa">Visa</Link>
-            <Link to="/about">About</Link>
-            <Link to="/contact">Contact</Link>
-            <button type="button" onClick={openAgencyPortal}>Partner sign in</button>
-            <a href="/driver/login">Driver sign in</a>
-          </nav>
+          <div className="ft-brand">
+            <ShiningLogo />
+            <p>Holidays, hotels, cabs, flights, sightseeing and visas across India and the world, planned by real travel experts.</p>
+            <p className="ft-promo"><Tag size={14} /> New here? <b>{PROMO.code}</b>: {PROMO.short}</p>
+          </div>
           {/* Get the app: a QR code on computers, a button on phones; not shown inside the app itself */}
           {!IS_APP && (
             <div className="ft-app">
@@ -55,20 +56,59 @@ export const Footer: React.FC<FooterProps> = ({ tenant }) => {
             </div>
           )}
         </div>
-        <div className="ft-mails">
-          <a href={`mailto:${FOOTER_MAILS[0]}`}><Mail size={15} /><span>Business queries</span> {FOOTER_MAILS[0]}</a>
-          <a href={`mailto:${FOOTER_MAILS[1]}`}><Mail size={15} /><span>For support</span> {FOOTER_MAILS[1]}</a>
+
+        <div className="ft-cols">
+          <nav aria-label="Holidays">
+            <h4>Holidays</h4>
+            <Link to="/packages">All packages</Link>
+            <Link to="/domestic">India holidays</Link>
+            <Link to="/international">International holidays</Link>
+            <Link to="/packages?theme=honeymoon">Honeymoon packages</Link>
+            <Link to="/packages?theme=luxury">Luxury holidays</Link>
+            <Link to="/group-tours">Group tours</Link>
+            <Link to="/make-your-own-package">Make your own package (AI)</Link>
+          </nav>
+          <nav aria-label="Book">
+            <h4>Book</h4>
+            <Link to="/hotels">Hotels & stays</Link>
+            <Link to="/cabs">Cabs & airport transfers</Link>
+            <button type="button" onClick={() => { navigate('/'); setTimeout(() => prefillSearch({ tab: 'flights' }), 300); }}>Flights</button>
+            <Link to="/sightseeing">Sightseeing & activities</Link>
+            <Link to="/visa">Visa help</Link>
+            <Link to="/corporate-mice">Corporate & MICE</Link>
+          </nav>
+          <nav aria-label="Top destinations">
+            <h4>Top destinations</h4>
+            {HUBS.map(([label, to]) => <Link key={to} to={to}>{label}</Link>)}
+          </nav>
+          <nav aria-label="Company">
+            <h4>Company</h4>
+            <Link to="/about">About us</Link>
+            <Link to="/blog">Travel blog</Link>
+            <Link to="/business">For business</Link>
+            <button type="button" onClick={openAgencyPortal}>Partner sign in</button>
+            <a href="/driver/login">Driver sign in</a>
+            <Link to="/app">Get the app</Link>
+          </nav>
+          <div className="ft-help">
+            <h4>Help & contact</h4>
+            {tenant.contactPhone && <a href={`tel:${tenant.contactPhone.replace(/\s/g, '')}`} className="ft-hotline"><Phone size={16} /><span><small>Helpline</small>{tenant.contactPhone}</span></a>}
+            <a href={generateWhatsAppLink(tenant.whatsappNumber, `Hi ${tenant.agencyName}!`)} target="_blank" rel="noopener noreferrer"><MessageCircle size={15} /> Chat on WhatsApp</a>
+            <a href={`mailto:${FOOTER_MAILS[1]}`}><Mail size={15} /> <span>{FOOTER_MAILS[1]}</span></a>
+            <a href={`mailto:${FOOTER_MAILS[0]}`}><Mail size={15} /> <span>Business: {FOOTER_MAILS[0]}</span></a>
+            <Link to="/contact">Contact us</Link>
+            <Link to="/account">Manage my booking</Link>
+          </div>
         </div>
+
         <div className="ft-bottom">
           <span>© {new Date().getFullYear()} TripGalileo</span>
           <nav aria-label="Legal">
-            <Link to="/terms">Terms</Link>
-            <Link to="/privacy">Privacy</Link>
-            <Link to="/refund">Refunds</Link>
+            <Link to="/terms">Terms & conditions</Link>
+            <Link to="/privacy">Privacy policy</Link>
+            <Link to="/refund">Cancellation & refunds</Link>
           </nav>
           <div className="ft-contact">
-            {tenant.contactPhone && <a href={`tel:${tenant.contactPhone.replace(/\s/g, '')}`}><Phone size={15} /> {tenant.contactPhone}</a>}
-            {tenant.contactEmail && !FOOTER_MAILS.includes(tenant.contactEmail.trim().toLowerCase()) && <a href={`mailto:${tenant.contactEmail}`}><Mail size={15} /> {tenant.contactEmail}</a>}
             <span className="ft-icons">
               <a href={generateWhatsAppLink(tenant.whatsappNumber, `Hi ${tenant.agencyName}!`)} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><MessageCircle size={16} /></a>
               {social.map((s) => <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label}>{s.icon}</a>)}

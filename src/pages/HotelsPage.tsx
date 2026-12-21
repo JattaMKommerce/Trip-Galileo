@@ -18,7 +18,7 @@ import { WorldHotels, type WorldOptions } from './WorldHotels';
 interface Options { cities: string[]; holdMinutes: number; maxRooms: number; maxNights: number }
 interface Room { id: number; name: string; meal: string; beds: string; sleeps: string; left: number; total: string; perNight: string; gstPct: number; photos?: number[] }
 interface Photo { id: number; caption: string | null }
-interface Property { id: number; name: string; type: string; city: string; locality: string | null; description: string; amenities: string[]; houseRules: string | null; checkInTime: string; checkOutTime: string; fromTotal: string; rooms: Room[]; photos?: Photo[]; cancelPolicy?: string; cancelUntil?: string }
+interface Property { id: number; name: string; type: string; city: string; locality: string | null; description: string; amenities: string[]; houseRules: string | null; checkInTime: string; checkOutTime: string; fromTotal: string; rooms: Room[]; photos?: Photo[]; cancelPolicy?: string; cancelUntil?: string; sample?: boolean }
 interface Results { stay: { nights: number; rooms: number; adults: number; children: number; city: string }; properties: Property[] }
 interface HoldView {
   state: 'active' | 'expired' | 'booked' | 'released';
@@ -425,7 +425,7 @@ export const HotelsPage: React.FC = () => {
                             <StayPhotos name={p.name} photos={p.photos ?? []} onOpen={(n) => setViewer({ name: p.name, photos: p.photos ?? [], start: n })} />
                             <header className="stay-card-head">
                               <div>
-                                <h3>{p.name}</h3>
+                                <h3>{p.name.replace(/\s*\(Sample\)\s*$/i, '')}{(p.sample || /\(Sample\)\s*$/i.test(p.name)) && <span className="tg-sample-tag is-inline" style={{ marginLeft: 8, verticalAlign: 'middle' }}>Sample</span>}</h3>
                                 <div className="stay-card-meta"><span className="stay-type">{p.type}</span> <MapPin size={13} /> {[p.locality, p.city].filter(Boolean).join(', ')}</div>
                               </div>
                               <div className="stay-from"><span>from</span><b>{p.fromTotal}</b><small>total, GST incl.</small></div>
@@ -452,16 +452,23 @@ export const HotelsPage: React.FC = () => {
                                   <div className="stay-room-buy">
                                     <b>{r.total}</b>
                                     <small>{r.perNight} a night · GST {r.gstPct}% incl.</small>
+                                    {p.sample ? (
+                                      <div className="stay-room-btns">
+                                        <button type="button" className="btn btn-primary btn-sm" onClick={() => navigate(`/enquiry?destination=${encodeURIComponent(p.city)}&notes=${encodeURIComponent(`Hotel like ${p.name.replace(/\s*\(Sample\)\s*$/i, '')} (${r.name}), ${results.stay.nights} night(s), ${guests(results.stay)}`)}`)}>Enquire</button>
+                                      </div>
+                                    ) : (
                                     <div className="stay-room-btns">
                                       <button type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={() => void choose(r)}>Book</button>
                                       <button type="button" className="btn btn-outline btn-sm" disabled={busy} onClick={() => void addToCart(r)} title="Add to holiday cart" data-testid="add-to-cart"><Luggage size={14} /> Add to cart</button>
                                     </div>
+                                    )}
                                   </div>
                                 </div>
                               ))}
                             </div>
                             <div className="cab-note">Check-in from {p.checkInTime} · check-out by {p.checkOutTime}{p.houseRules ? ` · ${p.houseRules}` : ''}</div>
-                            {p.cancelUntil && <div className="stay-cancel"><CheckCircle2 size={14} /> Free cancellation until {p.cancelUntil}</div>}
+                            {p.sample && <div className="cab-note">Sample hotel: shown so you can see how hotel booking works. Enquire and our team finds you a real hotel like it, at today's price.</div>}
+                            {p.cancelUntil && !p.sample && <div className="stay-cancel"><CheckCircle2 size={14} /> Free cancellation until {p.cancelUntil}</div>}
                           </article>
                         ))}
                       </>

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { CheckCircle2, MessageCircle, Send } from 'lucide-react';
+import { CheckCircle2, MessageCircle, Send, Tag } from 'lucide-react';
+import { PROMO } from '../../data/promo';
 import { useSite } from '../../context/SiteContext';
 import { Lead, LeadSource, submitLead, validateLead, leadWhatsAppText } from '../../services/leads';
 import { generateWhatsAppLink } from '../../utils/whatsapp';
@@ -16,6 +17,8 @@ interface EnquiryFormProps {
   notesPlaceholder?: string;
   destinationOptions?: string[];
   idPrefix?: string;
+  /** text added to the notes when sent (e.g. the activities picked or the AI plan), not shown in the box */
+  appendNotes?: string;
 }
 
 /** Inline enquiry card used on destination, visa, MICE, contact and package pages. */
@@ -28,7 +31,8 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
   submitLabel = 'Get My Quote',
   notesPlaceholder = 'Hotel category, budget, departure city, special requests…',
   destinationOptions,
-  idPrefix = 'enq'
+  idPrefix = 'enq',
+  appendNotes = ''
 }) => {
   const { tenant, client } = useSite();
   const [form, setForm] = useState({
@@ -63,7 +67,7 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
     adults: has('travellers') ? form.adults : undefined,
     children: has('travellers') ? form.children : undefined,
     company: has('company') ? form.company : undefined,
-    notes: form.notes,
+    notes: [form.notes.trim(), appendNotes.trim()].filter(Boolean).join('\n\n'),
     extra: { groupSize: form.groupSize || undefined, budget: form.budget || undefined }
   };
 
@@ -214,6 +218,9 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
 
       {error && <div className="form-error" role="alert">{error}</div>}
 
+      {source !== 'visa' && source !== 'demo-request' && source !== 'partner-request' && (
+        <p className="tg-promo-line"><Tag size={14} /> <span>Code <b>{PROMO.code}</b> applied: {PROMO.short}</span></p>
+      )}
       <button type="submit" className="btn btn-primary" style={{ width: '100%' }} disabled={status === 'sending'}>
         <Send size={16} /> {status === 'sending' ? 'Sending…' : submitLabel}
       </button>

@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { rememberViewed } from '../data/history';
+import { PROMO } from '../data/promo';
 import {
   CalendarDays, MapPin, Hotel, Utensils, Check, X, ChevronDown, MessageCircle, PhoneCall,
-  ShieldCheck, Clock, Users, Minus, Plus, Star, ArrowRight, Heart, Car, Plane, Map as MapIcon
+  ShieldCheck, Clock, Users, Minus, Plus, Star, ArrowRight, Heart, Car, Plane, Map as MapIcon, Tag
 } from 'lucide-react';
 import { useTripBoard, openTripBoard } from '../components/voyage/tripBoard';
 import { PageHero } from '../components/site/PageHero';
@@ -75,6 +77,7 @@ export const PackageDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
   const [children, setChildren] = useState(0);
   const [activeSection, setActiveSection] = useState('overview');
 
+  useEffect(() => { if (pkg?.slug) rememberViewed(pkg.slug); }, [pkg?.slug]);
   usePageTitle(pkg ? `${pkg.title} – ${pkg.durationNights}N/${pkg.durationDays}D${pkg.startingPrice > 0 ? ` from ${formatPrice(pkg.startingPrice)}` : ''} | ${tenant.agencyName}` : 'Package not found', pkg?.overview);
 
   useEffect(() => {
@@ -390,6 +393,7 @@ export const PackageDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
               {formatPrice(hasPrice ? pkg.startingPrice : demoPackagePrice(pkg))} <small>/ person</small>
             </div>
             <span className="booking-note">{hasPrice ? 'Twin sharing · taxes extra' : 'Sample price: our team confirms the real price for your dates'}</span>
+            <p className="tg-promo-line" style={{ marginTop: 12 }}><Tag size={14} /> <span>First booking? Code <b>{PROMO.code}</b>: {PROMO.short}</span></p>
 
             <div className="form-group" style={{ marginTop: 18 }}>
               <label className="form-label" htmlFor="bk-date"><CalendarDays size={14} /> Travel date</label>

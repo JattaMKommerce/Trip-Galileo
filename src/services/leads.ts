@@ -1,4 +1,5 @@
 import { CRM_ENABLED, createCrmLead } from './crm';
+import { PROMO } from '../data/promo';
 
 /**
  * Single entry point for every enquiry on the site (package, visa, MICE, contact, group seat, trip planner).
@@ -148,6 +149,7 @@ export async function submitLead(lead: Lead, tenant?: string): Promise<StoredLea
       lead.source === 'visa' && lead.extra?.returnDate ? `Return date: ${lead.extra.returnDate}` : '',
       lead.source === 'visa' && lead.adults ? `Travellers: ${lead.adults}` : '',
       lead.notes ? `Notes: ${lead.notes}` : '',
+      lead.source !== 'visa' && lead.source !== 'demo-request' && lead.source !== 'partner-request' ? PROMO.note : '',
       `Page: ${stored.page}`,
       stored.utm ? `Campaign: ${Object.entries(stored.utm).map(([k, v]) => `${k}=${v}`).join(', ')}` : ''
     ].filter(Boolean);
@@ -234,7 +236,8 @@ export function leadWhatsAppText(agencyName: string, lead: Lead): string {
     lead.destination ? `*${lead.source === 'visa' ? 'Country' : 'Destination'}:* ${lead.destination}` : '',
     lead.travelDate ? `*Travel date:* ${lead.travelDate}` : '',
     lead.adults !== undefined ? `*Travellers:* ${lead.adults} adults${lead.children ? `, ${lead.children} children` : ''}` : '',
-    lead.notes ? `*Notes:* ${lead.notes}` : ''
+    lead.notes ? `*Notes:* ${lead.notes}` : '',
+    lead.source !== 'visa' && lead.source !== 'demo-request' && lead.source !== 'partner-request' ? `*Promo code:* ${PROMO.code}` : ''
   ].filter(Boolean);
   return lines.join('\n');
 }

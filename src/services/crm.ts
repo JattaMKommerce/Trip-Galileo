@@ -123,7 +123,28 @@ const DEST_ALIASES: Record<string, string> = {
   kathmandu: 'nepal', pokhara: 'nepal', nepal: 'nepal', bhutan: 'bhutan', tbilisi: 'batumi', batumi: 'batumi', georgia: 'batumi',
   seoul: 'seoul', busan: 'seoul', hanoi: 'vietnam', 'da nang': 'vietnam', halong: 'vietnam', 'ho chi minh city': 'vietnam', 'phu quoc': 'vietnam', vietnam: 'vietnam',
   hongkong: 'hongkong', 'hong kong': 'hongkong', macau: 'hongkong', shenzhen: 'hongkong', switzerland: 'switzerland', france: 'france', italy: 'italy',
-  germany: 'germany', belgium: 'switzerland', paris: 'france', turkey: 'turkey', istanbul: 'turkey', japan: 'japan', egypt: 'egypt'
+  germany: 'germany', belgium: 'switzerland', paris: 'france', turkey: 'turkey', istanbul: 'turkey', japan: 'japan', egypt: 'egypt',
+  // every menu place: state / country names and their main towns
+  'andhra pradesh': 'andhra', visakhapatnam: 'andhra', vizag: 'andhra', 'araku valley': 'andhra', araku: 'andhra',
+  'bodh gaya': 'bihar', rajgir: 'bihar', nalanda: 'bihar', patna: 'bihar', pinjore: 'chandigarh',
+  raipur: 'chhattisgarh', jagdalpur: 'chhattisgarh', chitrakote: 'chhattisgarh', daman: 'daman-diu', diu: 'daman-diu',
+  'old delhi': 'delhi', 'new delhi': 'delhi', ahmedabad: 'gujarat', kutch: 'gujarat', 'rann of kutch': 'gujarat', 'statue of unity': 'gujarat',
+  kurukshetra: 'haryana', gurugram: 'haryana', ranchi: 'jharkhand', netarhat: 'jharkhand',
+  karnataka: 'karnataka', coorg: 'karnataka', mysuru: 'karnataka', mysore: 'karnataka', bengaluru: 'karnataka', hampi: 'karnataka',
+  agatti: 'lakshadweep', bangaram: 'lakshadweep', 'madhya pradesh': 'madhyapradesh', khajuraho: 'madhyapradesh', orchha: 'madhyapradesh', bandhavgarh: 'madhyapradesh',
+  mumbai: 'maharashtra', lonavala: 'maharashtra', mahabaleshwar: 'maharashtra', imphal: 'manipur', 'loktak lake': 'manipur', aizawl: 'mizoram',
+  kohima: 'nagaland', 'dzukou valley': 'nagaland', puri: 'odisha', konark: 'odisha', bhubaneswar: 'odisha',
+  pondicherry: 'puducherry', auroville: 'puducherry', amritsar: 'punjab', 'tamil nadu': 'tamilnadu', ooty: 'tamilnadu', kodaikanal: 'tamilnadu', madurai: 'tamilnadu',
+  hyderabad: 'telangana', agartala: 'tripura', unakoti: 'tripura', 'west bengal': 'westbengal', kalimpong: 'westbengal', kolkata: 'westbengal',
+  'uttar pradesh': 'uttarpradesh', rishikesh: 'uttarakhand', mussoorie: 'uttarakhand', 'port blair': 'andaman', havelock: 'andaman', 'neil island': 'andaman',
+  thekkady: 'munnar', kochi: 'munnar', ubud: 'bali', seminyak: 'bali', 'nusa penida': 'bali', lucerne: 'switzerland', interlaken: 'switzerland', zermatt: 'switzerland', zurich: 'switzerland',
+  athens: 'greece', santorini: 'greece', 'belle mare': 'mauritius', male: 'maldives', nairobi: 'kenya', 'masai mara': 'kenya', cappadocia: 'turkey', tokyo: 'japan', kyoto: 'japan',
+  sydney: 'australia', melbourne: 'australia', 'gold coast': 'australia', vienna: 'austria', salzburg: 'austria', hallstatt: 'austria', baku: 'azerbaijan', gabala: 'azerbaijan',
+  cairo: 'egypt', luxor: 'egypt', aswan: 'egypt', amsterdam: 'netherlands', 'new zealand': 'newzealand', auckland: 'newzealand', rotorua: 'newzealand', queenstown: 'newzealand',
+  muscat: 'oman', nizwa: 'oman', 'wahiba sands': 'oman', manila: 'philippines', boracay: 'philippines', palawan: 'philippines', 'el nido': 'philippines',
+  'saudi arabia': 'saudi', riyadh: 'saudi', alula: 'saudi', jeddah: 'saudi', mahe: 'seychelles', praslin: 'seychelles', 'la digue': 'seychelles',
+  'south africa': 'southafrica', 'cape town': 'southafrica', kruger: 'southafrica', johannesburg: 'southafrica', barcelona: 'spain', madrid: 'spain', seville: 'spain',
+  'united kingdom': 'uk', london: 'uk', edinburgh: 'uk', 'scottish highlands': 'uk', 'united states': 'usa', 'new york': 'usa', 'las vegas': 'usa', 'los angeles': 'usa', 'san francisco': 'usa'
 };
 
 export function destinationSlugsFor(names: string[]): string[] {

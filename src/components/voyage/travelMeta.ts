@@ -31,8 +31,10 @@ export const themeWords = (pkg: HolidayPackage) => (pkg.themes || []).map((t) =>
 
 /** Package title for display: drops the ":" subtitle and turns ALL-CAPS CRM titles into Title Case. */
 export function niceTitle(title: string): string {
-  const t = title.split(':')[0].trim();
-  if (t !== t.toUpperCase() || !/[A-Z]{3}/.test(t)) return t;
+  // "Kenya Safari: Masai Mara" → "Kenya Safari"; but a one-word lead ("USA: New York…", "Japan: Tokyo…") keeps its places
+  const [lead, ...rest] = title.split(':');
+  const t = (lead.trim().split(/\s+/).length === 1 && rest.length ? title : lead).trim();
+  if (t !== t.toUpperCase() || !/[A-Z]{4}/.test(t.replace(/\b[A-Z]{2,3}\b/g, ''))) return t;
   const small = new Set(['of', 'and', 'with', 'the', 'in', 'to', 'a', 'for', 'on']);
-  return t.toLowerCase().split(' ').map((w, i) => (i > 0 && small.has(w) ? w : w.charAt(0).toUpperCase() + w.slice(1))).join(' ');
+  return t.split(' ').map((w, i) => (/^[A-Z]{2,3}$/.test(w) && i === 0 ? w : i > 0 && small.has(w.toLowerCase()) ? w.toLowerCase() : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())).join(' ');
 }

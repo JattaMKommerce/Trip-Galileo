@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { CurrencyPicker } from './LocalePicker';
 import { 
   ChevronDown, X, Menu, UserRound, LogOut, Briefcase, Heart, Luggage
 } from 'lucide-react';
@@ -370,6 +371,25 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
           </li>
 
+          {/* 4. Honeymoon */}
+          <li className="vita-nav-item">
+            <button
+              type="button"
+              id="nav-link-honeymoon"
+              onClick={() => navigate('/packages?theme=honeymoon')}
+              className="vita-nav-link"
+              style={{
+                color: navTextColor,
+                fontWeight: 500,
+                fontFamily: 'var(--font-ios)',
+                letterSpacing: '-0.012em',
+                fontSize: '1rem'
+              }}
+            >
+              <span>Honeymoon</span>
+            </button>
+          </li>
+
           {MARKETPLACE_LIVE && (
           <>
           {/* Cabs: airport transfers, sightseeing days, outstation (cab partners) */}
@@ -437,6 +457,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         {/* Right CTA Button: "Explore" */}
         <div className="vita-explore-box">
+          <CurrencyPicker className={isWhiteNav ? 'is-white' : ''} />
           {showCart && (
             <button type="button" className={`nav-wish ${isWhiteNav ? 'is-white' : ''}`} onClick={() => navigate('/trip')} aria-label={`Holiday cart, ${cart.length} part${cart.length === 1 ? '' : 's'}`} title="Holiday cart" data-testid="nav-cart">
               <Luggage size={18} />
@@ -567,6 +588,16 @@ export const Navbar: React.FC<NavbarProps> = ({
           >
             Group Tours
           </button>
+          <button
+            type="button"
+            onClick={() => {
+              navigate('/packages?theme=honeymoon');
+              setMobileMenuOpen(false);
+            }}
+            style={{ textAlign: 'left', color: '#27243B', fontSize: '1.05rem', fontWeight: 500, padding: '8px 0' }}
+          >
+            Honeymoon
+          </button>
           {MARKETPLACE_LIVE && (
           <>
           <button
@@ -612,6 +643,10 @@ export const Navbar: React.FC<NavbarProps> = ({
           >
             {client ? `My account (${firstName})` : 'Sign in'}
           </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 0', color: '#27243B' }}>
+            <span style={{ fontSize: '1.05rem', fontWeight: 500 }}>Show prices in</span>
+            <CurrencyPicker className="is-menu" long />
+          </div>
           {client && tester && <TesterAccess onClose={() => setMobileMenuOpen(false)} />}
           <button
             type="button"

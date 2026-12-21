@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback, lazy, Suspense } from 'react';
+import { useCurrency } from './utils/currency';
 import { trackPage, trackSignup } from './services/analytics';
 import { TenantSwitcherBar } from './components/saas/TenantSwitcherBar';
 import { Navbar } from './components/layout/Navbar';
@@ -40,6 +41,8 @@ const AccountPage = lazy(() => import('./pages/AccountPage').then((m) => ({ defa
 // Pages other than the landing page load when first opened, so the first visit downloads less.
 const HomePage = lazy(() => import('./pages/HomePage').then((m) => ({ default: m.HomePage })));
 const EnquiryPage = lazy(() => import('./pages/EnquiryPage').then((m) => ({ default: m.EnquiryPage })));
+const SightseeingPage = lazy(() => import('./pages/SightseeingPage').then((m) => ({ default: m.SightseeingPage })));
+const TripPlannerPage = lazy(() => import('./pages/TripPlannerPage').then((m) => ({ default: m.TripPlannerPage })));
 const InteractiveDemoPage = lazy(() => import('./pages/InteractiveDemoPage').then((m) => ({ default: m.InteractiveDemoPage })));
 const HannahDemoPage = lazy(() => import('./pages/HannahDemoPage').then((m) => ({ default: m.HannahDemoPage })));
 const PackagesListPage = lazy(() => import('./pages/PackagesListPage').then((m) => ({ default: m.PackagesListPage })));
@@ -182,6 +185,7 @@ const LEGACY_REDIRECTS: Record<string, string> = {
 };
 
 export const App: React.FC = () => {
+  useCurrency(); // a new display currency re-renders every price on the page
   const [currentTenant, setCurrentTenant] = useState<TenantConfig>(DEMO_TENANTS[0]);
   const siteContent = useSiteContent();
   // Contact details come from CRM → Website Settings → Contact Settings (main brand only; demo tenants keep their own).
@@ -493,7 +497,9 @@ export const App: React.FC = () => {
     if (p === '/about') return <AboutPage />;
     if (p === '/contact') return <ContactPage />;
     if (p === '/app') return <AppPage />;
-    if (p === '/enquiry' || p === '/plan-my-trip') return <EnquiryPage />;
+    if (p === '/enquiry') return <EnquiryPage />;
+    if (p === '/plan-my-trip' || p === '/make-your-own-package') return <TripPlannerPage />;
+    if (p === '/sightseeing') return <SightseeingPage query={route.query} />;
     if (p === '/blog') return <BlogListPage />;
     if ((m = matchPath('/blog/:slug', p))) return <BlogPostPage slug={m.slug} />;
     if (p === '/terms' || p === '/privacy' || p === '/refund') return <LegalPage kind={p.slice(1) as 'terms' | 'privacy' | 'refund'} />;
