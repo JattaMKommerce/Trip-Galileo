@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { CurrencyPicker, LanguagePicker } from './LocalePicker';
 import { 
-  ChevronDown, X, Menu, UserRound, LogOut, Briefcase, Heart, Luggage
+  ChevronDown, X, Menu, UserRound, LogOut, Briefcase, Heart, Luggage, CarTaxiFront, Download, Smartphone
 } from 'lucide-react';
 import { TenantConfig, Destination } from '../../types/travel';
 import { ShiningLogo } from './ShiningLogo';
@@ -11,7 +11,7 @@ import { useTripBoard, openTripBoard } from '../voyage/tripBoard';
 import { navigate } from '../../router';
 import { useSite } from '../../context/SiteContext';
 import { clientDisplayName } from '../../services/clientAuth';
-import { MARKETPLACE_LIVE } from '../../services/marketplace';
+import { MARKETPLACE_LIVE, marketplaceUrl } from '../../services/marketplace';
 import { TesterAccess, useTester } from '../auth/TesterAccess';
 import { useHolidayCart } from '../../services/holidayCart';
 
@@ -39,6 +39,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [scrollTheme, setScrollTheme] = useState<'transparent' | 'hero' | 'white'>('transparent');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+  const [cabAppOpen, setCabAppOpen] = useState(false);
   const { client, openSignIn, signOut } = useSite();
   // people the owner added (Developer Portal): the test shortcuts, in the account menu
   const tester = useTester();
@@ -46,6 +47,13 @@ export const Navbar: React.FC<NavbarProps> = ({
   const cart = useHolidayCart();
   const showCart = MARKETPLACE_LIVE && cart.length > 0;
   const firstName = clientDisplayName(client).split(' ')[0];
+
+  useEffect(() => {
+    if (!cabAppOpen) return;
+    const close = () => setCabAppOpen(false);
+    window.addEventListener('click', close);
+    return () => window.removeEventListener('click', close);
+  }, [cabAppOpen]);
 
   useEffect(() => {
     if (!accountOpen) return;
@@ -108,6 +116,23 @@ export const Navbar: React.FC<NavbarProps> = ({
               <Luggage size={18} />
               <b>{cart.length}</b>
             </button>
+          )}
+          {tester && (
+            // testers only for now: the TripGalileo cab app (drivers take rides, history, earnings)
+            <div className="nav-cabapp" onClick={(e) => e.stopPropagation()}>
+              <button type="button" className={`nav-wish nav-cabapp-btn ${isWhiteNav ? 'is-white' : ''}`} onClick={() => setCabAppOpen(!cabAppOpen)} aria-expanded={cabAppOpen} data-testid="nav-cabapp">
+                <CarTaxiFront size={18} /><span>Cab app</span>
+              </button>
+              {cabAppOpen && (
+                <div className="nav-cabapp-menu" role="menu">
+                  <strong>TripGalileo Cab app</strong>
+                  <p>For drivers: take rides, cancel, trip history and earnings.</p>
+                  <a href="/download/TripGalileo-Driver.apk" download data-testid="nav-cabapp-apk"><Download size={15} /> Download for Android (APK)</a>
+                  <a href={marketplaceUrl('/driver')} data-testid="nav-cabapp-web"><Smartphone size={15} /> Open in the browser</a>
+                  <a href={marketplaceUrl('/drive/')} data-testid="nav-cabapp-join"><CarTaxiFront size={15} /> New driver? Sign up</a>
+                </div>
+              )}
+            </div>
           )}
           <button type="button" className={`nav-wish ${isWhiteNav ? 'is-white' : ''}`} onClick={openTripBoard} aria-label={`Wishlist, ${wishlist.ids.length} saved`} title="Wishlist">
             <Heart size={18} fill={wishlist.ids.length ? 'currentColor' : 'none'} />
@@ -219,6 +244,11 @@ export const Navbar: React.FC<NavbarProps> = ({
             <span style={{ fontSize: '1.05rem', fontWeight: 500 }}>Show prices in</span>
             <CurrencyPicker className="is-menu" long />
           </div>
+          {tester && (
+            <a href="/download/TripGalileo-Driver.apk" download style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#27243B', fontSize: '1.05rem', fontWeight: 500, padding: '8px 0', textDecoration: 'none' }} data-testid="menu-cabapp">
+              <CarTaxiFront size={18} /> Cab app (Android)
+            </a>
+          )}
           {client && tester && <TesterAccess onClose={() => setMobileMenuOpen(false)} />}
           <button
             type="button"

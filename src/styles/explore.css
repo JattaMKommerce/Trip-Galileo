@@ -621,3 +621,13 @@
   .mx-fy-pitch { padding: 20px 18px; }
 }
 @media (max-width: 420px) { .mx-fy-form .enquiry-card { grid-template-columns: 1fr; } }
+
+/* Cab app (testers only): pill in the navbar with a small menu */
+.nav-cabapp { position: relative; }
+.nav-wish.nav-cabapp-btn { width: auto; padding: 0 14px; border-radius: 999px; display: inline-flex; gap: 7px; align-items: center; font: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
+.nav-cabapp-menu { position: absolute; top: calc(100% + 10px); right: 10px; width: 270px; padding: 14px; border-radius: 14px; background: #fff; color: #26233A; box-shadow: 0 18px 40px rgba(30, 33, 48, 0.22); z-index: 60; display: flex; flex-direction: column; gap: 6px; text-align: left; }
+.nav-cabapp-menu strong { font-size: 0.95rem; }
+.nav-cabapp-menu p { margin: 0 0 4px; font-size: 0.8rem; color: #6F6C83; }
+.nav-cabapp-menu a { display: flex; align-items: center; gap: 8px; padding: 9px 10px; border-radius: 10px; color: #26233A; font-size: 0.86rem; font-weight: 600; text-decoration: none; border: 1px solid #ECEAF4; }
+.nav-cabapp-menu a:hover { background: #FFF1EF; border-color: #F15B50; color: #C7372D; }
+@media (max-width: 900px) { .nav-cabapp { display: none; } }

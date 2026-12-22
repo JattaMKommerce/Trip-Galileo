@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { BadgeCheck, Building2, Car, FlaskConical, Smartphone } from 'lucide-react';
+import { BadgeCheck, Building2, Car, FlaskConical, Map as MapIcon, Smartphone } from 'lucide-react';
 import { navigate } from '../../router';
 import { IS_APP } from '../../services/apiBase';
 import { MARKETPLACE_LIVE, marketplaceUrl } from '../../services/marketplace';
@@ -35,10 +35,11 @@ export const TesterAccess: React.FC<{ onClose: () => void }> = ({ onClose }) => 
     <div className="tester-box" role="region" aria-label="Tester quick access">
       <div className="tester-head"><FlaskConical size={15} /> Tester quick access <span>only testers see this</span></div>
       <div className="tester-grid">
-        <a className="tester-btn" href={marketplaceUrl('/cab-partner/demo/cab')}><Car size={16} /> Cab partner<small>demo portal</small></a>
-        <a className="tester-btn" href={marketplaceUrl('/cab-partner/demo/stay')}><Building2 size={16} /> Hotel partner<small>demo portal</small></a>
-        <a className="tester-btn" href={marketplaceUrl('/drive/')}><BadgeCheck size={16} /> Chauffeur portal<small>driver sign-up</small></a>
-        <a className="tester-btn" href={marketplaceUrl('/driver')}><Smartphone size={16} /> Driver app<small>rides and earnings</small></a>
+        <a className="tester-btn" href="https://tripgalileo.com/crm/" data-testid="ta-holiday"><MapIcon size={16} /> Holiday partner<small>main CRM · itineraries</small></a>
+        <a className="tester-btn" href={marketplaceUrl('/cab-partner/demo/stay')} data-testid="ta-hotel"><Building2 size={16} /> Hotel partner<small>demo portal</small></a>
+        <a className="tester-btn" href={marketplaceUrl('/cab-partner/demo/cab')} data-testid="ta-vehicle"><Car size={16} /> Vehicle partner<small>onboard cars &amp; bikes</small></a>
+        <a className="tester-btn" href={marketplaceUrl('/drive/')} data-testid="ta-driver"><BadgeCheck size={16} /> Driver onboarding<small>Drive with TripGalileo</small></a>
+        <a className="tester-btn" href={marketplaceUrl('/driver')} data-testid="ta-cabapp"><Smartphone size={16} /> Cab app<small>driver rides &amp; earnings</small></a>
         <button type="button" className="tester-btn" onClick={() => go('/quotes/new?city=Goa')}><FlaskConical size={16} /> Ask for quotes<small>demo, Goa</small></button>
       </div>
     </div>
