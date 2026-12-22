@@ -222,7 +222,7 @@ export const WorldBrowse: React.FC<Props> = ({ countries, byCountry, worldTotal,
       <div className="hl-results">
         <div className="hl-bar">
           <span className="hl-count" aria-live="polite" data-testid="wb-count">
-            {data ? <><b>{inr(data.total)}</b> {data.total === 1 ? 'hotel' : 'hotels'} {all ? `worldwide, in ${data.countries || ''} countries` : `in ${f.city ? `${f.city}, ` : ''}${countryName}`}</> : 'Finding hotels…'}
+            {data ? <><b>{inr(data.total)}</b> {data.total === 1 ? 'hotel' : 'hotels'} {all ? `worldwide, in ${data.countries || ''} countries` : `in ${data.city ? `${data.city}, ` : ''}${nameOf(data.country)}`}</> : 'Finding hotels…'}
             {!all && !chips.length && worldTotal > 0 && <small className="wb-of"> of {inr(worldTotal)} worldwide</small>}
           </span>
           <span className="wb-sortnote">{all ? (data?.hotels[0]?.country ? `Now showing ${nameOf(data.hotels[0].country)}` : '') : 'Most popular first'}</span>
