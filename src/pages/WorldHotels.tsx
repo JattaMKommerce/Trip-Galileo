@@ -5,6 +5,7 @@ import { navigate, usePageTitle } from '../router';
 import { useSite } from '../context/SiteContext';
 import { stayApi, CabApiError as ApiError, type Fields } from '../services/cabApi';
 import { WorldResults, type WorldHotelCard } from '../components/hotels/WorldResults';
+import { WorldBrowse, browseFromUrl } from '../components/hotels/WorldBrowse';
 import { WorldHotelDetail, type DetailOffer, type DetailView } from '../components/hotels/WorldHotelDetail';
 import { BookingProgress, IndicativeNote, PayLaterNote, StatusChips } from '../components/booking/PayPending';
 
@@ -220,6 +221,10 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
     };
   });
   const [occasion, setOccasion] = useState('Popular');
+  /** every hotel our partner lists, with filters ("All hotels"), instead of a destination search */
+  const [all, setAll] = useState(q.get('all') === '1');
+  const allRef = useRef(all);
+  allRef.current = all;
   const [results, setResults] = useState<SearchResult | null>(null);
   /** hotels our partner lists worldwide, counted from every country's list */
   const [world, setWorld] = useState<{ total: number; countries: number; byCountry: Record<string, number> } | null>(null);
@@ -245,7 +250,7 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
   const scrollUp = () => top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   // hotels show as soon as the page opens: the search in the address, the last search, or Goa
-  useEffect(() => { void find(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!all) void find(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     stayApi<{ countries: { code: string; name: string }[] }>('/world/countries').then((r) => setCountries(r.countries)).catch(() => setCountries([]));
   }, []);
@@ -279,6 +284,7 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
     e?.preventDefault();
     const cur: Ask = { ...s, ...over };
     if (over) setS(cur);
+    setAll(false);
     setBusy(true);
     setError('');
     setFields({});
@@ -303,6 +309,8 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
       // the search stays in the address (refresh or share it) and is offered again next visit
       const done: Ask = { ...cur, country, city, place };
       try { localStorage.setItem(LAST, JSON.stringify(done)); } catch { /* private mode */ }
+      // the visitor moved on to All hotels while this search ran: that list keeps the address
+      if (allRef.current) return;
       const u = new URLSearchParams({ city, country, in: done.check_in, out: done.check_out, rooms: done.rooms, adults: done.adults });
       if (place) u.set('pid', place);
       if (done.ages.length) u.set('ages', done.ages.join(','));
@@ -555,30 +563,36 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
             <FieldError f={fields} k="adults" />
             <FieldError f={fields} k="children_ages" />
           </div>
-          <button type="submit" className="btn btn-primary wh-go" disabled={busy}><Search size={17} /> {busy && !hotel ? 'Searching…' : 'Search'}</button>
+          <button type="submit" className="btn btn-primary wh-go" disabled={busy}><Search size={17} /> {busy && !hotel && !all ? 'Searching…' : 'Search'}</button>
         </div>
       </form>
 
       <div className="wh-occ" role="tablist" aria-label="Find hotels by occasion">
-        {OCCASIONS.map(([o]) => <button key={o} type="button" role="tab" aria-selected={occasion === o} className={occasion === o ? 'on' : ''} onClick={() => setOccasion(o)}>{o}</button>)}
+        <button type="button" role="tab" aria-selected={all} className={`wh-all${all ? ' on' : ''}`} onClick={() => setAll(true)} data-testid="wh-all">All hotels{world ? ` · ${world.total.toLocaleString('en-IN')}` : ''}</button>
+        {OCCASIONS.map(([o]) => <button key={o} type="button" role="tab" aria-selected={!all && occasion === o} className={!all && occasion === o ? 'on' : ''} onClick={() => { setOccasion(o); if (all) void find(); }}>{o}</button>)}
         {world && <span className="wh-world" data-testid="world-total">{world.total.toLocaleString('en-IN')} hotels in {world.countries} countries</span>}
       </div>
-      <div className="wh-dests" data-testid="wh-dests">
+      {!all && <div className="wh-dests" data-testid="wh-dests">
         {chips.map(([name, cc]) => (
           <button key={name + cc} type="button" className={s.city.toLowerCase() === name.toLowerCase() ? 'on' : ''} disabled={busy} onClick={() => void find(undefined, { city: name, country: cc, place: '' })}>
             <MapPin size={13} /> {name}
           </button>
         ))}
-      </div>
+      </div>}
       {opts.sandbox && <div className="world-test-note wh-note">Test mode, shown only to testers: bookings made here are tests and no real money is taken.</div>}
       {opts.indicative && !opts.sandbox && <IndicativeNote what="hotel" />}
       {!canBook && <div className="world-test-note world-showcase-note wh-note">Online booking opens soon: choose a room and tap <b>Ask us to book</b>, and our team books it for you.</div>}
-      {error && !results && <div className="form-error" role="alert">{error}</div>}
-      {busy && !results && (
+      {all && (
+        <WorldBrowse countries={countries} byCountry={world?.byCountry || {}} worldTotal={world?.total || 0}
+          initial={browseFromUrl(new URLSearchParams(window.location.search), 'ALL')} stay={stayBody()} nights={nights} busy={busy} onOpen={(id) => void openHotel(id)} />
+      )}
+      {all && error && <div className="form-error" role="alert">{error}</div>}
+      {!all && error && !results && <div className="form-error" role="alert">{error}</div>}
+      {!all && busy && !results && (
         <div className="wh-skel" aria-label="Finding hotels">{Array.from({ length: 4 }, (_, n) => <div key={n} />)}</div>
       )}
 
-      {results && (
+      {!all && results && (
         <div className="stay-results" data-testid="world-results">
           {error && <div className="form-error" role="alert">{error}</div>}
           {results.hotels.length === 0 ? (

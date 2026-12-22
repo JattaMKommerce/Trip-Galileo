@@ -105,3 +105,37 @@
   .wh-guests-pop { left: 0; right: auto; width: min(320px, 92vw); }
   .wh-occ .wh-world { display: none; }
 }
+
+/* ---- All hotels: every hotel our partner lists, filtered by the partner (WorldBrowse) */
+.wh-occ .wh-all { font-weight: 700; }
+.wh-occ .wh-all:not(.on) { color: #F15B50; border-color: rgba(241,91,80,.45); }
+.wb { margin-top: 14px; }
+.wb .wb-country { width: 100%; font-size: 14px; padding: 9px 10px; }
+.wb .wb-set { border: 0; margin: 0; padding: 0; min-width: 0; }
+.wb .wb-set:disabled { opacity: .45; }
+.wb .wb-hint { display: block; color: #6b6780; font-size: 12px; margin-top: 6px; }
+.wb .wb-pick { background: #FFF3F1; border: 1px solid rgba(241,91,80,.25); border-radius: 10px; padding: 9px 11px; margin: 0 0 12px; line-height: 1.45; color: #4a4560; }
+.wb .wb-of { color: #6b6780; font-weight: 400; }
+.wb .wb-sortnote { color: #6b6780; font-size: 13px; margin-left: auto; }
+.wb .wb-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 10px; }
+.wb .wb-chips button { display: inline-flex; align-items: center; gap: 5px; border: 1px solid #e3dfea; background: #fff; border-radius: 999px; padding: 5px 11px; font-size: 13px; cursor: pointer; color: #26233A; }
+.wb .wb-chips button:hover { border-color: #F15B50; color: #F15B50; }
+.wb .wb-chips .wb-clear { border: 0; background: none; color: #F15B50; font-weight: 600; }
+.wb .wb-loading { opacity: .55; pointer-events: none; transition: opacity .2s; }
+.wb .wb-pricing { color: #6b6780; animation: wbPulse 1.2s ease-in-out infinite; }
+@keyframes wbPulse { 50% { opacity: .45; } }
+.wb-pages { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; margin: 22px 0 8px; }
+.wb-pages > button { min-width: 38px; height: 38px; padding: 0 12px; border: 1px solid #e3dfea; background: #fff; border-radius: 10px; cursor: pointer; font-weight: 600; color: #26233A; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+.wb-pages > button.on { background: #F15B50; border-color: #F15B50; color: #fff; }
+.wb-pages > button:disabled:not(.on) { opacity: .45; cursor: default; }
+.wb-pages > span { color: #6b6780; padding: 0 2px; }
+.wb-jump { display: inline-flex; align-items: center; gap: 6px; margin-left: 10px; }
+.wb-jump small { color: #6b6780; white-space: nowrap; }
+.wb-jump input { width: 84px; height: 38px; border: 1px solid #e3dfea; border-radius: 10px; padding: 0 10px; font-size: 14px; }
+.wb-jump button { height: 38px; padding: 0 14px; border: 0; border-radius: 10px; background: #26233A; color: #fff; font-weight: 600; cursor: pointer; }
+.wb-jump button:disabled { opacity: .45; }
+@media (max-width: 640px) {
+  .wb .wb-sortnote { display: none; }
+  .wb-pages > button { min-width: 34px; height: 34px; padding: 0 9px; }
+  .wb-jump { margin: 6px 0 0; width: 100%; justify-content: center; }
+}
