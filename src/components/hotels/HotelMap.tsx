@@ -3,7 +3,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 
 /**
- * A map of hotels (or of places with how many hotels each has), on OpenStreetMap data drawn by CARTO.
+ * A map of hotels (or of places with how many hotels each has), on OpenStreetMap tiles (free, no key).
  * No key is needed. Each pin shows a price or a count; tapping it opens the hotel or the place.
  */
 
@@ -30,10 +30,10 @@ export const HotelMap: React.FC<Props> = ({ pins, onOpen, counts, height = 520, 
   useEffect(() => {
     if (!box.current || map.current) return;
     const m = L.map(box.current, { scrollWheelZoom: false, worldCopyJump: true }).setView([20, 78], 4);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+    // OpenStreetMap's own tiles: free, no key (CARTO's now ask for one)
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
-      subdomains: 'abcd',
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
     }).addTo(m);
     layer.current = L.layerGroup().addTo(m);
     map.current = m;
