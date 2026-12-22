@@ -1001,3 +1001,8 @@ html, body { max-width: 100%; }
   .trip-card { grid-template-columns: 1fr; }
   .trip-card-media { min-height: 150px; }
 }
+@media (max-width: 640px) {
+  .account-main-card .pill-tabs { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; border-radius: 999px; max-width: 100%; }
+  .account-main-card .pill-tabs::-webkit-scrollbar { display: none; }
+  .account-main-card .pill-tab { flex: none; white-space: nowrap; }
+}
