@@ -349,6 +349,12 @@ export const SuperSearch: React.FC<{ tab?: Tab; onTabChange?: (t: Tab) => void }
         lead: { source: 'transit', fromDestination: from.code ? `${from.name} (${from.code})` : from.name, destination: to.code ? `${to.name} (${to.code})` : to.name, travelDate: depart, adults: pax.a, children: pax.c, packageTitle: `Flight: ${from.code || from.name} → ${to.code || to.name}`, notes: `Flight request | ${trip === 'round' ? `Round trip, return ${ret || 'not set'}` : 'One way'} | Adults ${pax.a}, Children ${pax.c}, Infants ${pax.i} | Class: ${cls} | Fare type: ${fare}` }
       });
     } else if (tab === 'hotels') {
+      // real hotels for the place and dates, straight away: no form, no sign-in
+      if (MARKETPLACE_LIVE && hCity.name.trim()) {
+        const u = new URLSearchParams({ city: hCity.name.trim(), in: hIn, out: hOut, rooms: String(rooms.r), adults: String(rooms.a), ...(rooms.c ? { ages: Array(rooms.c).fill('8').join(',') } : {}) });
+        navigate(`/hotels?${u}`);
+        return;
+      }
       setRequest({
         kind: 'Hotel request', title: `Hotels in ${hCity.name}`,
         lines: [`${dayLabel(hIn).main} – ${dayLabel(hOut).main} · ${nights} night${nights > 1 ? 's' : ''}`, `${rooms.r} room${rooms.r > 1 ? 's' : ''} · ${rooms.a} adult${rooms.a > 1 ? 's' : ''}${rooms.c ? `, ${rooms.c} child${rooms.c > 1 ? 'ren' : ''}` : ''}`, budget !== 'Any' ? `Budget per night: ${budget}` : ''],

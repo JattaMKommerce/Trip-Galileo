@@ -73,15 +73,22 @@ export const TravelHero: React.FC<{ onExplore: () => void }> = () => {
   );
 };
 
-/** red strip at the top of the traveller site: sign up free (hidden once signed in) */
+/** red strip at the top of the traveller site: sign up free. It always stays; once signed in its button copies the code. */
 export const SignupRibbon: React.FC = () => {
   const { client, openSignIn } = useSite();
-  if (client) return null;
+  const [copied, setCopied] = useState(false);
+  const copy = () => {
+    void navigator.clipboard?.writeText(PROMO.code).catch(() => undefined);
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 2000);
+  };
   return (
     <div className="th-ribbon">
       <div className="th-ribbon-in">
         <span><b>Sign up for free</b> and get <b>{PROMO.short}</b> with code <b className="th-code">{PROMO.code}</b><span className="th-ribbon-more"> · quotes on WhatsApp, every booking in one place</span></span>
-        <button type="button" onClick={() => openSignIn(undefined, 'signup')} data-guide="signup">Sign up free <ArrowRight size={14} /></button>
+        {client
+          ? <button type="button" onClick={copy} data-testid="ribbon-copy">{copied ? 'Code copied' : `Copy ${PROMO.code}`}</button>
+          : <button type="button" onClick={() => openSignIn(undefined, 'signup')} data-guide="signup">Sign up free <ArrowRight size={14} /></button>}
       </div>
     </div>
   );

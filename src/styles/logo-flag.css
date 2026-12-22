@@ -1,59 +1,44 @@
-/* The TripGalileo logo waving like a flag (components/layout/ShiningLogo.tsx). The picture is the brand
-   file unchanged; each thin strip shows its own slice and rises or falls by at most ~1.5px, so
-   neighbouring strips differ by about a tenth of a pixel and the lettering stays whole. */
-.tg-flag {
-  --w: calc(var(--h) * 3);              /* the brand file is exactly 3 : 1 */
-  --amp: calc(var(--h) * 0.022);        /* the largest rise and fall, at the free edge: ~1.1px at 52px */
-  --t: 4.2s;                            /* one slow gust */
-  --waves: 0.7;                         /* how many folds fit across the flag */
+/* The TripGalileo logo (components/layout/ShiningLogo.tsx): the brand file unchanged, with a light that
+   keeps sweeping across it. The light is masked to the logo's own shape, so only the logo shines. */
+.tg-logo {
+  --w: calc(var(--h) * var(--r));
   position: relative; display: block; flex: none;
   width: var(--w); height: var(--h);
 }
-/* the cloth (the strips) carries the shadow; the light sits outside it, so it casts none */
-.tg-flag-cloth { position: absolute; inset: 0; filter: drop-shadow(0 1px 1.2px rgba(16, 13, 40, 0.24)) drop-shadow(0 4px 10px rgba(16, 13, 40, 0.12)); }
-.tg-flag i {
-  position: absolute; top: 0; height: 100%;
-  left: calc(var(--w) * var(--i) / var(--n));
-  width: calc(var(--w) / var(--n) + 1px); /* 1px overlap: no seam between strips */
-  background: url('/images/brand/tripgalileo-logo-flag.png') no-repeat;
-  background-image: image-set(url('/images/brand/tripgalileo-logo-flag.webp') type('image/webp'), url('/images/brand/tripgalileo-logo-flag.png') type('image/png'));
-  background-size: var(--w) var(--h);
-  background-position: calc(var(--w) * var(--i) / var(--n) * -1) 0;
-  /* still at the pole (left), freer towards the right */
-  --a: calc(var(--amp) * var(--i) / (var(--n) - 1));
-  /* the wave runs from the pole to the free edge: strips further right lag behind */
-  animation: tgFlagWave var(--t) cubic-bezier(0.37, 0, 0.63, 1) calc(var(--t) * var(--waves) * var(--i) / var(--n)) infinite both;
-  animation-delay: calc(var(--t) * var(--waves) * (var(--n) - var(--i)) / var(--n) * -1);
-  will-change: transform;
-  backface-visibility: hidden;
+.tg-logo picture, .tg-logo img { display: block; width: var(--w); height: var(--h); }
+.tg-logo img {
+  user-select: none;
+  /* a soft gold glow that breathes */
+  filter: drop-shadow(0 1px 1px rgba(16, 13, 40, 0.18)) drop-shadow(0 0 0 rgba(226, 185, 90, 0));
+  animation: tgLogoGlow 3.6s ease-in-out infinite;
 }
-/* one soft band of light and shade gliding across with the wave (soft-light: the white page around stays white) */
-.tg-flag-light {
-  position: absolute; inset: 0; z-index: 1; pointer-events: none; mix-blend-mode: soft-light;
-  background: linear-gradient(90deg, rgba(255, 246, 220, 0) 0%, rgba(255, 246, 220, 0.34) 22%, rgba(255, 246, 220, 0) 45%, rgba(0, 0, 0, 0.30) 72%, rgba(0, 0, 0, 0) 100%);
-  background-size: calc(var(--w) / var(--waves)) 100%;
-  background-repeat: repeat-x;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 45%);
-  mask-image: linear-gradient(90deg, transparent 0%, #000 45%);
-  animation: tgFlagLight var(--t) linear infinite;
+.tg-logo-shine {
+  position: absolute; inset: 0; pointer-events: none;
+  -webkit-mask: url('/images/brand/tripgalileo-logo-shield.png') center / 100% 100% no-repeat;
+  mask: url('/images/brand/tripgalileo-logo-shield.png') center / 100% 100% no-repeat;
+  background: linear-gradient(105deg, transparent 0%, transparent 38%, rgba(255, 248, 225, 0.0) 40%, rgba(255, 248, 225, 0.85) 47%, rgba(255, 255, 255, 0.95) 50%, rgba(255, 248, 225, 0.85) 53%, rgba(255, 248, 225, 0) 60%, transparent 100%);
+  background-size: 300% 100%;
+  background-repeat: no-repeat;
+  mix-blend-mode: screen;
+  animation: tgLogoShine 3.6s ease-in-out infinite;
 }
-
-@keyframes tgFlagWave {
-  0%, 100% { transform: translate3d(0, calc(var(--a) * -1), 0); }
-  50% { transform: translate3d(0, var(--a), 0); }
+@keyframes tgLogoShine {
+  0% { background-position: 120% 0; }
+  55%, 100% { background-position: -20% 0; }
 }
-@keyframes tgFlagLight {
-  from { background-position: 0 0; }
-  to { background-position: calc(var(--w) / var(--waves)) 0; }
+@keyframes tgLogoGlow {
+  0%, 100% { filter: drop-shadow(0 1px 1px rgba(16, 13, 40, 0.18)) drop-shadow(0 0 0 rgba(226, 185, 90, 0)); }
+  30% { filter: drop-shadow(0 1px 1px rgba(16, 13, 40, 0.18)) drop-shadow(0 0 6px rgba(226, 185, 90, 0.55)); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tg-flag i { animation: none; }
-  .tg-flag-light { display: none; }
+  .tg-logo img { animation: none; }
+  .tg-logo-shine { display: none; }
 }
 
 /* sizes in the top bars (the footer uses its own height) */
 .nav-logo.shine-logo { display: inline-flex; align-items: center; flex: none; align-self: center; height: auto; }
-@media (max-width: 1280px) { .nav-logo .tg-flag { --h: 46px !important; } }
-@media (max-width: 640px) { .nav-logo .tg-flag { --h: 40px !important; } }
+.nav-logo .tg-logo { --h: 56px !important; }
+@media (max-width: 1280px) { .nav-logo .tg-logo { --h: 48px !important; } }
+@media (max-width: 640px) { .nav-logo .tg-logo { --h: 40px !important; } }
 /* the app's top bar */
-.app-top-logo .tg-flag { --h: 36px !important; }
+.app-top-logo .tg-logo { --h: 32px !important; }

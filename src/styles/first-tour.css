@@ -1,0 +1,29 @@
+/* First-visit tour (FirstTour.tsx): a ring around one button at a time, with a card that explains it */
+.gt { position: fixed; inset: 0; z-index: 3000; pointer-events: none; }
+.gt-catch { position: absolute; inset: 0; pointer-events: auto; }
+.gt-ring { position: fixed; border-radius: 14px; box-shadow: 0 0 0 9999px rgba(24, 18, 40, 0.58), 0 0 0 3px #F15B50, 0 0 24px 4px rgba(241, 91, 80, 0.55); transition: top .3s ease, left .3s ease, width .3s ease, height .3s ease; pointer-events: none; animation: gt-pulse 1.8s ease-in-out infinite; }
+@keyframes gt-pulse { 50% { box-shadow: 0 0 0 9999px rgba(24, 18, 40, 0.58), 0 0 0 5px #F15B50, 0 0 32px 8px rgba(241, 91, 80, 0.45); } }
+.gt-card { position: fixed; pointer-events: auto; background: #fff; color: #27243B; border-radius: 16px; padding: 16px 18px 14px; box-shadow: 0 18px 48px rgba(24, 18, 40, 0.32); animation: gt-in .25s ease-out; font-size: 0.92rem; }
+@keyframes gt-in { from { opacity: 0; transform: translateY(6px); } }
+.gt-arrow { position: absolute; width: 14px; height: 14px; background: #fff; transform: translateX(-50%) rotate(45deg); }
+.gt-card.is-below .gt-arrow { top: -7px; }
+.gt-card.is-above .gt-arrow { bottom: -7px; }
+.gt-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.gt-count { font-size: 0.74rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #F15B50; }
+.gt-x { border: 0; background: none; color: #8a86a0; cursor: pointer; padding: 4px; border-radius: 8px; display: inline-flex; }
+.gt-x:hover { background: #f3f1f8; color: #27243B; }
+.gt-card h3 { margin: 2px 0 6px; font-size: 1.08rem; font-weight: 800; letter-spacing: -0.01em; }
+.gt-card p { margin: 0; color: #5b5770; line-height: 1.5; }
+.gt-dots { display: flex; gap: 5px; margin: 12px 0 12px; }
+.gt-dots b { width: 7px; height: 7px; border-radius: 99px; background: #e4e1ee; transition: width .2s, background .2s; }
+.gt-dots b.is-done { background: #f7b2ac; }
+.gt-dots b.is-on { width: 20px; background: #F15B50; }
+.gt-btns { display: flex; align-items: center; gap: 8px; }
+.gt-gap { flex: 1; }
+.gt-btns button { font: inherit; font-size: 0.86rem; font-weight: 700; cursor: pointer; border-radius: 999px; min-height: 36px; padding: 0 14px; display: inline-flex; align-items: center; gap: 5px; }
+.gt-next { border: 0; background: #F15B50; color: #fff; }
+.gt-next:hover { background: #d9463c; }
+.gt-ghost { border: 1.5px solid #F15B50; background: #fff; color: #F15B50; }
+.gt-back, .gt-skip { border: 0; background: none; color: #6b6782; padding: 0 6px !important; }
+.gt-back:hover, .gt-skip:hover { color: #27243B; }
+@media (prefers-reduced-motion: reduce) { .gt-ring, .gt-card { animation: none; transition: none; } }

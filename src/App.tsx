@@ -24,6 +24,7 @@ import { WelcomeCard } from './components/auth/WelcomeCard';
 
 import { BusinessLanding } from './pages/BusinessLanding';
 import { SignupNudge } from './components/explore/SignupNudge';
+import { FirstTour } from './components/explore/FirstTour';
 import { submitLead, resendPendingLeads } from './services/leads';
 import { NotFoundPage } from './pages/NotFoundPage';
 
@@ -407,13 +408,10 @@ export const App: React.FC = () => {
 
   const openLead = useCallback(
     (opts: LeadModalOptions = {}) => {
-      if (!client) {
-        setSignIn({ onDone: () => setLeadOptions(opts) });
-        return;
-      }
+      // guests ask straight away (name and mobile in the form); signing in is offered, never forced
       setLeadOptions(opts);
     },
-    [client]
+    []
   );
   const siteValue = useMemo(
     () => ({
@@ -560,6 +558,7 @@ export const App: React.FC = () => {
         <ContactDock tenant={siteTenant} launcher={!IS_APP && route.path !== '/hannah'} />
         {!IS_APP && route.path !== '/hannah' && <TripBoardDock />}
         {!IS_APP && route.path !== '/hannah' && <SignupNudge />}
+        {!IS_APP && <FirstTour active={route.path === '/'} />}
         {!IS_APP && <LanguageSuggest />}
         {!IS_APP && (route.path === '/' || route.path === '/explore') && <CrmPopup settings={siteContent.settings} />}
 

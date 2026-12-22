@@ -2,20 +2,24 @@ import React from 'react';
 import { Link } from '../../router';
 import '../../styles/logo-flag.css';
 
-/** the TripGalileo logo exactly as the brand file gives it (gold on its deep purple ground) */
-export const LOGO_SRC = '/images/brand/tripgalileo-logo-flag.png';
-const STRIPS = 60;
+/** the TripGalileo logo exactly as the brand file gives it: the gold-and-navy shield with the name, on a clear ground */
+export const LOGO_SRC = '/images/brand/tripgalileo-logo-shield.png';
+const LOGO_WEBP = '/images/brand/tripgalileo-logo-shield.webp';
+/** the brand file is 1488 x 381 */
+const RATIO = 1488 / 381;
 
 /**
- * The logo as a flag moving gently in the wind. The image itself is never changed: it is cut into thin
- * vertical strips (each shows its own slice of the same picture) that rise and fall a pixel or two in a
- * wave travelling away from the "pole" on the left, with a faint light and shade on each fold. Only
- * transform and opacity move, so it stays smooth; with reduced motion the logo stands still.
+ * The logo, unchanged, with a soft band of light that sweeps across it every few seconds and a faint glow
+ * on the gold. The light is cut to the logo's own shape, so the page around it is never touched; with
+ * reduced motion the logo stands still. (Named LogoFlag so the pages that use it stay the same.)
  */
 export const LogoFlag: React.FC<{ height: number; className?: string }> = ({ height, className = '' }) => (
-  <span className={`tg-flag ${className}`} role="img" aria-label="TripGalileo" style={{ '--h': `${height}px`, '--n': STRIPS } as React.CSSProperties}>
-    <span className="tg-flag-cloth">{Array.from({ length: STRIPS }, (_, i) => <i key={i} style={{ '--i': i } as React.CSSProperties} />)}</span>
-    <span className="tg-flag-light" aria-hidden />
+  <span className={`tg-logo ${className}`} role="img" aria-label="TripGalileo" style={{ '--h': `${height}px`, '--r': RATIO } as React.CSSProperties}>
+    <picture>
+      <source srcSet={LOGO_WEBP} type="image/webp" />
+      <img src={LOGO_SRC} alt="" width={Math.round(height * RATIO)} height={height} decoding="async" draggable={false} />
+    </picture>
+    <span className="tg-logo-shine" aria-hidden />
   </span>
 );
 
