@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Car, CheckCircle2, Clock, Dog, Luggage, MapPin, Route as RouteIcon, Search, Send, BadgeCheck } from 'lucide-react';
+import { Bike, Bus, BusFront, Car, CarFront, CheckCircle2, Clock, Dog, Gem, Luggage, MapPin, Route as RouteIcon, Search, Send, BadgeCheck, Users } from 'lucide-react';
 import { PageLoader } from '../components/common/PageLoader';
 import { CabsSoon } from '../components/cabs/CabsSoon';
 import { usePageTitle } from '../router';
@@ -12,6 +12,7 @@ import { mapsKey, roadRoute, loadMaps, type Point, type Route } from '../service
 import { PlaceSearch } from '../components/maps/PlaceSearch';
 import { TripMap } from '../components/maps/TripMap';
 import { RideApp } from '../components/ride/RideApp';
+import '../styles/cabs-look.css';
 
 /**
  * Cabs: the customer picks a city and a trip, sees a price for each vehicle type, and books.
@@ -30,6 +31,10 @@ interface Offer { vehicle_category: string; label: string; total: string; pet_fa
 interface TourPackage { id: number; title: string; city: string; vehicle: string; duration: string; includes: string; total: string }
 interface Done { kind: 'booking' | 'request'; ref: string; total?: string; what: string; manage?: string }
 const NEEDS_DROP = (t: string) => t !== 'local';
+/** a pictogram per kind of vehicle, for the vehicle cards */
+const VEHICLE_ICON: Record<string, React.ElementType> = { bike: Bike, hatchback: Car, sedan: Car, suv: CarFront, muv: CarFront, luxury: Gem, tempo_traveller: BusFront, mini_bus: BusFront, bus: Bus };
+/** "SUV (6–7 seats)" → ["SUV", "6–7 seats"] */
+const splitLabel = (label: string): [string, string] => { const m = /^(.*?)\s*\(([^)]*)\)\s*$/.exec(label); return m ? [m[1]!, m[2]!] : [label, '']; };
 /** tomorrow 09:00, as the date-time picker wants it */
 const tomorrow = () => {
   const d = new Date(Date.now() + 86400_000);
@@ -426,12 +431,25 @@ export const CabsPage: React.FC = () => {
                     ) : offers.length ? (
                       <div className="cab-offers" role="radiogroup" aria-label="Vehicle">
                         {offers.map((o) => (
-                          <button type="button" key={o.vehicle_category} role="radio" aria-checked={pick === o.vehicle_category} className={`cab-offer${pick === o.vehicle_category ? ' is-on' : ''}`} onClick={() => setPick(o.vehicle_category)}>
-                            <Car size={22} />
-                            <span className="cab-offer-name">{o.label}</span>
-                            <span className="cab-offer-price">{o.total}</span>
-                            <span className="cab-offer-gst">incl. GST{o.pet_fare ? ` · pet fare ${o.pet_fare}` : ''}</span>
-                          </button>
+                          (() => {
+                            const Icon = VEHICLE_ICON[o.vehicle_category] || Car;
+                            const [name, seats] = splitLabel(o.label);
+                            const on = pick === o.vehicle_category;
+                            return (
+                              <button type="button" key={o.vehicle_category} role="radio" aria-checked={on} className={`cab-offer${on ? ' is-on' : ''}`} onClick={() => setPick(o.vehicle_category)}>
+                                <span className="cab-offer-pic" aria-hidden="true"><Icon size={34} strokeWidth={1.6} /></span>
+                                <span className="cab-offer-info">
+                                  <span className="cab-offer-name">{name}</span>
+                                  {seats && <span className="cab-offer-seats"><Users size={13} /> {seats}</span>}
+                                </span>
+                                <span className="cab-offer-buy">
+                                  <span className="cab-offer-price">{o.total}</span>
+                                  <span className="cab-offer-gst">incl. GST{o.pet_fare ? ` · pet fare ${o.pet_fare}` : ''}</span>
+                                  <span className="cab-offer-pick">{on ? <><CheckCircle2 size={14} /> Selected</> : 'Select'}</span>
+                                </span>
+                              </button>
+                            );
+                          })()
                         ))}
                         <p className="cab-note">An estimate for the distance you gave. Tolls and parking, and any extra km, are added at the end of the trip.</p>
                       </div>

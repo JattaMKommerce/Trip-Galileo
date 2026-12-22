@@ -219,15 +219,37 @@ export const PackageDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
           ...(dest ? [{ label: dest.name, to: `/${dest.region}/${dest.slug}` }] : []),
           { label: `${pkg.durationNights}N/${pkg.durationDays}D` }
         ]}
-      >
-        <div className="hero-chips">
-          <span><Clock size={14} /> {pkg.durationNights} Nights / {pkg.durationDays} Days</span>
-          <span><MapPin size={14} /> {cities.slice(0, 4).join(' · ')}</span>
-          {themeLabels.slice(0, 2).map((t) => <span key={t}><Star size={14} /> {t}</span>)}
-        </div>
-      </PageHero>
+      />
 
       <div className="site-content-white">
+        <div className="container pd-head" data-testid="pd-head">
+          {photos.length > 1 && (
+            <div className={`pd-gal is-${Math.min(photos.length, 5)}`} data-testid="pd-gallery">
+              {photos.slice(0, 5).map((src, i) => (
+                <button key={src} type="button" onClick={() => setShot(i)} aria-label={`Open photo ${i + 1} of ${photos.length}`}>
+                  <img src={src.replace('w=1000', i ? 'w=600' : 'w=1200')} alt="" loading={i ? 'lazy' : undefined} />
+                  {i === Math.min(4, photos.length - 1) && photos.length > 1 && <em><Images size={13} /> {photos.length} photos</em>}
+                </button>
+              ))}
+            </div>
+          )}
+          <div className="pd-title">
+            <div className="pd-title-main">
+            <p className="pd-kicker">{[pkg.destinationName, ...themeLabels.slice(0, 1)].filter(Boolean).join(' · ')}</p>
+            <h2 className="pd-name">{pkg.title}</h2>
+            <div className="hero-chips">
+              <span><Clock size={14} /> {pkg.durationNights} Nights / {pkg.durationDays} Days</span>
+              <span><MapPin size={14} /> {cities.slice(0, 4).join(' · ')}</span>
+              {themeLabels.slice(0, 2).map((t) => <span key={t}><Star size={14} /> {t}</span>)}
+            </div>
+            </div>
+            <div className="pd-title-buy" data-testid="pd-title-buy">
+              <span>{hasPrice ? 'Starting from' : 'Price'}</span>
+              <b>{hasPrice ? <>{formatPrice(price)} <small>/ adult</small></> : 'On request'}</b>
+              <button type="button" className="btn btn-primary" onClick={() => { const card = document.querySelector<HTMLElement>('.booking-card'); if (card?.offsetParent) card.scrollIntoView({ behavior: 'smooth', block: 'start' }); else if (canLock) setLockOpen(true); else requestTrip(); }}>Choose date &amp; book</button>
+            </div>
+          </div>
+        </div>
         {/* Sticky in-page navigation */}
         <nav className="detail-subnav" aria-label="Package sections">
           <div className="container">
@@ -251,17 +273,7 @@ export const PackageDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
           <div className="detail-main">
             {/* Overview */}
             <section id="overview" className="detail-section">
-              {photos.length > 1 && (
-                <div className={`pd-gal is-${Math.min(photos.length, 5)}`} data-testid="pd-gallery">
-                  {photos.slice(0, 5).map((src, i) => (
-                    <button key={src} type="button" onClick={() => setShot(i)} aria-label={`Open photo ${i + 1} of ${photos.length}`}>
-                      <img src={src.replace('w=1000', i ? 'w=600' : 'w=1200')} alt="" loading={i ? 'lazy' : undefined} />
-                      {i === Math.min(4, photos.length - 1) && photos.length > 1 && <em><Images size={13} /> {photos.length} photos</em>}
-                    </button>
-                  ))}
-                </div>
-              )}
-              <h2 style={{ marginTop: photos.length > 1 ? 20 : undefined }}>Trip overview</h2>
+              <h2>Trip overview</h2>
               <p className="detail-lead">{pkg.overview}</p>
               {route.length > 0 && (
                 <ul className="pd-route" aria-label="Route">

@@ -1,0 +1,72 @@
+/* Cabs page (/cabs), Expedia "Cars"-style layout: one wide search card with the fields in a row,
+   the vehicle results as horizontal cards (picture, details, price and a clear Select).
+   Visual only: the same fields, buttons and behaviour as before (CabsPage.tsx). */
+
+.cab-wrap { max-width: 1240px; margin: 0 auto; }
+.cab-wrap .drive-with-us { margin-bottom: 14px; }
+
+/* the two kinds of cab: a segmented switch */
+.cab-wrap .ride-modes { gap: 0; padding: 5px; border-radius: 16px; background: #F4F2F7; border: 1px solid #ECE8F0; margin-bottom: 18px; }
+.cab-wrap .ride-mode { border: 0; border-radius: 12px; background: transparent; padding: 12px 16px; transition: background 0.15s, box-shadow 0.15s; }
+.cab-wrap .ride-mode:hover { background: rgba(255, 255, 255, 0.6); }
+.cab-wrap .ride-mode b, .cab-wrap .ride-mode strong { font-size: 0.98rem; }
+.cab-wrap .ride-mode.is-on { background: #fff; box-shadow: 0 2px 10px rgba(30, 33, 48, 0.1); }
+.cab-wrap .ride-mode.is-on svg { color: #F15B50; }
+
+/* the booking card */
+.cab-wrap .enquiry-card { border-radius: 20px; border-color: #ECE8F0; padding: 26px 28px; box-shadow: 0 8px 30px rgba(30, 33, 48, 0.07); }
+.cab-wrap .enquiry-title { font-size: 1.6rem; margin-bottom: 4px; }
+.cab-wrap .cab-types { margin: 10px 0 20px; gap: 6px; }
+.cab-wrap .cab-type { padding: 9px 18px; border-color: #E4E0EA; color: #3C3A50; transition: border-color 0.15s, background 0.15s, color 0.15s; }
+.cab-wrap .cab-type:hover { border-color: #F15B50; color: #C7372D; }
+.cab-wrap .cab-type.is-on { background: #1E2130; border-color: #1E2130; color: #fff; }
+.cab-wrap .form-label { font-size: 0.8rem; font-weight: 650; color: #4A475E; letter-spacing: 0.01em; }
+.cab-wrap .form-control { border-radius: 12px; min-height: 48px; }
+
+/* wide screens: the trip fields in one row of four, distance and passengers beside the pet choice */
+@media (min-width: 1024px) {
+  .cab-wrap .cab-step { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 14px; align-items: start; }
+  .cab-wrap .cab-step > * { grid-column: 1 / -1; }
+  .cab-wrap .cab-step > .form-grid-2 { display: contents; }
+  .cab-wrap .cab-step > .form-grid-2 > .form-group { grid-column: auto; margin-bottom: 16px; }
+  .cab-wrap .cab-step > .cab-pet-row { grid-column: span 2; margin: 26px 0 16px; align-self: start; }
+  .cab-wrap .cab-step > .cab-wide { grid-column: 3 / -1; margin-top: 4px; }
+  .cab-wrap .cab-step > .form-error { grid-column: 1 / -1; }
+}
+
+.cab-wrap .cab-wide { min-height: 50px; border-radius: 12px; font-size: 1rem; }
+
+/* vehicle results: one card per kind of vehicle */
+.cab-wrap .cab-offers { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
+.cab-wrap .cab-offer { display: grid; grid-template-columns: 112px minmax(0, 1fr) auto; align-items: center; gap: 18px; padding: 14px 18px 14px 14px; border: 1.5px solid #E7E3EC; border-radius: 16px; background: #fff; text-align: left; transition: border-color 0.15s, box-shadow 0.15s; }
+.cab-wrap .cab-offer:hover { border-color: #F3A79F; box-shadow: 0 6px 18px rgba(30, 33, 48, 0.07); }
+.cab-wrap .cab-offer.is-on { border-color: #F15B50; background: #FFF8F7; box-shadow: 0 6px 18px rgba(241, 91, 80, 0.12); }
+.cab-offer-pic { width: 112px; height: 76px; border-radius: 12px; display: grid; place-items: center; background: linear-gradient(160deg, #F7F5FA, #EEEAF3); }
+.cab-wrap .cab-offer .cab-offer-pic svg { color: #3C3A50; margin: 0; }
+.cab-wrap .cab-offer.is-on .cab-offer-pic svg { color: #F15B50; }
+.cab-offer-info { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.cab-wrap .cab-offer-name { font-size: 1.08rem; font-weight: 700; color: #1E2130; }
+.cab-offer-seats { display: inline-flex; align-items: center; gap: 6px; width: fit-content; padding: 3px 10px; border-radius: 999px; background: #F4F2F7; color: #4A475E; font-size: 0.8rem; font-weight: 600; }
+.cab-wrap .cab-offer .cab-offer-seats svg { color: #6F6C83; margin: 0; }
+.cab-offer-buy { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; text-align: right; }
+.cab-wrap .cab-offer-price { font-size: 1.45rem; font-weight: 800; color: #1E2130; letter-spacing: -0.01em; }
+.cab-wrap .cab-offer-gst { font-size: 0.76rem; }
+.cab-offer-pick { margin-top: 8px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 118px; padding: 9px 18px; border-radius: 999px; background: #1E2130; color: #fff; font-size: 0.88rem; font-weight: 700; }
+.cab-wrap .cab-offer .cab-offer-pick svg { color: #fff; margin: 0; }
+.cab-wrap .cab-offer.is-on .cab-offer-pick { background: #F15B50; }
+.cab-wrap .cab-offers .cab-note { margin-top: 2px; }
+
+/* the "planning something bigger" and tour packages below */
+.cab-wrap .cab-rfq-card { border-radius: 18px; background: #FBF9FC; border-color: #ECE8F0; }
+.cab-wrap .cab-package { border-radius: 18px; border-color: #ECE8F0; }
+.cab-wrap .cab-package-meta { color: #C7372D; }
+
+@media (max-width: 640px) {
+  .cab-wrap .enquiry-card { padding: 18px; border-radius: 16px; }
+  .cab-wrap .cab-offer { grid-template-columns: 72px minmax(0, 1fr); gap: 12px; padding: 12px; }
+  .cab-offer-pic { width: 72px; height: 60px; }
+  .cab-wrap .cab-offer .cab-offer-pic svg { width: 28px; height: 28px; }
+  .cab-offer-buy { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; text-align: left; border-top: 1px solid #F0ECF3; padding-top: 10px; }
+  .cab-offer-pick { margin-top: 0; min-width: 0; }
+  .cab-wrap .cab-offer-price { font-size: 1.25rem; }
+}

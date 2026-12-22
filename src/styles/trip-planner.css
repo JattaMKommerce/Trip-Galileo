@@ -1,7 +1,7 @@
 /* "Make your own package": the AI trip planner page */
 .tp { display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 1fr); gap: 36px; align-items: start; }
 /* the form stays in view beside a long plan; taller than the screen, it scrolls inside itself so every field and the button stay reachable */
-.tp-form { position: sticky; top: 96px; max-height: calc(100vh - 112px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; display: grid; gap: 16px; padding: 24px; border-radius: 22px; background: #fff; border: 1px solid #ECE7EF; box-shadow: 0 18px 50px -28px rgba(39, 36, 59, .35); }
+.tp-form { position: sticky; top: calc(96px + var(--cats-h, 0px)); max-height: calc(100vh - 112px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; display: grid; gap: 16px; padding: 24px; border-radius: 22px; background: #fff; border: 1px solid #ECE7EF; box-shadow: 0 18px 50px -28px rgba(39, 36, 59, .35); }
 .tp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .tp-row.is-4 { grid-template-columns: 1fr 1fr; }
 .tp-field { display: grid; gap: 6px; font-size: .84rem; color: #5B5670; }
@@ -24,7 +24,7 @@
 @keyframes tp-spin { to { transform: rotate(360deg); } }
 .tp-fine { margin: -4px 0 0; font-size: .78rem; color: #8A849B; text-align: center; }
 
-.tp-result { min-width: 0; display: grid; gap: 28px; scroll-margin-top: 96px; }
+.tp-result { min-width: 0; display: grid; gap: 28px; scroll-margin-top: calc(96px + var(--cats-h, 0px)); }
 .tp-loading { display: grid; gap: 14px; }
 .tp-skel { height: 110px; border-radius: 18px; background: linear-gradient(90deg, #F4F1F6 0%, #FBFAFC 50%, #F4F1F6 100%); background-size: 200% 100%; animation: tp-shimmer 1.3s ease-in-out infinite; }
 .tp-skel:first-child { height: 190px; }
@@ -89,7 +89,7 @@
 .sg-page { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 32px; align-items: start; }
 .sg-tools { display: grid; grid-template-columns: 1fr 240px; gap: 12px; margin-bottom: 14px; }
 .sg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 18px; }
-.sg-card { display: flex; flex-direction: column; border-radius: 18px; overflow: hidden; background: #fff; border: 1.5px solid #ECE7EF; transition: border-color .15s, box-shadow .15s, transform .15s; scroll-margin-top: 110px; }
+.sg-card { display: flex; flex-direction: column; border-radius: 18px; overflow: hidden; background: #fff; border: 1.5px solid #ECE7EF; transition: border-color .15s, box-shadow .15s, transform .15s; scroll-margin-top: calc(110px + var(--cats-h, 0px)); }
 .sg-card:hover { transform: translateY(-2px); box-shadow: 0 16px 36px -24px rgba(39, 36, 59, .45); }
 .sg-card.is-on { border-color: #D7262E; box-shadow: 0 0 0 3px rgba(215, 38, 46, .12); }
 .sg-card:target { border-color: #D7262E; }
@@ -106,7 +106,7 @@
 .sg-foot i { font-style: normal; font-size: .72rem; color: #8A849B; }
 .sg-foot button { display: inline-flex; align-items: center; gap: 4px; padding: 8px 14px; border-radius: 10px; border: 1.5px solid #D7262E; background: #fff; color: #B5121B; font-weight: 600; cursor: pointer; font-size: .86rem; }
 .sg-card.is-on .sg-foot button { background: #D7262E; color: #fff; }
-.sg-side { position: sticky; top: 96px; display: grid; gap: 14px; }
+.sg-side { position: sticky; top: calc(96px + var(--cats-h, 0px)); display: grid; gap: 14px; }
 .sg-picked { padding: 16px 18px; border-radius: 16px; background: #FFF8EF; border: 1px solid #F3E3CF; }
 .sg-picked b { color: #27243B; }
 .sg-picked p { margin: 6px 0 0; color: #5B5670; font-size: .88rem; line-height: 1.5; }

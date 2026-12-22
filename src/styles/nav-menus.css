@@ -85,3 +85,34 @@
 
 @media (max-width: 1279px) { .nm-places { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 .nm-places button { padding: 7px 10px; }
+
+/* ---------- category row (Stays, Flights, Cars, Holiday Packages, Things to Do) under the menu bar ----------
+   The fixed header gets taller by --cats-h; pages and sticky bars move down by the same (html.tg-cats). */
+html.tg-cats { --cats-h: 50px; }
+html.tg-cats main.page-root { padding-top: var(--cats-h); }
+html.tg-cats .vita-header { height: auto; flex-direction: column; }
+html.tg-cats .vita-header-container { height: 72px; flex: none; }
+.nav-cats { height: var(--cats-h, 50px); border-top: 1px solid rgba(30, 33, 48, 0.08); background: inherit; }
+.vita-header:not(.is-scrolled-white) .nav-cats { background: rgba(255, 255, 255, 0.96); }
+.nav-cats-in { height: 100%; max-width: 1180px; margin: 0 auto; padding: 0 24px; display: flex; align-items: stretch; justify-content: center; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.nav-cats-in::-webkit-scrollbar { display: none; }
+.nav-cat { position: relative; flex: none; display: inline-flex; align-items: center; gap: 9px; padding: 0 18px; color: #3C3A50; font-size: 0.92rem; font-weight: 600; letter-spacing: -0.005em; text-decoration: none; white-space: nowrap; transition: color 0.15s, background 0.15s; border-radius: 10px 10px 0 0; }
+.nav-cat svg { flex: none; width: 20px; height: 20px; color: #6F6C83; transition: color 0.15s; }
+.nav-cat:hover { color: #1E2130; background: rgba(241, 91, 80, 0.06); }
+.nav-cat:hover svg { color: #F15B50; }
+.nav-cat::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: transparent; transition: background 0.15s; }
+.nav-cat.is-active { color: #C7372D; }
+.nav-cat.is-active svg { color: #F15B50; }
+.nav-cat.is-active::after { background: #F15B50; }
+.nav-cat:focus-visible { outline: 2px solid #F15B50; outline-offset: -2px; }
+@media (max-width: 900px) {
+  html.tg-cats { --cats-h: 58px; }
+  .nav-cats-in { justify-content: flex-start; padding: 0 10px; gap: 2px; }
+  .nav-cat { flex-direction: column; justify-content: center; gap: 3px; padding: 0 12px; font-size: 0.72rem; font-weight: 600; border-radius: 0; }
+  .nav-cat svg { width: 20px; height: 20px; }
+  .nav-cat::after { left: 10px; right: 10px; }
+}
+@media (max-width: 420px) {
+  .nav-cats-in { padding: 0 4px; justify-content: space-between; }
+  .nav-cat { padding: 0 7px; font-size: 0.69rem; }
+}

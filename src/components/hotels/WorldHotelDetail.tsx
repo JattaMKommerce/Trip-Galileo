@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { PriceDates } from './PriceDates';
 import { HotelMap } from './HotelMap';
 import { ThingsToDo } from './ThingsToDo';
-import { BedDouble, Camera, CheckCircle2, ChevronLeft, ChevronRight, Coffee, Eye, MapPin, Maximize2, Navigation, Plane, Star, ThumbsDown, ThumbsUp, Users, X, XCircle } from 'lucide-react';
+import { BedDouble, Camera, CheckCircle2, ChevronLeft, ChevronRight, Coffee, Eye, MapPin, Maximize2, Navigation, Plane, Send, Sparkles, Star, ThumbsDown, ThumbsUp, Users, X, XCircle } from 'lucide-react';
 import type { WorldHotelCard } from './WorldResults';
 import '../../styles/hotel-detail.css';
 
@@ -222,6 +222,29 @@ const Reviews: React.FC<{ r: DetailReviews | null | undefined; rating: number; c
 
 type Tab = 'rooms' | 'amenities' | 'reviews' | 'rules' | 'location' | 'similar' | 'todo';
 
+/** "Questions? Just ask": opens Lexi, the site's AI assistant, already asking about this hotel */
+const ASK_STARTERS = ['Is breakfast included?', 'How far is the airport?', 'Is there parking?', 'Is it good for families?'];
+const AskLexi: React.FC<{ hotel: string; city: string }> = ({ hotel, city }) => {
+  const [q, setQ] = useState('');
+  const ask = (text: string) => {
+    const t = text.trim();
+    if (!t) return;
+    window.dispatchEvent(new CustomEvent('tg:open-chat', { detail: { question: `About ${hotel}${city ? `, ${city}` : ''}: ${t}` } }));
+    setQ('');
+  };
+  return (
+    <section className="whd-ask" aria-label="Ask about this hotel" data-testid="whd-ask">
+      <h3><Sparkles size={16} /> Questions? Just ask</h3>
+      <p>Lexi, our AI assistant, answers about this hotel, the area and your stay.</p>
+      <form onSubmit={(e) => { e.preventDefault(); ask(q); }}>
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ask about this hotel" maxLength={200} aria-label="Your question about this hotel" data-testid="whd-ask-input" />
+        <button type="submit" aria-label="Ask Lexi" disabled={!q.trim()}><Send size={15} /></button>
+      </form>
+      <div className="whd-ask-chips">{ASK_STARTERS.map((x) => <button type="button" key={x} onClick={() => ask(x)}>{x}</button>)}</div>
+    </section>
+  );
+};
+
 export const WorldHotelDetail: React.FC<Props> = ({ view, canBook, busy, similar, onChoose, onAsk, onOpenHotel, onBack, onDay, childrenAges = '' }) => {
   const h = view.hotel;
   const stay = view.stay;
@@ -333,75 +356,112 @@ export const WorldHotelDetail: React.FC<Props> = ({ view, canBook, busy, similar
     <div className="whd" data-testid="world-hotel">
       <button type="button" className="btn btn-link cab-back" onClick={onBack}>&larr; Back to hotels</button>
 
-      <header className="whd-head">
-        <div>
-          <p className="whd-kicker">{[h.type && h.type.replace(/s$/, ''), h.chain].filter(Boolean).join(' · ')} <Stars n={h.stars} /></p>
-          <h2>{h.name}</h2>
-          <p className="whd-addr"><MapPin size={14} /> {place(h.address, h.city)} {tabs[4]![2] && <button type="button" className="whd-link-btn" onClick={() => go('location')}>View map</button>} <a className="whd-link-btn" href={dirTo} target="_blank" rel="noopener noreferrer">Directions</a></p>
-        </div>
-        {h.rating > 0 && (
-          <button type="button" className="whd-rate" onClick={() => go('reviews')}>
-            <b>{h.rating.toFixed(1)}</b><span><strong>{scoreWord(h.rating)}</strong><small>{h.reviewCount > 0 ? `${h.reviewCount.toLocaleString('en-IN')} reviews` : 'Guest rating'}</small></span>
+      {tiles.length > 0 && (
+        <div className={`whd-mosaic ${tiles.length < 3 ? 'is-small' : tiles.length < 5 ? 'is-three' : ''}`} data-testid="whd-gallery">
+          <button type="button" className="whd-tile whd-tile-main" onClick={() => openGroup('All photos')} aria-label="Open the photos">
+            <img src={tiles[0]} alt={h.name} referrerPolicy="no-referrer" />
           </button>
-        )}
-      </header>
+          {tiles.length > 2 && (
+            <>
+              <button type="button" className="whd-tile" onClick={() => (roomTile ? openGroup(roomTile.name) : openGroup('All photos', 1))}>
+                <img src={roomTile?.photos[0] || tiles[1]} alt="" loading="lazy" referrerPolicy="no-referrer" />
+                <span className="whd-tile-label">{roomTile ? `Rooms (${groups.filter((g) => g.name !== 'All photos' && g.name !== 'Property').reduce((s, g) => s + g.photos.length, 0)})` : 'Photos'}</span>
+              </button>
+              <button type="button" className="whd-tile" onClick={() => openGroup(h.images.length ? 'Property' : 'All photos')}>
+                <img src={h.images[1] || tiles[2]} alt="" loading="lazy" referrerPolicy="no-referrer" />
+                <span className="whd-tile-label">{h.images.length ? `Property (${h.images.length})` : 'More photos'}</span>
+              </button>
+            </>
+          )}
+          {tiles.length >= 5 && (
+            <>
+              <button type="button" className="whd-tile" onClick={() => openGroup('All photos', 3)}>
+                <img src={tiles[3]} alt="" loading="lazy" referrerPolicy="no-referrer" />
+              </button>
+              <button type="button" className="whd-tile" onClick={() => openGroup('All photos')}>
+                <img src={tiles[4]} alt="" loading="lazy" referrerPolicy="no-referrer" />
+                <span className="whd-tile-all"><Camera size={15} /> {plural(tiles.length, 'photo')} · View all</span>
+              </button>
+            </>
+          )}
+          {tiles.length < 5 && <span className="whd-tile-label whd-tile-count"><Camera size={14} /> {plural(tiles.length, 'photo')} · View all</span>}
+        </div>
+      )}
 
       <div className="whd-top">
-        {tiles.length > 0 && (
-          <div className={`whd-mosaic ${tiles.length < 3 ? 'is-small' : ''}`}>
-            <button type="button" className="whd-tile whd-tile-main" onClick={() => openGroup('All photos')} aria-label="Open the photos">
-              <img src={tiles[0]} alt={h.name} referrerPolicy="no-referrer" />
-              <span className="whd-tile-label"><Camera size={14} /> {plural(tiles.length, 'photo')} · View all</span>
-            </button>
-            {tiles.length > 2 && (
-              <>
-                <button type="button" className="whd-tile" onClick={() => (roomTile ? openGroup(roomTile.name) : openGroup('All photos', 1))}>
-                  <img src={roomTile?.photos[0] || tiles[1]} alt="" loading="lazy" referrerPolicy="no-referrer" />
-                  <span className="whd-tile-label">{roomTile ? `Rooms (${groups.filter((g) => g.name !== 'All photos' && g.name !== 'Property').reduce((s, g) => s + g.photos.length, 0)})` : 'Photos'}</span>
-                </button>
-                <button type="button" className="whd-tile" onClick={() => openGroup(h.images.length ? 'Property' : 'All photos')}>
-                  <img src={h.images[1] || tiles[2]} alt="" loading="lazy" referrerPolicy="no-referrer" />
-                  <span className="whd-tile-label">{h.images.length ? `Property (${h.images.length})` : 'More photos'}</span>
-                </button>
-              </>
-            )}
+        <div className="whd-overview">
+        <header className="whd-head">
+          <div>
+            <p className="whd-kicker">{[h.type && h.type.replace(/s$/, ''), h.chain].filter(Boolean).join(' · ')} <Stars n={h.stars} /></p>
+            <h2>{h.name}</h2>
+            <p className="whd-addr"><MapPin size={14} /> {place(h.address, h.city)} {tabs[4]![2] && <button type="button" className="whd-link-btn" onClick={() => go('location')}>View map</button>} <a className="whd-link-btn" href={dirTo} target="_blank" rel="noopener noreferrer">Directions</a></p>
           </div>
-        )}
-        <aside className="whd-buy" data-testid="whd-buy">
-          {cheapest ? (
-            <>
-              <small className="whd-muted">Cheapest room for your dates</small>
-              <b className="whd-buy-room">{cheapest.name}</b>
-              <span className="whd-buy-line"><Users size={13} /> {guests(stay)} · {plural(stay.rooms, 'room')}</span>
-              <span className="whd-buy-line">{MEALS.test(cheapest.board) ? <><Coffee size={13} /> {cheapest.board}</> : cheapest.board || 'Room only'}</span>
-              <CancelLine o={cheapest} />
-              <div className="whd-buy-price">
-                <strong>{money(cheapest.total / nights, cheapest.currency)}</strong><span>per night</span>
-                <small>{money(cheapest.total, cheapest.currency)} for {plural(nights, 'night')}{cheapest.payAtHotel > 0 ? ` + ${money(cheapest.payAtHotel, cheapest.currency)} taxes at the hotel` : ', taxes included'}</small>
-              </div>
-              <button type="button" className="whd-cta" onClick={() => go('rooms')}>See {plural(view.offers.length, 'room option')}</button>
-            </>
-          ) : (
-            <p>No room is free at this hotel for these dates. Try other dates or another hotel.</p>
+          {h.rating > 0 && (
+            <button type="button" className="whd-rate" onClick={() => go('reviews')}>
+              <b>{h.rating.toFixed(1)}</b><span><strong>{scoreWord(h.rating)}</strong><small>{h.reviewCount > 0 ? `${h.reviewCount.toLocaleString('en-IN')} reviews` : 'Guest rating'}</small></span>
+            </button>
           )}
-        </aside>
+        </header>
+
+          {popular.length > 0 && (
+            <div className="whd-pop" data-testid="whd-pop">
+              <h3>Popular amenities</h3>
+              <ul className="whd-popular">{popular.slice(0, 8).map((a) => <li key={a}><CheckCircle2 size={14} /> {a}</li>)}</ul>
+              {tabs[1]![2] && <button type="button" className="whd-link-btn" onClick={() => go('amenities')}>See all amenities</button>}
+            </div>
+          )}
+
+          {(h.liked?.length || h.description) && (
+            <section className="whd-about">
+              {!!h.liked?.length && (
+                <>
+                  <h3>Why guests choose this hotel</h3>
+                  <ul className="whd-why">{h.liked.slice(0, 3).map((x) => <li key={x}><ThumbsUp size={14} /> {x}</li>)}</ul>
+                </>
+              )}
+              {h.description && <details className="whd-desc"><summary>About the hotel</summary><p>{h.description}</p></details>}
+            </section>
+          )}
+        </div>
+
+        <div className="whd-rail">
+          <aside className="whd-buy" data-testid="whd-buy">
+            {cheapest ? (
+              <>
+                <small className="whd-muted">Cheapest room for your dates</small>
+                <b className="whd-buy-room">{cheapest.name}</b>
+                <span className="whd-buy-line"><Users size={13} /> {guests(stay)} · {plural(stay.rooms, 'room')}</span>
+                <span className="whd-buy-line">{MEALS.test(cheapest.board) ? <><Coffee size={13} /> {cheapest.board}</> : cheapest.board || 'Room only'}</span>
+                <CancelLine o={cheapest} />
+                <div className="whd-buy-price">
+                  <strong>{money(cheapest.total / nights, cheapest.currency)}</strong><span>per night</span>
+                  <small>{money(cheapest.total, cheapest.currency)} for {plural(nights, 'night')}{cheapest.payAtHotel > 0 ? ` + ${money(cheapest.payAtHotel, cheapest.currency)} taxes at the hotel` : ', taxes included'}</small>
+                </div>
+                <button type="button" className="whd-cta" onClick={() => go('rooms')}>See {plural(view.offers.length, 'room option')}</button>
+              </>
+            ) : (
+              <p>No room is free at this hotel for these dates. Try other dates or another hotel.</p>
+            )}
+          </aside>
+
+          {hasMap && (
+            <div className="whd-mini-map" data-testid="whd-mini-map">
+              <HotelMap height={150} pins={[{ id: h.id, lat, lng, label: h.name.slice(0, 22), title: h.name, sub: place(h.address, h.city) }]} onOpen={() => go('location')} openText="View map" />
+              <div className="whd-mini-map-foot">
+                <span><MapPin size={14} /> {place(h.address, h.city)}</span>
+                <button type="button" className="whd-link-btn" onClick={() => go('location')}>View in a map</button>
+              </div>
+            </div>
+          )}
+
+          <AskLexi hotel={h.name} city={h.city} />
+        </div>
       </div>
 
       {onDay && (
         <PriceDates mode="hotel" hotelIds={[h.id]} checkIn={stay.checkIn} nights={nights} rooms={String(stay.rooms)} adults={String(stay.adults)} childrenAges={childrenAges} onPick={onDay} />
       )}
 
-      {(h.liked?.length || h.description) && (
-        <section className="whd-card whd-about">
-          {!!h.liked?.length && (
-            <>
-              <h3>Why guests choose this hotel</h3>
-              <ul className="whd-why">{h.liked.slice(0, 3).map((x) => <li key={x}><ThumbsUp size={14} /> {x}</li>)}</ul>
-            </>
-          )}
-          {h.description && <details className="whd-desc"><summary>About the hotel</summary><p>{h.description}</p></details>}
-        </section>
-      )}
 
       <nav className="whd-tabs" aria-label="Hotel sections">
         {tabs.filter((t) => t[2]).map(([k, label]) => <button type="button" key={k} className={active === k ? 'is-on' : ''} onClick={() => go(k)}>{label}</button>)}

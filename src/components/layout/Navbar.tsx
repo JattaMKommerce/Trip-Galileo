@@ -1,14 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { CurrencyPicker, LanguagePicker } from './LocalePicker';
 import { 
-  ChevronDown, X, Menu, UserRound, LogOut, Briefcase, Heart, Luggage, CarTaxiFront, Download, Smartphone
+  ChevronDown, X, Menu, UserRound, LogOut, Briefcase, Heart, Luggage, CarTaxiFront, Download, Smartphone, BedDouble, Plane, Car, Palmtree, Ticket
 } from 'lucide-react';
 import { TenantConfig, Destination } from '../../types/travel';
 import { ShiningLogo } from './ShiningLogo';
 import { DesktopMenus, MobileMenuSections } from './NavMenus';
 import '../../styles/nav-menus.css';
 import { useTripBoard, openTripBoard } from '../voyage/tripBoard';
-import { navigate } from '../../router';
+import { navigate, useRoute } from '../../router';
 import { useSite } from '../../context/SiteContext';
 import { clientDisplayName } from '../../services/clientAuth';
 import { MARKETPLACE_LIVE, marketplaceUrl } from '../../services/marketplace';
@@ -25,6 +25,32 @@ interface NavbarProps {
   activeFilter: string;
   setActiveFilter: (filter: 'all' | 'domestic' | 'international') => void;
 }
+
+/** the travel categories under the menu bar (Expedia-style): each opens its existing page */
+const CATEGORIES = [
+  { key: 'stays', label: 'Stays', to: '/hotels', icon: BedDouble, on: (p: string) => p.startsWith('/hotels') || p.startsWith('/stay') },
+  { key: 'flights', label: 'Flights', to: '/flights', icon: Plane, on: (p: string) => p.startsWith('/flights') },
+  { key: 'cars', label: 'Cars', to: '/cabs', icon: Car, on: (p: string) => p.startsWith('/cabs') },
+  { key: 'packages', label: 'Holiday Packages', to: '/packages', icon: Palmtree, on: (p: string) => /^\/(packages|package\/|holidays|domestic|international|group-tours)/.test(p) },
+  { key: 'things', label: 'Things to Do', to: '/sightseeing', icon: Ticket, on: (p: string) => p.startsWith('/sightseeing') }
+] as const;
+
+const CategoryBar: React.FC<{ path: string }> = ({ path }) => (
+  <nav className="nav-cats" aria-label="Travel categories" data-testid="nav-cats">
+    <div className="nav-cats-in">
+      {CATEGORIES.map(({ key, label, to, icon: Icon, on }) => {
+        const active = on(path);
+        return (
+          <a key={key} href={to} className={`nav-cat${active ? ' is-active' : ''}`} aria-current={active ? 'page' : undefined} data-testid={`nav-cat-${key}`}
+            onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); navigate(to); }}>
+            <Icon size={20} strokeWidth={1.8} aria-hidden="true" />
+            <span>{label}</span>
+          </a>
+        );
+      })}
+    </div>
+  </nav>
+);
 
 export const Navbar: React.FC<NavbarProps> = ({
   tenant: _tenant,
@@ -43,6 +69,12 @@ export const Navbar: React.FC<NavbarProps> = ({
   const { client, openSignIn, signOut } = useSite();
   // people the owner added (Developer Portal): the test shortcuts, in the account menu
   const tester = useTester();
+  const route = useRoute();
+  // the category row makes the fixed header taller: pages and sticky bars move down by --cats-h (index.css)
+  useEffect(() => {
+    document.documentElement.classList.add('tg-cats');
+    return () => document.documentElement.classList.remove('tg-cats');
+  }, []);
   const wishlist = useTripBoard();
   const cart = useHolidayCart();
   const showCart = MARKETPLACE_LIVE && cart.length > 0;
@@ -205,11 +237,13 @@ export const Navbar: React.FC<NavbarProps> = ({
 
       </div>
 
+      <CategoryBar path={route.path} />
+
       {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
         <div style={{
           position: 'fixed',
-          top: '68px',
+          top: 'calc(68px + var(--cats-h, 0px))',
           left: 0,
           right: 0,
           background: '#FFFFFF',

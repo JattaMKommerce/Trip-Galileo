@@ -295,7 +295,13 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
   const askUs = (hotelName: string, city: string, nights: number) =>
     navigate(`/enquiry?${new URLSearchParams({ destination: `${hotelName}, ${city}`.slice(0, 120), nights: String(nights || 3) })}`);
   const top = useRef<HTMLDivElement>(null);
-  const scrollUp = () => top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  // to the top of what is shown, clear of the fixed header (menu bar and category row), after it has drawn
+  const scrollUp = () => requestAnimationFrame(() => {
+    const el = top.current;
+    if (!el) return;
+    const head = (document.querySelector('.vita-header') as HTMLElement | null)?.offsetHeight ?? 72;
+    window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - head - 12), behavior: 'smooth' });
+  });
 
   // hotels show as soon as the page opens: the search in the address, the last search, or Goa
   useEffect(() => { if (!all) void find(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -575,7 +581,7 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
     const discount = coupon.on && offer.currency === 'INR' ? Math.min(500, offer.total) : 0;
     const finalTotal = Math.max(0, offer.total - discount);
     return (
-      <div ref={top}>
+      <div ref={top} className="world-top-anchor">
       <form className="rb" onSubmit={(e) => { e.preventDefault(); if (ck < CK_STEPS.length - 1) nextStep(); else void book(); }} noValidate data-testid="world-guest">
         <button type="button" className="btn btn-link cab-back rb-back" onClick={() => { if (ck > 0) setCk(ck - 1); else { setOffer(null); setError(''); setFields({}); } }}>&larr; {ck > 0 ? `Back to ${CK_STEPS[ck - 1].toLowerCase()}` : 'Back to rooms'}</button>
         <h2 className="rb-title">Complete your booking</h2>
