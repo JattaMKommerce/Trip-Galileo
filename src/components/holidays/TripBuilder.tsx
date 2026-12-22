@@ -8,7 +8,7 @@ import { SIGHTSEEING, type Activity } from '../../data/sightseeing';
 import { img } from '../../data/images';
 import { formatPrice } from '../../utils/currency';
 import { TRANSFER_KINDS, TransferPick, defaultTransfer, transferName } from '../ride/TransferPick';
-import { usePets } from '../../services/tester';
+import { usePets, useTester } from '../../services/tester';
 
 /**
  * The holiday, day by day: each day's transfers, cab, sightseeing stops, activities, meals and hotel night, read
@@ -138,8 +138,10 @@ export const TripBuilder: React.FC<Props> = ({ pkg, inclusions, hotelCats, categ
   const [car, setCar] = useState(() => defaultTransfer(pax));
   const [pet, setPet] = useState(false);
   const pets = usePets();
+  const tester = useTester();
   useEffect(() => { setCar((c) => ((TRANSFER_KINDS.find((x) => x.k === c)?.seats ?? 0) >= pax ? c : defaultTransfer(pax))); }, [pax]);
-  const vehicle = `Private ${transferName(car).toLowerCase().replace('innova / muv', 'Innova')}, seats up to ${TRANSFER_KINDS.find((x) => x.k === car)?.seats ?? 4}${pet ? ', pet-friendly' : ''}`;
+  // customers keep the original wording until the vehicle choice is ready for everyone
+  const vehicle = !tester ? (pax <= 3 ? 'Private sedan, seats up to 3' : pax <= 6 ? 'Private SUV, seats up to 6' : 'Tempo Traveller, seats up to 12') : `Private ${transferName(car).toLowerCase().replace('innova / muv', 'Innova')}, seats up to ${TRANSFER_KINDS.find((x) => x.k === car)?.seats ?? 4}${pet ? ', pet-friendly' : ''}`;
   const country = pkg.region === 'domestic' ? 'India' : pkg.destinationName;
 
   // the places every day visits, from its text (the cities themselves are the route, not stops)
@@ -197,7 +199,7 @@ export const TripBuilder: React.FC<Props> = ({ pkg, inclusions, hotelCats, categ
     if (arrive.trim()) lines.push(`Arrival (for pick-up): ${arrive.trim()}`);
     if (leave.trim()) lines.push(`Departure (for drop): ${leave.trim()}`);
     if (occasion) lines.push(`Occasion: ${occasion}`);
-    if (car !== defaultTransfer(pax)) lines.push(`Vehicle for transfers and drives: ${transferName(car)}`);
+    if (tester && car !== defaultTransfer(pax)) lines.push(`Vehicle for transfers and drives: ${transferName(car)}`);
     if (pet) lines.push('Travelling with a pet: pet-friendly hotels, cars and restaurants please');
     const addOns = Object.values(added).flat().reduce((s, it) => s + (it.price || 0) * pax, 0);
     const count = removed.length + Object.values(added).flat().length;
@@ -596,10 +598,10 @@ export const TripBuilder: React.FC<Props> = ({ pkg, inclusions, hotelCats, categ
           {!(transfers || isAdded(0, 'add-pickup')) && <label><span>Arrival</span><input className="form-control" value={arrive} onChange={(e) => setArrive(e.target.value)} placeholder="Flight or train number and time" maxLength={100} /></label>}
           {!(transfers || isAdded(days.length - 1, 'add-drop')) && <label><span>Departure</span><input className="form-control" value={leave} onChange={(e) => setLeave(e.target.value)} placeholder="Flight or train number and time" maxLength={100} /></label>}
         </div>
-        <div className="ib-car-pick">
+        {tester && <div className="ib-car-pick">
           <span className="ib-pref-label">Your vehicle for transfers and drives</span>
           <TransferPick value={car} onChange={setCar} pax={pax} city={days[0]?.location || pkg.destinationName} date={travelDate} pet={pet} testid="ib-car" />
-        </div>
+        </div>}
         {pets && <label className={`pet-toggle${pet ? ' on' : ''}`}>
           <input type="checkbox" checked={pet} onChange={(e) => setPet(e.target.checked)} data-testid="ib-pet" />
           <span><b>Travelling with a pet</b><small>We choose pet-friendly hotels and cars, and mark restaurants where pets are welcome (<Dog size={11} />, from OpenStreetMap). Our team confirms each one.</small></span>

@@ -10,7 +10,7 @@ import { ThingsToDo } from '../components/hotels/ThingsToDo';
 import { CompareBar, COMPARE_MAX, type CompareHotel } from '../components/hotels/Compare';
 import { PageLoader } from '../components/common/PageLoader';
 import { TransferPick, defaultTransfer, transferName } from '../components/ride/TransferPick';
-import { usePets } from '../services/tester';
+import { usePets, useTester } from '../services/tester';
 import { BookedReceipt } from '../components/hotels/BookedReceipt';
 import { WorldHotelDetail, type DetailOffer, type DetailView } from '../components/hotels/WorldHotelDetail';
 import { BookingProgress, IndicativeNote, PayLaterNote, StatusChips } from '../components/booking/PayPending';
@@ -272,6 +272,7 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
   const [fields, setFields] = useState<Fields>({});
   /** the guest's preferences and add-ons, sent with the booking request */
   const pets = usePets();
+  const tester = useTester();
   const [prefs, setPrefs] = useState({ meal_pref: '', allergies: '', arrival_time: '', pickup: false, pickup_info: '', drop: false, drop_info: '', car: '', pet: false });
   const [acts, setActs] = useState<string[]>([]);
   const [roomPic, setRoomPic] = useState(0);
@@ -529,7 +530,7 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
   // the vehicle chosen for the pick-up and drop goes with its details (our team books it and confirms the price)
   const guestsCount = hotel ? hotel.stay.adults + hotel.stay.children : 2;
   const carOf = () => prefs.car || defaultTransfer(guestsCount);
-  const carInfo = (info: string) => `${transferName(carOf())}${prefs.pet ? ', with a pet' : ''}: ${info.trim() || 'details to follow'}`.slice(0, 120);
+  const carInfo = (info: string) => !tester ? info : `${transferName(carOf())}${prefs.pet ? ', with a pet' : ''}: ${info.trim() || 'details to follow'}`.slice(0, 120);
   const setW = (k: 'first_name' | 'last_name' | 'email' | 'mobile' | 'special_requests') => (e: React.ChangeEvent<HTMLInputElement>) => setWho((x) => ({ ...x, [k]: e.target.value }));
   const nights = s.check_in && s.check_out && s.check_out > s.check_in ? Math.round((Date.parse(s.check_out) - Date.parse(s.check_in)) / 86400_000) : 0;
 
@@ -804,7 +805,7 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
                     <span><b>Drop from the hotel</b><small>To the airport, station or bus stand on {nice(hotel.stay.checkOut)}</small></span>
                   </label>
                   {prefs.drop && <input className="form-control" value={prefs.drop_info} onChange={setP('drop_info')} placeholder="Flight or train number and departure time, or the drop address" maxLength={120} />}
-                  {(prefs.pickup || prefs.drop) && (
+                  {tester && (prefs.pickup || prefs.drop) && (
                     <>
                       <TransferPick value={carOf()} onChange={(k) => setPrefs((x) => ({ ...x, car: k }))} pax={guestsCount} city={hotel.hotel.city} date={hotel.stay.checkIn} pet={prefs.pet} testid="rb-car" />
                       <p className="rb-muted">Our team books the {transferName(carOf()).toLowerCase()} and confirms its price with you before you pay. Nothing is charged now. The driver's name, car number and photos come before the trip.</p>
@@ -848,7 +849,7 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
                     {who.special_requests && <div><dt>Requests</dt><dd>{who.special_requests}</dd><button type="button" onClick={() => setCk(0)}>Edit</button></div>}
                     <div><dt>Billing</dt><dd>{bill.name || `${who.first_name} ${who.last_name}`}<small>{[bill.address, bill.city, bill.state, bill.pincode].filter(Boolean).join(', ')}{bill.gst ? ` · GSTIN ${bill.gstin} (${bill.company})` : ''}</small></dd><button type="button" onClick={() => setCk(1)}>Edit</button></div>
                     <div><dt>Room</dt><dd>{offer.name}<small>{offer.board || 'Room only'} · <CancelLine o={offer} /></small></dd><button type="button" onClick={() => setCk(2)}>Change</button></div>
-                    <div><dt>Add-ons</dt><dd>{[prefs.meal_pref && `${prefs.meal_pref} food`, prefs.allergies && `allergies: ${prefs.allergies}`, prefs.arrival_time && `arriving ${prefs.arrival_time}`, prefs.pickup && `pick-up (${transferName(carOf())})`, prefs.drop && `drop (${transferName(carOf())})`, prefs.pet && 'with a pet', ...acts].filter(Boolean).join(' · ') || 'None'}</dd><button type="button" onClick={() => setCk(2)}>Edit</button></div>
+                    <div><dt>Add-ons</dt><dd>{[prefs.meal_pref && `${prefs.meal_pref} food`, prefs.allergies && `allergies: ${prefs.allergies}`, prefs.arrival_time && `arriving ${prefs.arrival_time}`, prefs.pickup && (tester ? `pick-up (${transferName(carOf())})` : 'pick-up'), prefs.drop && (tester ? `drop (${transferName(carOf())})` : 'drop'), prefs.pet && 'with a pet', ...acts].filter(Boolean).join(' · ') || 'None'}</dd><button type="button" onClick={() => setCk(2)}>Edit</button></div>
                     <div><dt>Insurance</dt><dd>{insurance === 'yes' ? 'Yes: our team sends the plans' : 'No'}</dd><button type="button" onClick={() => setCk(2)}>Edit</button></div>
                   </dl>
                 </section>
@@ -886,7 +887,7 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
                   {offer.payAtHotel > 0 && <tr><td>Local taxes, paid at the hotel</td><td>{money(offer.payAtHotel, offer.currency)}</td></tr>}
                   {discount > 0 && <tr className="ck-disc"><td>Coupon {COUPON}</td><td>−{money(discount, offer.currency)}</td></tr>}
                   {insurance === 'yes' && <tr><td>Travel insurance</td><td className="rb-muted">Quote to follow</td></tr>}
-                  {(prefs.pickup || prefs.drop) && <tr><td>{[prefs.pickup && 'Pick-up', prefs.drop && 'drop'].filter(Boolean).join(' and ')} · {transferName(carOf())}</td><td className="rb-muted">Quote to follow</td></tr>}
+                  {(prefs.pickup || prefs.drop) && <tr><td>{[prefs.pickup && 'Pick-up', prefs.drop && 'drop'].filter(Boolean).join(' and ')}{tester && ` · ${transferName(carOf())}`}</td><td className="rb-muted">Quote to follow</td></tr>}
                   {acts.length > 0 && <tr><td>{plural(acts.length, 'activity', 'activities')}</td><td className="rb-muted">Quote to follow</td></tr>}
                   <tr className="stay-price-total"><td>{payNow ? 'Total to pay now' : 'Final amount'}</td><td data-testid="ck-final">{money(finalTotal, offer.currency)}</td></tr>
                 </tbody>

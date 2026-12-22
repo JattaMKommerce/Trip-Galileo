@@ -209,6 +209,10 @@
   .rd-title { font-size: 22px; }
   .rd-grid2 { grid-template-columns: 1fr; }
   .rd-otp span { max-width: none; }
+  /* the plate goes under the driver's name, clear of the floating help button at the right edge */
+  .rd-driver { flex-wrap: wrap; }
+  .rd-driver .rd-plate { flex-basis: auto; margin-left: 56px; }
+  .rd-driver-main { flex: 1 1 calc(100% - 70px); }
 }
 @media (prefers-reduced-motion: reduce) {
   .rd-search-anim span, .rd-radar, .rd-tick, .rd-toast { animation: none; }

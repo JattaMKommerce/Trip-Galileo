@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Check, Dog, User } from 'lucide-react';
 import { cabApi } from '../../services/cabApi';
 import { formatPrice, useCurrency } from '../../utils/currency';
+import { useTester } from '../../services/tester';
 import { VehicleArt } from './VehicleArt';
 import '../../styles/ride.css';
 
@@ -9,6 +10,7 @@ import '../../styles/ride.css';
  * Choosing the vehicle for a pick-up or drop (hotel checkout, holiday day plan): each kind with its seats.
  * The price is a cab partner's own airport fare in that city when one is listed (worked out by
  * /cab-api/quote); otherwise our team confirms it. Nothing is booked or charged here.
+ * Testers only until the owner says it is ready (the default vehicle still goes to our team).
  */
 
 export const TRANSFER_KINDS = [
@@ -32,17 +34,19 @@ const inDays = (d: string | undefined) => {
 
 export const TransferPick: React.FC<Props> = ({ value, onChange, pax, city, date, pet, testid = 'transfer-pick' }) => {
   useCurrency();
+  const tester = useTester();
   const [prices, setPrices] = useState<Record<string, number>>({});
   useEffect(() => {
     const c = city.split(',')[0]!.trim();
-    if (c.length < 2) return;
+    if (c.length < 2 || !tester) return;
     let gone = false;
     cabApi<{ offers: { vehicle_category: string; total_paise: number }[] }>('/quote', {
       city: c, trip_type: 'airport', pickup_at: inDays(date), pickup_address: `${c} airport`, drop_address: `Hotel in ${c}`, est_km: '25', passengers: String(Math.max(1, pax))
     }).then((r) => { if (!gone) setPrices(Object.fromEntries(r.offers.map((o) => [o.vehicle_category, o.total_paise]))); }).catch(() => undefined);
     return () => { gone = true; };
-  }, [city, date, pax]);
+  }, [city, date, pax, tester]);
 
+  if (!tester) return null;
   return (
     <div className="tp-grid" role="radiogroup" aria-label="Vehicle" data-testid={testid}>
       {TRANSFER_KINDS.map((v) => {
