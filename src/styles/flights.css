@@ -89,3 +89,101 @@
   .fl-time b { font-size: 1.1rem; }
   .fl-buy small:last-of-type { display: none; }
 }
+
+/* ---- results like the big travel sites: search summary, other days, filters on the left, sort tabs, fare comparison ---- */
+.fl-wrap { max-width: 1200px; }
+.fl-sum { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 16px; background: #fff; border: 1px solid rgba(30, 33, 48, .1); }
+.fl-sum > svg { color: #F15B50; flex: none; }
+.fl-sum > div { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.fl-sum b { font-size: 1.02rem; color: #1E2130; }
+.fl-sum small { color: #5B5868; font-size: .86rem; }
+.fl-sum .btn { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+.fl-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin: 10px 0 0; }
+.fl-days button { display: grid; gap: 1px; justify-items: center; padding: 8px 4px; border-radius: 12px; border: 1px solid rgba(30, 33, 48, .1); background: #fff; color: #1E2130; cursor: pointer; font: inherit; transition: border-color .15s, background .15s; }
+.fl-days button:hover:not(:disabled) { border-color: #F15B50; }
+.fl-days button:disabled:not(.is-on) { opacity: .4; cursor: default; }
+.fl-days button.is-on { border-color: #1E2130; background: #1E2130; color: #fff; cursor: default; }
+.fl-days b { font-size: .8rem; }
+.fl-days span { font-size: .86rem; }
+.fl-days small { font-size: .78rem; font-weight: 700; color: #FFD7D2; }
+.fl-cancel-edit { margin-top: 4px; border: 0; background: none; color: #5B5868; font: 600 .88rem inherit; text-decoration: underline; cursor: pointer; }
+.fl-results { margin-top: 14px; }
+.fl-layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 18px; align-items: start; }
+.fl-filters { position: sticky; top: 88px; max-height: calc(100vh - 100px); overflow-y: auto; scrollbar-width: thin; background: #fff; border: 1px solid rgba(30, 33, 48, .1); border-radius: 16px; padding: 12px 14px; }
+.fl-f-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 6px; }
+.fl-f-head b { font-size: 1rem; }
+.fl-f-head button { border: 0; background: none; color: #D7262E; font: 600 .85rem inherit; cursor: pointer; }
+.fl-filters fieldset { border: 0; border-top: 1px solid rgba(30, 33, 48, .08); margin: 0; padding: 10px 0; display: grid; gap: 6px; }
+.fl-filters legend { padding: 0; margin-bottom: 4px; font-size: .78rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #6E6A7A; }
+.fl-filters legend b { text-transform: none; letter-spacing: 0; color: #1E2130; }
+.fl-filters label { display: grid; grid-template-columns: 18px 1fr auto; gap: 8px; align-items: center; font-size: .9rem; color: #1E2130; cursor: pointer; }
+.fl-filters label.is-none { color: #A9A5B3; }
+.fl-filters label small { font-size: .8rem; color: #5B5868; }
+.fl-filters input[type=checkbox], .fl-filters input[type=radio] { accent-color: #D7262E; width: 16px; height: 16px; margin: 0; }
+.fl-filters input[type=range] { width: 100%; accent-color: #D7262E; }
+.fl-slots { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.fl-slots button { display: grid; gap: 0; padding: 7px 6px; border-radius: 10px; border: 1px solid rgba(30, 33, 48, .12); background: #fff; cursor: pointer; font: inherit; text-align: center; }
+.fl-slots button b { font-size: .84rem; }
+.fl-slots button small { font-size: .72rem; color: #6E6A7A; }
+.fl-slots button.is-on { border-color: #D7262E; background: #FFF1EF; }
+.fl-slots button:disabled { opacity: .45; cursor: default; }
+.fl-f-done, .fl-f-open { display: none !important; }
+.fl-main { min-width: 0; }
+.fl-bar { margin-bottom: 8px; }
+.fl-sorts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 12px; border: 1px solid rgba(30, 33, 48, .1); border-radius: 14px; overflow: hidden; background: #fff; }
+.fl-sorts button { display: grid; gap: 2px; padding: 10px 12px; border: 0; border-right: 1px solid rgba(30, 33, 48, .08); background: #fff; text-align: left; cursor: pointer; font: inherit; color: #1E2130; box-shadow: inset 0 -3px 0 transparent; }
+.fl-sorts button:last-child { border-right: 0; }
+.fl-sorts button.is-on { box-shadow: inset 0 -3px 0 #D7262E; background: #FFFAF9; }
+.fl-sorts b { font-size: .92rem; }
+.fl-sorts small { font-size: .8rem; color: #5B5868; }
+.fl-details-btn { display: flex; align-items: center; gap: 6px; width: 100%; padding: 8px 18px; border: 0; border-top: 1px solid rgba(30, 33, 48, .06); background: #FCFBF9; color: #5B5868; font: 600 .82rem inherit; cursor: pointer; text-align: left; }
+.fl-details-btn[aria-expanded=true] svg { transform: rotate(180deg); }
+.fl-card-itin { padding: 6px 18px 12px; border-top: 1px solid rgba(30, 33, 48, .06); }
+/* fares side by side, to compare what each includes */
+.fl-fares { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.fl-fare { flex-direction: column; align-items: stretch; justify-content: space-between; }
+.fl-fare.is-low { border-color: rgba(215, 38, 46, .4); }
+.fl-fare-buy { justify-content: space-between; border-top: 1px solid rgba(30, 33, 48, .06); padding-top: 8px; }
+.fl-fare-buy small { font-size: .78rem; color: #6E6A7A; margin-right: auto; margin-left: 6px; }
+.fl-request-sub { margin: -4px 0 14px; color: #5B5868; }
+.fl-round { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 26px; font-size: .92rem; }
+@media (max-width: 999px) {
+  .fl-layout { grid-template-columns: minmax(0, 1fr); }
+  .fl-filters { display: none; position: fixed; inset: 0; top: 72px; z-index: 5000; max-height: none; border-radius: 0; padding: 16px 18px 90px; }
+  .fl-filters.is-open { display: block; }
+  .fl-f-done { display: block !important; position: fixed; left: 16px; right: 16px; bottom: 16px; }
+  .fl-f-open { display: inline-flex !important; align-items: center; gap: 6px; }
+}
+@media (max-width: 600px) {
+  .fl-days { display: flex; overflow-x: auto; scrollbar-width: none; }
+  .fl-days button { flex: 0 0 64px; }
+  .fl-sorts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fl-sorts button:nth-child(2) { border-right: 0; }
+  .fl-sorts button:nth-child(-n + 2) { border-bottom: 1px solid rgba(30, 33, 48, .08); }
+  .fl-sum { flex-wrap: wrap; }
+  .fl-sum .btn { width: 100%; justify-content: center; }
+}
+
+html.fl-filters-open .cdock, html.fl-filters-open .tripboard-dock { display: none !important; }
+html.fl-filters-open body { overflow: hidden; }
+
+/* MMT-style extras: smart filter, quick chips, airline search, fares on the date strip */
+.fl-smart { display: grid; gap: 6px; padding: 10px 0 12px; border-bottom: 1px solid rgba(30, 33, 48, .08); margin-bottom: 4px; }
+.fl-smart label { display: flex; gap: 6px; align-items: center; font-weight: 700; font-size: .84rem; color: #1E2130; }
+.fl-smart label svg { color: #F15B50; }
+.fl-smart > div { display: flex; border: 1px solid rgba(30, 33, 48, .18); border-radius: 10px; overflow: hidden; }
+.fl-smart input { flex: 1; min-width: 0; border: 0; padding: 9px 10px; font: inherit; font-size: .84rem; outline: none; }
+.fl-smart button { border: 0; background: #F15B50; color: #fff; width: 38px; display: grid; place-items: center; cursor: pointer; }
+.fl-smart small { color: #1F7A4D; font-size: .76rem; line-height: 1.35; }
+.fl-quick { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 0 10px; }
+.fl-quick::-webkit-scrollbar { display: none; }
+.fl-quick button { flex: none; border: 1px solid rgba(30, 33, 48, .16); background: #fff; border-radius: 999px; padding: 7px 12px; font: 600 .8rem/1 inherit; color: #3B3848; cursor: pointer; }
+.fl-quick button.is-on { background: #FFF1EF; border-color: #F15B50; color: #C23B32; }
+.fl-quick button:disabled { opacity: .4; cursor: default; }
+.fl-air-q { width: 100%; height: 34px; border: 1px solid rgba(30, 33, 48, .16); border-radius: 8px; padding: 0 10px; font: inherit; font-size: .84rem; margin-bottom: 6px; }
+.fl-more { border: 0; background: none; color: #D9443A; font: 600 .82rem/1 inherit; padding: 6px 0; cursor: pointer; }
+.fl-days small.is-low { color: #1F7A4D; font-weight: 700; }
+.fl-days small.fl-days-wait { color: #B5AFBF; }
+.fl-days button:not(.is-on) small { color: #3B3848; font-weight: 600; opacity: 1; }
+.fl-days button:not(.is-on) small.is-low { color: #1F7A4D; font-weight: 700; }
+.fl-days button:disabled:not(.is-on) small { opacity: 1; }

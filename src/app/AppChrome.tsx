@@ -54,8 +54,6 @@ const TITLES: Record<string, string> = {
   '/globe': 'The world, live',
   '/book/flights': 'Flights',
   '/book/hotels': 'Hotels',
-  '/book/trains': 'Trains',
-  '/book/buses': 'Buses',
   '/book/holidays': 'Holidays'
 };
 

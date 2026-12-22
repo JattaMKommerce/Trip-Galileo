@@ -544,3 +544,96 @@ function agencyList() {
   return agencies;
 }
 export const partnerPortalAvailable = () => agencyList().then((r) => r.available !== false);
+
+/* ───────────── holiday facts (listing filters, cards) ───────────── */
+
+/** What the CRM says about each package, read in bulk for the holiday pages: real prices per hotel category,
+ *  inclusions (flights, transfers, meals, sightseeing, visa), the route with nights per city, day photos and
+ *  group departures. Nothing here is guessed: a fact the CRM does not hold is left out. */
+export interface HolidayFacts {
+  price: number;                                  // lowest real price per adult (category or package total), 0 = on request
+  hotels: Array<{ name: string; price: number }>; // hotel categories with their price per adult, cheapest first
+  includes: { flights: boolean; hotel: boolean; transfers: boolean; meals: boolean; sightseeing: boolean; visa: boolean };
+  inclusions: string[];
+  exclusions: string[];
+  route: Array<{ city: string; nights: number }>;
+  photos: string[];
+  departures: Array<{ start: string; end: string; seats: number; price: number }>;
+}
+
+async function selectAll(table: string): Promise<Row[]> {
+  const out: Row[] = [];
+  for (let page = 1; page <= 15; page++) {
+    const r = await crmGet<CrmList>({ endpoint: 'select', table, limit: 200, page });
+    const rows = r.data || [];
+    out.push(...rows);
+    if (rows.length < 200 || (r.total && out.length >= r.total)) break;
+  }
+  return out;
+}
+const live = (r: Row) => num(r, ['status'], 1) === 1 && !str(r, ['deleted_at']).replace(/^None$|^0000.*/, '');
+const FLIGHT = /\b(flights?|air ?fares?|air tickets?|airline tickets?)\b/i;
+const NOT = /\b(not included|excluded|excluding|exclude|extra|own cost|on request)\b/i;
+
+let factsPromise: Promise<Map<string, HolidayFacts>> | null = null;
+export function fetchHolidayFacts(): Promise<Map<string, HolidayFacts>> {
+  if (!factsPromise) {
+    factsPromise = (async () => {
+      const [options, terms, days, slots] = await Promise.all([
+        selectAll('package_options'), selectAll('package_terms'), selectAll('package_days'), selectAll('git_slots').catch(() => [] as Row[])
+      ]);
+      const by = (list: Row[]) => {
+        const m = new Map<string, Row[]>();
+        list.forEach((r) => { const id = str(r, ['itinerary_id']); if (id) m.set(id, [...(m.get(id) || []), r]); });
+        return m;
+      };
+      const O = by(options.filter(live)), T = by(terms.filter(live)), D = by(days), S = by(slots.filter(live));
+      const ids = new Set([...O.keys(), ...T.keys(), ...D.keys(), ...S.keys()]);
+      const out = new Map<string, HolidayFacts>();
+      const today = new Date().toISOString().slice(0, 10);
+      for (const id of ids) {
+        const hotels = (O.get(id) || [])
+          .map((o) => ({ name: str(o, ['type_name', 'name']).trim(), price: num(o, ['package_cost', 'price']) }))
+          .filter((h) => h.name && h.price > 0)
+          .sort((a, b) => a.price - b.price);
+        const termLines = (re: RegExp) => (T.get(id) || []).filter((t) => re.test(str(t, ['title']))).flatMap((t) => toLines(pick(t, ['content'])));
+        const inclusions = termLines(/inclu/i);
+        const exclusions = termLines(/exclu/i);
+        const has = (re: RegExp) => inclusions.some((l) => re.test(l) && !NOT.test(l));
+        const dayRows = (D.get(id) || []).sort((a, b) => num(a, ['day_number'], 0) - num(b, ['day_number'], 0));
+        // a night in the place of every day but the last; all the nights in one place add up (first visit order)
+        const route: Array<{ city: string; nights: number }> = [];
+        dayRows.slice(0, -1).forEach((d) => {
+          const city = str(d, ['destination']).trim();
+          if (!city) return;
+          const seen = route.find((r) => r.city.toLowerCase() === city.toLowerCase());
+          if (seen) seen.nights++;
+          else route.push({ city, nights: 1 });
+        });
+        const photos = [...new Set(dayRows.flatMap((d) => {
+          const g = pick(d, ['gallery_images']);
+          const list = Array.isArray(g) ? g.map(String) : typeof g === 'string' && g.trim().startsWith('[') ? (() => { try { return (JSON.parse(g) as unknown[]).map(String); } catch { return []; } })() : [];
+          return [str(d, ['banner_image']), ...list].filter((u) => /^https?:\/\//.test(u) || u.startsWith('/'));
+        }).map((u) => resolveCrmImage(u, '')).filter(Boolean))];
+        const departures = (S.get(id) || [])
+          .map((s) => ({ start: str(s, ['start_date']), end: str(s, ['end_date']), seats: num(s, ['remaining_seats'], 0), price: num(s, ['double_price', 'single_price'], 0) }))
+          .filter((s) => s.start >= today && s.seats > 0)
+          .sort((a, b) => a.start.localeCompare(b.start));
+        out.set(id, {
+          price: hotels[0]?.price || 0,
+          hotels,
+          includes: { flights: has(FLIGHT), hotel: hotels.length > 0 || has(/\b(hotel|stay|resort|accommodation|nights?)\b/i), transfers: has(/\b(transfers?|pick ?up|drop|cab|car|vehicle)\b/i), meals: has(/\b(breakfast|meals?|dinner|lunch)\b/i), sightseeing: has(/\b(sightseeing|tour|excursion|safari|cruise|visit)\b/i), visa: has(/\bvisa\b/i) },
+          inclusions, exclusions, route, photos, departures
+        });
+      }
+      return out;
+    })().catch((e) => { factsPromise = null; throw e; });
+  }
+  return factsPromise;
+}
+
+/** the lowest real price per adult: the package's own price or its cheapest hotel category (0 = on request) */
+export const holidayPrice = (p: { startingPrice: number }, f?: HolidayFacts) => {
+  const xs = [p.startingPrice, f?.price || 0].filter((x) => x > 0);
+  return xs.length ? Math.min(...xs) : 0;
+};

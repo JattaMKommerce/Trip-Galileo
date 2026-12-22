@@ -113,3 +113,16 @@ html:has([aria-modal="true"]:not(.cdock-panel), .modal-backdrop, .tb-backdrop) .
   .cdock.is-moved .cdock-panel { position: fixed; left: 10px; right: 10px; top: auto; bottom: 80px; width: auto; height: min(440px, 62svh); }
   .cdock.is-moved.is-top .cdock-panel { top: 70px; bottom: auto; }
 }
+
+/* Lexi's voice guide: mic, speaker, next steps, and the ring around what she points at */
+.cdock-in button.cdock-mic { background: #D7262E; }
+.cdock-in button.cdock-mic:hover { background: #B5121B; }
+.cdock-in button.cdock-mic.is-on { background: #B5121B; animation: cdock-mic 1.3s ease-out infinite; }
+.cdock-in button.cdock-mic.is-busy { background: #CFC8BA; }
+@keyframes cdock-mic { 0% { box-shadow: 0 0 0 0 rgba(215, 38, 46, 0.5); } 100% { box-shadow: 0 0 0 12px rgba(215, 38, 46, 0); } }
+.cdock-head button.is-on { color: #D7262E; }
+.cdock-steps { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 3px; font-size: 13px; color: #3B3D4A; }
+.cdock-mic-err { color: #B5121B; }
+.tg-guide-spot { position: relative; z-index: 5; border-radius: 12px; animation: tg-guide-spot 1.4s ease-out 3; outline: 3px solid rgba(215, 38, 46, 0.85) !important; outline-offset: 4px; }
+@keyframes tg-guide-spot { 0% { box-shadow: 0 0 0 0 rgba(215, 38, 46, 0.55); } 100% { box-shadow: 0 0 0 16px rgba(215, 38, 46, 0); } }
+@media (prefers-reduced-motion: reduce) { .tg-guide-spot, .cdock-in button.cdock-mic.is-on { animation: none; } }

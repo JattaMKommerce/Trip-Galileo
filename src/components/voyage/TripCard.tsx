@@ -3,8 +3,6 @@ import { Heart, ArrowUpRight, MapPin, Clock } from 'lucide-react';
 import { HolidayPackage } from '../../types/travel';
 import { useSite } from '../../context/SiteContext';
 import { priceLabel } from '../lux/util';
-import { formatPrice } from '../../utils/currency';
-import { demoPackagePrice } from '../../data/demoPrices';
 import { useTripBoard, openTripBoard } from './tripBoard';
 import { nextDeparture, themeWords, niceTitle } from './travelMeta';
 
@@ -58,7 +56,7 @@ export const TripCard: React.FC<Props> = ({ pkg, onOpen, onEnquire }) => {
             {pkg.startingPrice > 0 ? (
               <><small>Starting from</small><b>{priceLabel(pkg)}</b></>
             ) : (
-              <><small>Sample price</small><b>{formatPrice(demoPackagePrice(pkg))}</b></>
+              <><small>Price</small><b>On request</b></>
             )}
           </span>
           <span className="tc-actions">

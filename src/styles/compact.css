@@ -1,0 +1,18 @@
+/* ==========================================================================
+   Compact inner-page header (listing and booking pages): breadcrumbs, title
+   and one line of text, so results start on the first screen. The tall
+   header (a holiday's own page, 404) and the phone app keep their own look.
+   ========================================================================== */
+html:not(.is-app) .page-hero:not(.is-tall) { min-height: 0; padding: 86px 0 14px; }
+html:not(.is-app) .page-hero:not(.is-tall) .breadcrumbs { margin-bottom: 6px; font-size: 0.8rem; }
+html:not(.is-app) .page-hero:not(.is-tall) .page-hero-eyebrow { margin: 0 0 4px; font-size: 0.7rem; }
+html:not(.is-app) .page-hero:not(.is-tall) .page-hero-title { font-size: clamp(1.6rem, 2.6vw, 2.15rem); line-height: 1.12; margin: 0; }
+html:not(.is-app) .page-hero:not(.is-tall) .page-hero-subtitle { margin-top: 4px; font-size: 0.95rem; line-height: 1.45; max-width: 860px; }
+@media (max-width: 760px) {
+  html:not(.is-app) .page-hero:not(.is-tall) { padding: 80px 0 10px; }
+  html:not(.is-app) .page-hero:not(.is-tall) .page-hero-title { font-size: 1.5rem; }
+  html:not(.is-app) .page-hero:not(.is-tall) .page-hero-subtitle { font-size: 0.88rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+}
+/* the first section under a compact header starts close to it (no 90 px gap) */
+html:not(.is-app) .page-hero:not(.is-tall) + .site-content-white > .section-wrapper:first-child,
+html:not(.is-app) .page-hero:not(.is-tall) + .section-wrapper { padding-top: 22px; }

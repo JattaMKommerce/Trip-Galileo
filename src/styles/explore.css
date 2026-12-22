@@ -29,7 +29,6 @@
 .ss-row.is-flights { grid-template-columns: 1.25fr 0fr 1.25fr 1fr 1fr 1.15fr; }
 .ss-row.is-hotels { grid-template-columns: 1.6fr 1fr 1fr 1.2fr; }
 .ss-row.is-holidays { grid-template-columns: 2fr 1.2fr; }
-.ss-row.is-trains { grid-template-columns: 1.3fr 0fr 1.3fr 1fr; }
 .ss-row.is-visa { grid-template-columns: 1.2fr 2fr; }
 .ss-field { position: relative; min-width: 0; }
 .ss-row > .ss-field + .ss-field, .ss-row > .ss-swap + .ss-field { border-left: 1px solid rgba(30, 33, 48, 0.08); }
@@ -154,7 +153,7 @@
   .ss-tabs { justify-content: flex-start; padding: 8px 8px 0; }
   .ss-tabs button { min-width: 76px; padding: 8px 8px 12px; font-size: 0.78rem; }
   .ss-body { padding: 14px 14px 0; }
-  .ss-row, .ss-row.is-flights, .ss-row.is-hotels, .ss-row.is-holidays, .ss-row.is-trains, .ss-row.is-visa { grid-template-columns: 1fr; }
+  .ss-row, .ss-row.is-flights, .ss-row.is-hotels, .ss-row.is-holidays, .ss-row.is-visa { grid-template-columns: 1fr; }
   .ss-row > .ss-field + .ss-field, .ss-row > .ss-swap + .ss-field { border-left: 0; border-top: 1px solid rgba(30, 33, 48, 0.08); }
   .ss-swap { position: absolute; right: 16px; top: 68px; margin: 0; transform: rotate(90deg); }
   .ss-swap:hover { transform: rotate(270deg); }

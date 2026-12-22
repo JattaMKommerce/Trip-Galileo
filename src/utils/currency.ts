@@ -112,3 +112,10 @@ export function toInr(amount: number): number {
   const c = displayCurrency();
   return c === 'INR' || !rates[c] ? Math.round(amount) : Math.round(amount / rates[c]);
 }
+
+/** today's rate for 1 INR in another currency (0 until the daily rates have loaded) */
+export function useRate(code: string): number {
+  useSyncExternalStore(subscribe, () => `${code}|${rates[code] || 0}`, () => `${code}|0`);
+  if (code !== 'INR' && !rates[code]) void loadRates();
+  return rates[code] || 0;
+}

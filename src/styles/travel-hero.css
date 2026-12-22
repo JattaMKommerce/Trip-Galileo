@@ -85,3 +85,32 @@ main > .th:first-child { padding-top: 88px; }
 
 /* first-booking promo code in the red ribbon */
 .th-ribbon .th-code { display: inline-block; padding: 1px 8px; margin-left: 2px; border: 1.5px dashed rgba(255,255,255,.85); border-radius: 6px; letter-spacing: .06em; font-size: .92em; }
+
+/* ==========================================================================
+   Full-bleed first screen: the photo fills the whole width and the rest of
+   the screen under the menu and the red ribbon (no frame, no white edges).
+   The search panel floats over the bottom centre of the photo.
+   ========================================================================== */
+:root { --ss-over: 168px; }
+.th { padding: 0; }
+main > .th:first-child { padding-top: 72px; }
+.th-frame { height: max(600px, calc(100svh - 120px)); border-radius: 0; }
+main > .th:first-child .th-frame { height: max(600px, calc(100svh - 72px)); }
+.th-photo { object-position: center 42%; }
+.th-in { padding-bottom: calc(var(--ss-over) + 56px); }
+.th-dots { bottom: calc(var(--ss-over) + 26px); }
+.th-place { bottom: calc(var(--ss-over) + 20px); }
+.th ~ .site-content-white .ss-wrap { margin-top: calc(-1 * var(--ss-over)); }
+.th ~ .site-content-white .ss-wrap .ss { box-shadow: 0 2px 6px rgba(16, 18, 30, 0.08), 0 30px 70px -24px rgba(16, 18, 30, 0.5); border-color: rgba(255, 255, 255, 0.6); }
+@media (max-height: 760px) and (min-width: 761px) {
+  :root { --ss-over: 132px; }
+  .th h1 { font-size: clamp(3.2rem, 6.4vw, 5.6rem); }
+  .th-trust { margin-top: 18px; }
+}
+@media (max-width: 1240px) { .th-ribbon-more { display: none; } }
+@media (max-width: 760px) {
+  :root { --ss-over: 40px; }
+  .th-frame, main > .th:first-child .th-frame { height: auto; min-height: max(520px, calc(100svh - 150px)); display: flex; flex-direction: column; }
+  .th-in { flex: 1 1 auto; width: 100%; height: auto; padding-bottom: 112px; }
+  .th-dots { bottom: 92px; }
+}

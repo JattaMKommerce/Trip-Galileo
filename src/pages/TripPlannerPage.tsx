@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { chosenLanguage, languageName } from '../utils/language';
 import { Sparkles, MapPin, CalendarDays, Users, Wallet, Heart, Mountain, Baby, User, PartyPopper, Palmtree, BedDouble, Lightbulb, CheckCircle2, RotateCcw, Loader2, ArrowRight, Mic, Square, PiggyBank } from 'lucide-react';
 import { PageHero } from '../components/site/PageHero';
@@ -48,7 +48,13 @@ export const TripPlannerPage: React.FC = () => {
   const [budget, setBudget] = useState('mid');
   const [style, setStyle] = useState('relaxed');
   const [interests, setInterests] = useState('');
-  const [said, setSaid] = useState('');           // "travel without typing": their own words, any language
+  // Lexi's voice guide can open the planner with the trip filled in: ?ask=… or the tg:planner-ask event
+  const [said, setSaid] = useState(() => { try { return (new URLSearchParams(window.location.search).get('ask') || '').slice(0, 800); } catch { return ''; } });
+  useEffect(() => {
+    const on = (e: Event) => { const t = String((e as CustomEvent).detail || '').slice(0, 800); if (t) setSaid(t); };
+    window.addEventListener('tg:planner-ask', on);
+    return () => window.removeEventListener('tg:planner-ask', on);
+  }, []);           // "travel without typing": their own words, any language
   const [lang, setLang] = useState('');           // language the speech service heard
   const [maxBudget, setMaxBudget] = useState(''); // budget optimiser, per person, in the shown currency
   const [rec, setRec] = useState<'off' | 'on' | 'busy'>('off');

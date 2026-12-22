@@ -4,6 +4,8 @@ import { PageHero } from '../components/site/PageHero';
 import { navigate, usePageTitle } from '../router';
 import { useSite } from '../context/SiteContext';
 import { stayApi, CabApiError as ApiError, type Fields } from '../services/cabApi';
+import { WorldResults, type WorldHotelCard } from '../components/hotels/WorldResults';
+import { BookingProgress, PayLaterNote, StatusChips } from '../components/booking/PayPending';
 
 /**
  * Hotels worldwide (Nuitee, through TripGalileo_Platform /stay-api/world): search a city anywhere, see a
@@ -12,27 +14,14 @@ import { stayApi, CabApiError as ApiError, type Fields } from '../services/cabAp
  */
 
 /** canBook: false while only looking is open (NUITEE_SHOWCASE): the visitor asks us to book instead */
-export interface WorldOptions { on: boolean; canBook?: boolean; sandbox: boolean; currency: string }
+export interface WorldOptions { on: boolean; canBook?: boolean; sandbox: boolean; currency: string; /** false: no payment gateway yet, the booking is submitted with payment pending */ payNow?: boolean }
 interface Offer { offerId: string; name: string; board: string; sleeps: number; rooms: number; total: number; currency: string; payAtHotel: number; refundable: boolean; freeCancelUntil: string | null }
-interface HotelCard { id: string; name: string; address: string; stars: number; rating: number; reviewCount: number; photo: string; from: Offer }
+type HotelCard = WorldHotelCard;
 interface StayInfo { checkIn: string; checkOut: string; nights: number; rooms: number; adults: number; children: number; city?: string; country?: string }
 interface Hotel { id: string; name: string; address: string; city: string; country: string; stars: number; rating: number; reviewCount: number; description: string; important: string; images: string[]; facilities: string[]; checkIn: string; checkOut: string }
 /** real guest reviews from the hotel supplier, with its summary by topic (0-10) */
 interface Reviews { total: number; topics: { name: string; rating: number; text: string }[]; reviews: { name: string; country: string; type: string; date: string; score: number; headline: string; pros: string; cons: string }[] }
 type HotelView = { hotel: Hotel; offers: Offer[]; reviews?: Reviews | null; stay: StayInfo };
-type SortBy = 'best' | 'price' | 'price_desc' | 'rating' | 'stars';
-const SORTS: [SortBy, string][] = [['best', 'Recommended'], ['price', 'Price: low to high'], ['price_desc', 'Price: high to low'], ['rating', 'Guest rating'], ['stars', 'Stars']];
-const sorted = (list: HotelCard[], by: SortBy) => {
-  if (by === 'best') return list;
-  const out = [...list];
-  const cmp: Record<Exclude<SortBy, 'best'>, (a: HotelCard, b: HotelCard) => number> = {
-    price: (a, b) => a.from.total - b.from.total,
-    price_desc: (a, b) => b.from.total - a.from.total,
-    rating: (a, b) => b.rating - a.rating || b.reviewCount - a.reviewCount,
-    stars: (a, b) => b.stars - a.stars || b.rating - a.rating
-  };
-  return out.sort(cmp[by]);
-};
 const scoreWord = (n: number) => (n >= 9 ? 'Exceptional' : n >= 8.5 ? 'Excellent' : n >= 8 ? 'Very good' : n >= 7 ? 'Good' : n >= 6 ? 'Pleasant' : 'Fair');
 const reviewDay = (d: string) => (/^\d{4}-\d{2}-\d{2}$/.test(d) ? new Date(`${d}T12:00:00Z`).toLocaleDateString('en-IN', { month: 'short', year: 'numeric', timeZone: 'UTC' }) : '');
 
@@ -79,8 +68,10 @@ interface Booking {
   ref: string; status: string; statusText: string; sandbox: boolean; hotel: { id: string; name: string; address: string; city: string; country: string };
   room: string; board: string; checkIn: string; checkOut: string; nights: number; rooms: number; adults: number; children: number; total: number; currency: string;
   refundable: boolean; freeCancelUntil: string | null; guest: string; hotelConfirmation: string; refund: { amount: number; fee: number } | null; canCancel: boolean;
+  /** a submitted request (not booked, not paid) the customer can still withdraw */
+  canWithdraw?: boolean; payment?: { state: string; text: string; paid: number }; submittedAt?: string;
 }
-interface Started { token: string; booking: Booking; priceChanged: boolean; cancellationChanged: boolean; payment: { secretKey: string; publicKey: string; returnUrl: string } }
+interface Started { token: string; booking: Booking; priceChanged: boolean; cancellationChanged: boolean; payment: { secretKey: string; publicKey: string; returnUrl: string } | null }
 
 declare global {
   interface Window { LiteAPIPayment?: new (config: Record<string, unknown>) => { handlePayment: () => void } }
@@ -202,10 +193,8 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [fields, setFields] = useState<Fields>({});
-  // the star filter on the results: 0 = every hotel
-  const [starPick, setStarPick] = useState(0);
-  const [sortBy, setSortBy] = useState<SortBy>('best');
   const canBook = opts.canBook !== false;
+  const payNow = opts.payNow === true;
   /** booking is not open to this visitor yet: the hotel goes to our team as a request */
   const askUs = (hotelName: string, city: string, nights: number) =>
     navigate(`/enquiry?${new URLSearchParams({ destination: `${hotelName}, ${city}`.slice(0, 120), nights: String(nights || 3) })}`);
@@ -246,7 +235,6 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
     setHotel(null);
     setOffer(null);
     try {
-      setStarPick(0);
       setResults(await stayApi<{ stay: StayInfo; hotels: HotelCard[] }>('/world/search', { country: s.country, city: s.city, ...stayBody() }));
     } catch (err) {
       setResults(null);
@@ -277,6 +265,8 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
     setFields({});
     try {
       const r = await stayApi<Started>('/world/book', { offer_id: offer.offerId, first_name: who.first_name, last_name: who.last_name, email: who.email, mobile: who.mobile, special_requests: who.special_requests, agree: who.agree ? 'yes' : '' });
+      // no payment gateway yet: the booking is submitted (payment pending); its own page shows where it stands
+      if (!r.payment) return navigate(`/hotels/world/booking?t=${encodeURIComponent(r.token)}`);
       setStarted(r);
       scrollUp();
     } catch (err) {
@@ -288,7 +278,8 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
 
   // Nuitee's payment box, shown once the room is held
   useEffect(() => {
-    if (!started) return;
+    if (!started?.payment) return;
+    const pay = started.payment;
     let gone = false;
     loadPayScript()
       .then(() => {
@@ -296,9 +287,9 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
         const box = document.getElementById('world-pay');
         if (box) box.innerHTML = '';
         new window.LiteAPIPayment({
-          publicKey: started.payment.publicKey,
-          secretKey: started.payment.secretKey,
-          returnUrl: started.payment.returnUrl,
+          publicKey: pay.publicKey,
+          secretKey: pay.secretKey,
+          returnUrl: pay.returnUrl,
           targetElement: '#world-pay',
           appearance: { theme: 'flat' },
           options: { business: { name: 'TripGalileo' } }
@@ -351,7 +342,7 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
         </div>
         <table className="stay-price">
           <tbody>
-            <tr className="stay-price-total"><td>Total to pay now</td><td>{money(offer.total, offer.currency)}</td></tr>
+            <tr className="stay-price-total"><td>{payNow ? 'Total to pay now' : 'Total'}</td><td>{money(offer.total, offer.currency)}</td></tr>
             {offer.payAtHotel > 0 && <tr><td>Local taxes, paid at the hotel</td><td>{money(offer.payAtHotel, offer.currency)}</td></tr>}
           </tbody>
         </table>
@@ -392,7 +383,8 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
           </label>
           <FieldError f={fields} k="agree" />
           {error && <div className="form-error" role="alert">{error}</div>}
-          <button type="submit" className="btn btn-primary cab-wide" disabled={busy}><Lock size={16} /> {busy ? 'Holding your room…' : `Continue to payment · ${money(offer.total, offer.currency)}`}</button>
+          {!payNow && <PayLaterNote what="hotel" />}
+          <button type="submit" className="btn btn-primary cab-wide" disabled={busy} data-testid="world-submit"><Lock size={16} /> {busy ? (payNow ? 'Holding your room…' : 'Checking the price with the hotel…') : payNow ? `Continue to payment · ${money(offer.total, offer.currency)}` : `Submit booking · ${money(offer.total, offer.currency)}`}</button>
         </div>
       </form>
       </div>
@@ -450,8 +442,8 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
   // ---- 1. search
   return (
     <div ref={top}>
-      <form className="enquiry-card" onSubmit={find} noValidate data-testid="world-search">
-        <h2 className="enquiry-title">Find a hotel anywhere in the world</h2>
+      <form className="enquiry-card wh-form" onSubmit={find} noValidate data-testid="world-search">
+        <h2 className="enquiry-title wh-title">Find a hotel anywhere in the world</h2>
         {opts.sandbox && <div className="world-test-note">Test mode, shown only to testers: bookings made here are tests and no real money is taken.</div>}
         {!canBook && <div className="world-test-note world-showcase-note">Look through hotels in every country and city, from 5-star to 2-star. Online booking opens soon: choose a room and tap <b>Ask us to book</b>, and our team books it for you.</div>}
         <div className="stay-search world-search">
@@ -524,37 +516,7 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
             <div className="cab-none"><p>No hotel in <strong>{results.stay.city}</strong> has a room free for these dates and guests. Try other dates or a nearby city.</p></div>
           ) : (
             <>
-              <h2 className="stay-results-title">{plural(results.hotels.length, 'hotel')} in {results.stay.city} · {plural(results.stay.nights, 'night')}, {guests(results.stay)}</h2>
-              <div className="world-sort">
-                <label htmlFor="wh-sort">Sort by</label>
-                <select id="wh-sort" className="form-control" value={sortBy} onChange={(e) => setSortBy(e.target.value as SortBy)}>
-                  {SORTS.map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-                </select>
-              </div>
-              <div className="world-stars-filter" role="radiogroup" aria-label="Hotel class">
-                {[0, 5, 4, 3, 2].map((n) => {
-                  const count = n ? results.hotels.filter((h) => Math.round(h.stars) === n).length : results.hotels.length;
-                  return (
-                    <button type="button" key={n} role="radio" aria-checked={starPick === n} className={`world-star-chip${starPick === n ? ' is-on' : ''}`} onClick={() => setStarPick(n)} disabled={n > 0 && count === 0}>
-                      {n ? <>{n} <Star size={12} fill="currentColor" /></> : 'All'} <small>{count}</small>
-                    </button>
-                  );
-                })}
-              </div>
-              <div className="world-grid">
-                {sorted(results.hotels.filter((h) => !starPick || Math.round(h.stars) === starPick), sortBy).map((h) => (
-                  <button type="button" className="world-card" key={h.id} onClick={() => void openHotel(h.id)} disabled={busy}>
-                    <div className="world-card-photo">{h.photo ? <img src={h.photo} alt={h.name} loading="lazy" referrerPolicy="no-referrer" /> : <BedDouble size={36} />}</div>
-                    <div className="world-card-body">
-                      <b className="world-card-name">{h.name}</b>
-                      <div className="world-card-meta"><Stars n={h.stars} /> <Rating r={h.rating} c={h.reviewCount} /></div>
-                      {h.address && <small className="world-card-addr"><MapPin size={12} /> {h.address}</small>}
-                      <CancelLine o={h.from} />
-                      <div className="world-card-price"><span>from</span> <b>{money(h.from.total, h.from.currency)}</b> <small>total for {plural(results.stay.nights, 'night')}</small></div>
-                    </div>
-                  </button>
-                ))}
-              </div>
+              <WorldResults stay={{ ...results.stay, city: results.stay.city }} hotels={results.hotels} busy={busy} onOpen={(id) => void openHotel(id)} />
             </>
           )}
         </div>
@@ -605,19 +567,27 @@ export const WorldBookingPage: React.FC = () => {
   };
 
   const ok = b?.status === 'confirmed';
+  /** submitted without online payment: requested → (CRM staff) confirmed_offline or request_cancelled */
+  const submitted = !!b && ['requested', 'request_cancelled', 'confirmed_offline'].includes(b.status);
+  const paid = !!b?.payment && ['paid', 'refunded', 'partially_refunded'].includes(b.payment.state);
   return (
     <>
       <PageHero title="Your hotel booking" subtitle="Keep this page: it shows your booking and lets you cancel it." crumbs={[{ label: 'Home', to: '/' }, { label: 'Hotels', to: '/hotels' }, { label: 'Your booking' }]} />
       <div className="site-content-white">
         <section className="section-wrapper">
           <div className="container stay-wrap">
-            {busy && !b && <div className="enquiry-card"><p>Confirming your booking with the hotel… please keep this page open.</p></div>}
+            {busy && !b && <div className="enquiry-card"><p>Loading your booking… please keep this page open.</p></div>}
             {error && !b && <div className="enquiry-card"><div className="form-error" role="alert">{error}</div></div>}
             {b && (
               <div className={`enquiry-card${ok ? ' enquiry-success' : ''}`} data-testid="world-booking">
                 {ok ? <CheckCircle2 size={44} className="enquiry-success-icon" /> : null}
-                <h3>{ok ? `Booked! Your reference is ${b.ref}` : `${b.statusText} · ${b.ref}`}</h3>
+                <h3>{ok ? `Booked! Your reference is ${b.ref}` : b.status === 'requested' ? `Booking submitted · ${b.ref}` : `${b.statusText} · ${b.ref}`}</h3>
+                {submitted && <StatusChips status={b.status} paymentText={b.payment?.text || 'Payment pending'} sandbox={b.sandbox} />}
                 {b.sandbox && <div className="world-test-note">Test booking: no real reservation, no real money.</div>}
+                {submitted && <BookingProgress what="hotel" status={b.status} paymentText={b.payment?.text || 'Payment pending'} submittedAt={b.submittedAt} confirmation={b.hotelConfirmation} />}
+                {b.status === 'requested' && <p>We have your booking request and the price we checked with the hotel. <b>It is not booked or confirmed yet</b> and nothing has been charged: our team will contact you on WhatsApp or by phone to complete payment, then book the room and send the hotel’s confirmation here. The price can change until payment.</p>}
+                {b.status === 'request_cancelled' && <p>This booking request is cancelled. Nothing was booked and nothing was charged.</p>}
+                {b.status === 'confirmed_offline' && <p>Our team has confirmed this booking with the hotel{b.hotelConfirmation ? '' : '; the hotel’s confirmation number will appear here'}. Please carry a photo ID for every guest.</p>}
                 {b.status === 'failed' && <p>The room could not be booked, so nothing was booked. If your card was charged, the amount is released back to it automatically within a few working days. Please search again or contact TripGalileo.</p>}
                 {(b.status === 'check' || b.status === 'booking') && <p>We are confirming this booking with the hotel. You will get a WhatsApp message as soon as it is confirmed. Please do not pay again.</p>}
                 <div className="stay-summary">
@@ -628,7 +598,8 @@ export const WorldBookingPage: React.FC = () => {
                 <table className="stay-price">
                   <tbody>
                     <tr><td>Main guest</td><td>{b.guest}</td></tr>
-                    <tr className="stay-price-total"><td>Total paid</td><td>{money(b.total, b.currency)}</td></tr>
+                    <tr className="stay-price-total"><td>{paid || !b.payment ? 'Total paid' : submitted ? 'Total (price checked when you submitted)' : 'Total'}</td><td>{money(b.total, b.currency)}</td></tr>
+                    {submitted && b.payment && <tr><td>Payment</td><td data-testid="payment-row">{b.payment.text}</td></tr>}
                     {b.hotelConfirmation && <tr><td>Hotel confirmation no.</td><td>{b.hotelConfirmation}</td></tr>}
                     {b.refund && <tr><td>Refund</td><td>{money(b.refund.amount, b.currency)}{b.refund.fee ? ` (cancellation charge ${money(b.refund.fee, b.currency)})` : ''}</td></tr>}
                   </tbody>
@@ -639,7 +610,15 @@ export const WorldBookingPage: React.FC = () => {
                 <div className="world-actions">
                   <button type="button" className="btn btn-outline" onClick={() => window.print()}><Printer size={15} /> Print</button>
                   {b.canCancel && !sure && <button type="button" className="btn btn-outline" onClick={() => setSure(true)}>Cancel booking</button>}
+                  {b.canWithdraw && !sure && <button type="button" className="btn btn-outline" onClick={() => setSure(true)} data-testid="withdraw">Cancel request</button>}
                 </div>
+                {b.canWithdraw && sure && (
+                  <div className="cab-none" role="alert">
+                    <p>Cancel this booking request? Nothing has been charged, so there is nothing to refund.</p>
+                    <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void cancel()} data-testid="withdraw-yes">{busy ? 'Cancelling…' : 'Yes, cancel it'}</button>{' '}
+                    <button type="button" className="btn btn-link" onClick={() => setSure(false)}>Keep it</button>
+                  </div>
+                )}
                 {b.canCancel && sure && (
                   <div className="cab-none" role="alert">
                     <p>{b.refundable && b.freeCancelUntil && new Date(b.freeCancelUntil) > new Date() ? 'You will get a full refund.' : b.refundable ? 'A cancellation charge may apply.' : 'This room is non-refundable: you will not get the money back.'} Cancel this booking?</p>

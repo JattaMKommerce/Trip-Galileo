@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { MessageCircle, Mail, Phone, Sparkles, X, Send, ArrowUpRight, RotateCcw } from 'lucide-react';
+import { MessageCircle, Mail, Phone, Sparkles, X, Send, ArrowUpRight, RotateCcw, Mic, Square, Volume2, VolumeX } from 'lucide-react';
 import { TenantConfig } from '../../types/travel';
 import { generateWhatsAppLink } from '../../utils/whatsapp';
 import { useRoute } from '../../router';
@@ -7,14 +7,26 @@ import { useRoute } from '../../router';
 import { apiUrl, IS_APP } from '../../services/apiBase';
 import { sendChatLog } from '../../services/chatLog';
 import { submitLead, validateLead } from '../../services/leads';
+import { useSite } from '../../context/SiteContext';
+import { useHolidayCart } from '../../services/holidayCart';
+import { MARKETPLACE_LIVE } from '../../services/marketplace';
+import { flightOptions } from '../../services/flights';
+import { chosenLanguage, languageName } from '../../utils/language';
+import { askGuide, runActions, speak, stopSpeaking, canSpeak, langCode, record, Recording, GuideAction } from '../../services/guide';
 /**
  * Bottom-right contact stack: Lexi, TripGalileo's AI chat assistant (plus WhatsApp, call and Gmail when SHOW_CONTACT is on).
  * Lexi's answers come from TripGalileo's trained bot on iamkratu.ai, through /api/lexi.php (which keeps
  * other brand names, phone numbers and emails out of replies). If that is down, /api/hannah.php (mode "text")
  * answers, then Hannah's knowledge base, and the visitor is offered the enquiry form.
  * Hannah hands questions over with the `tg:open-chat` event ({ question }).
+ *
+ * Voice guide (traveller pages): every question first goes to /api/guide.php, which explains the platform and
+ * takes the visitor to the right step (open a page, sign-up, a menu, fill the search, point at a button); questions
+ * about TripGalileo itself are handed to Lexi's trained bot as before. The mic records the visitor (any language,
+ * /api/voice.php) and the speaker reads replies aloud (the browser's own voices).
  */
-type Msg = { role: 'user' | 'assistant'; content: string; offer?: boolean; at?: string; logged?: boolean };
+type Msg = { role: 'user' | 'assistant'; content: string; offer?: boolean; at?: string; logged?: boolean; steps?: string[] };
+const VOICE = 'tg.lexi.voice';
 const STORE = 'tg.lexi.v1';
 const SID = 'tg.lexi.sid';
 const API = apiUrl('/api/hannah.php');
@@ -37,6 +49,7 @@ const clampPos = (p: DockPos): DockPos => ({
   b: Math.round(Math.min(Math.max(8, p.b), Math.max(8, window.innerHeight - BTN - 8)))
 });
 const WELCOME = "Hi, I'm Lexi 👋 Ask me about trips, visas or TripGalileo.";
+const WELCOME_GUIDE = "Hi, I'm Lexi 👋 Tap the mic and just talk, in any language, or type. I can find trips, take you to the right page and walk you through signing up, booking and paying.";
 const newSid = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, '0')).join('');
 const sid = () => {
   try { let v = sessionStorage.getItem(SID); if (!v) { v = newSid(); sessionStorage.setItem(SID, v); } return v; } catch { return newSid(); }
@@ -44,7 +57,7 @@ const sid = () => {
 
 const CHIPS: Record<string, string[]> = {
   business: ['What is TripGalileo?', 'How does the AI itinerary work?', 'How do I list my packages?', 'How much does it cost?'],
-  marketplace: ['What can I book on TripGalileo?', 'How do I send an enquiry?', 'Do you help with visas?', 'What is TripGalileo?'],
+  marketplace: ['How do I sign up?', 'Book a flight to Dubai', 'Show me honeymoon packages', 'Plan a 5-day Kerala trip with AI', 'What can I book on TripGalileo?'],
   customer: ['Where are my bookings?', 'How do I change my trip?', 'Do you help with visas?', 'What is TripGalileo?']
 };
 
@@ -134,6 +147,20 @@ export const ContactDock: React.FC<{ tenant: TenantConfig; launcher?: boolean }>
   const log = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
   const aiDown = useRef(false);
+  const guideOn = page !== 'business';
+  const guideDown = useRef(false);
+  const { client, openSignIn } = useSite();
+  const cart = useHolidayCart();
+  const flightsLive = useRef<boolean | null>(null);
+  // speak replies aloud: on by default once the visitor talks with the mic; the speaker button turns it off
+  const [voice, setVoice] = useState(() => { try { return sessionStorage.getItem(VOICE) === '1'; } catch { return false; } });
+  const voiceRef = useRef(voice);
+  voiceRef.current = voice;
+  const setVoiceOn = (on: boolean) => { setVoice(on); voiceRef.current = on; try { sessionStorage.setItem(VOICE, on ? '1' : '0'); } catch { /* private mode */ } if (!on) stopSpeaking(); };
+  const [mic, setMic] = useState<'off' | 'on' | 'busy'>('off');
+  const [micErr, setMicErr] = useState('');
+  const rec = useRef<Recording | null>(null);
+  const spokeIn = useRef('');   // the language the visitor last spoke in
 
   // drag to move: a press that travels more than a few pixels moves Lexi instead of opening her
   const [pos, setPos] = useState<DockPos | null>(() => {
@@ -265,13 +292,39 @@ export const ContactDock: React.FC<{ tenant: TenantConfig; launcher?: boolean }>
     return () => window.clearTimeout(hide);
   }, [tease]);
 
-  const ask = useCallback(async (q: string) => {
+  const say = useCallback((text: string) => {
+    if (voiceRef.current && canSpeak()) speak(text, spokeIn.current || chosenLanguage());
+  }, []);
+
+  const ask = useCallback(async (q: string, spoken?: { language: string }) => {
     const text = q.trim();
     if (!text || busy) return;
     const history = msgs.slice(-8).map(({ role, content }) => ({ role, content }));
     setMsgs((m) => [...m, { role: 'user', content: text, at: new Date().toISOString() }]);
     setInput('');
     setBusy(true);
+    stopSpeaking();
+    spokeIn.current = spoken?.language ? langCode(spoken.language) : '';
+    // 0. the voice guide: explains the platform and takes the next step with the visitor
+    if (guideOn && !guideDown.current) {
+      if (flightsLive.current === null) flightsLive.current = MARKETPLACE_LIVE ? await flightOptions().then((o) => !!o.on).catch(() => false) : false;
+      const g = await askGuide(text, history, {
+        path: window.location.pathname + window.location.search, title: document.title, signed_in: !!client, cart: cart.length, flights_live: !!flightsLive.current
+      }, spoken?.language || languageName());
+      if (!g) guideDown.current = true;
+      else if (!g.handoff && g.reply) {
+        setMsgs((m) => [...m, { role: 'assistant', content: g.reply, steps: g.steps.length ? g.steps : undefined, at: new Date().toISOString() }]);
+        setBusy(false);
+        say(g.reply);
+        if (g.actions.length) {
+          // on a phone the chat covers the page: get out of the way while Lexi shows the step
+          const covers = window.innerWidth < 700 && g.actions.some((a: GuideAction) => a.type !== 'signup' && a.type !== 'signin');
+          if (covers) setOpen(false);
+          await runActions(g.actions, (start) => openSignIn(undefined, start));
+        }
+        return;
+      }
+    }
     let answer = '';
     let offer = false;
     let lexiOff = false;   // Lexi said it's not something she can answer
@@ -323,8 +376,31 @@ export const ContactDock: React.FC<{ tenant: TenantConfig; launcher?: boolean }>
     }
     setMsgs((m) => [...m, { role: 'assistant', content: answer, offer, at: new Date().toISOString() }]);
     setBusy(false);
+    say(answer);
     if (!savedLead() && (offer || WANTS_TEAM.test(text))) setEnquiry(true);
-  }, [busy, msgs, page]);
+  }, [busy, msgs, page, guideOn, client, cart.length, openSignIn, say]);
+
+  // the mic: tap to talk, tap again to send (stops by itself after 30 seconds)
+  const toggleMic = async () => {
+    setMicErr('');
+    if (mic === 'on') { rec.current?.stop(); return; }
+    if (mic === 'busy') return;
+    stopSpeaking();
+    const r = await record(
+      (t, language) => { setMic('off'); if (!voiceRef.current) setVoiceOn(true); void ask(t, { language }); },
+      (msg) => { setMic('off'); setMicErr(msg); },
+      () => setMic('busy')
+    );
+    rec.current = r;
+    if (r) setMic('on');
+  };
+  useEffect(() => () => { rec.current?.stop(); stopSpeaking(); }, []);
+  // the guide can open Lexi with the mic on: window.dispatchEvent(new Event('tg:talk'))
+  useEffect(() => {
+    const on = () => { setOpen(true); if (mic === 'off') void toggleMic(); };
+    window.addEventListener('tg:talk', on);
+    return () => window.removeEventListener('tg:talk', on);
+  });
 
   // Hannah hands a question over
   useEffect(() => {
@@ -344,15 +420,17 @@ export const ContactDock: React.FC<{ tenant: TenantConfig; launcher?: boolean }>
         <section className="cdock-panel" role="dialog" aria-label="Lexi, TripGalileo's chat assistant">
           <header className="cdock-head">
             <span className="cdock-ic"><Sparkles size={18} /></span>
-            <div><b>Lexi</b><small><i /> TripGalileo · AI assistant</small></div>
+            <div><b>Lexi</b><small><i /> TripGalileo · {guideOn ? 'AI voice guide' : 'AI assistant'}</small></div>
+            {guideOn && canSpeak() && <button type="button" className={voice ? 'is-on' : ''} onClick={() => setVoiceOn(!voice)} aria-pressed={voice} aria-label={voice ? 'Stop reading replies aloud' : 'Read replies aloud'} title={voice ? 'Voice on' : 'Voice off'} data-testid="lexi-voice">{voice ? <Volume2 size={16} /> : <VolumeX size={16} />}</button>}
             {msgs.length > 0 && <button type="button" onClick={() => { flushLog(); setMsgs([]); try { sessionStorage.setItem(SID, newSid()); } catch { /* ignore */ } }} aria-label="New chat" title="New chat"><RotateCcw size={16} /></button>}
             <button type="button" onClick={() => { flushLog(); setOpen(false); }} aria-label="Close chat"><X size={18} /></button>
           </header>
           <div className="cdock-log" ref={log}>
-            <div className="cdock-msg is-a"><Rich text={WELCOME} /></div>
+            <div className="cdock-msg is-a"><Rich text={guideOn ? WELCOME_GUIDE : WELCOME} /></div>
             {msgs.map((m, i) => (
               <div key={i} className={`cdock-msg ${m.role === 'user' ? 'is-u' : 'is-a'}`}>
                 <Rich text={m.content} />
+                {m.steps && <ol className="cdock-steps">{m.steps.map((x, k) => <li key={k}>{x}</li>)}</ol>}
                 {m.offer && (
                   <span className="cdock-offer">
                     {SHOW_CONTACT ? (
@@ -367,7 +445,8 @@ export const ContactDock: React.FC<{ tenant: TenantConfig; launcher?: boolean }>
                 )}
               </div>
             ))}
-            {busy && <div className="cdock-msg is-a cdock-typing"><i /><i /><i /></div>}
+            {(busy || mic === 'busy') && <div className="cdock-msg is-a cdock-typing"><i /><i /><i /></div>}
+            {micErr && <div className="cdock-msg is-a cdock-mic-err" role="alert">{micErr}</div>}
             {enquiry && !busy && <ChatEnquiry onSend={sendEnquiry} onClose={() => setEnquiry(false)} />}
             {msgs.length === 0 && (
               <div className="cdock-chips">
@@ -383,10 +462,16 @@ export const ContactDock: React.FC<{ tenant: TenantConfig; launcher?: boolean }>
               maxLength={500}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(input); } }}
-              placeholder="Ask Lexi about TripGalileo…"
+              placeholder={mic === 'on' ? 'Listening… tap ■ when you finish' : guideOn ? 'Ask or tell Lexi what you need…' : 'Ask Lexi about TripGalileo…'}
               aria-label="Your message"
             />
-            <button type="submit" disabled={!input.trim() || busy} aria-label="Send"><Send size={17} /></button>
+            {guideOn && !input.trim() ? (
+              <button type="button" className={`cdock-mic is-${mic}`} onClick={toggleMic} disabled={busy || mic === 'busy'} aria-label={mic === 'on' ? 'Stop and send' : 'Talk to Lexi'} title={mic === 'on' ? 'Stop and send' : 'Talk to Lexi'} data-testid="lexi-mic">
+                {mic === 'on' ? <Square size={15} fill="currentColor" /> : <Mic size={18} />}
+              </button>
+            ) : (
+              <button type="submit" disabled={!input.trim() || busy} aria-label="Send"><Send size={17} /></button>
+            )}
           </form>
           <footer className="cdock-foot">
             {SHOW_CONTACT
@@ -401,7 +486,7 @@ export const ContactDock: React.FC<{ tenant: TenantConfig; launcher?: boolean }>
           <button type="button" className="cdock-tease-x" onClick={() => setTease(false)} aria-label="Dismiss"><X size={13} /></button>
           <button type="button" className="cdock-tease-b" onClick={() => { setTease(false); setOpen(true); }}>
             <b>Hi, I'm Lexi 👋</b>
-            <span>Ask me anything about TripGalileo.</span>
+            <span>{guideOn ? 'Tap and talk: I can find trips and guide you through booking.' : 'Ask me anything about TripGalileo.'}</span>
           </button>
         </div>
       )}

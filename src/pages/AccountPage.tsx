@@ -10,7 +10,7 @@ type Cat = 'all' | 'package' | 'flight' | 'hotel';
 const CATS: Array<{ key: Cat; label: string; icon: React.ReactNode; idLabel: string }> = [
   { key: 'all', label: 'All bookings', icon: <Briefcase size={16} />, idLabel: 'Booking Ref' },
   { key: 'package', label: 'Holiday packages', icon: <Briefcase size={16} />, idLabel: 'Query ID' },
-  { key: 'flight', label: 'Flights, Rail & Bus', icon: <Plane size={16} />, idLabel: 'Booking ID' },
+  { key: 'flight', label: 'Flights', icon: <Plane size={16} />, idLabel: 'Booking ID' },
   { key: 'hotel', label: 'Hotels', icon: <Hotel size={16} />, idLabel: 'Voucher No.' }
 ];
 

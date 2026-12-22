@@ -17,6 +17,7 @@ import './styles/classic.css';
 import './styles/welcome.css';
 import './styles/app.css';
 import './styles/language.css';
+import './styles/compact.css';
 import { IS_APP, APP_SHELL_VERSION } from './services/apiBase';
 import { startLanguage } from './utils/language';
 

@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Plane, BedDouble, Palmtree, TrainFront, Bus, Stamp, Users, ArrowLeftRight, Search, Minus, Plus,
+  Plane, BedDouble, Palmtree, Stamp, Users, ArrowLeftRight, Search, Minus, Plus,
   CheckCircle2, MessageCircle, X, CalendarDays, MapPin, ArrowRight, LocateFixed
 } from 'lucide-react';
 import { useSite } from '../../context/SiteContext';
@@ -15,18 +15,18 @@ import { formatPrice } from '../../utils/currency';
 import { clientDisplayName } from '../../services/clientAuth';
 import { MARKETPLACE_LIVE } from '../../services/marketplace';
 import { flightOptions } from '../../services/flights';
-import { locate, locateIfAllowed, onNearMe, nearestAirport, nearestIndianCity, awayLabel, Spot } from '../../services/nearMe';
+import { locate, locateIfAllowed, onNearMe, nearestAirport, awayLabel, Spot } from '../../services/nearMe';
 
 /**
  * Explore page search (section 2), modelled on the big travel portals:
- * Flights · Hotels · Holidays · Trains · Buses · Visa · Group Tours.
+ * Flights · Hotels · Holidays · Visa · Group Tours.
  *
  * TripGalileo holds no inventory and live supplier search is switched off, so:
  *  - Holidays, Visa and Group Tours open real pages with real data.
- *  - Flights, Hotels, Trains and Buses send a fare request to the CRM (a lead) and
+ *  - Flights and Hotels send a fare request to the CRM (a lead) and
  *    tell the customer honestly that the team will share options — no invented prices or tickets.
  */
-export type Tab = 'flights' | 'hotels' | 'holidays' | 'trains' | 'buses' | 'visa' | 'groups';
+export type Tab = 'flights' | 'hotels' | 'holidays' | 'visa' | 'groups';
 
 /** Other parts of the page can fill the search box: window.dispatchEvent(new CustomEvent('tg:search-set', { detail })) */
 export interface SearchPrefill { tab: Tab; from?: string; to?: string; city?: string; toName?: string; toSub?: string }
@@ -41,8 +41,6 @@ const TABS: Array<{ k: Tab; l: string; icon: React.ElementType }> = [
   { k: 'flights', l: 'Flights', icon: Plane },
   { k: 'hotels', l: 'Hotels', icon: BedDouble },
   { k: 'holidays', l: 'Holidays', icon: Palmtree },
-  { k: 'trains', l: 'Trains', icon: TrainFront },
-  { k: 'buses', l: 'Buses', icon: Bus },
   { k: 'visa', l: 'Visa', icon: Stamp },
   { k: 'groups', l: 'Group Tours', icon: Users }
 ];
@@ -59,7 +57,7 @@ const dayLabel = (v: string) => {
 };
 const cityOnly = (c: string) => c.replace(/\s*\(.*\)\s*/, '');
 
-/* All places for hotels / holidays / trains / buses */
+/* All places for hotels and holidays */
 const PLACES = (() => {
   const seen = new Set<string>();
   const out: Array<{ name: string; sub: string; slug?: string; region?: 'domestic' | 'international' }> = [];
@@ -67,10 +65,6 @@ const PLACES = (() => {
   INTERNATIONAL_DESTINATIONS.forEach((d) => { const k = d.country.toLowerCase(); if (!seen.has(k)) { seen.add(k); out.push({ name: d.country, sub: d.name, slug: d.slug, region: 'international' }); } });
   ALL_AIRPORTS.forEach((a) => { const c = cityOnly(a.city); const k = c.toLowerCase(); if (!seen.has(k)) { seen.add(k); out.push({ name: c, sub: `${a.state ? a.state + ', ' : ''}${a.country}` }); } });
   return out;
-})();
-const INDIAN_CITIES = (() => {
-  const seen = new Set<string>();
-  return ALL_AIRPORTS.filter((a) => a.country === 'India').map((a) => ({ name: cityOnly(a.city), sub: a.state || 'India' })).filter((c) => (seen.has(c.name) ? false : (seen.add(c.name), true)));
 })();
 const findPlaces = (list: typeof PLACES, q: string) => {
   const s = q.trim().toLowerCase();
@@ -262,7 +256,7 @@ export const SuperSearch: React.FC<{ tab?: Tab; onTabChange?: (t: Tab) => void }
   const [trip, setTrip] = useState<'oneway' | 'round'>('oneway');
   const [from, setFrom] = useState({ name: BLR ? cityOnly(BLR.city) : 'Bengaluru', sub: BLR?.airportName || '', code: 'BLR' });
   // once the traveller picks a "From" themselves, their location no longer changes it
-  const picked = useRef({ from: false, tFrom: false, bFrom: false });
+  const picked = useRef({ from: false });
   const [to, setTo] = useState({ name: DEL ? cityOnly(DEL.city) : 'New Delhi', sub: DEL?.airportName || '', code: 'DEL' });
   const [depart, setDepart] = useState(addDays(7));
   const [ret, setRet] = useState('');
@@ -286,15 +280,6 @@ export const SuperSearch: React.FC<{ tab?: Tab; onTabChange?: (t: Tab) => void }
   const [hol, setHol] = useState<{ name: string; sub: string; slug?: string; region?: 'domestic' | 'international' }>({ name: '', sub: '' });
   const [holMonth, setHolMonth] = useState('');
 
-  /* trains & buses */
-  const [tFrom, setTFrom] = useState({ name: 'Bengaluru', sub: 'Karnataka' });
-  const [tTo, setTTo] = useState({ name: 'Mumbai', sub: 'Maharashtra' });
-  const [tDate, setTDate] = useState(addDays(5));
-  const [tClass, setTClass] = useState('All classes');
-  const [bFrom, setBFrom] = useState({ name: 'Bengaluru', sub: 'Karnataka' });
-  const [bTo, setBTo] = useState({ name: 'Goa', sub: 'Goa' });
-  const [bDate, setBDate] = useState(addDays(3));
-  const [bType, setBType] = useState('Any');
 
   /* visa */
   const [visa, setVisa] = useState(VISA_COUNTRIES[0]);
@@ -313,8 +298,6 @@ export const SuperSearch: React.FC<{ tab?: Tab; onTabChange?: (t: Tab) => void }
         if (t) setTo({ name: cityOnly(t.city), sub: t.airportName, code: t.code });
         else if (d.toName) setTo({ name: d.toName, sub: d.toSub || '', code: '' });
       } else if (d.tab === 'hotels' && d.city) setHCity({ name: d.city, sub: PLACES.find((p) => p.name === d.city)?.sub || '' });
-      else if (d.tab === 'trains') { if (d.from) { setTFrom({ name: d.from, sub: '' }); picked.current.tFrom = true; } if (d.to) setTTo({ name: d.to, sub: '' }); }
-      else if (d.tab === 'buses') { if (d.from) { setBFrom({ name: d.from, sub: '' }); picked.current.bFrom = true; } if (d.to) setBTo({ name: d.to, sub: '' }); }
       else if (d.tab === 'visa' && d.city) { const v = VISA_COUNTRIES.find((x) => x.slug === d.city || x.country === d.city); if (v) setVisa(v); }
     };
     window.addEventListener('tg:search-set', on);
@@ -325,10 +308,7 @@ export const SuperSearch: React.FC<{ tab?: Tab; onTabChange?: (t: Tab) => void }
   const fillFromSpot = (at: Spot) => {
     const ap = nearestAirport(at);
     if (ap && !picked.current.from) setFrom({ name: cityOnly(ap.airport.city), sub: `${ap.airport.airportName} · ${awayLabel(ap.km)}`, code: ap.airport.code });
-    const city = nearestIndianCity(at);
-    if (city && !picked.current.tFrom) setTFrom({ name: city.name, sub: `${city.sub} · ${awayLabel(city.km)}` });
-    if (city && !picked.current.bFrom) setBFrom({ name: city.name, sub: `${city.sub} · ${awayLabel(city.km)}` });
-    return { ap, city };
+    return { ap };
   };
   useEffect(() => {
     const off = onNearMe(fillFromSpot);
@@ -337,13 +317,12 @@ export const SuperSearch: React.FC<{ tab?: Tab; onTabChange?: (t: Tab) => void }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   /** "Use my current location" in a From field */
-  const hereFor = (field: 'from' | 'tFrom' | 'bFrom') => async (): Promise<string | null> => {
+  const hereFor = (field: 'from') => async (): Promise<string | null> => {
     const r = await locate();
     if (!r.ok) return r.reason === 'denied' ? 'Location is turned off for this site. Choose a city instead.' : 'We couldn’t find your location. Choose a city instead.';
     picked.current[field] = false;
-    const { ap, city } = fillFromSpot(r.spot);
-    if (field !== 'from' && !city) return 'Trains and buses are for cities in India. Choose a city instead.';
-    if (field === 'from' && !ap) return 'No airport found near you. Choose a city instead.';
+    const { ap } = fillFromSpot(r.spot);
+    if (!ap) return 'No airport found near you. Choose a city instead.';
     picked.current[field] = true;
     return null;
   };
@@ -375,18 +354,6 @@ export const SuperSearch: React.FC<{ tab?: Tab; onTabChange?: (t: Tab) => void }
         lines: [`${dayLabel(hIn).main} – ${dayLabel(hOut).main} · ${nights} night${nights > 1 ? 's' : ''}`, `${rooms.r} room${rooms.r > 1 ? 's' : ''} · ${rooms.a} adult${rooms.a > 1 ? 's' : ''}${rooms.c ? `, ${rooms.c} child${rooms.c > 1 ? 'ren' : ''}` : ''}`, budget !== 'Any' ? `Budget per night: ${budget}` : ''],
         lead: { source: 'transit', destination: hCity.name, travelDate: hIn, adults: rooms.a, children: rooms.c, packageTitle: `Hotel: ${hCity.name}`, notes: `Hotel request | Check-in ${hIn}, check-out ${hOut} (${nights} nights) | Rooms ${rooms.r}, Adults ${rooms.a}, Children ${rooms.c} | Budget/night: ${budget}`, extra: { budget: budget !== 'Any' ? budget : undefined } }
       });
-    } else if (tab === 'trains') {
-      setRequest({
-        kind: 'Train request', title: `${tFrom.name} → ${tTo.name}`,
-        lines: [dayLabel(tDate).main + ' · ' + dayLabel(tDate).sub, tClass],
-        lead: { source: 'transit', fromDestination: tFrom.name, destination: tTo.name, travelDate: tDate, packageTitle: `Train: ${tFrom.name} → ${tTo.name}`, notes: `Train request | Date ${tDate} | Class: ${tClass}` }
-      });
-    } else if (tab === 'buses') {
-      setRequest({
-        kind: 'Bus request', title: `${bFrom.name} → ${bTo.name}`,
-        lines: [dayLabel(bDate).main + ' · ' + dayLabel(bDate).sub, bType !== 'Any' ? bType : 'Any bus type'],
-        lead: { source: 'transit', fromDestination: bFrom.name, destination: bTo.name, travelDate: bDate, packageTitle: `Bus: ${bFrom.name} → ${bTo.name}`, notes: `Bus request | Date ${bDate} | Type: ${bType}` }
-      });
     } else if (tab === 'holidays') {
       if (hol.slug && hol.region && packagesForDestination(hol.slug).length) navigate(`/${hol.region}/${hol.slug}`);
       else if (hol.name) navigate(`/packages?q=${encodeURIComponent(hol.name)}`);
@@ -398,7 +365,7 @@ export const SuperSearch: React.FC<{ tab?: Tab; onTabChange?: (t: Tab) => void }
     }
   };
 
-  const cta = { flights: 'Search flights', hotels: 'Search hotels', holidays: 'Search holidays', trains: 'Search trains', buses: 'Search buses', visa: 'Get visa help', groups: 'See all departures' }[tab];
+  const cta = { flights: 'Search flights', hotels: 'Search hotels', holidays: 'Search holidays', visa: 'Get visa help', groups: 'See all departures' }[tab];
   const placeOpts = (list: typeof PLACES) => (q: string) => findPlaces(list, q);
 
   return (
@@ -407,7 +374,7 @@ export const SuperSearch: React.FC<{ tab?: Tab; onTabChange?: (t: Tab) => void }
         <div className="ss">
           <nav className="ss-tabs" role="tablist" aria-label="What would you like to book?">
             {TABS.map(({ k, l, icon: I }) => (
-              <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'is-on' : ''} onClick={() => setTab(k)}>
+              <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'is-on' : ''} onClick={() => setTab(k)} data-guide={`search-${k}`}>
                 <I size={22} strokeWidth={1.7} /><span>{l}</span>
               </button>
             ))}
@@ -489,36 +456,6 @@ export const SuperSearch: React.FC<{ tab?: Tab; onTabChange?: (t: Tab) => void }
               </>
             )}
 
-            {tab === 'trains' && (
-              <>
-                <div className="ss-row is-trains">
-                  <PlaceField label="From" value={tFrom} options={placeOpts(INDIAN_CITIES)} onPick={(v) => { picked.current.tFrom = true; setTFrom({ name: v.name, sub: v.sub }); }} placeholder="Station or city" nearMe={hereFor('tFrom')} />
-                  <button type="button" className="ss-swap" onClick={() => { picked.current.tFrom = true; swap(tFrom, tTo, setTFrom, setTTo); }} aria-label="Swap"><ArrowLeftRight size={16} /></button>
-                  <PlaceField label="To" value={tTo} options={placeOpts(INDIAN_CITIES)} onPick={(v) => setTTo({ name: v.name, sub: v.sub })} placeholder="Station or city" />
-                  <DateField label="Travel date" value={tDate} min={iso(new Date())} onChange={setTDate} />
-                </div>
-                <div className="ss-fares">
-                  <span>Class</span>
-                  {['All classes', 'Sleeper', 'AC 3 Tier', 'AC 2 Tier', 'AC First', 'Chair Car'].map((x) => <button key={x} type="button" className={tClass === x ? 'is-on' : ''} onClick={() => setTClass(x)}>{x}</button>)}
-                </div>
-              </>
-            )}
-
-            {tab === 'buses' && (
-              <>
-                <div className="ss-row is-trains">
-                  <PlaceField label="From" value={bFrom} options={placeOpts(INDIAN_CITIES)} onPick={(v) => { picked.current.bFrom = true; setBFrom({ name: v.name, sub: v.sub }); }} placeholder="City" nearMe={hereFor('bFrom')} />
-                  <button type="button" className="ss-swap" onClick={() => { picked.current.bFrom = true; swap(bFrom, bTo, setBFrom, setBTo); }} aria-label="Swap"><ArrowLeftRight size={16} /></button>
-                  <PlaceField label="To" value={bTo} options={placeOpts(INDIAN_CITIES)} onPick={(v) => setBTo({ name: v.name, sub: v.sub })} placeholder="City" />
-                  <DateField label="Travel date" value={bDate} min={iso(new Date())} onChange={setBDate} />
-                </div>
-                <div className="ss-fares">
-                  <span>Bus type</span>
-                  {['Any', 'AC Sleeper', 'AC Seater', 'Non-AC Sleeper', 'Volvo'].map((x) => <button key={x} type="button" className={bType === x ? 'is-on' : ''} onClick={() => setBType(x)}>{x}</button>)}
-                </div>
-              </>
-            )}
-
             {tab === 'visa' && (
               <div className="ss-row is-visa">
                 <Field label="Country" main={<>{visa.flag} {visa.country}</>} sub="Visa enquiry" open={visaOpen} onClick={() => setVisaOpen(!visaOpen)} onClose={() => setVisaOpen(false)}>
@@ -549,7 +486,7 @@ export const SuperSearch: React.FC<{ tab?: Tab; onTabChange?: (t: Tab) => void }
             )}
           </div>
 
-          <button type="button" className="ss-go" onClick={search}>{cta} <Search size={18} /></button>
+          <button type="button" className="ss-go" onClick={search} data-guide="search-go">{cta} <Search size={18} /></button>
         </div>
       </div>
       {request && <RequestSheet info={request} onClose={() => setRequest(null)} />}

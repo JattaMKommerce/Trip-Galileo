@@ -65,10 +65,16 @@
 /* Logo in the top bars */
 .nav-logo.shine-logo { display: inline-block; flex: none; align-self: center; }
 .vita-brand-box.nav-logo { padding-right: 0; margin-right: 24px; gap: 0; }
-@media (max-width: 640px) {
-  .nav-logo.shine-logo { height: 32px !important; }
-  .nav-logo.shine-logo img { height: 32px; }
+@media (max-width: 1280px) {
+  .nav-logo.shine-logo { height: 42px !important; }
+  .nav-logo.shine-logo img { height: 42px; }
 }
+@media (max-width: 640px) {
+  .nav-logo.shine-logo { height: 36px !important; }
+  .nav-logo.shine-logo img { height: 36px; }
+}
+/* the logo keeps its own width (never stretched by a flex or grid parent) */
+.shine-logo { width: max-content; max-width: 100%; }
 /* keep the logo's small tagline readable over hero photos */
 .vita-header:not(.is-scrolled-white) .nav-logo img:first-child { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45)); }
 

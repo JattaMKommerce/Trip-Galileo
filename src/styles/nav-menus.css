@@ -1,0 +1,87 @@
+/* The traveller site's menus (components/layout/NavMenus.tsx): Holidays, India, International, Book, Plan with AI */
+.nm-bar { gap: 4px; }
+.vita-nav-link.nm-link { gap: 6px; padding: 0 16px; font-weight: 500; font-size: 0.98rem !important; letter-spacing: -0.012em; color: #fff; background: none; border: 0; cursor: pointer; }
+.vita-nav-link.nm-link.is-white { color: #2A2740; }
+.nm-link .nm-chev { color: currentColor; opacity: 0.6; transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
+.nm-item.is-open .nm-link .nm-chev { transform: rotate(180deg); opacity: 1; }
+.nm-link::after { content: ''; position: absolute; left: 16px; right: 16px; bottom: 14px; height: 2px; border-radius: 2px; background: #D7262E; transform: scaleX(0); transition: transform 0.2s ease; }
+.nm-item.is-open .nm-link::after, .nm-link:hover::after, .nm-link.is-active::after { transform: scaleX(1); }
+.vita-nav-link.nm-link.is-active { color: #B5121B; }
+.nm-link:focus-visible { outline: 2px solid #D7262E; outline-offset: -6px; border-radius: 8px; }
+.nm-ai { color: #B5121B !important; font-weight: 650; }
+.nm-ai svg { color: #D7262E; }
+
+.nm-panel { position: absolute; top: 100%; z-index: 1100; background: #fff; border: 1px solid #EEEAF2; border-radius: 18px; box-shadow: 0 24px 60px -18px rgba(30, 24, 60, 0.28), 0 4px 14px rgba(30, 24, 60, 0.06); animation: nm-in 0.18s cubic-bezier(0.16, 1, 0.3, 1); }
+@keyframes nm-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.nm-panel button { font: inherit; background: none; border: 0; cursor: pointer; text-align: left; color: #27243B; }
+.nm-head { margin: 0 0 12px; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #8A8499; }
+.nm-head span { margin-left: 8px; letter-spacing: 0; text-transform: none; font-weight: 500; color: #A39DB0; font-size: 0.82rem; }
+
+/* wide menus sit centred under the whole bar */
+.nm-mega { position: fixed; top: 72px; left: 50%; transform: translateX(-50%); width: min(980px, calc(100vw - 40px)); padding: 24px 26px; display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 28px; animation-name: nm-in-c; }
+.nm-mega.is-wide { width: min(1180px, calc(100vw - 40px)); display: block; }
+@keyframes nm-in-c { from { opacity: 0; transform: translate(-50%, -6px); } to { opacity: 1; transform: translateX(-50%); } }
+.nm-types { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 14px; }
+.nm-types button, .nm-places button { display: grid; gap: 1px; padding: 9px 12px; border-radius: 10px; transition: background 0.15s; }
+.nm-types button:hover, .nm-places button:hover, .nm-book button:hover { background: #FBF3F2; }
+.nm-types b, .nm-places b { font-weight: 600; font-size: 0.93rem; color: #27243B; }
+.nm-types small, .nm-places small { font-size: 0.8rem; color: #7A7590; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nm-side { display: grid; gap: 14px; align-content: start; }
+.nm-feature { display: grid !important; grid-template-columns: 40px 1fr 18px; align-items: center; gap: 12px; padding: 14px !important; border: 1px solid #EEEAF2 !important; border-radius: 14px; transition: border-color 0.15s, background 0.15s; }
+.nm-feature:hover { border-color: #F2B8B5 !important; background: #FFF8F7 !important; }
+.nm-feature > svg:first-child { width: 40px; height: 40px; padding: 10px; border-radius: 12px; background: #FFF1F0; color: #D7262E; }
+.nm-feature b { display: block; font-size: 0.95rem; }
+.nm-feature small { display: block; font-size: 0.8rem; color: #7A7590; margin-top: 2px; }
+.nm-feature > svg:last-child { color: #B5121B; }
+.nm-promo { padding: 16px; border-radius: 14px; background: linear-gradient(135deg, #B5121B, #D7262E); color: #fff; display: grid; gap: 2px; }
+.nm-promo span { font-size: 0.8rem; opacity: 0.9; }
+.nm-promo b { font-size: 1.15rem; }
+.nm-promo small { font-size: 0.82rem; opacity: 0.92; }
+.nm-promo em { font-style: normal; font-weight: 750; letter-spacing: 0.06em; border: 1px dashed rgba(255, 255, 255, 0.7); border-radius: 6px; padding: 1px 6px; }
+.nm-top { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 8px; }
+.nm-top .nm-head { margin: 0; }
+.nm-all { display: inline-flex !important; align-items: center; gap: 6px; font-weight: 650 !important; color: #B5121B !important; font-size: 0.9rem; }
+.nm-places { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px 6px; max-height: min(520px, calc(100vh - 170px)); overflow-y: auto; scrollbar-width: thin; }
+
+/* Book: a narrow list under its own word */
+.nm-book { left: 50%; transform: translateX(-50%); width: 320px; padding: 8px; display: grid; gap: 2px; animation-name: nm-in-c; }
+.nm-book button { display: grid; grid-template-columns: 38px 1fr; align-items: center; gap: 12px; padding: 10px; border-radius: 12px; transition: background 0.15s; }
+.nm-ico { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; background: #FFF1F0; color: #D7262E; }
+.nm-book b { display: block; font-size: 0.94rem; font-weight: 600; }
+.nm-book small { display: block; font-size: 0.8rem; color: #7A7590; margin-top: 1px; }
+
+/* the right side of the bar: a little more air */
+.vita-explore-box { gap: 10px; }
+
+/* below 1100 px the menu moves into the drawer (it does not fit beside the language, currency and sign-in) */
+@media (max-width: 1099px) {
+  .vita-nav-links.nm-bar { display: none; }
+  .vita-explore-box { display: none !important; }
+  .vita-header .d-mobile-show { display: inline-flex !important; align-items: center; color: inherit; }
+  .vita-header.is-scrolled-white .d-mobile-show { color: #1E2130 !important; }
+  /* cart and wishlist sit beside the menu button, on the right */
+  .vita-header .nav-wish-m { margin-left: auto; margin-right: 6px; width: 38px; height: 38px; align-self: center; }
+  .vita-header .nav-wish-m + .nav-wish-m { margin-left: 0; }
+  .vita-header .nav-wish-m.d-mobile-show { justify-content: center; padding: 0; }
+}
+@media (min-width: 1100px) and (max-width: 1280px) {
+  .vita-nav-link.nm-link { padding: 0 11px; font-size: 0.94rem !important; }
+  .nm-link::after { left: 11px; right: 11px; }
+  .vita-brand-box { padding-right: 14px; }
+}
+
+/* phone drawer sections */
+.nm-m { display: grid; }
+.nm-m-head { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 12px 0; border: 0; border-bottom: 1px solid #F0EDF3; background: none; font: inherit; font-size: 1.05rem; font-weight: 600; color: #27243B; cursor: pointer; text-align: left; }
+.nm-m-head svg { color: #8A8499; transition: transform 0.2s; }
+.nm-m-head.is-open svg { transform: rotate(180deg); }
+.nm-m-head span { display: inline-flex; align-items: center; gap: 8px; }
+.nm-m-ai { color: #B5121B; }
+.nm-m-ai svg { color: #D7262E; }
+.nm-m-list { display: grid; padding: 6px 0 10px; }
+.nm-m-list.is-two { grid-template-columns: 1fr 1fr; column-gap: 12px; }
+.nm-m-list button { display: inline-flex; align-items: center; gap: 8px; padding: 9px 4px; border: 0; background: none; font: inherit; font-size: 0.95rem; color: #3D3950; text-align: left; cursor: pointer; }
+.nm-m-list .is-all { grid-column: 1 / -1; font-weight: 650; color: #B5121B; }
+
+@media (max-width: 1279px) { .nm-places { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.nm-places button { padding: 7px 10px; }

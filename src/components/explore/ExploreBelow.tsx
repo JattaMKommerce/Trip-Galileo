@@ -1,6 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
 import {
-  ChevronLeft, ChevronRight, ArrowRight, TrainFront, Bus, Stamp,
+  ChevronLeft, ChevronRight, ArrowRight, Stamp,
   Heart, MessageCircle, FileCheck2, Headphones, Plus, Minus, Clock, SlidersHorizontal, X,
   Sparkles, BadgePercent, ShieldCheck, Globe2, Quote, MapPin
 } from 'lucide-react';
@@ -105,8 +105,6 @@ const GROUP_KINDS: Array<[string, string, ImageKey, string]> = [
   ['Corporate & MICE', 'Offsites, conferences and incentive trips', 'mice', '/corporate-mice'],
   ['Fixed-date group tours', 'Join a group on set dates', 'conference', '/group-tours']
 ];
-const TRAIN_ROUTES: Array<[string, string]> = [['New Delhi', 'Mumbai'], ['Bengaluru', 'Chennai'], ['Mumbai', 'Goa'], ['New Delhi', 'Jaipur'], ['Kolkata', 'New Delhi'], ['Hyderabad', 'Bengaluru'], ['New Delhi', 'Varanasi'], ['Pune', 'Mumbai']];
-const BUS_ROUTES: Array<[string, string]> = [['Bengaluru', 'Goa'], ['Mumbai', 'Pune'], ['Bengaluru', 'Hyderabad'], ['New Delhi', 'Manali'], ['Chennai', 'Bengaluru'], ['New Delhi', 'Jaipur'], ['Bengaluru', 'Coorg'], ['Mumbai', 'Goa']];
 
 type Segment = 'all' | 'popular' | 'luxury' | 'honeymoon' | 'new';
 const SEGMENTS: Array<[Segment, string]> = [['all', 'All packages'], ['popular', 'Most popular'], ['luxury', 'Luxury'], ['honeymoon', 'Honeymoon'], ['new', 'New']];
@@ -274,21 +272,6 @@ export const ExploreBelow: React.FC<Props> = ({ tab, packages, onOpen, picks, te
         </Rail>
       </Card>
     );
-    if (tab === 'trains' || tab === 'buses') {
-      const list = tab === 'trains' ? TRAIN_ROUTES : BUS_ROUTES;
-      const Icon = tab === 'trains' ? TrainFront : Bus;
-      return (
-        <Card eyebrow={tab === 'trains' ? 'Trains' : 'Buses'} title={`Popular ${tab === 'trains' ? 'train' : 'bus'} routes`} sub="Tap a route to fill the search.">
-          <div className="mx-routes">
-            {list.map(([f, t]) => (
-              <button key={f + t} type="button" onClick={() => prefillSearch({ tab, from: f, to: t })}>
-                <Icon size={16} /><span>{f}</span><ArrowRight size={14} /><span>{t}</span>
-              </button>
-            ))}
-          </div>
-        </Card>
-      );
-    }
     if (tab === 'visa') return (
       <Card eyebrow="Visa" title="Visa help" sub="Tell us the country and your dates. Our visa team calls you back and helps you apply.">
         <div className="mx-empty">

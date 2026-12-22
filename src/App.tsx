@@ -48,6 +48,7 @@ const InteractiveDemoPage = lazy(() => import('./pages/InteractiveDemoPage').the
 const HannahDemoPage = lazy(() => import('./pages/HannahDemoPage').then((m) => ({ default: m.HannahDemoPage })));
 const PackagesListPage = lazy(() => import('./pages/PackagesListPage').then((m) => ({ default: m.PackagesListPage })));
 const PackageDetailPage = lazy(() => import('./pages/PackageDetailPage').then((m) => ({ default: m.PackageDetailPage })));
+const HolidayLockPage = lazy(() => import('./pages/HolidayLockPage').then((m) => ({ default: m.HolidayLockPage })));
 const GroupToursPage = lazy(() => import('./pages/GroupToursPage').then((m) => ({ default: m.GroupToursPage })));
 const VisaPage = lazy(() => import('./pages/VisaPage').then((m) => ({ default: m.VisaPage })));
 const CabsPage = lazy(() => import('./pages/CabsPage').then((m) => ({ default: m.CabsPage })));
@@ -87,10 +88,10 @@ async function canAskLocation() {
     return false;
   }
 }
-const APP_BOOK_TABS = ['flights', 'hotels', 'trains', 'buses'];
+const APP_BOOK_TABS = ['flights', 'hotels'];
 // Pages showing packages are rebuilt when the live CRM catalogue arrives. These pages don't use it and
 // hold what the visitor is typing (or a notice), so they must never be rebuilt under them.
-const HOLDS_INPUT = /^\/(visa|enquiry|plan-my-trip|contact|account|hannah|cabs|quotes|hotels|trip|booking)(\/|$)/;
+const HOLDS_INPUT = /^\/(visa|enquiry|plan-my-trip|contact|account|hannah|cabs|quotes|hotels|trip|booking|flights|make-your-own-package|holiday-lock)(\/|$)/;
 // a page's code arrives in a moment (and is usually fetched in the background already): keep the space, no flash
 const PageLoading = () => <div className="page-chunk-loading" aria-busy="true" />;
 /** After the first page is up, fetch the other pages' code while the browser is idle. */
@@ -176,6 +177,7 @@ const LEGACY_REDIRECTS: Record<string, string> = {
   '/international/halong': '/international/vietnam',
   '/international/phu-quoc': '/international/vietnam',
   '/international/ho-chi-minh-city': '/international/vietnam',
+  '/domestic/kerala': '/domestic/munnar',
   '/domestic/srinagar': '/domestic/kashmir',
   '/domestic/gulmarg': '/domestic/kashmir',
   '/domestic/pahalgam': '/domestic/kashmir',
@@ -475,6 +477,7 @@ export const App: React.FC = () => {
     if (p === '/' || p === '/explore' || p === '/marketplace') return <HomePage />;
     if ((m = matchPath('/interactive-demo/:slug', p))) return <InteractiveDemoPage slug={m.slug} />;
     if (p === '/hannah') return <HannahDemoPage question={route.query.get('q') || undefined} />;
+    if (p === '/holiday-lock') return <HolidayLockPage query={route.query} />;
     if (p === '/packages') return <PackagesListPage query={route.query} />;
     if (p === '/domestic') return <PackagesListPage region="domestic" query={route.query} />;
     if (p === '/international') return <PackagesListPage region="international" query={route.query} />;

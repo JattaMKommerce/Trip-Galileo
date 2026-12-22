@@ -33,7 +33,7 @@ export const HomePage: React.FC = () => {
       <TravelHero onExplore={() => { setTab('holidays'); search.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} />
 
       <div className="site-content-white" ref={search}>
-        {/* Section 2 — search: flights, hotels, holidays, trains, buses, visa, group tours */}
+        {/* Section 2 — search: flights, hotels, holidays, visa, group tours */}
         <SuperSearch tab={tab} onTabChange={setTab} />
         {/* Everything below follows the selected tab, travel-portal style */}
         <ExploreBelow tab={tab} packages={featured} onOpen={setPreview} picks={content.destinations} testimonials={content.testimonials} faqs={content.faqs} />

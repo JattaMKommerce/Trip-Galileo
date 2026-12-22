@@ -1,6 +1,6 @@
 import React, { Suspense, lazy, useMemo, useState } from 'react';
 import {
-  Search, Palmtree, Plane, BedDouble, Stamp, Users, TrainFront, Bus, Map, Heart, ChevronRight, Phone,
+  Search, Palmtree, Plane, BedDouble, Stamp, Users, Map, Heart, ChevronRight, Phone,
   MessageCircle, Mail, Sparkles, Briefcase, UserRound, Info, FileText, ShieldCheck, ReceiptText, LogOut, Globe2, Download, X, Building2
 } from 'lucide-react';
 import { navigate, usePageTitle } from '../router';
@@ -60,8 +60,6 @@ const QUICK: Array<{ label: string; to: string; icon: React.ElementType }> = [
   { label: 'Hotels', to: '/book/hotels', icon: BedDouble },
   { label: 'Visa', to: '/visa', icon: Stamp },
   { label: 'Group tours', to: '/group-tours', icon: Users },
-  { label: 'Trains', to: '/book/trains', icon: TrainFront },
-  { label: 'Buses', to: '/book/buses', icon: Bus },
   { label: 'Plan a trip', to: '/enquiry', icon: Map }
 ];
 
@@ -285,7 +283,7 @@ export const AppProfile: React.FC = () => {
   );
 };
 
-/* ───────────── Flights, hotels, trains, buses ───────────── */
+/* ───────────── Flights and hotels ───────────── */
 
 export const AppBook: React.FC<{ tab: Tab }> = ({ tab }) => {
   const content = useSiteContent();

@@ -16,7 +16,13 @@ import { CrmPackage, fetchCrmPackageDetail } from '../services/crm';
 import { MARKETPLACE_LIVE } from '../services/marketplace';
 import { HolidayPackage } from '../types/travel';
 import { formatPrice } from '../utils/currency';
-import { demoPackagePrice } from '../data/demoPrices';
+import { useHolidayFacts, factsFor, placesOf, readGuests } from '../components/holidays/holidayData';
+import { PriceLockForm, useLockHours } from '../components/holidays/PriceLock';
+import { COUNTRY_FACTS } from '../components/holidays/travelInfo';
+import { holidayPrice } from '../services/crm';
+import { useRate } from '../utils/currency';
+import { ChevronLeft, ChevronRight, Lock, Globe2, Stamp, BookUser, Coins, Images } from 'lucide-react';
+import '../styles/holidays.css';
 import { generateWhatsAppLink, createPackageWhatsAppMessage } from '../utils/whatsapp';
 import { NotFoundPage } from './NotFoundPage';
 
@@ -24,6 +30,7 @@ const SECTIONS = [
   { id: 'overview', label: 'Overview' },
   { id: 'itinerary', label: 'Itinerary' },
   { id: 'inclusions', label: 'Inclusions' },
+  { id: 'travel', label: 'Travel info' },
   { id: 'departures', label: 'Group Dates' },
   { id: 'policies', label: 'Policies' }
 ];
@@ -49,6 +56,19 @@ export const PackageDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
   const [detail, setDetail] = useState<HolidayPackage | null>(null);
   const [detailState, setDetailState] = useState<'idle' | 'loading' | 'error'>('idle');
   const pkg = detail || summary;
+  // the visitor's trip from the results page (?date=&adults=&children=&rooms=&from=&lock=1)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const q0 = useMemo(() => new URLSearchParams(window.location.search), [slug]);
+  const g0 = readGuests(q0);
+  const { facts } = useHolidayFacts();
+  const f = pkg ? factsFor(pkg, facts) : undefined;
+  const [option, setOption] = useState(q0.get('opt') || '');
+  const [lockOpen, setLockOpen] = useState(q0.get('lock') === '1');
+  const [shot, setShot] = useState(-1);
+  const lockHours = useLockHours();
+  const countries = pkg && pkg.region === 'international' ? placesOf(pkg) : [];
+  const localCur = COUNTRY_FACTS[countries[0]?.slug || '']?.currency || 'INR';
+  const rate = useRate(localCur);
 
   // CRM packages arrive as summaries; load days, hotels, terms and group dates when the page opens.
   useEffect(() => {
@@ -72,9 +92,9 @@ export const PackageDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
   }, [slug]);
 
   const [openDays, setOpenDays] = useState<number[]>([1]);
-  const [travelDate, setTravelDate] = useState('');
-  const [adults, setAdults] = useState(2);
-  const [children, setChildren] = useState(0);
+  const [travelDate, setTravelDate] = useState(q0.get('date') || '');
+  const [adults, setAdults] = useState(g0.adults);
+  const [children, setChildren] = useState(g0.children);
   const [activeSection, setActiveSection] = useState('overview');
 
   useEffect(() => { if (pkg?.slug) rememberViewed(pkg.slug); }, [pkg?.slug]);
@@ -82,9 +102,11 @@ export const PackageDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
 
   useEffect(() => {
     setOpenDays([1]);
-    setTravelDate('');
-    setAdults(2);
-    setChildren(0);
+    setTravelDate(q0.get('date') || '');
+    setAdults(g0.adults);
+    setChildren(g0.children);
+    setOption(q0.get('opt') || '');
+    setLockOpen(q0.get('lock') === '1');
   }, [slug]);
 
   // Deep-link to #departures etc.
@@ -134,16 +156,25 @@ export const PackageDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
   const cabCity = pkg.destinationName.split(/\s*(?:&|,|\/| and )\s*/)[0] || pkg.destinationName;
 
   const slots = upcomingSlots(pkg);
+  const inclusions = pkg.inclusions.length ? pkg.inclusions : f?.inclusions || [];
+  const exclusions = pkg.exclusions.length ? pkg.exclusions : f?.exclusions || [];
   const sections = SECTIONS.filter((s) => {
     if (s.id === 'departures') return slots.length > 0;
-    if (s.id === 'inclusions') return pkg.inclusions.length + pkg.exclusions.length > 0 || pkg.dayItinerary.some((d) => d.hotelRecommendation);
+    if (s.id === 'travel') return pkg.region === 'international';
+    if (s.id === 'inclusions') return inclusions.length + exclusions.length > 0 || pkg.dayItinerary.some((d) => d.hotelRecommendation);
     if (s.id === 'policies') return pkg.policies.payment.length + pkg.policies.cancellation.length + pkg.policies.notes.length > 0;
     return true;
   });
   const dest = findDestination(packageSlugs(pkg)[0]);
-  const childPrice = Math.round(pkg.startingPrice * 0.6);
-  const estimate = adults * pkg.startingPrice + children * childPrice;
-  const hasPrice = pkg.startingPrice > 0;
+  // prices only from the CRM: the hotel category picked, else the lowest price of the package (0 = on request)
+  const hotelCats = f?.hotels || [];
+  const chosen = hotelCats.find((h) => h.name === option);
+  const price = chosen ? chosen.price : holidayPrice(pkg, f);
+  const estimate = adults * price;
+  const hasPrice = price > 0;
+  const canLock = hasPrice && !!(pkg as CrmPackage).crmId;
+  const photos = Array.from(new Set([pkg.imageUrl, ...(pkg.galleryImages || []), ...(f?.photos || [])].filter(Boolean)));
+  const route = f?.route || [];
   const hotels = Array.from(new Set(pkg.dayItinerary.map((d) => d.hotelRecommendation).filter(Boolean))) as string[];
   const cities = Array.from(new Set(pkg.dayItinerary.map((d) => d.location.split(/[/,–-]/)[0].trim())));
   const themeLabels = (pkg.themes || []).map((t) => THEMES.find((x) => x.key === t)?.label).filter(Boolean);
@@ -155,7 +186,7 @@ export const PackageDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
       pkg.title,
       `${pkg.durationNights}N/${pkg.durationDays}D`,
       travelDate || undefined,
-      hasPrice ? `${formatPrice(estimate)} for ${adults} adults${children ? ` + ${children} children` : ''}` : `${adults} adults${children ? ` + ${children} children` : ''}`
+      hasPrice ? `${formatPrice(estimate)} for ${adults} adults${children ? ` + ${children} children (to be priced)` : ''}` : `${adults} adults${children ? ` + ${children} children` : ''}`
     )
   );
 
@@ -173,7 +204,6 @@ export const PackageDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
   return (
     <>
       <PageHero
-        tall
         image={pkg.imageUrl.replace('w=1000', 'w=1800')}
         eyebrow={pkg.destinationName}
         title={pkg.title}
@@ -215,13 +245,28 @@ export const PackageDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
           <div className="detail-main">
             {/* Overview */}
             <section id="overview" className="detail-section">
-              <h2>Trip overview</h2>
+              {photos.length > 1 && (
+                <div className={`pd-gal is-${Math.min(photos.length, 5)}`} data-testid="pd-gallery">
+                  {photos.slice(0, 5).map((src, i) => (
+                    <button key={src} type="button" onClick={() => setShot(i)} aria-label={`Open photo ${i + 1} of ${photos.length}`}>
+                      <img src={src.replace('w=1000', i ? 'w=600' : 'w=1200')} alt="" loading={i ? 'lazy' : undefined} />
+                      {i === Math.min(4, photos.length - 1) && photos.length > 1 && <em><Images size={13} /> {photos.length} photos</em>}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <h2 style={{ marginTop: photos.length > 1 ? 20 : undefined }}>Trip overview</h2>
               <p className="detail-lead">{pkg.overview}</p>
+              {route.length > 0 && (
+                <ul className="pd-route" aria-label="Route">
+                  {route.map((r, i) => <li key={`${r.city}-${i}`}><b>{r.nights}N</b>{r.city}</li>)}
+                </ul>
+              )}
 
               <div className="fact-grid">
                 <div><Clock size={18} /><span>Duration</span><strong>{pkg.durationNights}N / {pkg.durationDays}D</strong></div>
                 <div><MapPin size={18} /><span>Places</span><strong>{cities.length} {cities.length === 1 ? 'city' : 'stops'}</strong></div>
-                <div><Hotel size={18} /><span>Stays</span><strong>{hotels.length} {hotels.length === 1 ? 'hotel' : 'hotels'}</strong></div>
+                <div><Hotel size={18} /><span>Stays</span><strong>{hotelCats.length ? `${hotelCats.length} hotel ${hotelCats.length === 1 ? 'category' : 'categories'}` : hotels.length ? `${hotels.length} ${hotels.length === 1 ? 'hotel' : 'hotels'}` : 'Hotel included'}</strong></div>
                 <div><Utensils size={18} /><span>Meals</span><strong>{pkg.region === 'domestic' ? 'Breakfast & dinner' : 'As per plan'}</strong></div>
               </div>
 
@@ -234,7 +279,27 @@ export const PackageDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
                 </>
               )}
 
-              {pkg.hotelOptions && pkg.hotelOptions.length > 0 && (
+              {hotelCats.length > 0 ? (
+                <>
+                  <h3 className="detail-h3" id="hotels">Hotel categories</h3>
+                  <table className="pd-cats" data-testid="pd-cats">
+                    <thead><tr><th>Category</th><th>Price per adult</th><th /></tr></thead>
+                    <tbody>
+                      {hotelCats.map((h) => {
+                        const on = (chosen?.name || '') === h.name;
+                        return (
+                          <tr key={h.name} className={on ? 'is-on' : ''}>
+                            <td><Hotel size={14} /> {h.name}</td>
+                            <td>{formatPrice(h.price)} <small className="detail-muted">twin sharing</small></td>
+                            <td><button type="button" aria-pressed={on} onClick={() => setOption(on ? '' : h.name)}>{on ? 'Selected' : 'Select'}</button></td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                  <p className="pd-small">Hotels per category are confirmed for your date when you lock or book.</p>
+                </>
+              ) : pkg.hotelOptions && pkg.hotelOptions.length > 0 && (
                 <>
                   <h3 className="detail-h3">Hotel options</h3>
                   <ul className="highlight-grid">
@@ -243,13 +308,6 @@ export const PackageDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
                 </>
               )}
 
-              {pkg.galleryImages && pkg.galleryImages.length > 0 && (
-                <div className="detail-gallery">
-                  {[pkg.imageUrl, ...pkg.galleryImages].slice(0, 3).map((src) => (
-                    <img key={src} src={src.replace('w=1000', 'w=700')} alt={pkg.destinationName} loading="lazy" />
-                  ))}
-                </div>
-              )}
             </section>
 
             {/* Itinerary */}
@@ -308,17 +366,17 @@ export const PackageDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
             </section>
 
             {/* Inclusions */}
-            {(pkg.inclusions.length > 0 || pkg.exclusions.length > 0 || hotels.length > 0) && (
+            {(inclusions.length > 0 || exclusions.length > 0 || hotels.length > 0) && (
             <section id="inclusions" className="detail-section">
               <h2>What's included</h2>
               <div className="incl-grid">
-                {pkg.inclusions.length > 0 && <div className="incl-box is-yes">
+                {inclusions.length > 0 && <div className="incl-box is-yes">
                   <h3>Included</h3>
-                  <ul>{pkg.inclusions.map((i) => <li key={i}><Check size={16} /> {i}</li>)}</ul>
+                  <ul>{inclusions.map((i) => <li key={i}><Check size={16} /> {i}</li>)}</ul>
                 </div>}
-                {pkg.exclusions.length > 0 && <div className="incl-box is-no">
+                {exclusions.length > 0 && <div className="incl-box is-no">
                   <h3>Not included</h3>
-                  <ul>{pkg.exclusions.map((i) => <li key={i}><X size={16} /> {i}</li>)}</ul>
+                  <ul>{exclusions.map((i) => <li key={i}><X size={16} /> {i}</li>)}</ul>
                 </div>}
               </div>
               {hotels.length > 0 && (
@@ -328,6 +386,34 @@ export const PackageDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
                 </>
               )}
             </section>
+            )}
+
+            {/* International: countries, route, money, visa and passport */}
+            {pkg.region === 'international' && (
+              <section id="travel" className="detail-section">
+                <h2>Travel info</h2>
+                <div className="pd-info" data-testid="pd-travel">
+                  <div>
+                    <h4><Globe2 size={15} /> {countries.length > 1 ? `${countries.length} countries` : 'Country'}</h4>
+                    <p>{countries.length ? countries.map((c) => c.name).join(', ') : pkg.destinationName}{route.length > 1 ? ` · ${route.length} stops: ${route.map((r) => r.city).join(' → ')}` : ''}</p>
+                  </div>
+                  <div>
+                    <h4><Coins size={15} /> Local currency</h4>
+                    <p>
+                      {countries.length ? countries.map((c) => COUNTRY_FACTS[c.slug]).filter(Boolean).map((c) => `${c!.currencyName} (${c!.currency})`).filter((v, i, a) => a.indexOf(v) === i).join(', ') || 'Ask our team' : 'Ask our team'}
+                      {localCur !== 'INR' && rate > 0 ? ` · today ₹1,000 ≈ ${new Intl.NumberFormat(undefined, { style: 'currency', currency: localCur, maximumFractionDigits: 0 }).format(1000 * rate)}` : ''}
+                    </p>
+                  </div>
+                  <div>
+                    <h4><Stamp size={15} /> Visa assistance</h4>
+                    <p>Visa rules depend on your passport. Our visa team checks them and handles the application. <a href={`/visa?country=${encodeURIComponent(COUNTRY_FACTS[countries[0]?.slug || '']?.visa || countries[0]?.name || '')}`} onClick={(e) => { e.preventDefault(); navigate(`/visa?country=${encodeURIComponent(COUNTRY_FACTS[countries[0]?.slug || '']?.visa || countries[0]?.name || '')}`); }}>Get visa help</a></p>
+                  </div>
+                  <div>
+                    <h4><BookUser size={15} /> Passport</h4>
+                    <p>Most countries ask for a passport valid at least 6 months after your return, with blank pages for stamps. We confirm the exact rule for your nationality before you pay.</p>
+                  </div>
+                </div>
+              </section>
             )}
 
             {/* Cabs for this trip: opens the Cabs page with the city and the holiday filled in */}
@@ -388,11 +474,20 @@ export const PackageDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
           {/* Booking sidebar */}
           <aside className="booking-card" aria-label="Price and enquiry">
             {pkg.sample && <span className="tg-sample-tag is-inline">Sample holiday</span>}
-            <span className="booking-from">{hasPrice ? 'Starting from' : 'Sample price'}</span>
-            <div className="booking-price">
-              {formatPrice(hasPrice ? pkg.startingPrice : demoPackagePrice(pkg))} <small>/ person</small>
+            <span className="booking-from">{hasPrice ? (chosen ? `${chosen.name} hotels` : 'Starting from') : 'Price'}</span>
+            <div className="booking-price" data-testid="pd-price">
+              {hasPrice ? <>{formatPrice(price)} <small>/ adult</small></> : 'On request'}
             </div>
-            <span className="booking-note">{hasPrice ? 'Twin sharing · taxes extra' : 'Sample price: our team confirms the real price for your dates'}</span>
+            <span className="booking-note">{hasPrice ? 'Twin sharing · taxes extra' : 'Our team sends the price for your dates'}</span>
+            {hotelCats.length > 1 && (
+              <div className="form-group" style={{ marginTop: 12, marginBottom: 0 }}>
+                <label className="form-label" htmlFor="bk-opt"><Hotel size={14} /> Hotel category</label>
+                <select id="bk-opt" className="form-control" value={chosen?.name || ''} onChange={(e) => setOption(e.target.value)}>
+                  <option value="">Cheapest available</option>
+                  {hotelCats.map((h) => <option key={h.name} value={h.name}>{h.name}: {formatPrice(h.price)}</option>)}
+                </select>
+              </div>
+            )}
             <p className="tg-promo-line" style={{ marginTop: 12 }}><Tag size={14} /> <span>First booking? Code <b>{PROMO.code}</b>: {PROMO.short}</span></p>
 
             <div className="form-group" style={{ marginTop: 18 }}>
@@ -404,8 +499,15 @@ export const PackageDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
 
             {hasPrice && (
               <div className="booking-total">
-                <span>Estimated total</span>
+                <span>Total for {adults} adult{adults === 1 ? '' : 's'}{children ? ' (children priced by our team)' : ''}</span>
                 <strong>{formatPrice(estimate)}</strong>
+              </div>
+            )}
+            {canLock && (
+              <div className="pl-box">
+                <h4><Lock size={15} /> Book now, pay later</h4>
+                <p>Prices can rise closer to the date. Lock today's price free for {lockHours} hours; pay only when our team confirms.</p>
+                <button type="button" className="pl-btn" onClick={() => setLockOpen(true)} data-testid="pd-lock"><Lock size={15} /> Lock this price</button>
               </div>
             )}
             <p className="booking-small">Final price depends on dates and hotel availability. No payment needed to enquire.</p>
@@ -420,7 +522,7 @@ export const PackageDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
                   travelDate,
                   adults,
                   children,
-                  notes: hasPrice ? `Estimate shown on website: ${formatPrice(estimate)} for ${adults} adults${children ? ` + ${children} children` : ''}.` : ''
+                  notes: hasPrice ? `Price shown on website${chosen ? ` (${chosen.name})` : ''}: ${formatPrice(estimate)} for ${adults} adults${children ? ` + ${children} children (to be priced)` : ''}.` : ''
                 })
               }
             >
@@ -458,15 +560,36 @@ export const PackageDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
       {/* Mobile sticky action bar */}
       <div className="mobile-book-bar">
         <div>
-          <span>{hasPrice ? 'From' : 'Sample price'}</span>
-          <strong>{formatPrice(hasPrice ? pkg.startingPrice : demoPackagePrice(pkg))}</strong>
+          <span>{hasPrice ? 'From / adult' : 'Price'}</span>
+          <strong>{hasPrice ? formatPrice(price) : 'On request'}</strong>
         </div>
         <button type="button" className={`btn pd-save-m ${savedHere ? 'is-on' : ''}`} aria-pressed={savedHere} aria-label={savedHere ? 'Remove from wishlist' : 'Save to wishlist'} onClick={toggleSave}>
           <Heart size={16} fill={savedHere ? 'currentColor' : 'none'} />
         </button>
         <a href={waUrl} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp" aria-label="WhatsApp"><MessageCircle size={16} /></a>
-        <button type="button" className="btn btn-primary" onClick={requestTrip}>Get quote</button>
+        {canLock
+          ? <button type="button" className="btn btn-primary" onClick={() => setLockOpen(true)}><Lock size={15} /> Lock price</button>
+          : <button type="button" className="btn btn-primary" onClick={requestTrip}>Get quote</button>}
       </div>
+
+      {lockOpen && canLock && (
+        <PriceLockForm
+          pkg={pkg}
+          facts={f}
+          option={chosen?.name || ''}
+          initial={{ date: travelDate, adults, children, rooms: g0.rooms, from: q0.get('from') || '' }}
+          onClose={() => setLockOpen(false)}
+        />
+      )}
+      {shot >= 0 && photos[shot] && (
+        <div className="pd-lightbox" role="dialog" aria-modal="true" aria-label="Photos" onClick={(e) => e.target === e.currentTarget && setShot(-1)}>
+          <img src={photos[shot].replace('w=1000', 'w=1800')} alt="" />
+          <button type="button" className="is-x" onClick={() => setShot(-1)} aria-label="Close"><X size={20} /></button>
+          {photos.length > 1 && <button type="button" className="is-prev" onClick={() => setShot((shot + photos.length - 1) % photos.length)} aria-label="Previous photo"><ChevronLeft size={22} /></button>}
+          {photos.length > 1 && <button type="button" className="is-next" onClick={() => setShot((shot + 1) % photos.length)} aria-label="Next photo"><ChevronRight size={22} /></button>}
+          <span>{shot + 1} / {photos.length}</span>
+        </div>
+      )}
     </>
   );
 };

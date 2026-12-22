@@ -1,11 +1,12 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { CurrencyPicker, LanguagePicker } from './LocalePicker';
 import { 
   ChevronDown, X, Menu, UserRound, LogOut, Briefcase, Heart, Luggage
 } from 'lucide-react';
 import { TenantConfig, Destination } from '../../types/travel';
-import { DOMESTIC_DESTINATIONS, INTERNATIONAL_DESTINATIONS } from '../../data/navDestinations';
 import { ShiningLogo } from './ShiningLogo';
+import { DesktopMenus, MobileMenuSections } from './NavMenus';
+import '../../styles/nav-menus.css';
 import { useTripBoard, openTripBoard } from '../voyage/tripBoard';
 import { navigate } from '../../router';
 import { useSite } from '../../context/SiteContext';
@@ -36,8 +37,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   setActiveFilter
 }) => {
   const [scrollTheme, setScrollTheme] = useState<'transparent' | 'hero' | 'white'>('transparent');
-  const [domesticOpen, setDomesticOpen] = useState(false);
-  const [intlOpen, setIntlOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const { client, openSignIn, signOut } = useSite();
@@ -55,8 +54,6 @@ export const Navbar: React.FC<NavbarProps> = ({
     return () => window.removeEventListener('click', close);
   }, [accountOpen]);
 
-  const domesticTimeoutRef = useRef<any>(null);
-  const intlTimeoutRef = useRef<any>(null);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -90,8 +87,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   }, []);
 
   const isWhiteNav = scrollTheme === 'white';
-  const navTextColor = isWhiteNav ? '#2A2740' : '#FFFFFF';
-  const navChevronColor = isWhiteNav ? '#6F6C83' : 'rgba(255, 255, 255, 0.75)';
 
 
   return (
@@ -99,361 +94,10 @@ export const Navbar: React.FC<NavbarProps> = ({
       <div className="vita-header-container">
         
         {/* Brand Logo */}
-        <ShiningLogo to="/explore" height={40} className="vita-brand-box nav-logo" id="nav-brand-logo" />
+        <ShiningLogo to="/explore" height={46} className="vita-brand-box nav-logo" id="nav-brand-logo" />
 
-        {/* Navigation Links */}
-        <ul className="vita-nav-links">
-          
-          {/* 1. Domestic Dropdown (All 28 States & 8 UTs Organized State-Wise) */}
-          <li
-            className="vita-nav-item"
-            style={{ position: 'relative' }}
-            onMouseEnter={() => {
-              if (domesticTimeoutRef.current) clearTimeout(domesticTimeoutRef.current);
-              setDomesticOpen(true);
-              setIntlOpen(false);
-            }}
-            onMouseLeave={() => {
-              domesticTimeoutRef.current = setTimeout(() => setDomesticOpen(false), 200);
-            }}
-          >
-            <button
-              type="button"
-              id="nav-link-domestic"
-              onClick={() => {
-                setActiveFilter('domestic');
-                navigate('/domestic');
-                setDomesticOpen(false);
-              }}
-              className="vita-nav-link"
-              style={{
-                color: activeFilter === 'domestic' ? '#BA8823' : navTextColor,
-                fontWeight: 500,
-                fontFamily: 'var(--font-ios)',
-                letterSpacing: '-0.012em',
-                fontSize: '1rem',
-                position: 'relative'
-              }}
-            >
-              <span>Domestic</span>
-              <ChevronDown size={14} style={{
-                transform: domesticOpen ? 'rotate(180deg)' : 'none',
-                transition: 'transform 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
-                color: activeFilter === 'domestic' ? '#BA8823' : navChevronColor
-              }} />
-            </button>
-
-            {/* Clean Dropdown Menu covering 28 States and 8 UTs */}
-            {domesticOpen && (
-              <div
-                style={{
-                  position: 'absolute',
-                  top: 'calc(100% + 8px)',
-                  left: '-20px',
-                  width: '780px',
-                  maxWidth: '95vw',
-                  background: 'rgba(255, 255, 255, 0.95)',
-                  backdropFilter: 'blur(32px) saturate(190%)',
-                  WebkitBackdropFilter: 'blur(32px) saturate(190%)',
-                  borderRadius: '20px',
-                  padding: '18px 22px',
-                  boxShadow: '0 20px 50px rgba(0, 0, 0, 0.14), 0 4px 14px rgba(0, 0, 0, 0.04)',
-                  border: '1px solid rgba(255, 255, 255, 0.85)',
-                  zIndex: 1100,
-                  animation: 'fadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1)'
-                }}
-              >
-                {/* 3-Column Grid */}
-                <div
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(3, 1fr)',
-                    columnGap: '16px',
-                    rowGap: '3px',
-                    maxHeight: '460px',
-                    overflowY: 'auto',
-                    paddingRight: '4px'
-                  }}
-                >
-                  {DOMESTIC_DESTINATIONS.map((dest) => (
-                    <button
-                      key={dest.id}
-                      type="button"
-                      id={`nav-dest-${dest.slug}`}
-                      onClick={() => {
-                        setActiveFilter('domestic');
-                        navigate(`/domestic/${dest.slug}`);
-                        setDomesticOpen(false);
-                      }}
-                      style={{
-                        padding: '6px 9px',
-                        borderRadius: '8px',
-                        background: 'transparent',
-                        textAlign: 'left',
-                        display: 'block',
-                        width: '100%',
-                        cursor: 'pointer',
-                        transition: 'background 0.15s ease, color 0.15s ease'
-                      }}
-                      onMouseEnter={(e) => {
-                        e.currentTarget.style.background = 'rgba(0, 0, 0, 0.04)';
-                      }}
-                      onMouseLeave={(e) => {
-                        e.currentTarget.style.background = 'transparent';
-                      }}
-                    >
-                      <span
-                        style={{
-                          fontSize: '0.88rem',
-                          color: '#27243B',
-                          fontWeight: 400,
-                          letterSpacing: '-0.01em',
-                          whiteSpace: 'nowrap',
-                          textOverflow: 'ellipsis',
-                          overflow: 'hidden',
-                          fontFamily: 'var(--font-ios)',
-                          display: 'flex',
-                          alignItems: 'baseline',
-                          gap: '5px'
-                        }}
-                      >
-                        <span style={{ color: '#27243B', fontWeight: 400 }}>{dest.state}</span>
-                        <span style={{ color: '#9E9BB1', fontSize: '0.76rem' }}>—</span>
-                        <span style={{ color: '#6F6C83', fontSize: '0.84rem' }}>{dest.name}</span>
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-          </li>
-
-          {/* 2. International Dropdown (Clean normal text, no symbol, no 1 pill) */}
-          <li
-            className="vita-nav-item"
-            style={{ position: 'relative' }}
-            onMouseEnter={() => {
-              if (intlTimeoutRef.current) clearTimeout(intlTimeoutRef.current);
-              setIntlOpen(true);
-              setDomesticOpen(false);
-            }}
-            onMouseLeave={() => {
-              intlTimeoutRef.current = setTimeout(() => setIntlOpen(false), 200);
-            }}
-          >
-            <button
-              type="button"
-              id="nav-link-international"
-              onClick={() => {
-                setActiveFilter('international');
-                navigate('/international');
-                setIntlOpen(false);
-              }}
-              className="vita-nav-link"
-              style={{
-                color: activeFilter === 'international' ? '#BA8823' : navTextColor,
-                fontWeight: 500,
-                fontFamily: 'var(--font-ios)',
-                letterSpacing: '-0.012em',
-                fontSize: '1rem',
-                position: 'relative'
-              }}
-            >
-              <span>International</span>
-              <ChevronDown size={14} style={{
-                transform: intlOpen ? 'rotate(180deg)' : 'none',
-                transition: 'transform 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
-                color: activeFilter === 'international' ? '#BA8823' : navChevronColor
-              }} />
-            </button>
-
-            {/* Clean Dropdown Menu covering 36 International Countries */}
-            {intlOpen && (
-              <div
-                style={{
-                  position: 'absolute',
-                  top: 'calc(100% + 8px)',
-                  left: '-100px',
-                  width: '780px',
-                  maxWidth: '95vw',
-                  background: 'rgba(255, 255, 255, 0.95)',
-                  backdropFilter: 'blur(32px) saturate(190%)',
-                  WebkitBackdropFilter: 'blur(32px) saturate(190%)',
-                  borderRadius: '20px',
-                  padding: '18px 22px',
-                  boxShadow: '0 20px 50px rgba(0, 0, 0, 0.14), 0 4px 14px rgba(0, 0, 0, 0.04)',
-                  border: '1px solid rgba(255, 255, 255, 0.85)',
-                  zIndex: 1100,
-                  animation: 'fadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1)'
-                }}
-              >
-                {/* 3-Column Grid */}
-                <div
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(3, 1fr)',
-                    columnGap: '16px',
-                    rowGap: '3px',
-                    maxHeight: '460px',
-                    overflowY: 'auto',
-                    paddingRight: '4px'
-                  }}
-                >
-                  {INTERNATIONAL_DESTINATIONS.map((dest) => (
-                    <button
-                      key={dest.id}
-                      type="button"
-                      id={`nav-dest-${dest.slug}`}
-                      onClick={() => {
-                        setActiveFilter('international');
-                        navigate(`/international/${dest.slug}`);
-                        setIntlOpen(false);
-                      }}
-                      style={{
-                        padding: '6px 9px',
-                        borderRadius: '8px',
-                        background: 'transparent',
-                        textAlign: 'left',
-                        display: 'block',
-                        width: '100%',
-                        cursor: 'pointer',
-                        transition: 'background 0.15s ease, color 0.15s ease'
-                      }}
-                      onMouseEnter={(e) => {
-                        e.currentTarget.style.background = 'rgba(0, 0, 0, 0.04)';
-                      }}
-                      onMouseLeave={(e) => {
-                        e.currentTarget.style.background = 'transparent';
-                      }}
-                    >
-                      <span
-                        style={{
-                          fontSize: '0.88rem',
-                          color: '#27243B',
-                          fontWeight: 400,
-                          letterSpacing: '-0.01em',
-                          whiteSpace: 'nowrap',
-                          textOverflow: 'ellipsis',
-                          overflow: 'hidden',
-                          fontFamily: 'var(--font-ios)',
-                          display: 'flex',
-                          alignItems: 'baseline',
-                          gap: '5px'
-                        }}
-                      >
-                        <span style={{ color: '#27243B', fontWeight: 400 }}>{dest.country}</span>
-                        <span style={{ color: '#9E9BB1', fontSize: '0.76rem' }}>—</span>
-                        <span style={{ color: '#6F6C83', fontSize: '0.84rem' }}>{dest.name}</span>
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-          </li>
-
-          {/* 3. Group Tours */}
-          <li className="vita-nav-item">
-            <button
-              type="button"
-              id="nav-link-group-tours"
-              onClick={() => navigate('/group-tours')}
-              className="vita-nav-link"
-              style={{
-                color: navTextColor,
-                fontWeight: 500,
-                fontFamily: 'var(--font-ios)',
-                letterSpacing: '-0.012em',
-                fontSize: '1rem'
-              }}
-            >
-              <span>Group Tours</span>
-            </button>
-          </li>
-
-          {/* 4. Honeymoon */}
-          <li className="vita-nav-item">
-            <button
-              type="button"
-              id="nav-link-honeymoon"
-              onClick={() => navigate('/packages?theme=honeymoon')}
-              className="vita-nav-link"
-              style={{
-                color: navTextColor,
-                fontWeight: 500,
-                fontFamily: 'var(--font-ios)',
-                letterSpacing: '-0.012em',
-                fontSize: '1rem'
-              }}
-            >
-              <span>Honeymoon</span>
-            </button>
-          </li>
-
-          {MARKETPLACE_LIVE && (
-          <>
-          {/* Cabs: airport transfers, sightseeing days, outstation (cab partners) */}
-          <li className="vita-nav-item">
-            <button
-              type="button"
-              id="nav-link-cabs"
-              onClick={() => navigate('/cabs')}
-              className="vita-nav-link"
-              style={{
-                color: navTextColor,
-                fontWeight: 500,
-                fontFamily: 'var(--font-ios)',
-                letterSpacing: '-0.012em',
-                fontSize: '1rem'
-              }}
-            >
-              <span>Cabs</span>
-            </button>
-          </li>
-
-          {/* Hotels and homestays (stay partners) */}
-          <li className="vita-nav-item">
-            <button
-              type="button"
-              id="nav-link-hotels"
-              onClick={() => navigate('/hotels')}
-              className="vita-nav-link"
-              style={{
-                color: navTextColor,
-                fontWeight: 500,
-                fontFamily: 'var(--font-ios)',
-                letterSpacing: '-0.012em',
-                fontSize: '1rem'
-              }}
-            >
-              <span>Hotels</span>
-            </button>
-          </li>
-          </>
-          )}
-
-          {/* 4. Visa */}
-          <li className="vita-nav-item">
-            <button
-              type="button"
-              id="nav-link-visa"
-              onClick={() => navigate('/visa')}
-              className="vita-nav-link"
-              style={{
-                color: navTextColor,
-                fontWeight: 500,
-                fontFamily: 'var(--font-ios)',
-                letterSpacing: '-0.012em',
-                fontSize: '1rem'
-              }}
-            >
-              <span>Visa</span>
-            </button>
-          </li>
-
-
-
-        </ul>
+        {/* Navigation: Holidays, India, International, Book, Plan with AI (NavMenus.tsx) */}
+        <DesktopMenus white={isWhiteNav} activeFilter={activeFilter} setActiveFilter={setActiveFilter} />
 
         {/* Right CTA Button: "Explore" */}
         <div className="vita-explore-box">
@@ -495,6 +139,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               id="nav-btn-signin"
+              data-guide="signin"
               onClick={() => openSignIn()}
               className={`vita-explore-btn nav-signin-btn ${isWhiteNav ? 'is-white' : ''}`}
             >
@@ -502,14 +147,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               <span>Sign in</span>
             </button>
           )}
-          <button
-            type="button"
-            id="nav-btn-explore"
-            onClick={() => navigate('/packages')}
-            className={`vita-explore-btn ${isWhiteNav ? 'is-white' : ''}`}
-          >
-            Explore
-          </button>
         </div>
 
         {/* Mobile holiday cart */}
@@ -557,82 +194,12 @@ export const Navbar: React.FC<NavbarProps> = ({
           flexDirection: 'column',
           gap: '16px',
           zIndex: 999,
-          boxShadow: '0 20px 40px rgba(0, 0, 0, 0.1)'
-        }}>
-          <button
-            type="button"
-            onClick={() => {
-              navigate('/domestic');
-              setMobileMenuOpen(false);
-            }}
-            style={{ textAlign: 'left', color: '#27243B', fontSize: '1.05rem', fontWeight: 500, padding: '8px 0' }}
-          >
-            Domestic
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              navigate('/international');
-              setMobileMenuOpen(false);
-            }}
-            style={{ textAlign: 'left', color: '#27243B', fontSize: '1.05rem', fontWeight: 500, padding: '8px 0' }}
-          >
-            International
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              navigate('/group-tours');
-              setMobileMenuOpen(false);
-            }}
-            style={{ textAlign: 'left', color: '#27243B', fontSize: '1.05rem', fontWeight: 500, padding: '8px 0' }}
-          >
-            Group Tours
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              navigate('/packages?theme=honeymoon');
-              setMobileMenuOpen(false);
-            }}
-            style={{ textAlign: 'left', color: '#27243B', fontSize: '1.05rem', fontWeight: 500, padding: '8px 0' }}
-          >
-            Honeymoon
-          </button>
-          {MARKETPLACE_LIVE && (
-          <>
-          <button
-            type="button"
-            onClick={() => {
-              navigate('/cabs');
-              setMobileMenuOpen(false);
-            }}
-            style={{ textAlign: 'left', color: '#27243B', fontSize: '1.05rem', fontWeight: 500, padding: '8px 0' }}
-          >
-            Cabs
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              navigate('/hotels');
-              setMobileMenuOpen(false);
-            }}
-            style={{ textAlign: 'left', color: '#27243B', fontSize: '1.05rem', fontWeight: 500, padding: '8px 0' }}
-          >
-            Hotels
-          </button>
-          </>
-          )}
-          <button
-            type="button"
-            onClick={() => {
-              navigate('/visa');
-              setMobileMenuOpen(false);
-            }}
-            style={{ textAlign: 'left', color: '#27243B', fontSize: '1.05rem', fontWeight: 500, padding: '8px 0' }}
-          >
-            Visa
-          </button>
+          boxShadow: '0 20px 40px rgba(0, 0, 0, 0.1)',
+          maxHeight: 'calc(100dvh - 68px)',
+          overflowY: 'auto',
+          overscrollBehavior: 'contain'
+        }} className="nm-drawer">
+          <MobileMenuSections onDone={() => setMobileMenuOpen(false)} setActiveFilter={setActiveFilter} />
           <button
             type="button"
             onClick={() => {
@@ -662,17 +229,6 @@ export const Navbar: React.FC<NavbarProps> = ({
             style={{ textAlign: 'left', color: '#57508F', fontSize: '1.05rem', fontWeight: 800, padding: '8px 0' }}
           >
             Partner sign in
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              navigate('/packages');
-              setMobileMenuOpen(false);
-            }}
-            className="btn btn-primary"
-            style={{ marginTop: '12px', justifyContent: 'center' }}
-          >
-            <span>Explore All Packages</span>
           </button>
         </div>
       )}

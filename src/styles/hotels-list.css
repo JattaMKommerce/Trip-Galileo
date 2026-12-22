@@ -1,0 +1,35 @@
+/* Worldwide hotel results: the holiday results layout (filters, sort, wide cards) with hotel details */
+@import './holidays.css';
+.wrl { padding-top: 6px; }
+.wr-name { display: flex; align-items: center; gap: 8px; border: 1px solid rgba(30, 33, 48, .16); border-radius: 10px; padding: 0 10px; height: 38px; }
+.wr-name input { border: 0; outline: none; font: inherit; font-size: .88rem; width: 100%; background: transparent; }
+.wr-star { color: #F2A93B; }
+.wr-card .hc-img { border: 0; padding: 0; display: grid; place-items: center; color: #B5AFBF; }
+.wr-name-btn { border: 0; background: none; padding: 0; font: inherit; color: #1E2130; cursor: pointer; text-align: left; }
+.wr-name-btn:hover { color: #F15B50; }
+.hc-title .wr-stars { display: inline-flex; gap: 1px; color: #F2A93B; margin-left: 8px; vertical-align: 1px; }
+.wr-map { margin-left: 6px; color: #D9443A; font-weight: 600; text-decoration: none; }
+.wr-score { margin: 0; display: flex; align-items: center; gap: 8px; font-size: .84rem; }
+.wr-score b { background: #1F7A4D; color: #fff; border-radius: 7px; padding: 3px 7px; font-size: .82rem; }
+.wr-score span { font-weight: 700; color: #1E2130; }
+.wr-score small { color: #6E6A7A; }
+.wr-amen li { font-weight: 600; }
+.stay-results-wide { max-width: none; }
+.stay-wrap:has([data-testid=world-results-list]) { max-width: 1240px; }
+
+/* a compact search box (no big heading block) */
+.wh-form { padding: 14px 16px 12px; border-radius: 16px; }
+.wh-form .wh-title { font-size: 1.05rem; margin: 0 0 8px; font-family: inherit; font-weight: 700; letter-spacing: 0; }
+.wh-form .world-test-note { padding: 6px 10px; font-size: .78rem; margin-bottom: 10px; }
+.wh-form .world-search { display: grid; grid-template-columns: 1.1fr 1.4fr 1fr 1fr .7fr .7fr .7fr; gap: 0 8px; }
+.wh-form .form-group { margin-bottom: 8px; }
+.wh-form .form-label { font-size: .7rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #6E6A7A; margin-bottom: 3px; }
+.wh-form .form-control { height: 40px; padding: 0 10px; font-size: .92rem; }
+.wh-form > button[type=submit] { height: 42px; background: #F15B50; border-color: #F15B50; }
+@media (max-width: 1000px) { .wh-form .world-search { grid-template-columns: repeat(4, 1fr); } .wh-form .stay-city { grid-column: span 2; } }
+@media (max-width: 640px) {
+  .wh-form { padding: 12px; }
+  .wh-form .world-search { grid-template-columns: 1fr 1fr; }
+  .wh-form .stay-city { grid-column: auto; }
+  .wh-form .world-search .form-group:nth-child(n+5) { grid-column: auto; }
+}

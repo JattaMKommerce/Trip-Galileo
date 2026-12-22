@@ -81,7 +81,7 @@ export const SignupRibbon: React.FC = () => {
     <div className="th-ribbon">
       <div className="th-ribbon-in">
         <span><b>Sign up for free</b> and get <b>{PROMO.short}</b> with code <b className="th-code">{PROMO.code}</b><span className="th-ribbon-more"> · quotes on WhatsApp, every booking in one place</span></span>
-        <button type="button" onClick={() => openSignIn(undefined, 'signup')}>Sign up free <ArrowRight size={14} /></button>
+        <button type="button" onClick={() => openSignIn(undefined, 'signup')} data-guide="signup">Sign up free <ArrowRight size={14} /></button>
       </div>
     </div>
   );
