@@ -516,7 +516,8 @@
    The tour page (tp-*)
    ========================================================================== */
 html.tg-demo-page .hn-launch, html.tg-demo-page .floating-whatsapp { display: none !important; }
-.tp { height: 100vh; display: flex; flex-direction: column; background: #F4F4F7; font-family: Inter, system-ui, sans-serif; color: #3D3A4E; overflow: hidden; }
+/* the tour page's frame: its own class, so it never touches the AI trip planner's .tp layout */
+.tp-tour { height: 100vh; display: flex; flex-direction: column; background: #F4F4F7; font-family: Inter, system-ui, sans-serif; color: #3D3A4E; overflow: hidden; }
 .tp-nav-wrap { flex: none; overflow: visible; z-index: 60; }
 .tp-nav-wrap .bz-nav { position: relative; }
 .dmp-top { flex: none; display: flex; align-items: center; gap: 18px; height: 56px; width: 100%; max-width: 1180px; margin: 0 auto; padding: 8px 24px 0; }

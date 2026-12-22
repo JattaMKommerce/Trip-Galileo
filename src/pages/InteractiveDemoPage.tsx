@@ -153,7 +153,7 @@ export const InteractiveDemoPage: React.FC<{ slug: string }> = ({ slug }) => {
 
 
   return (
-    <div className="tp">
+    <div className="tp-tour">
       <div className="bz tp-nav-wrap"><BizNav solid onBookDemo={() => setDemoOpen(true)} /></div>
       <div className="dmp-top">
         <div className="dmp-switch">

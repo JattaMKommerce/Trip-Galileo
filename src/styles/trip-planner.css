@@ -1,6 +1,7 @@
 /* "Make your own package": the AI trip planner page */
 .tp { display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 1fr); gap: 36px; align-items: start; }
-.tp-form { position: sticky; top: 96px; display: grid; gap: 16px; padding: 24px; border-radius: 22px; background: #fff; border: 1px solid #ECE7EF; box-shadow: 0 18px 50px -28px rgba(39, 36, 59, .35); }
+/* the form stays in view beside a long plan; taller than the screen, it scrolls inside itself so every field and the button stay reachable */
+.tp-form { position: sticky; top: 96px; max-height: calc(100vh - 112px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; display: grid; gap: 16px; padding: 24px; border-radius: 22px; background: #fff; border: 1px solid #ECE7EF; box-shadow: 0 18px 50px -28px rgba(39, 36, 59, .35); }
 .tp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .tp-row.is-4 { grid-template-columns: 1fr 1fr; }
 .tp-field { display: grid; gap: 6px; font-size: .84rem; color: #5B5670; }
@@ -72,7 +73,7 @@
 
 @media (max-width: 1024px) {
   .tp { grid-template-columns: 1fr; }
-  .tp-form { position: static; }
+  .tp-form { position: static; max-height: none; overflow: visible; }
 }
 @media (max-width: 760px) {
   .tp-form { padding: 18px; }
