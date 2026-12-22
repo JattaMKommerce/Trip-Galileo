@@ -86,7 +86,7 @@ export const CompareBar: React.FC<Props> = ({ list, onRemove, onClear, onOpen })
                   {row('Guest rating', (h) => h.rating > 0 ? <span className={h.rating === bestRated ? 'cmp-best' : ''}><b className="cmp-score">{h.rating.toFixed(1)}</b> {scoreWord(h.rating)}<small>{h.reviewCount.toLocaleString('en-IN')} reviews{h.rating === bestRated ? ' · best rated' : ''}</small></span> : <Minus size={14} />)}
                   {row('Property type', (h) => h.type || <Minus size={14} />)}
                   {row('Brand', (h) => h.chain || 'Independent')}
-                  {row('Location', (h) => <span><MapPin size={12} /> {[h.address, h.city].filter(Boolean).join(', ')}{base && h !== base && km(base, h) !== null ? <small>{km(base, h)!.toFixed(1)} km from {base.name}</small> : null}</span>)}
+                  {row('Location', (h) => <span><MapPin size={12} /> {[h.address, h.city].filter(Boolean).join(', ')}{base && h !== base && km(base, h) !== null ? <small>{km(base, h)! < 0.1 ? `Next to ${base.name}` : `${km(base, h)!.toFixed(1)} km from ${base.name}`}</small> : null}</span>)}
                   {amen.map((a) => row(a, (h) => (h.amenities || []).includes(a) ? <Check size={16} className="cmp-yes" /> : <Minus size={14} className="cmp-no" />))}
                   <tr><th />{list.map((h) => <td key={h.id}><button type="button" className="hc-book" onClick={() => { setOpen(false); onOpen(h.id); }}>See rooms</button></td>)}</tr>
                 </tbody>
