@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight, Inbox, Sparkles, BarChart3, Smartphone, MessageCircle, ShieldCheck, Plane,
   Users, Check, Bell, CalendarCheck, Globe2, Play
@@ -16,8 +16,14 @@ import { IntroVideo } from '../components/biz/IntroVideo';
 import { InteractiveDemos } from '../components/biz/InteractiveDemos';
 import { BizNav } from '../components/biz/BizNav';
 import { IS_APP } from '../services/apiBase';
+import { useSite } from '../context/SiteContext';
 import { HeroShowcase } from '../components/biz/HeroShowcase';
-import { WordRotator, useParallax, Tilt, SkyRoute, JourneyScroll, JourneyList, AiPlayground } from '../components/biz/Playful';
+import '../styles/biz-globe.css';
+import { useParallax, Tilt, SkyRoute, JourneyScroll, JourneyList, AiPlayground } from '../components/biz/Playful';
+
+// the live Earth (three.js) opens the page, like a film on a big screen; its code loads separately
+const BizGlobe = lazy(() => import('../components/biz/BizGlobe'));
+const screenWaiting = <section className="bgw is-waiting" aria-hidden><div className="bgw-panel"><div className="bgw-stars" /></div></section>;
 
 export const BrandMark: React.FC<{ size?: number }> = ({ size = 22 }) => (
   <svg width={size} height={size} viewBox="0 0 20 20" fill="#fff" aria-hidden>
@@ -51,6 +57,7 @@ const WHY = [
 
 export const BusinessLanding: React.FC = () => {
   const content = useSiteContent();
+  const { openAgencyPortal } = useSite();
   usePageTitle('TripGalileo for Business | Travel marketplace, CRM & AI for travel companies', 'List holiday packages on the TripGalileo marketplace and run your travel business with our CRM and AI itineraries.');
 
   const [demo, setDemo] = useState(false);
@@ -88,7 +95,8 @@ export const BusinessLanding: React.FC = () => {
   const go = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
-  const getStarted = () => navigate('/explore');
+  // one main action everywhere on this page: the partner sign-up
+  const getStarted = () => openAgencyPortal('signup');
 
   return (
     <div className="bz">
@@ -98,21 +106,29 @@ export const BusinessLanding: React.FC = () => {
       {/* in the app, the app's own top bar is the header */}
       {!IS_APP && <BizNav onBookDemo={() => setDemo(true)} onProduct={() => go('product')} />}
 
+      {/* ── A thin red strip under the menu: sign up ── */}
+      {!IS_APP && (
+        <div className="bgw-strip" role="note">
+          <div className="bgw-strip-in">
+            <span className="is-long"><b>Free for travel agencies:</b> list your packages and start getting bookings from travellers worldwide.</span>
+            <span className="is-short"><b>Agencies:</b> list your packages free</span>
+            <button type="button" onClick={() => openAgencyPortal('signup')}>Sign up free <ArrowRight size={14} /></button>
+          </div>
+        </div>
+      )}
+
+      {/* ── The live Earth, on the big screen: where partners' packages are sold ── */}
+      <Suspense fallback={screenWaiting}><BizGlobe /></Suspense>
+
       {/* ── Hero ── */}
       <section className="bz-hero" ref={heroRef}>
         <SkyRoute />
         <div className="bz-wrap bz-hero-grid">
           <In className="bz-hero-text">
-            <span className="bz-pill"><Sparkles size={14} /> For travel agencies, tour operators & DMCs</span>
-            <h1>
-              Sell more <WordRotator words={['holidays', 'honeymoons', 'tours', 'getaways']} /><br />
-              <em>Run your business</em><br />in one place.
-            </h1>
-            <p>Put your packages on the TripGalileo marketplace, handle every enquiry in one CRM, and plan trips faster with AI.</p>
-            <div className="bz-hero-cta">
-              <button type="button" className="bz-btn is-primary is-lg" onClick={getStarted}>Get started <ArrowRight size={18} /></button>
-              <button type="button" className="bz-btn is-glass is-lg" onClick={() => setDemo(true)}><CalendarCheck size={18} /> Book a demo</button>
-            </div>
+            {/* the page's opening is the globe above; this is the product, explained */}
+            <span className="bz-pill"><Sparkles size={14} /> How it works</span>
+            <h2 className="bz-hero-h2">From first enquiry <em>to paid booking.</em></h2>
+            <p>Enquiries from your website, WhatsApp and the marketplace land in one pipeline. Hannah, our AI, replies in seconds and builds the quote.</p>
             <ul className="bz-ticks">
               <li><Check size={15} /> AI built in</li>
               <li><Check size={15} /> WhatsApp-ready</li>
@@ -277,7 +293,7 @@ export const BusinessLanding: React.FC = () => {
             </div>
           </div>
           <div className="bz-wrap bz-center">
-            <button type="button" className="bz-btn is-primary is-lg" onClick={getStarted}>Open the marketplace <ArrowRight size={18} /></button>
+            <button type="button" className="bz-btn is-primary is-lg" onClick={() => navigate('/explore')}>Open the marketplace <ArrowRight size={18} /></button>
           </div>
         </section>
       )}
@@ -291,7 +307,7 @@ export const BusinessLanding: React.FC = () => {
             <p>Book a live demo with your own packages, or jump straight into the marketplace.</p>
             <div className="bz-hero-cta">
               <button type="button" className="bz-btn is-primary is-lg" onClick={() => setDemo(true)}><CalendarCheck size={18} /> Book a demo</button>
-              <button type="button" className="bz-btn is-glass is-lg" onClick={getStarted}>Get started <ArrowRight size={18} /></button>
+              <button type="button" className="bz-btn is-glass is-lg" onClick={getStarted}>Sign up free <ArrowRight size={18} /></button>
             </div>
           </In>
         </div>

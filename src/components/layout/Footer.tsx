@@ -1,5 +1,5 @@
 import React from 'react';
-import { Phone, Mail, ArrowUp, Instagram, Facebook, Youtube, MessageCircle, Download, Tag } from 'lucide-react';
+import { Phone, Mail, ArrowUp, ArrowRight, Briefcase, Instagram, Facebook, Youtube, MessageCircle, Download, Tag } from 'lucide-react';
 import { PROMO } from '../../data/promo';
 import { prefillSearch } from '../explore/SuperSearch';
 import { TenantConfig, Destination } from '../../types/travel';
@@ -45,6 +45,14 @@ export const Footer: React.FC<FooterProps> = ({ tenant }) => {
             <p>Holidays, hotels, cabs, flights, sightseeing and visas across India and the world, planned by real travel experts.</p>
             <p className="ft-promo"><Tag size={14} /> New here? <b>{PROMO.code}</b>: {PROMO.short}</p>
           </div>
+          {/* B2B: travel agencies and companies (the business site lives at /business) */}
+          {!IS_APP && (
+            <Link to="/business" className="ft-biz" data-testid="footer-business">
+              <span className="ft-biz-ico"><Briefcase size={18} /></span>
+              <span className="ft-biz-txt"><b>TripGalileo for Business</b>For travel agencies &amp; companies: AI travel CRM, global marketplace, corporate &amp; MICE</span>
+              <span className="ft-biz-go">Business enquiries <ArrowRight size={14} /></span>
+            </Link>
+          )}
           {/* Get the app: a QR code on computers, a button on phones; not shown inside the app itself */}
           {!IS_APP && (
             <div className="ft-app">
@@ -86,7 +94,7 @@ export const Footer: React.FC<FooterProps> = ({ tenant }) => {
             <Link to="/about">About us</Link>
             <Link to="/blog">Travel blog</Link>
             <Link to="/business">For business</Link>
-            <button type="button" onClick={openAgencyPortal}>Partner sign in</button>
+            <button type="button" onClick={() => openAgencyPortal()}>Partner sign in</button>
             <a href="/driver/login">Driver sign in</a>
             <Link to="/app">Get the app</Link>
           </nav>

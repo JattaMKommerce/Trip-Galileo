@@ -15,7 +15,8 @@ export interface LeadModalOptions {
 export interface SiteContextValue {
   tenant: TenantConfig;
   openLead: (opts?: LeadModalOptions) => void;
-  openAgencyPortal: () => void;
+  /** the partner portal; 'signup' opens it on the create-account form */
+  openAgencyPortal: (mode?: 'login' | 'signup') => void;
   /** 'local' = built-in data, 'loading' = fetching from CRM, 'crm' = live CRM data, 'error' = CRM failed (built-in data shown) */
   catalogStatus: 'local' | 'loading' | 'crm' | 'error';
   /** Signed-in customer (client portal), or null. */

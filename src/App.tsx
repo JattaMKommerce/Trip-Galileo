@@ -213,7 +213,9 @@ export const App: React.FC = () => {
   const [partnerForm, setPartnerForm] = useState(false);
   // "Partner sign in": the partner portal when the CRM offers partner accounts, otherwise a request form
   // (a lead in the CRM) so an agency is never sent to a sign-in that cannot work
-  const openAgencyPortal = useCallback(() => {
+  const [agencyMode, setAgencyMode] = useState<'login' | 'signup'>('login');
+  const openAgencyPortal = useCallback((mode?: 'login' | 'signup') => {
+    setAgencyMode(mode === 'signup' ? 'signup' : 'login');
     void partnerPortalAvailable().then((yes) => (yes ? setIsAgencyPortalOpen(true) : setPartnerForm(true)));
   }, []);
 
@@ -683,7 +685,7 @@ export const App: React.FC = () => {
           </div>
         )}
 
-        {isAgencyPortalOpen && <Suspense fallback={null}><AgencyPortalModal tenant={siteTenant} onClose={() => setIsAgencyPortalOpen(false)} /></Suspense>}
+        {isAgencyPortalOpen && <Suspense fallback={null}><AgencyPortalModal tenant={siteTenant} initialMode={agencyMode} onClose={() => setIsAgencyPortalOpen(false)} /></Suspense>}
         {partnerForm && <Suspense fallback={null}><BookDemo open partner onClose={() => setPartnerForm(false)} /></Suspense>}
       </div>
     </SiteContext.Provider>

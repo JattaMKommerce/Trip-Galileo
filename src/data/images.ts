@@ -113,3 +113,10 @@ const DEST_IMAGE: Record<string, ImageKey> = {
 export function destinationImage(slug: string, width = 1000): string {
   return img(DEST_IMAGE[slug] || 'plane', width);
 }
+
+/** Photo for a trip named after a known place ("Shimla Manali …" → Shimla), or null when the title names none. */
+export function placeImageFromTitle(title: string, width = 1000): string | null {
+  const t = title.toLowerCase();
+  const key = Object.keys(DEST_IMAGE).find((k) => k.length > 3 && t.includes(k));
+  return key ? img(DEST_IMAGE[key], width) : null;
+}

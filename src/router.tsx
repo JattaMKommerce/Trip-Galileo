@@ -15,7 +15,8 @@ export function navigate(to: string, opts: { replace?: boolean; keepScroll?: boo
     else window.history.pushState({}, '', to);
   }
   window.dispatchEvent(new Event(NAV_EVENT));
-  if (!opts.keepScroll) window.scrollTo({ top: 0, behavior: 'auto' });
+  // 'instant': the site's CSS scroll-behavior is smooth, which would glide up from the old page's bottom
+  if (!opts.keepScroll) window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
 }
 
 export interface RouteState {

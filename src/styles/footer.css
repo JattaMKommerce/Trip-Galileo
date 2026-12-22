@@ -71,3 +71,12 @@
 .ft-hotline small { font-size: .7rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #B5121B; }
 @media (max-width: 1024px) { .ft-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .ft-cols { grid-template-columns: 1fr 1fr; gap: 22px 16px; } .ft-help { grid-column: 1 / -1; } }
+
+/* B2B card: TripGalileo for Business (/business) */
+.ft-biz { display: flex; align-items: center; gap: 12px; max-width: 440px; padding: 12px 14px; border-radius: 16px; background: linear-gradient(135deg, #FFF5F3, #F6F1FB); border: 1px solid #EBDDE8; color: #2c2030; text-decoration: none; transition: transform .2s, box-shadow .2s; }
+.ft-biz:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(75,29,82,.10); }
+.ft-biz-ico { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: #4B1D52; color: #fff; }
+.ft-biz-txt { display: flex; flex-direction: column; font-size: .8rem; line-height: 1.35; color: #6b5f6e; }
+.ft-biz-txt b { font-size: .95rem; color: #4B1D52; }
+.ft-biz-go { flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 7px 11px; border-radius: 999px; background: #F15B50; color: #fff; font-size: .76rem; font-weight: 700; white-space: nowrap; }
+@media (max-width: 760px) { .ft-biz { max-width: none; width: 100%; flex-wrap: wrap; } .ft-biz-go { margin-left: 52px; } }
