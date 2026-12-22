@@ -36,15 +36,21 @@ export const TransferPick: React.FC<Props> = ({ value, onChange, pax, city, date
   useCurrency();
   const tester = useTester();
   const [prices, setPrices] = useState<Record<string, number>>({});
+  const [petFares, setPetFares] = useState<Record<string, string>>({});
   useEffect(() => {
     const c = city.split(',')[0]!.trim();
     if (c.length < 2 || !tester) return;
     let gone = false;
-    cabApi<{ offers: { vehicle_category: string; total_paise: number }[] }>('/quote', {
-      city: c, trip_type: 'airport', pickup_at: inDays(date), pickup_address: `${c} airport`, drop_address: `Hotel in ${c}`, est_km: '25', passengers: String(Math.max(1, pax))
-    }).then((r) => { if (!gone) setPrices(Object.fromEntries(r.offers.map((o) => [o.vehicle_category, o.total_paise]))); }).catch(() => undefined);
+    cabApi<{ offers: { vehicle_category: string; total_paise: number; pet_fare?: string | null }[] }>('/quote', {
+      city: c, trip_type: 'airport', pickup_at: inDays(date), pickup_address: `${c} airport`, drop_address: `Hotel in ${c}`, est_km: '25', passengers: String(Math.max(1, pax)),
+      ...(pet ? { with_pet: '1' } : {})
+    }).then((r) => {
+      if (gone) return;
+      setPrices(Object.fromEntries(r.offers.map((o) => [o.vehicle_category, o.total_paise])));
+      setPetFares(Object.fromEntries(r.offers.filter((o) => o.pet_fare).map((o) => [o.vehicle_category, o.pet_fare!])));
+    }).catch(() => undefined);
     return () => { gone = true; };
-  }, [city, date, pax, tester]);
+  }, [city, date, pax, tester, pet]);
 
   if (!tester) return null;
   return (
@@ -60,10 +66,11 @@ export const TransferPick: React.FC<Props> = ({ value, onChange, pax, city, date
             <b>{v.name}</b>
             <small><User size={11} /> {v.seats} · {v.bags}</small>
             <em>{small ? `Fits ${v.seats}` : price ? `${formatPrice(price / 100)}` : 'Price by our team'}</em>
+            {pet && !off && petFares[v.k] && <small className="tp-petfare" data-testid={`${testid}-petfare-${v.k}`}><Dog size={10} /> incl. pet fare {petFares[v.k]}</small>}
           </button>
         );
       })}
-      {pet && <p className="tp-pet"><Dog size={13} /> With a pet: only pet-friendly cars. The driver gets a small cleaning fee.</p>}
+      {pet && <p className="tp-pet"><Dog size={13} /> With a pet: only pet-friendly cars. Pets have their own fare per car, shown on each car and already in its price.</p>}
     </div>
   );
 };

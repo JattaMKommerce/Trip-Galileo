@@ -24,12 +24,14 @@ import '../../styles/ride.css';
  * - Tester mode: demo drivers who drive by themselves, so a whole ride can be seen on one screen (TEST DEMO).
  */
 
-interface RideOption { vehicle_category: string; label: string; total_paise: number; total: string; eta_minutes: number; cars: number; seats: number; wheels: number }
-interface RideQuote { km: number; minutes: number; pet: boolean; petFee: string; demo: boolean; options: RideOption[] }
-interface LaterOffer { vehicle_category: string; label: string; total_paise: number; total: string }
+/** a car near the pickup, as onboarded by its partner: model, colour and an approved side photo (never the plate or papers) */
+interface NearCar { model: string; colour: string; seats: number; ac: boolean; fuel: string; pet: boolean; year: number; photo: string | null }
+interface RideOption { vehicle_category: string; label: string; total_paise: number; total: string; eta_minutes: number; cars: number; seats: number; wheels: number; pet_fare?: string | null; near?: NearCar[] }
+interface RideQuote { km: number; minutes: number; pet: boolean; demo: boolean; options: RideOption[] }
+interface LaterOffer { vehicle_category: string; label: string; total_paise: number; total: string; pet_fare?: string | null }
 interface Photo { side: string; url: string; credit: string | null }
 interface Trip {
-  ref: string; status: string; otp: string | null; driver: string; driverMobile: string; car: string; registration: string; manage: string;
+  ref: string; status: string; otp: string | null; driver: string; driverMobile: string; car: string; colour: string | null; registration: string; manage: string;
   fuel: string; seats: number; ac: boolean; rating: number | null; autopilot: boolean; photos: Photo[];
   events: { action: string; note: string | null; at: string }[];
   driverAt: (LatLng & { ageSeconds: number }) | null;
@@ -37,7 +39,7 @@ interface Trip {
 interface Status {
   status: 'searching' | 'accepted' | 'expired' | 'cancelled';
   pickup: LatLng & { address: string }; drop: LatLng & { address: string }; stops: (LatLng & { address: string })[];
-  withPet: boolean; rider: string; bookedBy: string | null; category: string; vehicle: string; km: number; minutes: number; total: string; demo: boolean; secondsLeft: number; trip?: Trip;
+  withPet: boolean; rider: string; bookedBy: string | null; category: string; vehicle: string; km: number; minutes: number; total: string; demo: boolean; secondsLeft: number; note?: string | null; trip?: Trip;
 }
 
 const SAVED = 'tg:ride';
@@ -48,7 +50,7 @@ const PET_OK = new Set(['hatchback', 'sedan', 'suv', 'muv', 'luxury', 'tempo_tra
 const RIDE_KINDS = ['bike', 'auto', 'hatchback', 'sedan', 'suv', 'muv', 'luxury'];
 const NAMES: Record<string, string> = { bike: 'Bike', auto: 'Auto', hatchback: 'Mini', sedan: 'Sedan', suv: 'SUV', muv: 'XL (6–7 seats)', luxury: 'Luxury', tempo_traveller: 'Tempo Traveller' };
 const BLURB: Record<string, string> = { bike: 'Beat the traffic, 1 rider', auto: 'Everyday rides, no AC', hatchback: 'Comfy, affordable hatchbacks', sedan: 'More legroom and boot space', suv: 'Room for 6, higher seats', muv: 'Groups and luggage', luxury: 'Top-end cars, pro chauffeurs' };
-const SIDES: Record<string, string> = { front: 'Front', back: 'Back', side: 'Side', inside: 'Inside', photo: 'Photo' };
+const SIDES: Record<string, string> = { front: 'Front', back: 'Back', left: 'Left side', right: 'Right side', side: 'Side', inside: 'Inside', photo: 'Photo' };
 const addressOf = (s: Spot) => (s.text === HERE ? '' : s.text);
 const mins = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`);
 const clock = (at: string) => at.slice(11, 16);
@@ -180,7 +182,8 @@ export const RideApp: React.FC<{ name: string; mobile: string; onMoreWays: () =>
         const km = Math.max(1, Math.ceil(route?.km || crowKm(points.pickup!, points.drop!) * 1.3));
         const r = await cabApi<{ offers: LaterOffer[] }>('/quote', {
           city, trip_type: 'point', pickup_at: at, pickup_address: addressOf(pickup) || `Pinned on the map: ${points.pickup!.lat}, ${points.pickup!.lng}`, drop_address: addressOf(drop),
-          est_km: String(km), passengers: '1', pickup_lat: points.pickup!.lat, pickup_lng: points.pickup!.lng, drop_lat: points.drop!.lat, drop_lng: points.drop!.lng
+          est_km: String(km), passengers: '1', pickup_lat: points.pickup!.lat, pickup_lng: points.pickup!.lng, drop_lat: points.drop!.lat, drop_lng: points.drop!.lng,
+          ...(pet ? { with_pet: '1' } : {})
         });
         const offers = r.offers.filter((o) => !pet || PET_OK.has(o.vehicle_category));
         setLater({ city, offers });
@@ -395,6 +398,7 @@ export const RideApp: React.FC<{ name: string; mobile: string; onMoreWays: () =>
             <div className="rd-card rd-searching" data-testid="ride-searching">
               <div className="rd-search-anim" aria-hidden="true"><span /><span /><span /></div>
               <h2>Connecting you to a driver</h2>
+              {status.note && <p className="rd-redispatch" role="status" data-testid="ride-redispatch">{status.note}</p>}
               <p className="rd-muted">Your {NAMES[status.category] || status.vehicle} request went to the drivers nearest you. The first one to accept gets it.</p>
               <div className="rd-bar"><i style={{ width: `${Math.max(4, 100 - (status.secondsLeft / 60) * 100)}%` }} /></div>
               <TripSummary s={status} />
@@ -415,7 +419,7 @@ export const RideApp: React.FC<{ name: string; mobile: string; onMoreWays: () =>
                 <div className="rd-avatar"><User size={22} /></div>
                 <div className="rd-driver-main">
                   <b>{t.driver}</b>
-                  <span>{t.car}</span>
+                  <span data-testid="ride-car">{t.colour ? `${t.colour} ` : ''}{t.car}</span>
                 </div>
                 <div className="rd-plate">{t.registration}</div>
               </div>
@@ -527,7 +531,7 @@ export const RideApp: React.FC<{ name: string; mobile: string; onMoreWays: () =>
     );
 
   // ================================================================ plan the ride
-  const options = when === 'now' ? quote?.options || null : later ? (later.offers.length ? later.offers.map((o) => ({ ...o, eta_minutes: 0, cars: 0, seats: 0, wheels: wheelsOf(o.vehicle_category) })) : null) : null;
+  const options: RideOption[] | null = when === 'now' ? quote?.options || null : later ? (later.offers.length ? later.offers.map((o) => ({ ...o, eta_minutes: 0, cars: 0, seats: 0, wheels: wheelsOf(o.vehicle_category) })) : null) : null;
   const chosen = options?.find((o) => o.vehicle_category === pick);
   const groups = options ? [
     { title: '2-wheelers', list: options.filter((o) => o.wheels === 2) },
@@ -593,7 +597,7 @@ export const RideApp: React.FC<{ name: string; mobile: string; onMoreWays: () =>
               <div><label htmlFor="rd-rmob">Rider's mobile</label><input id="rd-rmob" type="tel" inputMode="tel" className="rd-input-plain" value={rider.mobile} onChange={(e) => setRider({ ...rider, mobile: e.target.value })} placeholder="98765 43210" /><FieldError f={fields} k="rider_mobile" /></div>
             </div>
           )}
-          {pet && <p className="rd-pet-note"><Dog size={14} /> Pet-friendly cars only (no bikes or autos). The driver gets {quote?.petFee || '₹50'} more for cleaning, already in the price. Small pets in a carrier or on a lead.</p>}
+          {pet && <p className="rd-pet-note"><Dog size={14} /> Pet-friendly cars only (no bikes or autos). Pets have their own fare per car{chosen?.pet_fare ? ` (${chosen.pet_fare} for this ${NAMES[pick] || 'car'})` : ''}, already in the price. Small pets in a carrier or on a lead.</p>}
           {route && <p className="rd-route-line">{route.byRoad ? 'By road' : 'About'} {Math.round(route.km * 10) / 10} km · {mins(route.minutes)}{stops.filter((s) => s.point).length ? ` · ${stops.filter((s) => s.point).length} stop${stops.filter((s) => s.point).length > 1 ? 's' : ''}` : ''}</p>}
           {!options && !(later && !later.offers.length) && (
             <button type="button" className="rd-btn is-wide" disabled={busy} onClick={() => void search()} data-testid="rd-search"><Search size={17} /> {busy ? 'Finding vehicles…' : 'Search'}</button>
@@ -636,7 +640,7 @@ export const RideApp: React.FC<{ name: string; mobile: string; onMoreWays: () =>
                           <b>{NAMES[o.vehicle_category] || o.label} {o.seats > 0 && <em><User size={11} />{o.seats}</em>}</b>
                           <small>{when === 'now' ? `${o.eta_minutes} min away · ${BLURB[o.vehicle_category] || o.label}` : BLURB[o.vehicle_category] || o.label}</small>
                         </span>
-                        <span className="rd-opt-price">{formatPrice(o.total_paise / 100)}</span>
+                        <span className="rd-opt-price">{formatPrice(o.total_paise / 100)}{o.pet_fare ? <small className="rd-opt-pet"><Dog size={10} /> incl. {o.pet_fare}</small> : null}</span>
                       </button>
                     );
                   })}
@@ -648,6 +652,20 @@ export const RideApp: React.FC<{ name: string; mobile: string; onMoreWays: () =>
 
         {(chosen || (when === 'later' && later && !later.offers.length && pick)) && (
           <div className="rd-card rd-confirm">
+            {chosen?.near && chosen.near.length > 0 && (
+              <div className="rd-near" data-testid="rd-near">
+                <div className="rd-group-title">{chosen.cars > 1 ? `${chosen.cars} ${NAMES[pick] || 'cars'} near you` : `${NAMES[pick] || 'Car'} near you`}{quote?.demo ? ' · TEST DEMO' : ''}</div>
+                <div className="rd-near-list">
+                  {chosen.near.map((c, i) => (
+                    <figure key={i} className="rd-near-car" data-testid="rd-near-car">
+                      {c.photo ? <img src={c.photo} alt={`${c.colour} ${c.model}`} loading="lazy" /> : <VehicleArt category={pick} className="rd-art" />}
+                      <figcaption><b>{c.model}</b><span>{c.colour} · {c.year} · {c.seats} {c.seats === 1 ? 'rider' : 'seats'}{c.ac ? ' · AC' : ''}{c.pet ? ' · pet-friendly' : ''}</span></figcaption>
+                    </figure>
+                  ))}
+                </div>
+                <small className="rd-fine">The nearest of these cars that accepts comes to you. You see its number plate and driver as soon as it does.</small>
+              </div>
+            )}
             <div className="rd-grid2">
               <div><label htmlFor="rd-name">Your name</label><input id="rd-name" className="rd-input-plain" value={who.customer_name} onChange={(e) => setWho({ ...who, customer_name: e.target.value })} autoComplete="name" /><FieldError f={fields} k="customer_name" /></div>
               <div><label htmlFor="rd-mob">Mobile / WhatsApp</label><input id="rd-mob" type="tel" inputMode="tel" className="rd-input-plain" value={who.customer_mobile} onChange={(e) => setWho({ ...who, customer_mobile: e.target.value })} placeholder="98765 43210" autoComplete="tel" /><FieldError f={fields} k="customer_mobile" /></div>

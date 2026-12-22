@@ -1014,3 +1014,11 @@ html, body { max-width: 100%; }
 .pet-toggle input { margin-top: 3px; accent-color: #1F9D63; }
 .pet-toggle span { display: flex; flex-direction: column; gap: 2px; }
 .pet-toggle small { color: #5E5D68; font-size: 12.5px; line-height: 1.4; }
+/* cabs: travelling with a pet; the chauffeur sign-up link (tester only, like the cabs page) */
+.cab-pet-row { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; margin: 4px 0 14px; border: 1px solid #f3d3cf; background: #fff7f6; border-radius: 10px; cursor: pointer; }
+.cab-pet-row input { margin-top: 3px; accent-color: #F15B50; }
+.cab-pet-row svg { color: #F15B50; flex: none; margin-top: 2px; }
+.cab-pet-row span { display: grid; gap: 2px; font-size: 14px; }
+.cab-pet-row small { color: var(--text-muted); font-size: 12.5px; }
+.drive-with-us { display: inline-flex; gap: 8px; align-items: center; margin: 0 0 14px; padding: 8px 14px; border-radius: 999px; background: #2E1A47; color: #fff; text-decoration: none; font-size: 13.5px; }
+.drive-with-us:hover { background: #F15B50; color: #fff; }

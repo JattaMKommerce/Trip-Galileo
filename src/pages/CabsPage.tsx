@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Car, CheckCircle2, Clock, Luggage, MapPin, Route as RouteIcon, Search, Send } from 'lucide-react';
+import { Car, CheckCircle2, Clock, Dog, Luggage, MapPin, Route as RouteIcon, Search, Send, BadgeCheck } from 'lucide-react';
 import { PageLoader } from '../components/common/PageLoader';
 import { CabsSoon } from '../components/cabs/CabsSoon';
 import { usePageTitle } from '../router';
@@ -26,7 +26,7 @@ import { RideApp } from '../components/ride/RideApp';
  */
 
 interface Options { cities: string[]; vehicles: Record<string, string>; tripTypes: Record<string, string> }
-interface Offer { vehicle_category: string; label: string; total: string }
+interface Offer { vehicle_category: string; label: string; total: string; pet_fare?: string | null }
 interface TourPackage { id: number; title: string; city: string; vehicle: string; duration: string; includes: string; total: string }
 interface Done { kind: 'booking' | 'request'; ref: string; total?: string; what: string; manage?: string }
 const NEEDS_DROP = (t: string) => t !== 'local';
@@ -57,7 +57,8 @@ export const CabsPage: React.FC = () => {
     est_km: '',
     est_hours: '',
     days: '1',
-    passengers: '2'
+    passengers: '2',
+    with_pet: ''
   });
   const [who, setWho] = useState({ customer_name: client ? String(client.display_name || client.name || '') : '', customer_mobile: String(client?.mobile || ''), flight_number: '' });
   const [offers, setOffers] = useState<Offer[] | null>(null);
@@ -274,6 +275,7 @@ export const CabsPage: React.FC = () => {
       <div className="site-content-white">
         <section className="section-wrapper">
           <div className="container cab-wrap">
+            <a className="drive-with-us" href="/drive" data-testid="cabs-drive-link"><BadgeCheck size={16} /> <span><b>Drive with TripGalileo</b> · sign up as a chauffeur and earn</span></a>
             {rideOn && !done && !pkg && (
               <div className="ride-modes" role="tablist" aria-label="Kind of cab">
                 <button type="button" role="tab" aria-selected={mode === 'now'} className={`ride-mode${mode === 'now' ? ' is-on' : ''}`} onClick={() => setMode('now')} data-testid="mode-now">
@@ -411,6 +413,10 @@ export const CabsPage: React.FC = () => {
                         </div>
                       )}
                     </div>
+                    <label className="cab-pet-row" data-testid="cab-pet">
+                      <input type="checkbox" checked={trip.with_pet === '1'} onChange={(e) => { setTrip({ ...trip, with_pet: e.target.checked ? '1' : '' }); setOffers(null); setPick(''); }} />
+                      <Dog size={16} /> <span><b>Travelling with a pet</b><small>Only pet-friendly cars, with each car's own pet fare in the price.</small></span>
+                    </label>
 
                     {offers === null ? (
                       <>
@@ -424,7 +430,7 @@ export const CabsPage: React.FC = () => {
                             <Car size={22} />
                             <span className="cab-offer-name">{o.label}</span>
                             <span className="cab-offer-price">{o.total}</span>
-                            <span className="cab-offer-gst">incl. GST</span>
+                            <span className="cab-offer-gst">incl. GST{o.pet_fare ? ` · pet fare ${o.pet_fare}` : ''}</span>
                           </button>
                         ))}
                         <p className="cab-note">An estimate for the distance you gave. Tolls and parking, and any extra km, are added at the end of the trip.</p>
