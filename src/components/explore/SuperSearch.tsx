@@ -13,6 +13,8 @@ import { submitLead, validateLead, leadWhatsAppText, Lead } from '../../services
 import { generateWhatsAppLink } from '../../utils/whatsapp';
 import { formatPrice } from '../../utils/currency';
 import { clientDisplayName } from '../../services/clientAuth';
+import { MARKETPLACE_LIVE } from '../../services/marketplace';
+import { flightOptions } from '../../services/flights';
 import { locate, locateIfAllowed, onNearMe, nearestAirport, nearestIndianCity, awayLabel, Spot } from '../../services/nearMe';
 
 /**
@@ -268,6 +270,9 @@ export const SuperSearch: React.FC<{ tab?: Tab; onTabChange?: (t: Tab) => void }
   const [cls, setCls] = useState('Economy');
   const [fare, setFare] = useState('Regular');
   const [paxOpen, setPaxOpen] = useState(false);
+  // testers (while flights are tested) search real fares on /flights
+  const [flightsLive, setFlightsLive] = useState(false);
+  useEffect(() => { if (MARKETPLACE_LIVE) void flightOptions().then((o) => setFlightsLive(o.on)); }, []);
 
   /* hotels */
   const [hCity, setHCity] = useState({ name: 'Goa', sub: 'India' });
@@ -352,6 +357,13 @@ export const SuperSearch: React.FC<{ tab?: Tab; onTabChange?: (t: Tab) => void }
 
   const search = () => {
     if (tab === 'flights') {
+      // testers book real fares on /flights; everyone else sends a fare request, as before
+      const CABIN: Record<string, string> = { Economy: 'ECONOMY', 'Premium Economy': 'PREMIUM_ECONOMY', Business: 'BUSINESS', First: 'FIRST', 'First Class': 'FIRST' };
+      if (from.code && to.code && flightsLive) {
+        const u = new URLSearchParams({ from: from.code, fromName: from.name, to: to.code, toName: to.name, date: depart, ...(trip === 'round' && ret ? { ret } : {}), a: String(pax.a), c: String(pax.c), i: String(pax.i), cabin: CABIN[cls] || 'ECONOMY' });
+        navigate(`/flights?${u}`);
+        return;
+      }
       setRequest({
         kind: 'Flight request', title: `${from.name} → ${to.name}`,
         lines: [`${trip === 'round' ? 'Round trip' : 'One way'} · ${dayLabel(depart).main}${trip === 'round' && ret ? ` – ${dayLabel(ret).main}` : ''}`, `${totalPax} traveller${totalPax > 1 ? 's' : ''} · ${cls}${fare !== 'Regular' ? ` · ${fare} fare` : ''}`],

@@ -53,6 +53,8 @@ const VisaPage = lazy(() => import('./pages/VisaPage').then((m) => ({ default: m
 const CabsPage = lazy(() => import('./pages/CabsPage').then((m) => ({ default: m.CabsPage })));
 const QuotesPage = lazy(() => import('./pages/QuotesPage').then((m) => ({ default: m.QuotesPage })));
 const HotelsPage = lazy(() => import('./pages/HotelsPage').then((m) => ({ default: m.HotelsPage })));
+const FlightsPage = lazy(() => import('./pages/FlightsPage').then((m) => ({ default: m.FlightsPage })));
+const FlightBookingPage = lazy(() => import('./pages/FlightsPage').then((m) => ({ default: m.FlightBookingPage })));
 const WorldBookingPage = lazy(() => import('./pages/WorldHotels').then((m) => ({ default: m.WorldBookingPage })));
 const HolidayCartPage = lazy(() => import('./pages/HolidayCartPage').then((m) => ({ default: m.HolidayCartPage })));
 const ManageBookingPage = lazy(() => import('./pages/ManageBookingPage').then((m) => ({ default: m.ManageBookingPage })));
@@ -484,6 +486,8 @@ export const App: React.FC = () => {
       if (p === '/cabs') return <CabsPage />;
       if (p === '/hotels') return <HotelsPage />;
       if (p === '/hotels/world/booking') return <WorldBookingPage />;
+      if (p === '/flights') return <FlightsPage />;
+      if (p === '/flights/booking') return <FlightBookingPage />;
       if (p === '/quotes/new') return <QuotesPage />;
       if ((m = matchPath('/quotes/:token', p))) return <QuotesPage token={m.token} />;
       if (p === '/trip') return <HolidayCartPage />;

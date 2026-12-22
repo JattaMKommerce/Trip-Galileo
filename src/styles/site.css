@@ -867,6 +867,10 @@ html, body { max-width: 100%; }
 .world-agree { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0 4px; font-size: 14px; }
 .world-agree input { margin-top: 3px; }
 .world-pay { min-height: 120px; margin: 14px 0; }
+/* the payment box's own Pay button (Nuitee's script draws it unstyled) */
+.world-pay button, .world-pay input[type="submit"] { display: inline-flex; align-items: center; justify-content: center; width: 100%; min-height: 50px; margin-top: 14px; padding: 0 24px; border: 0; border-radius: 999px; background: #F15B50; color: #fff; font: 700 1rem/1 var(--font-ios, inherit); cursor: pointer; box-shadow: 0 8px 20px rgba(241, 91, 80, .28); }
+.world-pay button:hover { background: #D7262E; }
+.world-pay button:disabled { opacity: .6; cursor: wait; }
 .world-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
 @media print { .site-header, .site-footer, .world-actions, .page-hero { display: none !important; } }
 

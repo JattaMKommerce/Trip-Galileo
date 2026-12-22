@@ -53,7 +53,7 @@ const guests = (s: { adults: number; children: number }) => `${plural(s.adults, 
 const FieldError: React.FC<{ f: Fields; k: string }> = ({ f, k }) => (f[k] ? <div className="cab-field-error">{f[k]}</div> : null);
 
 let payScript: Promise<void> | null = null;
-function loadPayScript(): Promise<void> {
+export function loadPayScript(): Promise<void> {
   if (window.LiteAPIPayment) return Promise.resolve();
   payScript ??= new Promise<void>((ok, fail) => {
     const s = document.createElement('script');
