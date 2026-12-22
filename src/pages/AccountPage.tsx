@@ -6,6 +6,7 @@ import { clientAuth, clientDisplayName, Booking, Client, Quotation, BillingSched
 import { generateWhatsAppLink } from '../utils/whatsapp';
 
 import { apiUrl, IS_APP } from '../services/apiBase';
+import { TripCard, useMyTrips, isUpcoming, type MyBooking } from '../components/account/MyTrips';
 type Cat = 'all' | 'package' | 'flight' | 'hotel';
 const CATS: Array<{ key: Cat; label: string; icon: React.ReactNode; idLabel: string }> = [
   { key: 'all', label: 'All bookings', icon: <Briefcase size={16} />, idLabel: 'Booking Ref' },
@@ -287,6 +288,14 @@ export const AccountPage: React.FC<{ tab?: 'bookings' | 'profile' }> = ({ tab = 
     setBookings(null);
     clientAuth.bookings(cat).then((r) => setBookings(r.status === 'success' ? r.bookings || [] : []));
   }, [client?.id, cat, tab]);
+  // the bookings made on the website (hotels, flights, stays, holiday price locks, cabs), with photos and details
+  const { trips } = useMyTrips(client && tab === 'bookings' ? client.id ?? client.email : null);
+  const tripsHere = (trips || []).filter((b: MyBooking) => cat === 'all' || (cat === 'hotel' ? b.kind === 'hotel' || b.kind === 'stay' : cat === 'flight' ? b.kind === 'flight' : b.kind === 'holiday'));
+  const upcoming = tripsHere.filter(isUpcoming);
+  const past = tripsHere.filter((b) => !isUpcoming(b));
+  // the CRM's list, without the website bookings already shown above
+  const shownRefs = new Set((trips || []).map((b) => b.ref.toUpperCase()));
+  const crmList = (bookings || []).filter((b) => !shownRefs.has(String(b.booking_ref || b.query_code || b.query_id_display || '').toUpperCase()));
 
   // back to the page the customer signed up from (set when sign-in finished), else their account
   const finishOnboarding = () => {
@@ -430,16 +439,38 @@ export const AccountPage: React.FC<{ tab?: 'bookings' | 'profile' }> = ({ tab = 
                     </button>
                   ))}
                 </div>
-                {bookings === null ? (
-                  <p className="detail-muted">Loading bookings…</p>
-                ) : bookings.length === 0 ? (
-                  <div className="empty-state">
+                {bookings === null || trips === null ? (
+                  <div className="trip-list" aria-busy="true"><div className="trip-skel" /><div className="trip-skel" /></div>
+                ) : crmList.length === 0 && tripsHere.length === 0 ? (
+                  <div className="empty-state" data-testid="bookings-empty">
                     <CalendarX size={32} style={{ color: 'var(--text-muted)', margin: '0 auto 10px' }} />
                     <h3>No {CATS.find((c) => c.key === cat)?.label.toLowerCase()} yet</h3>
-                    <p>Your bookings appear here once our team links them to your account.</p>
+                    <p>Hotels, flights and holidays you book while signed in show here straight away. Trips booked with our team appear once they are linked to your account.</p>
+                    <button type="button" className="btn btn-primary btn-sm" onClick={() => navigate(cat === 'flight' ? '/flights' : cat === 'hotel' ? '/hotels' : '/packages')}>
+                      {cat === 'flight' ? 'Search flights' : cat === 'hotel' ? 'Find a hotel' : 'Explore holidays'} <ArrowRight size={14} />
+                    </button>
                   </div>
                 ) : (
-                  <div className="booking-history-list">{bookings.map((b, i) => <BookingCard key={String(b.id ?? i)} b={b} cat={cat} waLink={waLink} />)}</div>
+                  <>
+                    {upcoming.length > 0 && (
+                      <section className="trip-group" data-testid="trips-upcoming">
+                        <h4 className="trip-group-head">Upcoming <span>{upcoming.length}</span></h4>
+                        <div className="trip-list">{upcoming.map((b) => <TripCard key={b.ref} b={b} waLink={waLink} />)}</div>
+                      </section>
+                    )}
+                    {crmList.length > 0 && (
+                      <section className="trip-group">
+                        {tripsHere.length > 0 && <h4 className="trip-group-head">With our team <span>{crmList.length}</span></h4>}
+                        <div className="booking-history-list">{crmList.map((b, i) => <BookingCard key={String(b.id ?? i)} b={b} cat={cat} waLink={waLink} />)}</div>
+                      </section>
+                    )}
+                    {past.length > 0 && (
+                      <section className="trip-group" data-testid="trips-past">
+                        <h4 className="trip-group-head">Past and cancelled <span>{past.length}</span></h4>
+                        <div className="trip-list">{past.map((b) => <TripCard key={b.ref} b={b} waLink={waLink} />)}</div>
+                      </section>
+                    )}
+                  </>
                 )}
               </>
             ) : (

@@ -959,3 +959,45 @@ html, body { max-width: 100%; }
   .hl-sort-dd, .wb-sort { flex: 1; min-width: 0; margin-left: 0; }
   .hl-sort-dd select, .wb-sort select { flex: 1; min-width: 0; }
 }
+
+/* ---- My bookings: the website's own bookings, with photos (components/account/MyTrips.tsx) */
+.trip-group { margin-bottom: 22px; }
+.trip-group-head { margin: 0 0 10px; font-size: 13px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: #6b6780; display: flex; align-items: center; gap: 8px; }
+.trip-group-head span { background: #f3edf9; color: #5b2a86; border-radius: 999px; padding: 1px 8px; font-size: 11.5px; letter-spacing: 0; }
+.trip-list { display: grid; gap: 14px; }
+.trip-card { display: grid; grid-template-columns: 210px 1fr; border: 1px solid #ebe7f1; border-radius: 18px; overflow: hidden; background: #fff; transition: box-shadow .25s, transform .25s; }
+.trip-card:hover { box-shadow: 0 18px 36px -26px rgba(38, 35, 58, .5); transform: translateY(-2px); }
+.trip-card.is-off { opacity: .82; }
+.trip-card.is-off .trip-card-media img { filter: grayscale(.7); }
+.trip-card-media { position: relative; min-height: 168px; background: #f2eef7; }
+.trip-card-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.trip-card-media.is-ticket { background: linear-gradient(135deg, #26233A, #5b2a86 60%, #F15B50); display: grid; place-items: center; }
+.trip-ticket { display: flex; align-items: center; gap: 10px; color: #fff; }
+.trip-ticket b { font-size: 26px; letter-spacing: .04em; }
+.trip-kind { position: absolute; left: 10px; top: 10px; display: inline-flex; align-items: center; gap: 5px; background: rgba(255, 255, 255, .94); color: #26233A; font-size: 11.5px; font-weight: 800; border-radius: 999px; padding: 4px 9px; }
+.trip-soon { position: absolute; left: 10px; bottom: 10px; background: #F15B50; color: #fff; font-size: 11.5px; font-weight: 800; border-radius: 999px; padding: 4px 9px; }
+.trip-card-body { padding: 14px 16px 12px; display: grid; gap: 6px; min-width: 0; }
+.trip-card-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.trip-ref { font-size: 12px; font-weight: 700; color: #8a85a0; letter-spacing: .03em; margin-right: auto; }
+.trip-status { font-size: 11.5px; font-weight: 800; border-radius: 999px; padding: 3px 9px; }
+.trip-status.is-ok { background: #DCFCE7; color: #166534; }
+.trip-status.is-wait { background: #FEF3C7; color: #92400E; }
+.trip-status.is-off { background: #FEE2E2; color: #991B1B; }
+.trip-test { font-size: 10.5px; font-weight: 800; letter-spacing: .05em; color: #5b2a86; background: #f3edf9; border: 1px dashed #c9b6e4; border-radius: 6px; padding: 2px 6px; }
+.trip-card-body h4 { margin: 0; font-size: 17px; color: #26233A; line-height: 1.3; }
+.trip-place { margin: 0; font-size: 13px; color: #6b6780; display: flex; align-items: flex-start; gap: 4px; }
+.trip-place svg { flex: none; margin-top: 2px; }
+.trip-facts { list-style: none; margin: 2px 0 0; padding: 0; display: grid; gap: 4px; }
+.trip-facts li { display: flex; align-items: flex-start; gap: 7px; font-size: 13px; color: #3b3850; }
+.trip-facts svg { flex: none; margin-top: 2px; color: #F15B50; }
+.trip-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 4px; padding-top: 10px; border-top: 1px dashed #ebe7f1; }
+.trip-amount { display: grid; }
+.trip-amount small { font-size: 11px; color: #8a85a0; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.trip-amount strong { font-size: 18px; color: #26233A; }
+.trip-booked { color: #a19cb4; font-size: 11.5px; }
+.trip-skel { height: 168px; border-radius: 18px; background: linear-gradient(100deg, #f1edf6 30%, #fbf9fd 50%, #f1edf6 70%) 0 0 / 200% 100%; animation: ib-shim 1.2s linear infinite; }
+@keyframes ib-shim { to { background-position: -200% 0; } }
+@media (max-width: 640px) {
+  .trip-card { grid-template-columns: 1fr; }
+  .trip-card-media { min-height: 150px; }
+}
