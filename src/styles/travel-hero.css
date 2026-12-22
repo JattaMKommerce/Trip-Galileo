@@ -114,3 +114,27 @@ main > .th:first-child .th-frame { height: max(600px, calc(100svh - 72px)); }
   .th-in { flex: 1 1 auto; width: 100%; height: auto; padding-bottom: 112px; }
   .th-dots { bottom: 92px; }
 }
+
+/* ---------- sign-up ribbon: free sign-up with a rotating benefit and a shining button ---------- */
+.th-ribbon { position: relative; overflow: hidden; background: linear-gradient(90deg, #B5121B, #E0313A 45%, #F15B50 70%, #B5121B); background-size: 200% 100%; animation: thRbFlow 12s ease-in-out infinite; }
+@keyframes thRbFlow { 50% { background-position: 100% 0; } }
+.th-rb-text { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.th-rb-spark { flex: none; color: #FFE8A3; animation: thRbTwinkle 2.4s ease-in-out infinite; }
+@keyframes thRbTwinkle { 50% { transform: scale(1.18) rotate(12deg); opacity: .8; } }
+.th-ribbon-in .th-rb-text b { font-size: .95rem; letter-spacing: .01em; }
+.th-rb-sep { opacity: .6; }
+.th-rb-quick { opacity: .9; }
+.th-rb-perk { display: inline-flex; align-items: center; gap: 6px; margin-left: 10px; padding: 3px 11px 3px 9px; border-radius: 999px; background: rgba(255, 255, 255, .16); border: 1px solid rgba(255, 255, 255, .28); font-weight: 600; white-space: nowrap; }
+.th-rb-perk svg { flex: none; color: #FFE8A3; }
+.th-rb-perk-t { display: inline-block; animation: thRbIn .45s ease-out; }
+@keyframes thRbIn { from { opacity: 0; transform: translateY(8px); } }
+.th-ribbon .th-rb-cta { position: relative; overflow: hidden; box-shadow: 0 4px 14px -4px rgba(80, 0, 0, .55); }
+.th-ribbon .th-rb-cta::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 30%, rgba(241, 91, 80, .28) 48%, transparent 66%); transform: translateX(-120%); animation: thRbShine 3.2s ease-in-out infinite; }
+@keyframes thRbShine { 60%, 100% { transform: translateX(120%); } }
+@media (max-width: 900px) { .th-rb-quick, .th-rb-sep { display: none; } }
+@media (max-width: 640px) {
+  .th-rb-text { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .th-rb-spark { display: none; }
+  .th-rb-perk { margin-left: 0; padding: 2px 9px 2px 7px; font-size: .78rem; white-space: normal; }
+}
+@media (prefers-reduced-motion: reduce) { .th-ribbon, .th-rb-spark, .th-rb-cta::after, .th-rb-perk-t { animation: none !important; } }

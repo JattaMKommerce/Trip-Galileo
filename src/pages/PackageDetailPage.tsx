@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { rememberViewed } from '../data/history';
 import { PROMO } from '../data/promo';
 import {
-  CalendarDays, MapPin, Hotel, Utensils, Check, X, ChevronDown, MessageCircle, PhoneCall,
+  CalendarDays, MapPin, Hotel, Utensils, Check, X, MessageCircle, PhoneCall,
   ShieldCheck, Clock, Users, Minus, Plus, Star, ArrowRight, Heart, Car, Plane, Map as MapIcon, Tag
 } from 'lucide-react';
 import { useTripBoard, openTripBoard } from '../components/voyage/tripBoard';
@@ -23,6 +23,7 @@ import { holidayPrice } from '../services/crm';
 import { useRate } from '../utils/currency';
 import { ChevronLeft, ChevronRight, Lock, Globe2, Stamp, BookUser, Coins, Images } from 'lucide-react';
 import '../styles/holidays.css';
+import { TripBuilder, type TripChanges } from '../components/holidays/TripBuilder';
 import { generateWhatsAppLink, createPackageWhatsAppMessage } from '../utils/whatsapp';
 import { NotFoundPage } from './NotFoundPage';
 
@@ -91,17 +92,16 @@ export const PackageDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slug]);
 
-  const [openDays, setOpenDays] = useState<number[]>([1]);
   const [travelDate, setTravelDate] = useState(q0.get('date') || '');
   const [adults, setAdults] = useState(g0.adults);
   const [children, setChildren] = useState(g0.children);
   const [activeSection, setActiveSection] = useState('overview');
+  const [changes, setChanges] = useState<TripChanges>({ lines: [], addOns: 0, count: 0 });
 
   useEffect(() => { if (pkg?.slug) rememberViewed(pkg.slug); }, [pkg?.slug]);
   usePageTitle(pkg ? `${pkg.title} – ${pkg.durationNights}N/${pkg.durationDays}D${pkg.startingPrice > 0 ? ` from ${formatPrice(pkg.startingPrice)}` : ''} | ${tenant.agencyName}` : 'Package not found', pkg?.overview);
 
   useEffect(() => {
-    setOpenDays([1]);
     setTravelDate(q0.get('date') || '');
     setAdults(g0.adults);
     setChildren(g0.children);
@@ -190,9 +190,8 @@ export const PackageDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
     )
   );
 
-  const requestTrip = () => openLead({ pkg, travelDate, adults, children });
+  const requestTrip = () => openLead({ pkg, travelDate, adults, children, notes: changes.lines.length ? ['Customised plan:', ...changes.lines].join('\n') : undefined });
 
-  const allOpen = openDays.length === pkg.dayItinerary.length;
   const savedHere = board.has(pkg.slug);
   const toggleSave = () => {
     const first = !savedHere && board.ids.length === 0;
@@ -313,10 +312,8 @@ export const PackageDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
             {/* Itinerary */}
             <section id="itinerary" className="detail-section">
               <div className="detail-section-head">
-                <h2>Day-by-day itinerary</h2>
-                <button type="button" className="link-btn" onClick={() => setOpenDays(allOpen ? [] : pkg.dayItinerary.map((d) => d.dayNumber))}>
-                  {allOpen ? 'Collapse all' : 'Expand all'}
-                </button>
+                <h2>Day-by-day plan</h2>
+                <span className="detail-muted">Remove a transfer, add a meal, a cab or an activity, change the hotel: make it yours.</span>
               </div>
               {pkg.dayItinerary.length === 0 && (
                 <p className="detail-muted">
@@ -327,42 +324,8 @@ export const PackageDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
                     : 'Day-by-day plan shared on request.'}
                 </p>
               )}
-              <ol className="itinerary">
-                {pkg.dayItinerary.map((day) => {
-                  const open = openDays.includes(day.dayNumber);
-                  return (
-                    <li key={day.dayNumber} className={`itinerary-day ${open ? 'is-open' : ''}`}>
-                      <button
-                        type="button"
-                        className="itinerary-head"
-                        aria-expanded={open}
-                        onClick={() => setOpenDays(open ? openDays.filter((d) => d !== day.dayNumber) : [...openDays, day.dayNumber])}
-                      >
-                        <span className="day-badge">Day {day.dayNumber}</span>
-                        <span className="itinerary-title">
-                          <strong>{day.title}</strong>
-                          <em><MapPin size={12} /> {day.location}</em>
-                        </span>
-                        <ChevronDown size={18} className="itinerary-chevron" />
-                      </button>
-                      {open && (
-                        <div className="itinerary-body">
-                          <p>{day.description}</p>
-                          {day.activities && day.activities.length > 0 && (
-                            <div className="chip-row">
-                              {day.activities.map((a) => <span key={a} className="chip">{a}</span>)}
-                            </div>
-                          )}
-                          <div className="itinerary-meta">
-                            {day.meals && day.meals.length > 0 && <span><Utensils size={14} /> {day.meals.join(', ')}</span>}
-                            {day.hotelRecommendation && <span><Hotel size={14} /> {day.hotelRecommendation}</span>}
-                          </div>
-                        </div>
-                      )}
-                    </li>
-                  );
-                })}
-              </ol>
+              <TripBuilder pkg={pkg} inclusions={inclusions} hotelCats={hotelCats} category={chosen?.name || ''} onCategory={setOption}
+                travelDate={travelDate} travellers={adults + children} onChange={setChanges} />
             </section>
 
             {/* Inclusions */}
@@ -497,10 +460,18 @@ export const PackageDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
             <Stepper label="Adults" hint="12+ years" value={adults} min={1} max={20} onChange={setAdults} />
             <Stepper label="Children" hint="2–11 years" value={children} min={0} max={10} onChange={setChildren} />
 
+            {changes.count > 0 && (
+              <div className="ib-sum" data-testid="ib-summary">
+                <b>Your changes ({changes.count})</b>
+                <ul>{changes.lines.filter((l) => /^Day /.test(l)).slice(0, 8).map((l) => <li key={l}>{l}</li>)}</ul>
+                {changes.addOns > 0 && <span>Activities added: about {formatPrice(changes.addOns)} (sample prices)</span>}
+                <small>Our team prices removed and added services when they confirm.</small>
+              </div>
+            )}
             {hasPrice && (
               <div className="booking-total">
-                <span>Total for {adults} adult{adults === 1 ? '' : 's'}{children ? ' (children priced by our team)' : ''}</span>
-                <strong>{formatPrice(estimate)}</strong>
+                <span>Total for {adults} adult{adults === 1 ? '' : 's'}{children ? ' (children priced by our team)' : ''}{changes.addOns > 0 ? ', with the activities you added' : ''}</span>
+                <strong>{formatPrice(estimate + changes.addOns)}</strong>
               </div>
             )}
             {canLock && (
@@ -522,7 +493,7 @@ export const PackageDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
                   travelDate,
                   adults,
                   children,
-                  notes: hasPrice ? `Price shown on website${chosen ? ` (${chosen.name})` : ''}: ${formatPrice(estimate)} for ${adults} adults${children ? ` + ${children} children (to be priced)` : ''}.` : ''
+                  notes: [hasPrice ? `Price shown on website${chosen ? ` (${chosen.name})` : ''}: ${formatPrice(estimate)} for ${adults} adults${children ? ` + ${children} children (to be priced)` : ''}.` : '', ...(changes.lines.length ? ['Customised plan:', ...changes.lines] : [])].filter(Boolean).join('\n')
                 })
               }
             >
@@ -578,6 +549,7 @@ export const PackageDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
           facts={f}
           option={chosen?.name || ''}
           initial={{ date: travelDate, adults, children, rooms: g0.rooms, from: q0.get('from') || '' }}
+          custom={changes.lines.join('; ')}
           onClose={() => setLockOpen(false)}
         />
       )}

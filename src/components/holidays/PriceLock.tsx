@@ -40,9 +40,11 @@ interface Props {
   option: string;
   initial: { date: string; adults: number; children: number; rooms: number; from: string };
   onClose: () => void;
+  /** the traveller's changes to the day-by-day plan, for our team */
+  custom?: string;
 }
 
-export const PriceLockForm: React.FC<Props> = ({ pkg, facts, option: option0, initial, onClose }) => {
+export const PriceLockForm: React.FC<Props> = ({ pkg, facts, option: option0, initial, onClose, custom }) => {
   const { client, tenant } = useSite();
   const hours = useLockHours();
   const hotels = facts?.hotels || [];
@@ -91,7 +93,7 @@ export const PriceLockForm: React.FC<Props> = ({ pkg, facts, option: option0, in
         destination: pkg.destinationName, travelDate: f.date, adults: f.adults, children: f.children, packageSlug: pkg.slug, packageTitle: pkg.title,
         estimatedAmount: lock.total,
         notes: `PRICE LOCKED ${lock.ref} (pay later) | ${lock.option || 'Package'}: ${formatPrice(lock.pricePerAdult)} per adult x ${lock.adults} = ${formatPrice(lock.total)}` +
-          `${lock.children ? ` + ${lock.children} children (price to confirm)` : ''} | ${lock.rooms} room(s) | locked until ${lock.expiresAt} IST${lock.test ? ' | TEST' : ''}`,
+          `${lock.children ? ` + ${lock.children} children (price to confirm)` : ''} | ${lock.rooms} room(s) | locked until ${lock.expiresAt} IST${lock.test ? ' | TEST' : ''}${custom ? ` | Customised plan: ${custom}` : ''}`,
         extra: { price_lock: lock.ref }
       }, tenant.subdomain).catch(() => undefined);
       navigate(`/holiday-lock?t=${lock.token}`);

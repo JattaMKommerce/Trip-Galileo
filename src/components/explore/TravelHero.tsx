@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { PROMO } from '../../data/promo';
-import { ArrowRight, BadgeCheck, MessageCircle, UserPlus, Sparkles } from 'lucide-react';
+import { ArrowRight, BadgeCheck, Check, MessageCircle, UserPlus, Sparkles } from 'lucide-react';
 import { navigate } from '../../router';
 import { useSite } from '../../context/SiteContext';
+import { clientDisplayName } from '../../services/clientAuth';
 
 /**
  * The first screen of the traveller site (in place of the globe): the original front-page slideshow
@@ -73,22 +73,37 @@ export const TravelHero: React.FC<{ onExplore: () => void }> = () => {
   );
 };
 
-/** red strip at the top of the traveller site: sign up free. It always stays; once signed in its button copies the code. */
+/** why it is worth signing up: plain benefits that are all real on the site today */
+const PERKS = ['Save trips and hotels to your wishlist', 'Get quotes on WhatsApp in minutes', 'Lock a holiday price now, pay later', 'Every booking and voucher in one place'];
+
+/** red strip at the top of the traveller site: sign up free. It always stays; signed in, it says hello and opens My bookings. */
 export const SignupRibbon: React.FC = () => {
   const { client, openSignIn } = useSite();
-  const [copied, setCopied] = useState(false);
-  const copy = () => {
-    void navigator.clipboard?.writeText(PROMO.code).catch(() => undefined);
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 2000);
-  };
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (client || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const t = window.setInterval(() => setN((x) => (x + 1) % PERKS.length), 3200);
+    return () => window.clearInterval(t);
+  }, [client]);
+  const first = client ? clientDisplayName(client).split(/[\s@]/)[0] : '';
   return (
     <div className="th-ribbon">
       <div className="th-ribbon-in">
-        <span><b>Sign up for free</b> and get <b>{PROMO.short}</b> with code <b className="th-code">{PROMO.code}</b><span className="th-ribbon-more"> · quotes on WhatsApp, every booking in one place</span></span>
-        {client
-          ? <button type="button" onClick={copy} data-testid="ribbon-copy">{copied ? 'Code copied' : `Copy ${PROMO.code}`}</button>
-          : <button type="button" onClick={() => openSignIn(undefined, 'signup')} data-guide="signup">Sign up free <ArrowRight size={14} /></button>}
+        {client ? (
+          <>
+            <span className="th-rb-text"><Sparkles size={15} className="th-rb-spark" /><b>{first ? `Welcome, ${first}!` : 'Welcome back!'}</b><span className="th-ribbon-more"> Your trips, quotes and bookings are all in one place.</span></span>
+            <button type="button" onClick={() => navigate('/account')} data-testid="ribbon-account">My bookings <ArrowRight size={14} /></button>
+          </>
+        ) : (
+          <>
+            <span className="th-rb-text">
+              <Sparkles size={15} className="th-rb-spark" />
+              <b>Sign up free</b><span className="th-rb-sep">·</span><span className="th-rb-quick">takes 30 seconds</span>
+              <span className="th-rb-perk" aria-live="polite"><Check size={14} /> <span key={n} className="th-rb-perk-t">{PERKS[n]}</span></span>
+            </span>
+            <button type="button" className="th-rb-cta" onClick={() => openSignIn(undefined, 'signup')} data-guide="signup">Sign up free <ArrowRight size={14} /></button>
+          </>
+        )}
       </div>
     </div>
   );

@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, X } from 'lucide-react';
 import { useSite } from '../../context/SiteContext';
-import { PROMO } from '../../data/promo';
 import '../../styles/first-tour.css';
 
 /**
@@ -15,7 +14,7 @@ const DONE_KEY = 'tg-tour-v1';
 interface Step { target: string; title: string; text: string; signup?: boolean }
 
 const STEPS: Step[] = [
-  { target: '[data-guide="signup"]', title: 'Start here: sign up free', text: `Create your free account in seconds with your mobile, email or Google. You get ${PROMO.short} with code ${PROMO.code}, and every booking stays in one place.`, signup: true },
+  { target: '[data-guide="signup"]', title: 'Start here: sign up free', text: 'Create your free account in 30 seconds with your mobile, email or Google. Save trips, get quotes on WhatsApp and keep every booking in one place.', signup: true },
   { target: '[data-guide="search-flights"]', title: 'Book flights', text: 'Pick where from, where to and your dates, then press Search flights to see fares.' },
   { target: '[data-guide="search-hotels"]', title: 'Hotels in 234 countries', text: 'Over 29 lakh hotels with photos, rooms, maps and prices for each date. Compare up to 4 and book.' },
   { target: '[data-guide="search-holidays"]', title: 'Holiday packages', text: 'Ready-made holidays you can change day by day: hotel, cab, meals and activities. Lock the price now and pay later.' },
