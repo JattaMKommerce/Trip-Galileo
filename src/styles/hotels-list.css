@@ -321,3 +321,15 @@ html:has(.cmp-bar) .site-footer { padding-bottom: 90px; }
   .cmp-bar li.is-empty { display: none; }
   .wb-sort span { display: none; }
 }
+
+/* hotel page: directions as clear buttons (Google Maps, no key) */
+.whd-loc-side { display: grid; gap: 14px; align-content: start; }
+.whd-dir { display: grid; gap: 8px; }
+.whd-dir-btn { justify-content: center; }
+.whd-dir-btn { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid #E3DFEA; background: #fff; color: #26233A; font-size: .88rem; font-weight: 650; text-decoration: none; transition: border-color .2s, box-shadow .2s, transform .15s; }
+.whd-dir-btn:hover { border-color: #F15B50; box-shadow: 0 6px 16px -10px rgba(241, 91, 80, .7); transform: translateY(-1px); }
+.whd-dir-btn svg { color: #F15B50; }
+.whd-dir-btn.is-main { background: #F15B50; border-color: #F15B50; color: #fff; }
+.whd-dir-btn.is-main svg { color: #fff; }
+.whd-dir-btn.is-main:hover { background: #DF3F35; }
+

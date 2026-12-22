@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { PriceDates } from './PriceDates';
+import { HotelMap } from './HotelMap';
 import { ThingsToDo } from './ThingsToDo';
-import { BedDouble, Camera, CheckCircle2, ChevronLeft, ChevronRight, Coffee, Eye, MapPin, Maximize2, Plane, Star, ThumbsDown, ThumbsUp, Users, X, XCircle } from 'lucide-react';
+import { BedDouble, Camera, CheckCircle2, ChevronLeft, ChevronRight, Coffee, Eye, MapPin, Maximize2, Navigation, Plane, Star, ThumbsDown, ThumbsUp, Users, X, XCircle } from 'lucide-react';
 import type { WorldHotelCard } from './WorldResults';
 import '../../styles/hotel-detail.css';
 
@@ -324,8 +325,8 @@ export const WorldHotelDetail: React.FC<Props> = ({ view, canBook, busy, similar
   const roomTile = groups.find((g) => g.name !== 'All photos' && g.name !== 'Property');
   const lat = Number(h.lat), lng = Number(h.lng);
   const hasMap = Number.isFinite(lat) && Number.isFinite(lng) && !!h.lat && !!h.lng;
-  const d = 0.008;
-  const mapSrc = hasMap ? `https://www.openstreetmap.org/export/embed.html?bbox=${lng - d * 1.6}%2C${lat - d}%2C${lng + d * 1.6}%2C${lat + d}&layer=mapnik&marker=${lat}%2C${lng}` : '';
+  // directions from where the traveller is now (Google Maps works out the start); no key needed
+  const dirTo = hasMap ? `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}` : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${h.name}, ${place(h.address, h.city)}`)}`;
   const gmaps = hasMap ? `https://www.google.com/maps/search/?api=1&query=${lat},${lng}` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${h.name}, ${place(h.address, h.city)}`)}`;
 
   return (
@@ -336,7 +337,7 @@ export const WorldHotelDetail: React.FC<Props> = ({ view, canBook, busy, similar
         <div>
           <p className="whd-kicker">{[h.type && h.type.replace(/s$/, ''), h.chain].filter(Boolean).join(' · ')} <Stars n={h.stars} /></p>
           <h2>{h.name}</h2>
-          <p className="whd-addr"><MapPin size={14} /> {place(h.address, h.city)} {tabs[4]![2] && <button type="button" className="whd-link-btn" onClick={() => go('location')}>View map</button>}</p>
+          <p className="whd-addr"><MapPin size={14} /> {place(h.address, h.city)} {tabs[4]![2] && <button type="button" className="whd-link-btn" onClick={() => go('location')}>View map</button>} <a className="whd-link-btn" href={dirTo} target="_blank" rel="noopener noreferrer">Directions</a></p>
         </div>
         {h.rating > 0 && (
           <button type="button" className="whd-rate" onClick={() => go('reviews')}>
@@ -517,12 +518,17 @@ export const WorldHotelDetail: React.FC<Props> = ({ view, canBook, busy, similar
           <h3>Location</h3>
           <p className="whd-addr"><MapPin size={14} /> {place(h.address, h.city)}{h.country ? `, ${h.country}` : ''}</p>
           <div className="whd-loc">
-            {hasMap && <iframe className="whd-map" title={`Map of ${h.name}`} src={mapSrc} loading="lazy" referrerPolicy="no-referrer" />}
+            {hasMap && <div className="whd-map is-live"><HotelMap height={300} pins={[{ id: h.id, lat, lng, label: h.name.slice(0, 22), title: h.name, sub: place(h.address, h.city) }]} onOpen={() => window.open(dirTo, '_blank', 'noopener')} openText="Get directions" /></div>}
+            <div className="whd-loc-side">
             <ul className="whd-loc-facts">
               {h.airport && <li><Plane size={15} /> Nearest airport: <b>{h.airport}</b></li>}
-              <li><a href={gmaps} target="_blank" rel="noopener noreferrer">Open in Google Maps</a></li>
-              {hasMap && <li><a href={`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`} target="_blank" rel="noopener noreferrer">Get directions</a></li>}
             </ul>
+            <div className="whd-dir" data-testid="whd-directions">
+              <a className="whd-dir-btn is-main" href={dirTo} target="_blank" rel="noopener noreferrer"><Navigation size={15} /> Get directions</a>
+              {h.airport && <a className="whd-dir-btn" href={`${dirTo}&origin=${encodeURIComponent(h.airport)}`} target="_blank" rel="noopener noreferrer"><Plane size={15} /> From the airport</a>}
+              <a className="whd-dir-btn" href={gmaps} target="_blank" rel="noopener noreferrer"><MapPin size={15} /> Open in Google Maps</a>
+            </div>
+            </div>
           </div>
         </section>
       )}
