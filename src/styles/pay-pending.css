@@ -28,3 +28,6 @@
 @media print {
   .pp-note { border-color: #ccc; background: none; }
 }
+
+/* sandbox prices shown to every visitor: our team confirms the real price */
+.pp-note.pp-note-check { background: #fff7e8; border-color: #f3d79a; }

@@ -20,6 +20,21 @@ export const PayLaterNote: React.FC<{ what: 'hotel' | 'flight' }> = ({ what }) =
   </div>
 );
 
+/**
+ * Shown to every visitor while our hotel and flight partner is still on its test connection (the server's
+ * `indicative`): prices are a guide until our team checks them; submitting is free and nothing is charged.
+ */
+export const IndicativeNote: React.FC<{ what: 'hotel' | 'flight'; booked?: boolean }> = ({ what, booked }) => (
+  <div className="pp-note pp-note-check" data-testid="indicative-note">
+    <Info size={16} />
+    <p>
+      {booked
+        ? <><b>Price to be confirmed.</b> The price above came from our partner’s preview connection. Our team checks the real {what === 'hotel' ? 'room price and availability with the hotel' : 'fare and seats with the airline'} and tells you before you pay anything.</>
+        : <><b>Prices are a guide for now.</b> We are finishing our live connection with our {what === 'hotel' ? 'hotel' : 'airline'} partner. You can search and submit a booking for free: our team checks the real price and availability and contacts you before any payment.</>}
+    </p>
+  </div>
+);
+
 type Step = { label: string; detail: string; state: 'done' | 'now' | 'todo' | 'stopped' };
 
 const Icon: React.FC<{ s: Step['state'] }> = ({ s }) =>

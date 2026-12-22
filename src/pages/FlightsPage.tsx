@@ -3,7 +3,7 @@ import { ArrowLeftRight, Briefcase, CalendarPlus, CheckCircle2, ChevronDown, Clo
 import { submitLead, validateLead } from '../services/leads';
 import { PageHero } from '../components/site/PageHero';
 import { navigate, usePageTitle } from '../router';
-import { BookingProgress, PayLaterNote, StatusChips } from '../components/booking/PayPending';
+import { BookingProgress, IndicativeNote, PayLaterNote, StatusChips } from '../components/booking/PayPending';
 import { stayApi, CabApiError as ApiError, type Fields } from '../services/cabApi';
 import { loadPayScript, money } from './WorldHotels';
 import { flightOptions, type FlightOptions } from '../services/flights';
@@ -13,8 +13,9 @@ import '../styles/flights.css';
  * Flights (Nuitee, through TripGalileo_Platform /stay-api/flights): search any route in the world, pick a
  * flight and a fare, fill in the travellers, pay in Nuitee's secure payment box, and the ticket is booked.
  * Fares, the hold and the booking are all decided on the server; this page only shows them.
- * While the key is a sandbox key, only testers (Developer Portal access) get this page; others are asked
- * to send a flight request instead.
+ * While the key is a sandbox key, testers (Developer Portal access) get test bookings; when the owner opens
+ * the sandbox to everyone (server NUITEE_SANDBOX_PUBLIC), visitors see the fares as a guide (`indicative`)
+ * and submit requests whose price our team confirms before any payment.
  */
 
 interface Airport { code: string; name: string; city: string; country: string }
@@ -25,7 +26,7 @@ interface Flight { key: string; legs: Leg[]; minutes: number; airlines: string[]
 interface Trip { from: string; to: string; date: string; ret: string; adults: number; children: number; infants: number; cabin: string }
 interface Checked { fare: Fare; legs: Leg[]; passengers: { adults: number; children: number; infants: number }; needs: { document: string; nationality: boolean }; priceChanged: boolean }
 interface Booking {
-  ref: string; status: string; statusText: string; sandbox: boolean; from: string; to: string; roundTrip: boolean; departAt: string; returnAt: string | null; airline: string; cabin: string;
+  ref: string; status: string; statusText: string; sandbox: boolean; indicative?: boolean; from: string; to: string; roundTrip: boolean; departAt: string; returnAt: string | null; airline: string; cabin: string;
   legs: Leg[]; family: string; checkedBag: string; cabinBag: string; terms: string[]; adults: number; children: number; infants: number; travellers: string; total: number; currency: string;
   refundable: boolean; changeable: boolean; contact: string; pnr: string; refund: { amount: number; fee: number } | null; canCancel: boolean;
   /** a submitted request (no ticket, not paid) the traveller can still withdraw */
@@ -516,6 +517,7 @@ const FlightBooker: React.FC<{ opts: FlightOptions }> = ({ opts }) => {
             <FieldError f={fields} k="agree" />
             {error && <div className="form-error" role="alert">{error}</div>}
             {!opts.payNow && <PayLaterNote what="flight" />}
+            {opts.indicative && !opts.sandbox && <IndicativeNote what="flight" />}
             <button type="submit" className="btn btn-primary cab-wide" disabled={!!busy} data-testid="fl-submit"><Lock size={16} /> {busy === 'hold' ? (opts.payNow ? 'Holding your seats…' : 'Checking the fare with the airline…') : opts.payNow ? `Continue to payment · ${money(f.total, f.currency)}` : `Submit booking · ${money(f.total, f.currency)}`}</button>
           </div>
         </form>
@@ -561,6 +563,7 @@ const FlightBooker: React.FC<{ opts: FlightOptions }> = ({ opts }) => {
           <button type="button" role="radio" aria-checked={round} className={round ? 'is-on' : ''} onClick={() => { setRound(true); if (!ret) setRet(new Date(Date.parse(`${date}T12:00:00`) + 4 * 86400_000).toISOString().slice(0, 10)); }}>Round trip</button>
         </div>
         {opts.sandbox && <div className="world-test-note">Test mode, shown only to testers: tickets booked here are tests and no real money is taken.</div>}
+        {opts.indicative && !opts.sandbox && <IndicativeNote what="flight" />}
         <div className="fl-row">
           <AirportBox id="fl-from" label="From *" value={from} onPick={setFrom} error={fields.from} />
           <button type="button" className="fl-swap" aria-label="Swap From and To" onClick={() => { setFrom(to); setTo(from); }}><ArrowLeftRight size={16} /></button>
@@ -919,6 +922,7 @@ export const FlightBookingPage: React.FC = () => {
                 <h3>{ok ? `Booked! Your reference is ${b.ref}` : b.status === 'requested' ? `Booking submitted · ${b.ref}` : `${b.statusText} · ${b.ref}`}</h3>
                 {submitted && <StatusChips status={b.status} paymentText={b.payment?.text || 'Payment pending'} sandbox={b.sandbox} />}
                 {b.sandbox && <div className="world-test-note">Test booking: no real ticket, no real money.</div>}
+                {b.indicative && b.status === 'requested' && <IndicativeNote what="flight" booked />}
                 {submitted && <BookingProgress what="flight" status={b.status} paymentText={b.payment?.text || 'Payment pending'} submittedAt={b.submittedAt} confirmation={b.pnr} />}
                 {b.status === 'requested' && <p>We have your booking request, the travellers and the fare we checked with the airline. <b>No ticket is issued yet</b> and nothing has been charged: our team will contact you on WhatsApp or by phone to complete payment, then book the ticket and send the PNR here. Fares can change until payment.</p>}
                 {b.status === 'request_cancelled' && <p>This booking request is cancelled. No ticket was issued and nothing was charged.</p>}

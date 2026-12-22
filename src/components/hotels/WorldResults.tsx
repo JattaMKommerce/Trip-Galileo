@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { BedDouble, CheckCircle2, Coffee, MapPin, Search, SlidersHorizontal, Star, X, ChevronRight } from 'lucide-react';
 import '../../styles/hotels-list.css';
 
@@ -32,14 +32,35 @@ interface Filters { name: string; band: string[]; stars: number[]; score: number
 const EMPTY: Filters = { name: '', band: [], stars: [], score: 0, breakfast: false, freeCancel: false, payAtHotel: false, types: [], amenities: [], chains: [] };
 type Key = keyof Filters;
 
-interface Props { stay: Stay; hotels: WorldHotelCard[]; busy: boolean; onOpen: (id: string) => void }
+interface Props {
+  stay: Stay; hotels: WorldHotelCard[]; busy: boolean; onOpen: (id: string) => void;
+  /** hotels listed in the city (Nuitee's catalogue, read up to a cap: capped = "at least") */
+  catalogue?: number; catalogueCapped?: boolean;
+  /** more hotels can be priced from the server ("Load more") */
+  more?: boolean; moreBusy?: boolean; moreError?: string; onMore?: () => void;
+  /** prices from the partner's preview (sandbox) connection: our team confirms the final price */
+  indicative?: boolean;
+}
+/** cards drawn at a time: a big city can bring thousands of hotels */
+const BATCH = 30;
 
-export const WorldResults: React.FC<Props> = ({ stay, hotels, busy, onOpen }) => {
+export const WorldResults: React.FC<Props> = ({ stay, hotels, busy, onOpen, catalogue = 0, catalogueCapped, more, moreBusy, moreError, onMore, indicative }) => {
   const [f, setF] = useState<Filters>(EMPTY);
   const [sortBy, setSortBy] = useState<SortBy>('best');
   const [drawer, setDrawer] = useState(false);
   const [allAmen, setAllAmen] = useState(false);
-  useEffect(() => { setF(EMPTY); }, [hotels]);
+  const [upTo, setUpTo] = useState(BATCH);
+  // a new search starts clean; "Load more" adds hotels and keeps the filters
+  useEffect(() => { setF(EMPTY); setUpTo(BATCH); }, [stay]);
+  useEffect(() => { setUpTo(BATCH); }, [f, sortBy]);
+  const sentinel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = sentinel.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) setUpTo((n) => n + BATCH); }, { rootMargin: '600px 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  });
   useEffect(() => {
     document.documentElement.classList.toggle('hl-filters-open', drawer);
     return () => document.documentElement.classList.remove('hl-filters-open');
@@ -164,7 +185,7 @@ export const WorldResults: React.FC<Props> = ({ stay, hotels, busy, onOpen }) =>
 
       <div className="hl-results">
         <div className="hl-bar">
-          <span className="hl-count" aria-live="polite"><b>{shown.length}</b> of {plural(hotels.length, 'hotel')}{stay.city ? ` in ${stay.city}` : ''}</span>
+          <span className="hl-count" aria-live="polite" data-testid="world-count"><b>{shown.length.toLocaleString('en-IN')}</b> of {hotels.length.toLocaleString('en-IN')} {hotels.length === 1 ? 'hotel' : 'hotels'} with rooms{stay.city ? ` in ${stay.city}` : ''}</span>
           <div className="hl-sort" role="radiogroup" aria-label="Sort by">
             <span>Sort</span>
             {SORTS.map(([k, l]) => <button key={k} type="button" role="radio" aria-checked={sortBy === k} className={sortBy === k ? 'is-on' : ''} onClick={() => setSortBy(k)}>{l}</button>)}
@@ -174,7 +195,8 @@ export const WorldResults: React.FC<Props> = ({ stay, hotels, busy, onOpen }) =>
           </select>
           <button type="button" className="hl-ftoggle" onClick={() => setDrawer(true)}><SlidersHorizontal size={15} /> Filters{active ? ` (${active})` : ''}</button>
         </div>
-        <p className="hl-note">{plural(nights, 'night')} · {plural(stay.rooms, 'room')} · {plural(stay.adults, 'adult')}{stay.children ? `, ${plural(stay.children, 'child', 'children')}` : ''}. Prices are live from our hotel partner and include taxes unless shown as payable at the hotel.</p>
+        <p className="hl-note">{plural(nights, 'night')} · {plural(stay.rooms, 'room')} · {plural(stay.adults, 'adult')}{stay.children ? `, ${plural(stay.children, 'child', 'children')}` : ''}. {indicative ? 'Prices are a guide from our hotel partner (our team confirms the final price before you pay) and include taxes unless shown as payable at the hotel.' : 'Prices are live from our hotel partner and include taxes unless shown as payable at the hotel.'}
+          {catalogue > 0 && <> {catalogue.toLocaleString('en-IN')}{catalogueCapped ? '+' : ''} hotels are listed in {stay.city || 'this city'}; we show the ones with a room free for your dates{more ? ', and you can load more below' : ''}.</>}</p>
 
         {shown.length === 0 ? (
           <div className="hl-empty">
@@ -184,7 +206,7 @@ export const WorldResults: React.FC<Props> = ({ stay, hotels, busy, onOpen }) =>
           </div>
         ) : (
           <div className="hl-list">
-            {shown.map((h) => {
+            {shown.slice(0, upTo).map((h) => {
               const price = priceOf(h);
               const amen = (h.amenities || []).filter((a) => TOP_AMENITIES.includes(a)).slice(0, 4);
               return (
@@ -225,6 +247,20 @@ export const WorldResults: React.FC<Props> = ({ stay, hotels, busy, onOpen }) =>
                 </article>
               );
             })}
+          </div>
+        )}
+        {shown.length > upTo && (
+          <div ref={sentinel} className="hl-more">
+            <button type="button" className="btn btn-outline" onClick={() => setUpTo((n) => n + BATCH * 2)} data-testid="world-show-more">Show more hotels ({(shown.length - upTo).toLocaleString('en-IN')} more)</button>
+          </div>
+        )}
+        {shown.length <= upTo && more && onMore && (
+          <div className="hl-more">
+            {moreError && <div className="form-error" role="alert">{moreError}</div>}
+            <button type="button" className="btn btn-primary" onClick={onMore} disabled={moreBusy} data-testid="world-load-more">
+              {moreBusy ? `Finding more hotels in ${stay.city || 'this city'}…` : `Load more hotels in ${stay.city || 'this city'}`}
+            </button>
+            <small>We check prices and free rooms for the next hotels on the list. This can take up to 15 seconds.</small>
           </div>
         )}
       </div>

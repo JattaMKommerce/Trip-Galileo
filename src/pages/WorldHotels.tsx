@@ -5,7 +5,7 @@ import { navigate, usePageTitle } from '../router';
 import { useSite } from '../context/SiteContext';
 import { stayApi, CabApiError as ApiError, type Fields } from '../services/cabApi';
 import { WorldResults, type WorldHotelCard } from '../components/hotels/WorldResults';
-import { BookingProgress, PayLaterNote, StatusChips } from '../components/booking/PayPending';
+import { BookingProgress, IndicativeNote, PayLaterNote, StatusChips } from '../components/booking/PayPending';
 
 /**
  * Hotels worldwide (Nuitee, through TripGalileo_Platform /stay-api/world): search a city anywhere, see a
@@ -14,10 +14,12 @@ import { BookingProgress, PayLaterNote, StatusChips } from '../components/bookin
  */
 
 /** canBook: false while only looking is open (NUITEE_SHOWCASE): the visitor asks us to book instead */
-export interface WorldOptions { on: boolean; canBook?: boolean; sandbox: boolean; currency: string; /** false: no payment gateway yet, the booking is submitted with payment pending */ payNow?: boolean }
+export interface WorldOptions { on: boolean; canBook?: boolean; sandbox: boolean; /** every visitor, sandbox prices: our team confirms the price */ indicative?: boolean; currency: string; /** false: no payment gateway yet, the booking is submitted with payment pending */ payNow?: boolean }
 interface Offer { offerId: string; name: string; board: string; sleeps: number; rooms: number; total: number; currency: string; payAtHotel: number; refundable: boolean; freeCancelUntil: string | null }
 type HotelCard = WorldHotelCard;
 interface StayInfo { checkIn: string; checkOut: string; nights: number; rooms: number; adults: number; children: number; city?: string; country?: string }
+/** /world/search: one page of priced hotels; catalogue = hotels listed in the city (read up to a cap) */
+interface SearchResult { stay: StayInfo; hotels: HotelCard[]; notShown?: number; page?: number; more?: boolean; catalogue?: number; catalogueCapped?: boolean; lastAdded?: number }
 interface Hotel { id: string; name: string; address: string; city: string; country: string; stars: number; rating: number; reviewCount: number; description: string; important: string; images: string[]; facilities: string[]; checkIn: string; checkOut: string }
 /** real guest reviews from the hotel supplier, with its summary by topic (0-10) */
 interface Reviews { total: number; topics: { name: string; rating: number; text: string }[]; reviews: { name: string; country: string; type: string; date: string; score: number; headline: string; pros: string; cons: string }[] }
@@ -65,7 +67,7 @@ const GuestReviews: React.FC<{ r: Reviews; rating: number; count: number }> = ({
 };
 
 interface Booking {
-  ref: string; status: string; statusText: string; sandbox: boolean; hotel: { id: string; name: string; address: string; city: string; country: string };
+  ref: string; status: string; statusText: string; sandbox: boolean; indicative?: boolean; hotel: { id: string; name: string; address: string; city: string; country: string };
   room: string; board: string; checkIn: string; checkOut: string; nights: number; rooms: number; adults: number; children: number; total: number; currency: string;
   refundable: boolean; freeCancelUntil: string | null; guest: string; hotelConfirmation: string; refund: { amount: number; fee: number } | null; canCancel: boolean;
   /** a submitted request (not booked, not paid) the customer can still withdraw */
@@ -182,7 +184,10 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
     const checkIn = /^\d{4}-\d{2}-\d{2}$/.test(q.get('in') || '') ? (q.get('in') as string) : inDays(7);
     return { country: (q.get('country') || 'IN').toUpperCase().slice(0, 2), city: (q.get('city') || '').slice(0, 80), check_in: checkIn, check_out: plusDays(checkIn, 2), rooms: '1', adults: '2', ages: [] as string[] };
   });
-  const [results, setResults] = useState<{ stay: StayInfo; hotels: HotelCard[] } | null>(null);
+  const [results, setResults] = useState<SearchResult | null>(null);
+  const [asked, setAsked] = useState<Record<string, string> | null>(null);
+  const [moreBusy, setMoreBusy] = useState(false);
+  const [moreError, setMoreError] = useState('');
   const [hotel, setHotel] = useState<HotelView | null>(null);
   const [offer, setOffer] = useState<Offer | null>(null);
   const [started, setStarted] = useState<Started | null>(null);
@@ -235,12 +240,34 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
     setHotel(null);
     setOffer(null);
     try {
-      setResults(await stayApi<{ stay: StayInfo; hotels: HotelCard[] }>('/world/search', { country: s.country, city: s.city, ...stayBody() }));
+      const q = { country: s.country, city: s.city, ...stayBody() };
+      setMoreError('');
+      setResults(await stayApi<SearchResult>('/world/search', q));
+      setAsked(q);
     } catch (err) {
       setResults(null);
       fail(err);
     } finally {
       setBusy(false);
+    }
+  };
+
+  /** the next page of hotels in the same city (big cities have thousands: Nuitee prices them a page at a time) */
+  const loadMore = async () => {
+    if (!results || !asked || moreBusy) return;
+    setMoreBusy(true);
+    setMoreError('');
+    try {
+      const next = await stayApi<SearchResult>('/world/search', { ...asked, page: String((results.page || 0) + 1) });
+      setResults((r) => {
+        if (!r) return r;
+        const have = new Set(r.hotels.map((h) => h.id));
+        return { ...r, hotels: [...r.hotels, ...next.hotels.filter((h) => !have.has(h.id))], page: next.page, more: next.more, lastAdded: next.hotels.filter((h) => !have.has(h.id)).length };
+      });
+    } catch (err) {
+      setMoreError(err instanceof Error ? err.message : 'Could not load more hotels. Please try again.');
+    } finally {
+      setMoreBusy(false);
     }
   };
 
@@ -384,6 +411,7 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
           <FieldError f={fields} k="agree" />
           {error && <div className="form-error" role="alert">{error}</div>}
           {!payNow && <PayLaterNote what="hotel" />}
+          {opts.indicative && !opts.sandbox && <IndicativeNote what="hotel" />}
           <button type="submit" className="btn btn-primary cab-wide" disabled={busy} data-testid="world-submit"><Lock size={16} /> {busy ? (payNow ? 'Holding your room…' : 'Checking the price with the hotel…') : payNow ? `Continue to payment · ${money(offer.total, offer.currency)}` : `Submit booking · ${money(offer.total, offer.currency)}`}</button>
         </div>
       </form>
@@ -445,6 +473,7 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
       <form className="enquiry-card wh-form" onSubmit={find} noValidate data-testid="world-search">
         <h2 className="enquiry-title wh-title">Find a hotel anywhere in the world</h2>
         {opts.sandbox && <div className="world-test-note">Test mode, shown only to testers: bookings made here are tests and no real money is taken.</div>}
+        {opts.indicative && !opts.sandbox && <IndicativeNote what="hotel" />}
         {!canBook && <div className="world-test-note world-showcase-note">Look through hotels in every country and city, from 5-star to 2-star. Online booking opens soon: choose a room and tap <b>Ask us to book</b>, and our team books it for you.</div>}
         <div className="stay-search world-search">
           <div className="form-group">
@@ -513,10 +542,11 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
         <div className="stay-results" data-testid="world-results">
           {error && <div className="form-error" role="alert">{error}</div>}
           {results.hotels.length === 0 ? (
-            <div className="cab-none"><p>No hotel in <strong>{results.stay.city}</strong> has a room free for these dates and guests. Try other dates or a nearby city.</p></div>
+            <div className="cab-none"><p>No hotel in <strong>{results.stay.city}</strong> has a room free for these dates and guests{results.catalogue ? ` (we checked ${results.catalogue.toLocaleString('en-IN')}${results.catalogueCapped ? '+' : ''} hotels listed there)` : ''}. Try other dates or a nearby city.</p></div>
           ) : (
             <>
-              <WorldResults stay={{ ...results.stay, city: results.stay.city }} hotels={results.hotels} busy={busy} onOpen={(id) => void openHotel(id)} />
+              <WorldResults stay={results.stay} hotels={results.hotels} busy={busy} onOpen={(id) => void openHotel(id)}
+                catalogue={results.catalogue} catalogueCapped={results.catalogueCapped} more={!!results.more} moreBusy={moreBusy} moreError={moreError} onMore={() => void loadMore()} indicative={!!opts.indicative && !opts.sandbox} />
             </>
           )}
         </div>
@@ -584,6 +614,7 @@ export const WorldBookingPage: React.FC = () => {
                 <h3>{ok ? `Booked! Your reference is ${b.ref}` : b.status === 'requested' ? `Booking submitted · ${b.ref}` : `${b.statusText} · ${b.ref}`}</h3>
                 {submitted && <StatusChips status={b.status} paymentText={b.payment?.text || 'Payment pending'} sandbox={b.sandbox} />}
                 {b.sandbox && <div className="world-test-note">Test booking: no real reservation, no real money.</div>}
+                {b.indicative && b.status === 'requested' && <IndicativeNote what="hotel" booked />}
                 {submitted && <BookingProgress what="hotel" status={b.status} paymentText={b.payment?.text || 'Payment pending'} submittedAt={b.submittedAt} confirmation={b.hotelConfirmation} />}
                 {b.status === 'requested' && <p>We have your booking request and the price we checked with the hotel. <b>It is not booked or confirmed yet</b> and nothing has been charged: our team will contact you on WhatsApp or by phone to complete payment, then book the room and send the hotel’s confirmation here. The price can change until payment.</p>}
                 {b.status === 'request_cancelled' && <p>This booking request is cancelled. Nothing was booked and nothing was charged.</p>}
