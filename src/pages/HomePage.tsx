@@ -9,6 +9,7 @@ import { QuickView } from '../components/lux/QuickView';
 import { useSiteContent } from '../services/siteContent';
 import { SignupRibbon, TravelHero } from '../components/explore/TravelHero';
 import '../styles/travel-hero.css';
+import '../styles/search-glass.css';
 
 
 

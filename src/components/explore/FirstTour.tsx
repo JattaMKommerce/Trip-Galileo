@@ -82,12 +82,14 @@ export const FirstTour: React.FC<{ active: boolean }> = ({ active }) => {
     if (!el) { if (steps && i < steps.length - 1) setI(i + 1); else close(); return; }
     el.scrollIntoView({ block: 'center', behavior: 'smooth' });
     let raf = 0;
-    const measure = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => setBox(el.getBoundingClientRect())); };
+    // look the button up again each time: the page may have drawn it anew (sign-in check, language)
+    const measure = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { const now = find(step.target) || el; const r = now.getBoundingClientRect(); if (r.width > 0) setBox(r); }); };
     measure();
     const late = window.setTimeout(measure, 450);
+    const tick = window.setInterval(measure, 700);
     window.addEventListener('scroll', measure, true);
     window.addEventListener('resize', measure);
-    return () => { cancelAnimationFrame(raf); window.clearTimeout(late); window.removeEventListener('scroll', measure, true); window.removeEventListener('resize', measure); };
+    return () => { cancelAnimationFrame(raf); window.clearTimeout(late); window.clearInterval(tick); window.removeEventListener('scroll', measure, true); window.removeEventListener('resize', measure); };
   }, [step, steps, i, close]);
 
   useEffect(() => {

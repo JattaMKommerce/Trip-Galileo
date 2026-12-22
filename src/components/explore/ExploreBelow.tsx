@@ -2,7 +2,7 @@ import React, { useMemo, useRef, useState } from 'react';
 import {
   ChevronLeft, ChevronRight, ArrowRight, Stamp,
   Heart, MessageCircle, FileCheck2, Headphones, Plus, Minus, Clock, SlidersHorizontal, X,
-  Sparkles, BadgePercent, ShieldCheck, Globe2, Quote, MapPin
+  Sparkles, BadgePercent, ShieldCheck, Globe2, Quote, MapPin, CheckCircle2
 } from 'lucide-react';
 import { PROMO } from '../../data/promo';
 import { SIGHTSEEING } from '../../data/sightseeing';
@@ -149,28 +149,41 @@ const ForYou: React.FC<{ packages: HolidayPackage[]; onOpen: (p: HolidayPackage)
   const summary = [BUDGET.find((b) => b[0] === prefs.budget)?.[1], WHO.find((w) => w[0] === prefs.who)?.[1], ...prefs.likes.map((l) => LIKES.find((x) => x[0] === l)?.[1])].filter(Boolean).join(', ');
 
   return (
-    <section className="mx-card mx-foryou" id="for-you">
-      <div className="mx-foryou-main">
-        <header className="mx-head">
-          <div><span className="mx-eyebrow">Personalised</span><h2>Recommended for you</h2><p>{history.last ? `Based on your choices and trips like ${niceTitle(history.last.title)}.` : 'Tell us what you like: picks change as you choose.'}</p></div>
-        </header>
-        <div className="mx-prefs">
-          <div><span>Budget / person</span><Chips value={prefs.budget} onChange={(v) => setPrefs({ ...prefs, budget: v as TravelPrefs['budget'] })} options={BUDGET} /></div>
-          <div><span>Who's going</span><Chips value={prefs.who} onChange={(v) => setPrefs({ ...prefs, who: v as TravelPrefs['who'] })} options={WHO} /></div>
-          <div><span>You love</span><div className="mx-likes">{LIKES.map(([k, l]) => <button key={k} type="button" className={prefs.likes.includes(k) ? 'is-on' : ''} aria-pressed={prefs.likes.includes(k)} onClick={() => toggleLike(k)}>{l}</button>)}</div></div>
-        </div>
-        <Rail>{picks.map((p) => <PkgCard key={p.id} pkg={p} onOpen={onOpen} tester />)}</Rail>
+    <section className="mx-card mx-fy" id="for-you">
+      <header className="mx-head mx-fy-head">
+        <div><span className="mx-eyebrow">Personalised</span><h2>Recommended for you</h2><p>{history.last ? `Based on your choices and trips like ${niceTitle(history.last.title)}.` : 'Tell us what you like: the picks change as you choose.'}</p></div>
+      </header>
+      <div className="mx-fy-prefs">
+        <div className="mx-fy-pref"><span>Budget per person</span><Chips value={prefs.budget} onChange={(v) => setPrefs({ ...prefs, budget: v as TravelPrefs['budget'] })} options={BUDGET} /></div>
+        <div className="mx-fy-pref"><span>Who's going</span><Chips value={prefs.who} onChange={(v) => setPrefs({ ...prefs, who: v as TravelPrefs['who'] })} options={WHO} /></div>
+        <div className="mx-fy-pref is-wide"><span>You love</span><div className="mx-likes">{LIKES.map(([k, l]) => <button key={k} type="button" className={prefs.likes.includes(k) ? 'is-on' : ''} aria-pressed={prefs.likes.includes(k)} onClick={() => toggleLike(k)}>{l}</button>)}</div></div>
       </div>
-      <div className="mx-foryou-form">
-        <EnquiryForm
-          source="general"
-          idPrefix="fy"
-          title="Get a personal plan"
-          subtitle="A travel expert builds a trip around you, usually the same day."
-          fields={['destination', 'date', 'travellers', 'notes']}
-          appendNotes={summary ? `Preferences: ${summary}` : ''}
-          submitLabel="Get my plan"
-        />
+      <Rail>{picks.map((p) => <PkgCard key={p.id} pkg={p} onOpen={onOpen} tester />)}</Rail>
+
+      <div className="mx-fy-plan" id="personal-plan">
+        <div className="mx-fy-pitch">
+          <span className="mx-eyebrow">Free, no payment</span>
+          <h3>Get a personal plan</h3>
+          <p>A travel expert builds a trip around you, usually the same day.</p>
+          <ul>
+            <li><CheckCircle2 size={16} /> Day-by-day plan with hotels</li>
+            <li><CheckCircle2 size={16} /> Clear price, no hidden costs</li>
+            <li><CheckCircle2 size={16} /> Quote on WhatsApp and email</li>
+          </ul>
+          {summary && <p className="mx-fy-sum"><b>Your picks:</b> {summary}</p>}
+        </div>
+        <div className="mx-fy-form">
+          <EnquiryForm
+            source="general"
+            idPrefix="fy"
+            title=""
+            subtitle=""
+            fields={['email', 'destination', 'date', 'travellers', 'budget', 'notes']}
+            notesPlaceholder="Hotel category, places you want to see, food preference, special occasions…"
+            appendNotes={summary ? `Preferences: ${summary}` : ''}
+            submitLabel="Get my plan"
+          />
+        </div>
       </div>
     </section>
   );
@@ -361,8 +374,6 @@ export const ExploreBelow: React.FC<Props> = ({ tab, packages, onOpen, picks, te
           </ol>
         </section>
 
-        {packages.length > 0 && <ForYou packages={packages} onOpen={onOpen} />}
-
         {honeymoon.length > 0 && (
           <Card
             id="honeymoon-section"
@@ -518,6 +529,9 @@ export const ExploreBelow: React.FC<Props> = ({ tab, packages, onOpen, picks, te
             </ul>
           </Card>
         )}
+
+        {/* last on the page: picks from the visitor's choices, then a personal plan */}
+        {packages.length > 0 && <ForYou packages={packages} onOpen={onOpen} />}
 
         <section className="mx-cta">
           <div><b>Can’t find what you’re looking for?</b><small>Tell us your idea. Our team plans it and sends you a clear quote.</small></div>
