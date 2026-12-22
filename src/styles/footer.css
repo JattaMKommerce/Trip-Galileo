@@ -36,18 +36,8 @@
 .ft-mails span::after { content: ':'; }
 .ft-up { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; border: 1px solid rgba(30, 33, 48, 0.12); }
 
-/* Logo with a never-ending light sweep, clipped to the logo pixels */
-.shine-logo { position: relative; display: inline-block; line-height: 0; flex: none; }
-.shine-logo img { height: 100%; width: auto; display: block; }
-/* a brighter copy of the logo, shown only through a moving diagonal window */
-.shine-logo .shine-logo-glint {
-  position: absolute; inset: 0; filter: brightness(2.1) saturate(1.25);
-  -webkit-mask-image: linear-gradient(105deg, transparent 38%, #000 50%, transparent 62%);
-  mask-image: linear-gradient(105deg, transparent 38%, #000 50%, transparent 62%);
-  -webkit-mask-size: 300% 100%; mask-size: 300% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
-  animation: logoShine 3.2s ease-in-out infinite;
-}
-@keyframes logoShine { 0% { -webkit-mask-position: 100% 0; mask-position: 100% 0; } 60%, 100% { -webkit-mask-position: 0% 0; mask-position: 0% 0; } }
+/* Logo: see logo-flag.css */
+.shine-logo { position: relative; display: inline-block; line-height: 0; flex: none; width: max-content; max-width: 100%; }
 
 @media (max-width: 760px) {
   .ft-top { flex-direction: column; align-items: flex-start; gap: 16px; }
@@ -60,23 +50,9 @@
   .ft-powered { margin-left: 0; }
   .ft-up { margin-left: auto; }
 }
-@media (prefers-reduced-motion: reduce) { .shine-logo .shine-logo-glint { animation-duration: 8s; } }
 
-/* Logo in the top bars */
-.nav-logo.shine-logo { display: inline-block; flex: none; align-self: center; }
+/* Logo in the top bars: sizes in logo-flag.css */
 .vita-brand-box.nav-logo { padding-right: 0; margin-right: 24px; gap: 0; }
-@media (max-width: 1280px) {
-  .nav-logo.shine-logo { height: 42px !important; }
-  .nav-logo.shine-logo img { height: 42px; }
-}
-@media (max-width: 640px) {
-  .nav-logo.shine-logo { height: 36px !important; }
-  .nav-logo.shine-logo img { height: 36px; }
-}
-/* the logo keeps its own width (never stretched by a flex or grid parent) */
-.shine-logo { width: max-content; max-width: 100%; }
-/* keep the logo's small tagline readable over hero photos */
-.vita-header:not(.is-scrolled-white) .nav-logo img:first-child { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45)); }
 
 /* full footer: brand + columns */
 .ft-top { align-items: flex-start; padding-top: 30px; }

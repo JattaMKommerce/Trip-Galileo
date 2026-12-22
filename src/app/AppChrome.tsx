@@ -3,7 +3,7 @@ import { ChevronLeft, Home, Compass, Heart, Briefcase, UserRound, Sparkles } fro
 import { navigate, matchPath } from '../router';
 import { useTripBoard } from '../components/voyage/tripBoard';
 import { findDestination } from '../data/catalog';
-import { LOGO_SRC } from '../components/layout/ShiningLogo';
+import { LogoFlag } from '../components/layout/ShiningLogo';
 
 /**
  * The mobile app's frame: a slim top bar and a bottom tab bar, like any phone app.
@@ -88,7 +88,7 @@ export const AppTopBar: React.FC<{ path: string }> = ({ path }) => {
     <header className="app-top">
       {path === '/' ? (
         <button type="button" className="app-top-logo" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} aria-label="TripGalileo">
-          <img src={LOGO_SRC} alt="TripGalileo" />
+          <LogoFlag height={36} />
         </button>
       ) : root ? (
         <h1 className="app-top-large">{title}</h1>

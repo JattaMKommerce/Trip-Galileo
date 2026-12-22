@@ -32,7 +32,7 @@ export const BizNav: React.FC<{ onBookDemo: () => void; onProduct?: () => void; 
   return (
     <header className={`bz-nav ${solid || scrolled ? 'is-scrolled' : ''}`}>
       <div className="bz-wrap bz-nav-in">
-        <ShiningLogo to="/business" height={46} className="bz-brand nav-logo" />
+        <ShiningLogo to="/business" height={52} className="bz-brand nav-logo" />
         <nav className={`bz-links ${menu ? 'is-open' : ''}`}>
           <button type="button" onClick={product}>Product</button>
           <Link to="/" onClick={() => setMenu(false)}>Marketplace</Link>

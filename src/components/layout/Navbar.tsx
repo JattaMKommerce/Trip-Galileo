@@ -94,7 +94,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       <div className="vita-header-container">
         
         {/* Brand Logo */}
-        <ShiningLogo to="/explore" height={46} className="vita-brand-box nav-logo" id="nav-brand-logo" />
+        <ShiningLogo to="/explore" height={52} className="vita-brand-box nav-logo" id="nav-brand-logo" />
 
         {/* Navigation: Holidays, India, International, Book, Plan with AI (NavMenus.tsx) */}
         <DesktopMenus white={isWhiteNav} activeFilter={activeFilter} setActiveFilter={setActiveFilter} />
