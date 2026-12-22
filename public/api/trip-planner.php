@@ -167,7 +167,7 @@ $out['trip'] = [
 if ($said !== '') {
     foreach ([
         'honeymoon' => '/honeymoon|newly ?wed|just married|anniversary|romantic|with my (wife|husband)\b(?!.*(kids|children|family))/iu',
-        'family' => '/famil|kids?\b|children|child\b|parents|son\b|daughter/iu',
+        'family' => '/famil|kids?\b|children|child\b|parents|\bsons?\b|daughter/iu',
         'friends' => '/friends|buddies|gang|bachelor|group of/iu',
         'adventure' => '/adventure|trek|rafting|scuba|hiking|camping|paraglid/iu',
         'solo' => '/\bsolo\b|alone|by myself/iu',
