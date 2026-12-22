@@ -923,3 +923,28 @@ html, body { max-width: 100%; }
 .world-star-chip.is-on small { color: rgba(255,255,255,0.8); }
 .world-star-chip:disabled { opacity: 0.45; cursor: default; }
 .world-showcase-note { background: #F3F1FA; border-color: #DAD7EA; color: #26233A; }
+/* worldwide hotels: sort, and what guests say (real reviews) */
+.world-sort { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin: -4px 0 10px; }
+.world-sort label { font-size: 0.88rem; color: #6B6880; font-weight: 600; white-space: nowrap; }
+.world-sort select { width: auto; min-width: 190px; padding-top: 6px; padding-bottom: 6px; }
+.world-reviews { margin-top: 22px; border-top: 1px solid var(--border-card); padding-top: 6px; }
+.world-review-score { display: flex; align-items: center; gap: 12px; margin: 4px 0 14px; }
+.world-review-score > b { background: var(--primary); color: #fff; border-radius: 10px 10px 10px 2px; font-size: 1.35rem; padding: 8px 11px; line-height: 1; }
+.world-review-score strong { display: block; color: #26233A; }
+.world-review-score small { color: #6B6880; }
+.world-review-topics { list-style: none; padding: 0; margin: 0 0 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px 22px; }
+.world-review-topics li { display: grid; grid-template-columns: 1fr 90px 30px; align-items: center; gap: 8px; font-size: 0.9rem; color: #26233A; }
+.world-review-bar { height: 7px; border-radius: 99px; background: #EDEBF5; overflow: hidden; }
+.world-review-bar i { display: block; height: 100%; background: var(--primary); border-radius: 99px; }
+.world-review-topics b { text-align: right; }
+.world-review-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; margin-bottom: 12px; }
+.world-review { border: 1px solid var(--border-card); border-radius: 12px; padding: 12px 14px; background: #fff; }
+.world-review header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin-bottom: 6px; }
+.world-review header small { color: #6B6880; text-transform: capitalize; }
+.world-review-mark { margin-left: auto; font-weight: 700; color: var(--primary); font-size: 0.88rem; }
+.world-review p { margin: 4px 0; font-size: 0.92rem; line-height: 1.45; color: #3A3750; display: flex; gap: 6px; align-items: flex-start; }
+.world-review p svg { flex: none; margin-top: 3px; }
+.world-review-pro svg { color: #1F9D6B; }
+.world-review-con svg { color: #C2410C; }
+.world-review-head { font-weight: 600; }
+@media (max-width: 640px) { .world-sort { justify-content: stretch; } .world-sort select { flex: 1; min-width: 0; } .world-review-topics li { grid-template-columns: 1fr 70px 30px; } }

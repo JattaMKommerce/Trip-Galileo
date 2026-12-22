@@ -17,6 +17,64 @@ interface Offer { offerId: string; name: string; board: string; sleeps: number; 
 interface HotelCard { id: string; name: string; address: string; stars: number; rating: number; reviewCount: number; photo: string; from: Offer }
 interface StayInfo { checkIn: string; checkOut: string; nights: number; rooms: number; adults: number; children: number; city?: string; country?: string }
 interface Hotel { id: string; name: string; address: string; city: string; country: string; stars: number; rating: number; reviewCount: number; description: string; important: string; images: string[]; facilities: string[]; checkIn: string; checkOut: string }
+/** real guest reviews from the hotel supplier, with its summary by topic (0-10) */
+interface Reviews { total: number; topics: { name: string; rating: number; text: string }[]; reviews: { name: string; country: string; type: string; date: string; score: number; headline: string; pros: string; cons: string }[] }
+type HotelView = { hotel: Hotel; offers: Offer[]; reviews?: Reviews | null; stay: StayInfo };
+type SortBy = 'best' | 'price' | 'price_desc' | 'rating' | 'stars';
+const SORTS: [SortBy, string][] = [['best', 'Recommended'], ['price', 'Price: low to high'], ['price_desc', 'Price: high to low'], ['rating', 'Guest rating'], ['stars', 'Stars']];
+const sorted = (list: HotelCard[], by: SortBy) => {
+  if (by === 'best') return list;
+  const out = [...list];
+  const cmp: Record<Exclude<SortBy, 'best'>, (a: HotelCard, b: HotelCard) => number> = {
+    price: (a, b) => a.from.total - b.from.total,
+    price_desc: (a, b) => b.from.total - a.from.total,
+    rating: (a, b) => b.rating - a.rating || b.reviewCount - a.reviewCount,
+    stars: (a, b) => b.stars - a.stars || b.rating - a.rating
+  };
+  return out.sort(cmp[by]);
+};
+const scoreWord = (n: number) => (n >= 9 ? 'Exceptional' : n >= 8.5 ? 'Excellent' : n >= 8 ? 'Very good' : n >= 7 ? 'Good' : n >= 6 ? 'Pleasant' : 'Fair');
+const reviewDay = (d: string) => (/^\d{4}-\d{2}-\d{2}$/.test(d) ? new Date(`${d}T12:00:00Z`).toLocaleDateString('en-IN', { month: 'short', year: 'numeric', timeZone: 'UTC' }) : '');
+
+/** what guests say: the score, the topics and the latest reviews */
+const GuestReviews: React.FC<{ r: Reviews; rating: number; count: number }> = ({ r, rating, count }) => {
+  const [all, setAll] = useState(false);
+  const list = all ? r.reviews : r.reviews.slice(0, 4);
+  return (
+    <section className="world-reviews" aria-label="Guest reviews" data-testid="world-reviews">
+      <h3 className="stay-results-title">What guests say</h3>
+      {rating > 0 && (
+        <div className="world-review-score">
+          <b>{rating.toFixed(1)}</b>
+          <div><strong>{scoreWord(rating)}</strong><small>{(count || r.total).toLocaleString('en-IN')} verified reviews</small></div>
+        </div>
+      )}
+      {r.topics.length > 0 && (
+        <ul className="world-review-topics">
+          {r.topics.map((t) => (
+            <li key={t.name} title={t.text}>
+              <span>{t.name}</span>
+              <span className="world-review-bar" aria-hidden="true"><i style={{ width: `${t.rating * 10}%` }} /></span>
+              <b>{t.rating.toFixed(1)}</b>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="world-review-list">
+        {list.map((v, i) => (
+          <article className="world-review" key={`${v.name}-${i}`}>
+            <header><b>{v.name || 'Guest'}</b><small>{[v.type, v.country, reviewDay(v.date)].filter(Boolean).join(' · ')}</small><span className="world-review-mark">{v.score.toFixed(0)}/10</span></header>
+            {v.headline && <p className="world-review-head">“{v.headline}”</p>}
+            {v.pros && <p className="world-review-pro"><CheckCircle2 size={14} /> {v.pros}</p>}
+            {v.cons && <p className="world-review-con"><XCircle size={14} /> {v.cons}</p>}
+          </article>
+        ))}
+      </div>
+      {r.reviews.length > 4 && <button type="button" className="btn btn-outline btn-sm" onClick={() => setAll((x) => !x)}>{all ? 'Show fewer reviews' : `Show ${r.reviews.length - 4} more reviews`}</button>}
+    </section>
+  );
+};
+
 interface Booking {
   ref: string; status: string; statusText: string; sandbox: boolean; hotel: { id: string; name: string; address: string; city: string; country: string };
   room: string; board: string; checkIn: string; checkOut: string; nights: number; rooms: number; adults: number; children: number; total: number; currency: string;
@@ -134,7 +192,7 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
     return { country: (q.get('country') || 'IN').toUpperCase().slice(0, 2), city: (q.get('city') || '').slice(0, 80), check_in: checkIn, check_out: plusDays(checkIn, 2), rooms: '1', adults: '2', ages: [] as string[] };
   });
   const [results, setResults] = useState<{ stay: StayInfo; hotels: HotelCard[] } | null>(null);
-  const [hotel, setHotel] = useState<{ hotel: Hotel; offers: Offer[]; stay: StayInfo } | null>(null);
+  const [hotel, setHotel] = useState<HotelView | null>(null);
   const [offer, setOffer] = useState<Offer | null>(null);
   const [started, setStarted] = useState<Started | null>(null);
   const [who, setWho] = useState(() => {
@@ -146,6 +204,7 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
   const [fields, setFields] = useState<Fields>({});
   // the star filter on the results: 0 = every hotel
   const [starPick, setStarPick] = useState(0);
+  const [sortBy, setSortBy] = useState<SortBy>('best');
   const canBook = opts.canBook !== false;
   /** booking is not open to this visitor yet: the hotel goes to our team as a request */
   const askUs = (hotelName: string, city: string, nights: number) =>
@@ -201,7 +260,7 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
     setBusy(true);
     setError('');
     try {
-      setHotel(await stayApi<{ hotel: Hotel; offers: Offer[]; stay: StayInfo }>('/world/hotel', { hotel_id: id, ...stayBody() }));
+      setHotel(await stayApi<HotelView>('/world/hotel', { hotel_id: id, ...stayBody() }));
       scrollUp();
     } catch (err) {
       fail(err);
@@ -381,6 +440,7 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
           )}
           {(h.checkIn || h.checkOut) && <div className="cab-note">{h.checkIn ? `Check-in from ${h.checkIn}` : ''}{h.checkIn && h.checkOut ? ' · ' : ''}{h.checkOut ? `check-out by ${h.checkOut}` : ''}</div>}
           {h.important && <details className="world-important"><summary>Important information from the hotel</summary><p>{h.important}</p></details>}
+          {hotel.reviews && (hotel.reviews.reviews.length > 0 || hotel.reviews.topics.length > 0) && <GuestReviews r={hotel.reviews} rating={h.rating} count={h.reviewCount} />}
         </article>
         {error && <div className="form-error" role="alert">{error}</div>}
       </div>
@@ -465,6 +525,12 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
           ) : (
             <>
               <h2 className="stay-results-title">{plural(results.hotels.length, 'hotel')} in {results.stay.city} · {plural(results.stay.nights, 'night')}, {guests(results.stay)}</h2>
+              <div className="world-sort">
+                <label htmlFor="wh-sort">Sort by</label>
+                <select id="wh-sort" className="form-control" value={sortBy} onChange={(e) => setSortBy(e.target.value as SortBy)}>
+                  {SORTS.map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                </select>
+              </div>
               <div className="world-stars-filter" role="radiogroup" aria-label="Hotel class">
                 {[0, 5, 4, 3, 2].map((n) => {
                   const count = n ? results.hotels.filter((h) => Math.round(h.stars) === n).length : results.hotels.length;
@@ -476,7 +542,7 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
                 })}
               </div>
               <div className="world-grid">
-                {results.hotels.filter((h) => !starPick || Math.round(h.stars) === starPick).map((h) => (
+                {sorted(results.hotels.filter((h) => !starPick || Math.round(h.stars) === starPick), sortBy).map((h) => (
                   <button type="button" className="world-card" key={h.id} onClick={() => void openHotel(h.id)} disabled={busy}>
                     <div className="world-card-photo">{h.photo ? <img src={h.photo} alt={h.name} loading="lazy" referrerPolicy="no-referrer" /> : <BedDouble size={36} />}</div>
                     <div className="world-card-body">
