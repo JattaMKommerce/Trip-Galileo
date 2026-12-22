@@ -81,7 +81,7 @@ if (($req['mode'] ?? '') === 'parse') {
         . '"month":English month name or "","start_date":"YYYY-MM-DD" or "","end_date":"YYYY-MM-DD" or "","adults":number (0 if not said),'
         . '"children":number,"style":one of honeymoon|family|friends|solo|adventure|relaxed or "","budget":one of budget|mid|luxury or "",'
         . '"interests":string (short, English, "" if none),"language":string (the language they wrote in, English name)}. '
-        . 'Today is ' . date('j F Y') . '; dates are never in the past. "With my wife/husband" = 2 adults; "family" with kids = children > 0. '
+        . 'Today is ' . date('j F Y') . '; dates are never in the past. "With my wife/husband" = 2 adults. children = 0 unless they mention kids, children, son or daughter (then their number, or 1 if unsaid); "family" alone means 2 adults. '
         . 'If they give a start and an end date, days = the dates inclusive unless they clearly say a number of days. Never invent a destination.';
     // the small model first (fast); if it cannot answer, the planner's own model
     $f = null;
