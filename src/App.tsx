@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback, lazy, Suspense } from 'react';
+import { PageWait, RouteLoader } from './components/common/PageLoader';
 import { useCurrency } from './utils/currency';
 import { trackPage, trackSignup } from './services/analytics';
 import { TenantSwitcherBar } from './components/saas/TenantSwitcherBar';
@@ -94,7 +95,7 @@ const APP_BOOK_TABS = ['flights', 'hotels'];
 // hold what the visitor is typing (or a notice), so they must never be rebuilt under them.
 const HOLDS_INPUT = /^\/(visa|enquiry|plan-my-trip|contact|account|hannah|cabs|quotes|hotels|trip|booking|flights|make-your-own-package|holiday-lock)(\/|$)/;
 // a page's code arrives in a moment (and is usually fetched in the background already): keep the space, no flash
-const PageLoading = () => <div className="page-chunk-loading" aria-busy="true" />;
+const PageLoading = () => <PageWait />;
 /** After the first page is up, fetch the other pages' code while the browser is idle. */
 function preloadPages() {
   const load = () => {
@@ -533,6 +534,7 @@ export const App: React.FC = () => {
         />}
 
         <main key={HOLDS_INPUT.test(route.path) ? route.path : `${route.path}#${catalogVersion}`} className="page-root"><Suspense fallback={<PageLoading />}>{page}</Suspense></main>
+        <RouteLoader path={route.path} />
 
         {IS_APP && !appHidesTabs(route.path) && <AppTabBar path={route.path} />}
 

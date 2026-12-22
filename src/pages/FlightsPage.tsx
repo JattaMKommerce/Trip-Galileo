@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { PageLoader } from '../components/common/PageLoader';
 import { ArrowLeftRight, Briefcase, CalendarPlus, CheckCircle2, ChevronDown, Clock, Lock, Luggage, Pencil, Plane, Printer, Search, Share2, SlidersHorizontal, Sparkles, XCircle } from 'lucide-react';
 import { submitLead, validateLead } from '../services/leads';
 import { PageHero } from '../components/site/PageHero';
@@ -603,7 +604,7 @@ const FlightBooker: React.FC<{ opts: FlightOptions }> = ({ opts }) => {
         {results && <button type="button" className="fl-cancel-edit" onClick={() => setEditing(false)}>Back to the results</button>}
       </form>}
 
-      {busy === 'search' && <div className="fl-loading"><Plane size={20} /> Finding the best fares across airlines…</div>}
+      {busy === 'search' && <PageLoader path="/flights" inline text="Finding the best fares across airlines" />}
       {results && busy !== 'search' && (
         <div className="fl-results" data-testid="fl-results">
           {results.flights.length === 0 ? (

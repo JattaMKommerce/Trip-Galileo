@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Car, CheckCircle2, Clock, Luggage, MapPin, Route as RouteIcon, Search, Send } from 'lucide-react';
-import { PageHero } from '../components/site/PageHero';
+import { PageLoader } from '../components/common/PageLoader';
+import { CabsSoon } from '../components/cabs/CabsSoon';
 import { usePageTitle } from '../router';
 import { useSite } from '../context/SiteContext';
 import { cabApi, CabApiError as ApiError, type Fields } from '../services/cabApi';
@@ -40,6 +41,9 @@ export const CabsPage: React.FC = () => {
   const q = new URLSearchParams(window.location.search);
   const forPackage = (q.get('pkg') || '').slice(0, 150);
 
+  /** cabs are open to testers only for now: everyone else sees "launching soon" */
+  const [tester, setTester] = useState<boolean | null>(null);
+  useEffect(() => { cabApi<{ tester: boolean }>('/tester').then((r) => setTester(!!r.tester)).catch(() => setTester(false)); }, []);
   const [opts, setOpts] = useState<Options | null>(null);
   const [trip, setTrip] = useState({
     city: (q.get('city') || '').slice(0, 80),
@@ -260,13 +264,10 @@ export const CabsPage: React.FC = () => {
     </div>
   );
 
+  if (tester === null) return <PageLoader path="/cabs" />;
+  if (!tester) return <div className="site-content-white"><CabsSoon /></div>;
   return (
     <>
-      <PageHero
-        title="Cabs"
-        subtitle="Airport transfers, sightseeing days and outstation trips with verified local cab partners. See the price first, pay later."
-        crumbs={[{ label: 'Home', to: '/' }, { label: 'Cabs' }]}
-      />
       <div className="site-content-white">
         <section className="section-wrapper">
           <div className="container cab-wrap">
