@@ -1,10 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { BedDouble, CheckCircle2, ChevronLeft, ChevronRight, Lock, MapPin, Printer, Search, Star, Users, X, XCircle } from 'lucide-react';
+import { CheckCircle2, Lock, MapPin, Printer, Search, XCircle } from 'lucide-react';
 import { PageHero } from '../components/site/PageHero';
 import { navigate, usePageTitle } from '../router';
 import { useSite } from '../context/SiteContext';
 import { stayApi, CabApiError as ApiError, type Fields } from '../services/cabApi';
 import { WorldResults, type WorldHotelCard } from '../components/hotels/WorldResults';
+import { WorldHotelDetail, type DetailOffer, type DetailView } from '../components/hotels/WorldHotelDetail';
 import { BookingProgress, IndicativeNote, PayLaterNote, StatusChips } from '../components/booking/PayPending';
 
 /**
@@ -15,56 +16,13 @@ import { BookingProgress, IndicativeNote, PayLaterNote, StatusChips } from '../c
 
 /** canBook: false while only looking is open (NUITEE_SHOWCASE): the visitor asks us to book instead */
 export interface WorldOptions { on: boolean; canBook?: boolean; sandbox: boolean; /** every visitor, sandbox prices: our team confirms the price */ indicative?: boolean; currency: string; /** false: no payment gateway yet, the booking is submitted with payment pending */ payNow?: boolean }
-interface Offer { offerId: string; name: string; board: string; sleeps: number; rooms: number; total: number; currency: string; payAtHotel: number; refundable: boolean; freeCancelUntil: string | null }
+type Offer = DetailOffer;
 type HotelCard = WorldHotelCard;
 interface StayInfo { checkIn: string; checkOut: string; nights: number; rooms: number; adults: number; children: number; city?: string; country?: string }
 /** /world/search: one page of priced hotels; catalogue = hotels listed in the city (read up to a cap) */
 interface SearchResult { stay: StayInfo; hotels: HotelCard[]; notShown?: number; page?: number; more?: boolean; catalogue?: number; catalogueCapped?: boolean; lastAdded?: number }
-interface Hotel { id: string; name: string; address: string; city: string; country: string; stars: number; rating: number; reviewCount: number; description: string; important: string; images: string[]; facilities: string[]; checkIn: string; checkOut: string }
-/** real guest reviews from the hotel supplier, with its summary by topic (0-10) */
-interface Reviews { total: number; topics: { name: string; rating: number; text: string }[]; reviews: { name: string; country: string; type: string; date: string; score: number; headline: string; pros: string; cons: string }[] }
-type HotelView = { hotel: Hotel; offers: Offer[]; reviews?: Reviews | null; stay: StayInfo };
-const scoreWord = (n: number) => (n >= 9 ? 'Exceptional' : n >= 8.5 ? 'Excellent' : n >= 8 ? 'Very good' : n >= 7 ? 'Good' : n >= 6 ? 'Pleasant' : 'Fair');
-const reviewDay = (d: string) => (/^\d{4}-\d{2}-\d{2}$/.test(d) ? new Date(`${d}T12:00:00Z`).toLocaleDateString('en-IN', { month: 'short', year: 'numeric', timeZone: 'UTC' }) : '');
+type HotelView = DetailView & { stay: StayInfo };
 
-/** what guests say: the score, the topics and the latest reviews */
-const GuestReviews: React.FC<{ r: Reviews; rating: number; count: number }> = ({ r, rating, count }) => {
-  const [all, setAll] = useState(false);
-  const list = all ? r.reviews : r.reviews.slice(0, 4);
-  return (
-    <section className="world-reviews" aria-label="Guest reviews" data-testid="world-reviews">
-      <h3 className="stay-results-title">What guests say</h3>
-      {rating > 0 && (
-        <div className="world-review-score">
-          <b>{rating.toFixed(1)}</b>
-          <div><strong>{scoreWord(rating)}</strong><small>{(count || r.total).toLocaleString('en-IN')} verified reviews</small></div>
-        </div>
-      )}
-      {r.topics.length > 0 && (
-        <ul className="world-review-topics">
-          {r.topics.map((t) => (
-            <li key={t.name} title={t.text}>
-              <span>{t.name}</span>
-              <span className="world-review-bar" aria-hidden="true"><i style={{ width: `${t.rating * 10}%` }} /></span>
-              <b>{t.rating.toFixed(1)}</b>
-            </li>
-          ))}
-        </ul>
-      )}
-      <div className="world-review-list">
-        {list.map((v, i) => (
-          <article className="world-review" key={`${v.name}-${i}`}>
-            <header><b>{v.name || 'Guest'}</b><small>{[v.type, v.country, reviewDay(v.date)].filter(Boolean).join(' · ')}</small><span className="world-review-mark">{v.score.toFixed(0)}/10</span></header>
-            {v.headline && <p className="world-review-head">“{v.headline}”</p>}
-            {v.pros && <p className="world-review-pro"><CheckCircle2 size={14} /> {v.pros}</p>}
-            {v.cons && <p className="world-review-con"><XCircle size={14} /> {v.cons}</p>}
-          </article>
-        ))}
-      </div>
-      {r.reviews.length > 4 && <button type="button" className="btn btn-outline btn-sm" onClick={() => setAll((x) => !x)}>{all ? 'Show fewer reviews' : `Show ${r.reviews.length - 4} more reviews`}</button>}
-    </section>
-  );
-};
 
 interface Booking {
   ref: string; status: string; statusText: string; sandbox: boolean; indicative?: boolean; hotel: { id: string; name: string; address: string; city: string; country: string };
@@ -120,8 +78,6 @@ export function loadPayScript(): Promise<void> {
   return payScript;
 }
 
-const Stars: React.FC<{ n: number }> = ({ n }) => (n > 0 ? <span className="world-stars" aria-label={`${n} stars`}>{Array.from({ length: Math.min(5, Math.round(n)) }, (_, i) => <Star key={i} size={13} fill="currentColor" />)}</span> : null);
-const Rating: React.FC<{ r: number; c: number }> = ({ r, c }) => (r > 0 ? <span className="world-rating"><b>{r.toFixed(1)}</b>{c > 0 && <small> · {c.toLocaleString('en-IN')} reviews</small>}</span> : null);
 
 const CancelLine: React.FC<{ o: { refundable: boolean; freeCancelUntil: string | null } }> = ({ o }) =>
   o.refundable ? (
@@ -130,49 +86,6 @@ const CancelLine: React.FC<{ o: { refundable: boolean; freeCancelUntil: string |
     <span className="world-cancel no"><XCircle size={14} /> Non-refundable</span>
   );
 
-/** the photo strip and full-screen viewer for a hotel's photos */
-const Gallery: React.FC<{ name: string; images: string[] }> = ({ name, images }) => {
-  const [open, setOpen] = useState<number | null>(null);
-  useEffect(() => {
-    if (open === null) return;
-    const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(null);
-      if (e.key === 'ArrowRight') setOpen((x) => ((x ?? 0) + 1) % images.length);
-      if (e.key === 'ArrowLeft') setOpen((x) => ((x ?? 0) - 1 + images.length) % images.length);
-    };
-    window.addEventListener('keydown', key);
-    return () => window.removeEventListener('keydown', key);
-  }, [open, images.length]);
-  if (!images.length) return null;
-  const shown = images.slice(0, 5);
-  return (
-    <>
-      <div className={`stay-gallery stay-gallery-${Math.min(4, shown.length)}`}>
-        {shown.slice(0, 4).map((src, n) => (
-          <button type="button" key={src} className="stay-gallery-item" onClick={() => setOpen(n)} aria-label={`Photo ${n + 1} of ${images.length}`}>
-            <img src={src} alt={name} loading="lazy" referrerPolicy="no-referrer" />
-            {n === 3 && images.length > 4 && <span className="stay-gallery-more">+{images.length - 4}</span>}
-          </button>
-        ))}
-      </div>
-      {open !== null && (
-        <div className="stay-viewer" role="dialog" aria-modal="true" aria-label={`${name} photos`} onClick={() => setOpen(null)}>
-          <button type="button" className="stay-viewer-close" onClick={() => setOpen(null)} aria-label="Close"><X size={22} /></button>
-          <figure onClick={(e) => e.stopPropagation()}>
-            <img src={images[open]} alt={name} referrerPolicy="no-referrer" />
-            <figcaption>{name} · {open + 1} of {images.length}</figcaption>
-          </figure>
-          {images.length > 1 && (
-            <>
-              <button type="button" className="stay-viewer-nav prev" onClick={(e) => { e.stopPropagation(); setOpen((open - 1 + images.length) % images.length); }} aria-label="Previous photo"><ChevronLeft size={28} /></button>
-              <button type="button" className="stay-viewer-nav next" onClick={(e) => { e.stopPropagation(); setOpen((open + 1) % images.length); }} aria-label="Next photo"><ChevronRight size={28} /></button>
-            </>
-          )}
-        </div>
-      )}
-    </>
-  );
-};
 
 /** search, hotel, guest and payment, inside the hotels page */
 export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
@@ -423,45 +336,17 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
   if (hotel) {
     const h = hotel.hotel;
     return (
-      <div className="world-hotel" ref={top} data-testid="world-hotel">
-        <button type="button" className="btn btn-link cab-back" onClick={() => { setHotel(null); setError(''); }}>&larr; Back to hotels</button>
-        <article className="stay-card">
-          <Gallery name={h.name} images={h.images} />
-          <header className="stay-card-head">
-            <div>
-              <h2>{h.name} <Stars n={h.stars} /></h2>
-              <div className="stay-card-meta"><MapPin size={13} /> {place(h.address, h.city)} <Rating r={h.rating} c={h.reviewCount} /></div>
-            </div>
-          </header>
-          {h.description && <p className="stay-desc world-desc">{h.description}</p>}
-          {h.facilities.length > 0 && <ul className="stay-amen">{h.facilities.slice(0, 18).map((a) => <li key={a}>{a}</li>)}</ul>}
-          <h3 className="stay-results-title">Rooms for {plural(hotel.stay.nights, 'night')}, {guests(hotel.stay)}{hotel.stay.rooms > 1 ? ` in ${plural(hotel.stay.rooms, 'room')}` : ''}</h3>
-          {hotel.offers.length === 0 ? (
-            <div className="cab-none"><p>No room is free at this hotel for these dates. Try other dates or another hotel.</p></div>
-          ) : (
-            <div className="stay-rooms">
-              {hotel.offers.map((o) => (
-                <div className="stay-room" key={o.offerId}>
-                  <div className="stay-room-info">
-                    <b><BedDouble size={15} /> {o.name}</b>
-                    <span>{o.board || 'Room only'}{o.sleeps ? <> · <Users size={13} /> Sleeps {o.sleeps}</> : null}</span>
-                    <CancelLine o={o} />
-                  </div>
-                  <div className="stay-room-buy">
-                    <b>{money(o.total, o.currency)}</b>
-                    <small>total for {plural(hotel.stay.nights, 'night')}{o.payAtHotel > 0 ? ` + ${money(o.payAtHotel, o.currency)} local tax at the hotel` : ''}</small>
-                    {canBook
-                      ? <button type="button" className="btn btn-primary btn-sm" onClick={() => { setOffer(o); setError(''); setFields({}); scrollUp(); }}>Choose</button>
-                      : <button type="button" className="btn btn-primary btn-sm" onClick={() => askUs(h.name, h.city, hotel.stay.nights)}>Ask us to book</button>}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-          {(h.checkIn || h.checkOut) && <div className="cab-note">{h.checkIn ? `Check-in from ${h.checkIn}` : ''}{h.checkIn && h.checkOut ? ' · ' : ''}{h.checkOut ? `check-out by ${h.checkOut}` : ''}</div>}
-          {h.important && <details className="world-important"><summary>Important information from the hotel</summary><p>{h.important}</p></details>}
-          {hotel.reviews && (hotel.reviews.reviews.length > 0 || hotel.reviews.topics.length > 0) && <GuestReviews r={hotel.reviews} rating={h.rating} count={h.reviewCount} />}
-        </article>
+      <div ref={top} className="world-hotel">
+        <WorldHotelDetail
+          view={hotel}
+          canBook={canBook}
+          busy={busy}
+          similar={results?.hotels || []}
+          onChoose={(o) => { setOffer(o); setError(''); setFields({}); scrollUp(); }}
+          onAsk={() => askUs(h.name, h.city, hotel.stay.nights)}
+          onOpenHotel={(id) => void openHotel(id)}
+          onBack={() => { setHotel(null); setError(''); }}
+        />
         {error && <div className="form-error" role="alert">{error}</div>}
       </div>
     );
