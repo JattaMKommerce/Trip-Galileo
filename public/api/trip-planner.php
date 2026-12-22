@@ -116,9 +116,9 @@ $user = ($said !== '' ? "The traveller said (their own words, may be in any lang
     . ($said !== '' ? "Number of days: use the number the traveller said; if they did not say one, $days\n" : "Number of days: $days\n")
     . ($origin !== '' ? "Travelling from: $origin\n" : '')
     . ($month !== '' ? "Month: $month\n" : '')
-    . ($who !== '' ? "Travellers: $who\n" : '')
+    . ($who !== '' ? ($said !== '' ? "Form default travellers (only if their words do not say who is going): $who\n" : "Travellers: $who\n") : '')
     . "Budget level: $budget\n"
-    . ($style !== '' ? "Trip style: $style\n" : '')
+    . ($style !== '' ? ($said !== '' ? "Form default trip style (only if their words do not say what kind of trip): $style\n" : "Trip style: $style\n") : '')
     . ($interests !== '' ? "Interests: $interests\n" : '')
     . ($maxBudget > 0 ? "Maximum budget per person (INR, excluding international flights): $maxBudget\n" : '');
 
@@ -163,6 +163,21 @@ $out['trip'] = [
     'month' => $t($trip['month'] ?? '', 20),
     'suggested' => !empty($trip['suggested']) && $dest === '',
 ];
+// their own words name the kind of trip: that wins over the AI's guess and the form's default
+if ($said !== '') {
+    foreach ([
+        'honeymoon' => '/honeymoon|newly ?wed|just married|anniversary|romantic|with my (wife|husband)\b(?!.*(kids|children|family))/iu',
+        'family' => '/famil|kids?\b|children|child\b|parents|son\b|daughter/iu',
+        'friends' => '/friends|buddies|gang|bachelor|group of/iu',
+        'adventure' => '/adventure|trek|rafting|scuba|hiking|camping|paraglid/iu',
+        'solo' => '/\bsolo\b|alone|by myself/iu',
+    ] as $k => $re) {
+        if (preg_match($re, $said)) {
+            $out['trip']['style'] = $k;
+            break;
+        }
+    }
+}
 foreach (array_slice((array) ($plan['days'] ?? []), 0, 15) as $i => $d) {
     if (!is_array($d))
         continue;
