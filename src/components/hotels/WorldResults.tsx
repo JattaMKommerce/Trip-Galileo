@@ -204,13 +204,11 @@ export const WorldResults: React.FC<Props> = ({ stay, hotels, busy, onOpen, cata
       <div className="hl-results">
         <div className="hl-bar">
           <span className="hl-count" aria-live="polite" data-testid="world-count"><b>{shown.length.toLocaleString('en-IN')}</b> {shown.length === 1 ? 'hotel' : 'hotels'}{stay.city ? ` in ${stay.city}` : ''} · {withRooms.toLocaleString('en-IN')} with rooms for your dates</span>
-          <div className="hl-sort" role="radiogroup" aria-label="Sort by">
-            <span>Sort</span>
-            {SORTS.map(([k, l]) => <button key={k} type="button" role="radio" aria-checked={sortBy === k} className={sortBy === k ? 'is-on' : ''} onClick={() => setSortBy(k)}>{l}</button>)}
-          </div>
-          <select className="hl-sort-m" aria-label="Sort by" value={sortBy} onChange={(e) => setSortBy(e.target.value as SortBy)}>
-            {SORTS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-          </select>
+          <label className="hl-sort-dd"><span>Sort by</span>
+            <select aria-label="Sort by" value={sortBy} onChange={(e) => setSortBy(e.target.value as SortBy)} data-testid="hl-sort">
+              {SORTS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+            </select>
+          </label>
           <div className="wb-view" role="group" aria-label="View">
             <button type="button" className={view === 'list' ? 'on' : ''} onClick={() => setView('list')}><List size={14} /> List</button>
             <button type="button" className={view === 'map' ? 'on' : ''} onClick={() => setView('map')} data-testid="wr-map-btn"><MapIcon size={14} /> Map</button>

@@ -286,16 +286,11 @@ export const PackagesListPage: React.FC<Props> = ({ region: routeRegion, destina
             <div className="hl-results">
               <div className="hl-bar">
                 <span className="hl-count" aria-live="polite">{ready ? <><b>{results.length}</b> {results.length === 1 ? 'holiday' : 'holidays'}</> : 'Loading holidays…'}</span>
-                <div className="hl-sort" role="radiogroup" aria-label="Sort by">
-                  <span>Sort</span>
-                  {SORTS.map((s) => (
-                    <button key={s.key} type="button" role="radio" aria-checked={sort === s.key} className={sort === s.key ? 'is-on' : ''}
-                      onClick={() => setParams({ sort: s.key === 'popular' ? null : s.key })}>{s.label}</button>
-                  ))}
-                </div>
-                <select className="hl-sort-m" aria-label="Sort by" value={sort} onChange={(e) => setParams({ sort: e.target.value === 'popular' ? null : e.target.value })}>
-                  {SORTS.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
-                </select>
+                <label className="hl-sort-dd"><span>Sort by</span>
+                  <select aria-label="Sort by" value={sort} onChange={(e) => setParams({ sort: e.target.value === 'popular' ? null : e.target.value })} data-testid="hl-sort">
+                    {SORTS.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
+                  </select>
+                </label>
                 <button type="button" className="hl-ftoggle" onClick={() => setDrawer(true)}><SlidersHorizontal size={15} /> Filters{activeCount ? ` (${activeCount})` : ''}</button>
               </div>
               {chips.length > 0 && (

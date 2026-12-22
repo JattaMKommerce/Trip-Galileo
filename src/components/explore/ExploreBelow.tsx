@@ -2,12 +2,13 @@ import React, { useMemo, useRef, useState } from 'react';
 import {
   ChevronLeft, ChevronRight, ArrowRight, Stamp,
   Heart, MessageCircle, FileCheck2, Headphones, Plus, Minus, Clock, SlidersHorizontal, X,
-  Sparkles, BadgePercent, ShieldCheck, Globe2, Quote, MapPin, CheckCircle2
+  Sparkles, BadgePercent, ShieldCheck, Globe2, MapPin, CheckCircle2
 } from 'lucide-react';
 import { PROMO } from '../../data/promo';
 import { SIGHTSEEING } from '../../data/sightseeing';
 import { DEFAULT_PREFS, TravelPrefs, loadPrefs, savePrefs, viewedSlugs } from '../../data/history';
 import { EnquiryForm } from '../site/EnquiryForm';
+import { TravellerStories } from './TravellerStories';
 import { HolidayPackage } from '../../types/travel';
 import { destinationsWithPackages, allUpcomingDepartures, findDestination } from '../../data/catalog';
 import { img, ImageKey, destinationImage } from '../../data/images';
@@ -108,7 +109,6 @@ const GROUP_KINDS: Array<[string, string, ImageKey, string]> = [
 
 type Segment = 'all' | 'popular' | 'luxury' | 'honeymoon' | 'new';
 const SEGMENTS: Array<[Segment, string]> = [['all', 'All packages'], ['popular', 'Most popular'], ['luxury', 'Luxury'], ['honeymoon', 'Honeymoon'], ['new', 'New']];
-const initials = (n: string) => n.replace(/[^\p{L}\s.]/gu, ' ').split(/[\s.]+/).filter(Boolean).slice(0, 2).map((x) => x[0].toUpperCase()).join('');
 
 /* ───────── personalised: budget, interests, who's going and travel history ───────── */
 const LIKES: Array<[string, string]> = [['beach', 'Beaches'], ['hills', 'Mountains'], ['honeymoon', 'Romance'], ['family', 'Family fun'], ['adventure', 'Adventure'], ['spiritual', 'Culture & temples'], ['luxury', 'Luxury']];
@@ -480,6 +480,9 @@ export const ExploreBelow: React.FC<Props> = ({ tab, packages, onOpen, picks, te
           </Card>
         )}
 
+        {/* right under the group departures: picks from the visitor's choices, then a personal plan */}
+        {packages.length > 0 && <ForYou packages={packages} onOpen={onOpen} />}
+
         <section className="mx-whyx" aria-labelledby="why-title">
           <header>
             <span className="mx-eyebrow">Why TripGalileo</span>
@@ -492,30 +495,7 @@ export const ExploreBelow: React.FC<Props> = ({ tab, packages, onOpen, picks, te
           </div>
         </section>
 
-        {testimonials.length > 0 && (
-          <section className="mx-reviews" aria-labelledby="reviews-title">
-            <div className="mx-reviews-lead">
-              <span className="mx-eyebrow is-light">Traveller stories</span>
-              <h2 id="reviews-title">Trips people remember.<br />Plans they never had to worry about.</h2>
-              <p>Real words from travellers who went with us, to {[...new Set(testimonials.map((t) => t.trip).filter(Boolean))].slice(0, 4).join(', ')} and beyond.</p>
-            </div>
-            <figure className="mx-review-hero">
-              <Quote size={40} className="mx-review-q" />
-              <blockquote>{testimonials[0].quote}</blockquote>
-              <figcaption><span className="mx-avatar">{initials(testimonials[0].name)}</span><span><b>{testimonials[0].name}</b>{testimonials[0].trip && <small>Travelled to {testimonials[0].trip}</small>}</span></figcaption>
-            </figure>
-            {testimonials.length > 1 && (
-              <div className="mx-review-list">
-                {testimonials.slice(1, 7).map((t) => (
-                  <figure key={t.id} className="mx-review">
-                    <blockquote>“{t.quote}”</blockquote>
-                    <figcaption><span className="mx-avatar is-sm">{initials(t.name)}</span><span><b>{t.name}</b>{t.trip && <small>{t.trip}</small>}</span></figcaption>
-                  </figure>
-                ))}
-              </div>
-            )}
-          </section>
-        )}
+        <TravellerStories list={testimonials} />
 
         {faqs.length > 0 && (
           <Card eyebrow="Good to know" title="Frequently asked questions" right={<ViewAll to="/contact" label="Ask us" />}>
@@ -530,8 +510,6 @@ export const ExploreBelow: React.FC<Props> = ({ tab, packages, onOpen, picks, te
           </Card>
         )}
 
-        {/* last on the page: picks from the visitor's choices, then a personal plan */}
-        {packages.length > 0 && <ForYou packages={packages} onOpen={onOpen} />}
 
         <section className="mx-cta">
           <div><b>Can’t find what you’re looking for?</b><small>Tell us your idea. Our team plans it and sends you a clear quote.</small></div>
