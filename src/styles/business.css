@@ -21,7 +21,7 @@
   font-family: 'Inter', system-ui, sans-serif; -webkit-font-smoothing: antialiased;
 }
 .bz em { font-style: normal; background: var(--bz-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.bz-wrap { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+.bz-wrap { width: 100%; max-width: 1680px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
 .bz-center { display: flex; justify-content: center; margin-top: 40px; }
 
 /* soft colour washes behind the hero only */

@@ -18,6 +18,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/client-ip.php';
 
 const PLAN_MODEL = 'openai/gpt-oss-120b';
+const PARSE_MODEL = 'openai/gpt-oss-20b';    // reading the request into the form: small and fast
 const PER_VISITOR = [4, 30];      // per minute, per day
 const SITE_WIDE = [60, 3000];     // per minute, per day, all visitors together
 
@@ -66,6 +67,58 @@ $dest = field($req, 'destination', 80);
 // "travel without typing": what the visitor said (or typed) in their own words, any language
 $said = field($req, 'request', 800);
 $lang = field($req, 'language', 40);
+// "travel without typing": read their words into the form fields (fast, small model, its own limits)
+if (($req['mode'] ?? '') === 'parse') {
+    if (mb_strlen($said) < 6)
+        fail(400, 'too_short');
+    $key = groq_key();
+    if ($key === '')
+        fail(503, 'not_configured');
+    if (!count_hit('PARSE-ALL', 150, 8000) || !count_hit('parse|' . tg_client_ip(), 12, 300))
+        fail(429, 'rate_limited');
+    $sys = 'You read a traveller\'s trip request (any language) and fill a booking form. Reply with ONE JSON object only: '
+        . '{"destination":string (place in English, "" if none),"from":string (city they start from, "" if none),"days":number (0 if not said),'
+        . '"month":English month name or "","start_date":"YYYY-MM-DD" or "","end_date":"YYYY-MM-DD" or "","adults":number (0 if not said),'
+        . '"children":number,"style":one of honeymoon|family|friends|solo|adventure|relaxed or "","budget":one of budget|mid|luxury or "",'
+        . '"interests":string (short, English, "" if none),"language":string (the language they wrote in, English name)}. '
+        . 'Today is ' . date('j F Y') . '; dates are never in the past. "With my wife/husband" = 2 adults; "family" with kids = children > 0. '
+        . 'If they give a start and an end date, days = the dates inclusive unless they clearly say a number of days. Never invent a destination.';
+    [$st, $bd] = groq([
+        'model' => PARSE_MODEL,
+        'messages' => [['role' => 'system', 'content' => $sys], ['role' => 'user', 'content' => $said]],
+        'temperature' => 0,
+        'max_tokens' => 400,
+        'response_format' => ['type' => 'json_object'],
+    ], $key, 15);
+    if ($st !== 200)
+        fail(502, 'ai_failed');
+    $f = json_decode((string) (json_decode($bd, true)['choices'][0]['message']['content'] ?? ''), true);
+    if (!is_array($f))
+        fail(502, 'ai_bad_answer');
+    $clean = static fn($v, int $n): string => mb_substr(trim(strip_tags((string) $v)), 0, $n);
+    $date = static fn($v): string => preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $v) && (string) $v >= date('Y-m-d') ? (string) $v : '';
+    $months = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+    $m = strtolower($clean($f['month'] ?? '', 20));
+    $out = [
+        'destination' => $clean($f['destination'] ?? '', 80),
+        'from' => $clean($f['from'] ?? '', 60),
+        'days' => max(0, min(15, (int) ($f['days'] ?? 0))),
+        'month' => in_array($m, $months, true) ? ucfirst($m) : '',
+        'start_date' => $date($f['start_date'] ?? ''),
+        'end_date' => $date($f['end_date'] ?? ''),
+        'adults' => max(0, min(12, (int) ($f['adults'] ?? 0))),
+        'children' => max(0, min(6, (int) ($f['children'] ?? 0))),
+        'style' => in_array(($f['style'] ?? ''), ['honeymoon', 'family', 'friends', 'solo', 'adventure', 'relaxed'], true) ? (string) $f['style'] : '',
+        'budget' => in_array(($f['budget'] ?? ''), ['budget', 'mid', 'luxury'], true) ? (string) $f['budget'] : '',
+        'interests' => $clean($f['interests'] ?? '', 200),
+        'language' => $clean($f['language'] ?? '', 40),
+    ];
+    if ($out['start_date'] !== '' && $out['month'] === '')
+        $out['month'] = ucfirst($months[(int) substr($out['start_date'], 5, 2) - 1]);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode(['fields' => $out], JSON_UNESCAPED_UNICODE);
+    exit;
+}
 if (mb_strlen($dest) < 2 && mb_strlen($said) < 4)
     fail(400, 'destination_required');
 $days = max(2, min(15, (int) ($req['days'] ?? 5)));

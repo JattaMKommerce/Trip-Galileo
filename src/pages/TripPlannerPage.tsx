@@ -31,6 +31,8 @@ const SAMPLES: Array<[Parameters<typeof img>[0], string]> = [
   ['ladakh', 'Ladakh adventure for 4 friends in July, Nubra, Pangong and a bike day'],
   ['dubai', 'Dubai for 5 days with family in February, desert safari and theme parks']
 ];
+/** what their own words filled in (mode "parse") */
+interface Read { destination: string; from: string; days: number; month: string; start_date: string; end_date: string; adults: number; children: number; style: string; budget: string; interests: string; language: string }
 const fmtDay = (d: string) => new Date(`${d}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
 const STYLES: Array<[string, string, React.ElementType]> = [
@@ -76,6 +78,10 @@ export const TripPlannerPage: React.FC = () => {
   const [status, setStatus] = useState<'idle' | 'loading' | 'done' | 'error'>('idle');
   const [error, setError] = useState('');
   const [plan, setPlan] = useState<Plan | null>(null);
+  /** reading their words into the form: what was read, and whether it is reading now */
+  const [read, setRead] = useState<{ text: string; f: Read } | null>(null);
+  const [reading, setReading] = useState(false);
+  const autoGo = useRef(false);
   const result = useRef<HTMLDivElement>(null);
 
   const places = useMemo(() => [...DOMESTIC_DESTINATIONS.map((d) => d.state), ...INTERNATIONAL_DESTINATIONS.map((d) => d.country), ...DOMESTIC_DESTINATIONS.map((d) => d.name), ...INTERNATIONAL_DESTINATIONS.map((d) => d.name)], []);
@@ -86,6 +92,42 @@ export const TripPlannerPage: React.FC = () => {
     const slug = nav?.slug || slugs[0];
     return slug ? packagesForDestination(slug).slice(0, 3) : [];
   }, [dest, status]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // typing or speaking fills the form: a moment after they stop, their words are read into the fields
+  const apply = (f: Read) => {
+    if (f.destination) setDest(f.destination);
+    if (f.from) setFrom(f.from);
+    const d = f.start_date && f.end_date ? Math.round((Date.parse(f.end_date) - Date.parse(f.start_date)) / 86400000) + 1 : 0;
+    const n = f.days || d;
+    if (n >= 2 && n <= 15) setDays(n);
+    if (f.month && MONTHS.includes(f.month)) setMonth(f.month);
+    if (f.adults > 0) setAdults(Math.min(12, f.adults));
+    if (f.adults > 0 || f.children > 0) setKids(Math.min(6, f.children));
+    if (STYLES.some((x) => x[0] === f.style)) setStyle(f.style);
+    if (BUDGETS.some((x) => x[0] === f.budget)) setBudget(f.budget);
+    if (f.interests) setInterests(f.interests);
+    if (f.language && !/^english$/i.test(f.language)) setLang(f.language);
+  };
+  useEffect(() => {
+    const text = said.trim();
+    if (text.length < 12 || read?.text === text) {
+      if (autoGo.current && read?.text === text) { autoGo.current = false; void create(); }
+      return;
+    }
+    let live = true;
+    const t = setTimeout(async () => {
+      setReading(true);
+      try {
+        const r = await fetch(apiUrl('/api/trip-planner.php'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'parse', request: text }) });
+        const j = await r.json().catch(() => ({}));
+        if (!live || !j.fields) return;
+        apply(j.fields as Read);
+        setRead({ text, f: j.fields as Read });
+        if (autoGo.current) { autoGo.current = false; setTimeout(() => document.querySelector<HTMLButtonElement>('.tp-go')?.click(), 0); }
+      } catch { /* the form can still be filled by hand */ } finally { if (live) setReading(false); }
+    }, autoGo.current ? 0 : 1100);
+    return () => { live = false; clearTimeout(t); };
+  }, [said]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const travellers = `${adults} adult${adults === 1 ? '' : 's'}${kids ? `, ${kids} child${kids === 1 ? '' : 'ren'}` : ''}`;
 
@@ -107,6 +149,8 @@ export const TripPlannerPage: React.FC = () => {
           const j = await res.json().catch(() => ({}));
           if (!res.ok || !j.text) throw new Error(j.error === 'no_speech' || j.error === 'too_short' ? 'We could not hear anything. Tap the mic and speak a little longer.' : 'We could not understand the recording. Please try again or type it.');
           setSaid(j.text); setLang(j.language || '');
+          // they spoke their trip: fill the form from it and build the package straight away
+          autoGo.current = true;
         } catch (err) { setRecError((err as Error).message); }
         setRec('off');
       };
@@ -180,8 +224,23 @@ export const TripPlannerPage: React.FC = () => {
               {recError && <p className="tp-error is-sm">{recError}</p>}
               <label className="tp-field">
                 <span>Or say it in your words (any language)</span>
-                <textarea value={said} onChange={(e) => { setSaid(e.target.value); setLang(''); }} rows={2} maxLength={800} placeholder="e.g. 5 days in Bali with my wife in March, beaches and good food, not too expensive" />
+                <textarea value={said} onChange={(e) => { setSaid(e.target.value); setLang(''); }} rows={3} maxLength={800} placeholder="e.g. 5 days in Bali with my wife in March, beaches and good food, not too expensive" data-testid="tp-said" />
               </label>
+              {(reading || (read && read.text === said.trim())) && (
+                <div className="tp-read" aria-live="polite" data-testid="tp-read">
+                  {reading ? <><Loader2 size={14} className="tp-spin" /> Reading your trip…</> : read && (
+                    <>
+                      <span className="tp-read-h"><CheckCircle2 size={14} /> Filled from your words</span>
+                      {[read.f.destination, read.f.from && `from ${read.f.from}`,
+                        read.f.start_date ? `${fmtDay(read.f.start_date)}${read.f.end_date ? ` – ${fmtDay(read.f.end_date)}` : ''}` : read.f.month,
+                        (read.f.days || 0) > 0 && `${read.f.days} days`,
+                        read.f.adults > 0 && `${read.f.adults} adult${read.f.adults === 1 ? '' : 's'}${read.f.children ? `, ${read.f.children} child${read.f.children === 1 ? '' : 'ren'}` : ''}`,
+                        STYLES.find((x) => x[0] === read.f.style)?.[1], BUDGETS.find((x) => x[0] === read.f.budget)?.[1]
+                      ].filter(Boolean).map((x) => <em key={String(x)}>{x}</em>)}
+                    </>
+                  )}
+                </div>
+              )}
               <div className="tp-or"><span>or fill in the details</span></div>
               <div className="tp-row">
                 <label className="tp-field is-wide">

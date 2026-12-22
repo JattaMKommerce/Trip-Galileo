@@ -303,11 +303,11 @@ img {
 
 .container {
   width: 100%;
-  max-width: 1280px;
+  max-width: 1680px;
   margin-left: auto;
   margin-right: auto;
-  padding-left: 24px;
-  padding-right: 24px;
+  padding-left: clamp(16px, 2.2vw, 36px);
+  padding-right: clamp(16px, 2.2vw, 36px);
 }
 
 .section-wrapper {
@@ -599,8 +599,8 @@ img {
     padding: 60px 0;
   }
   .container {
-    padding-left: 18px;
-    padding-right: 18px;
+    padding-left: 16px;
+    padding-right: 16px;
   }  .saas-floating-widget {
     bottom: 18px;
     left: 18px;

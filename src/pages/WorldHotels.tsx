@@ -31,6 +31,61 @@ const withListed = (r: SearchResult): SearchResult => {
   return { ...r, hotels: [...r.hotels, ...(r.unpriced || []).filter((h) => !have.has(h.id))] };
 };
 
+/** occasions, as the big hotel sites group them: each a few real destinations (searched live when chosen) */
+const OCCASIONS: Array<[string, Array<[string, string]>]> = [
+  ['Popular', [['Goa', 'IN'], ['Dubai', 'AE'], ['Bali', 'ID'], ['Jaipur', 'IN'], ['Singapore', 'SG'], ['Manali', 'IN'], ['Bangkok', 'TH'], ['Paris', 'FR'], ['Mumbai', 'IN'], ['London', 'GB'], ['New York', 'US'], ['Maldives', 'MV']]],
+  ['Beach', [['Goa', 'IN'], ['Andaman and Nicobar Islands', 'IN'], ['Varkala', 'IN'], ['Puducherry', 'IN'], ['Gokarna', 'IN'], ['Bali', 'ID'], ['Phuket', 'TH'], ['Maldives', 'MV'], ['Mauritius', 'MU'], ['Boracay', 'PH']]],
+  ['Hills & snow', [['Manali', 'IN'], ['Shimla', 'IN'], ['Munnar', 'IN'], ['Darjeeling', 'IN'], ['Gangtok', 'IN'], ['Ooty', 'IN'], ['Srinagar', 'IN'], ['Mussoorie', 'IN'], ['Interlaken', 'CH'], ['Zermatt', 'CH']]],
+  ['Royal stays', [['Udaipur', 'IN'], ['Jaipur', 'IN'], ['Jodhpur', 'IN'], ['Jaisalmer', 'IN'], ['Mysuru', 'IN'], ['Agra', 'IN'], ['Hyderabad', 'IN']]],
+  ['Pilgrimage', [['Varanasi', 'IN'], ['Amritsar', 'IN'], ['Tirupati', 'IN'], ['Rishikesh', 'IN'], ['Shirdi', 'IN'], ['Puri', 'IN'], ['Haridwar', 'IN'], ['Katra', 'IN'], ['Mecca', 'SA']]],
+  ['Weekend getaways', [['Lonavala', 'IN'], ['Coorg', 'IN'], ['Mahabaleshwar', 'IN'], ['Alibag', 'IN'], ['Nainital', 'IN'], ['Rishikesh', 'IN'], ['Pondicherry', 'IN'], ['Chikmagalur', 'IN']]],
+  ['City breaks', [['Dubai', 'AE'], ['Singapore', 'SG'], ['London', 'GB'], ['Paris', 'FR'], ['New York', 'US'], ['Istanbul', 'TR'], ['Tokyo', 'JP'], ['Delhi', 'IN'], ['Bengaluru', 'IN'], ['Kuala Lumpur', 'MY']]]
+];
+const LAST = 'tg-hotel-last';
+interface Ask { country: string; city: string; place: string; check_in: string; check_out: string; rooms: string; adults: string; ages: string[] }
+
+/** Rooms & guests: one field that opens steppers, as on the big hotel sites */
+const GuestsPicker: React.FC<{ rooms: string; adults: string; ages: string[]; onChange: (v: { rooms?: string; adults?: string; ages?: string[] }) => void }> = ({ rooms, adults, ages, onChange }) => {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const off = (e: MouseEvent) => { if (box.current && !box.current.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener('mousedown', off);
+    return () => document.removeEventListener('mousedown', off);
+  }, [open]);
+  const r = Number(rooms), a = Number(adults);
+  const Step: React.FC<{ label: string; sub?: string; n: number; min: number; max: number; set: (n: number) => void }> = ({ label, sub, n, min, max, set }) => (
+    <div className="wh-step"><span><b>{label}</b>{sub && <small>{sub}</small>}</span>
+      <button type="button" onClick={() => set(n - 1)} disabled={n <= min} aria-label={`Fewer ${label.toLowerCase()}`}>−</button><em>{n}</em>
+      <button type="button" onClick={() => set(n + 1)} disabled={n >= max} aria-label={`More ${label.toLowerCase()}`}>+</button></div>
+  );
+  return (
+    <div className="wh-guests" ref={box}>
+      <button type="button" id="wh-guests" className="form-control wh-guests-btn" onClick={() => setOpen(!open)} aria-expanded={open} data-testid="wh-guests">
+        {plural(r, 'room')} · {plural(a, 'adult')}{ages.length ? ` · ${plural(ages.length, 'child', 'children')}` : ''}
+      </button>
+      {open && (
+        <div className="wh-guests-pop">
+          <Step label="Rooms" n={r} min={1} max={5} set={(n) => onChange({ rooms: String(n), adults: String(Math.max(a, n)) })} />
+          <Step label="Adults" sub="13 years and over" n={a} min={r} max={r * 6} set={(n) => onChange({ adults: String(n) })} />
+          <Step label="Children" sub="0 to 12 years" n={ages.length} min={0} max={8} set={(n) => onChange({ ages: Array.from({ length: n }, (_, i) => ages[i] ?? '8') })} />
+          {ages.length > 0 && (
+            <div className="wh-ages">
+              {ages.map((v, i) => (
+                <select key={i} className="form-control" aria-label={`Age of child ${i + 1}`} value={v} onChange={(e) => onChange({ ages: ages.map((x, j) => (j === i ? e.target.value : x)) })}>
+                  {Array.from({ length: 18 }, (_, n) => n).map((n) => <option key={n} value={n}>{n === 0 ? 'Under 1' : `${n} yr`}</option>)}
+                </select>
+              ))}
+            </div>
+          )}
+          <button type="button" className="btn btn-primary wh-guests-done" onClick={() => setOpen(false)}>Done</button>
+        </div>
+      )}
+    </div>
+  );
+};
+
 /** "Where to": type a city, area, sight or hotel anywhere; the country comes with the choice */
 const WhereTo: React.FC<{ value: string; country: string; countryName: string; onType: (v: string) => void; onPick: (p: Place) => void }> = ({ value, country, countryName, onType, onPick }) => {
   const [list, setList] = useState<Place[]>([]);
@@ -147,10 +202,24 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
   const { client } = useSite();
   const q = new URLSearchParams(window.location.search);
   const [countries, setCountries] = useState<{ code: string; name: string }[]>([]);
-  const [s, setS] = useState(() => {
-    const checkIn = /^\d{4}-\d{2}-\d{2}$/.test(q.get('in') || '') ? (q.get('in') as string) : inDays(7);
-    return { country: (q.get('country') || 'IN').toUpperCase().slice(0, 2), city: (q.get('city') || '').slice(0, 80), place: '', check_in: checkIn, check_out: plusDays(checkIn, 2), rooms: '1', adults: '2', ages: [] as string[] };
+  const [s, setS] = useState<Ask>(() => {
+    const day = (v: string | null) => (/^\d{4}-\d{2}-\d{2}$/.test(v || '') && (v as string) >= inDays(0) ? (v as string) : '');
+    let last: Partial<Ask> = {};
+    try { last = JSON.parse(localStorage.getItem(LAST) || '{}') as Partial<Ask>; } catch { /* none */ }
+    const city = (q.get('city') || q.get('q') || '').slice(0, 80);
+    const from = city ? {} : last;
+    const checkIn = day(q.get('in')) || day(from.check_in || null) || inDays(7);
+    const out = day(q.get('out')) || day(from.check_out || null);
+    return {
+      country: (q.get('country') || q.get('cc') || from.country || 'IN').toUpperCase().slice(0, 2),
+      city: city || from.city || 'Goa',
+      place: (city ? q.get('pid') : from.place) || '',
+      check_in: checkIn, check_out: out && out > checkIn ? out : plusDays(checkIn, 2),
+      rooms: q.get('rooms') || from.rooms || '1', adults: q.get('adults') || from.adults || '2',
+      ages: (q.get('ages') ? (q.get('ages') as string).split(',').filter((x) => /^\d{1,2}$/.test(x)) : from.ages) || []
+    };
   });
+  const [occasion, setOccasion] = useState('Popular');
   const [results, setResults] = useState<SearchResult | null>(null);
   /** hotels our partner lists worldwide, counted from every country's list */
   const [world, setWorld] = useState<{ total: number; countries: number; byCountry: Record<string, number> } | null>(null);
@@ -175,6 +244,8 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
   const top = useRef<HTMLDivElement>(null);
   const scrollUp = () => top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
+  // hotels show as soon as the page opens: the search in the address, the last search, or Goa
+  useEffect(() => { void find(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     stayApi<{ countries: { code: string; name: string }[] }>('/world/countries').then((r) => setCountries(r.countries)).catch(() => setCountries([]));
   }, []);
@@ -192,7 +263,7 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
     setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
     setFields(err instanceof ApiError ? err.fields : {});
   };
-  const stayBody = () => ({ check_in: s.check_in, check_out: s.check_out, rooms: s.rooms, adults: s.adults, children_ages: s.ages.join(',') });
+  const stayBody = (x: Ask = s) => ({ check_in: x.check_in, check_out: x.check_out, rooms: x.rooms, adults: x.adults, children_ages: x.ages.join(',') });
   const set = (k: 'country' | 'city' | 'check_in' | 'check_out' | 'rooms' | 'adults') => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const v = e.target.value;
     setS((x) => {
@@ -203,10 +274,11 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
       return n;
     });
   };
-  const setKids = (n: number) => setS((x) => ({ ...x, ages: Array.from({ length: n }, (_, i) => x.ages[i] ?? '8') }));
 
-  const find = async (e?: React.FormEvent) => {
+  const find = async (e?: React.FormEvent, over?: Partial<Ask>) => {
     e?.preventDefault();
+    const cur: Ask = { ...s, ...over };
+    if (over) setS(cur);
     setBusy(true);
     setError('');
     setFields({});
@@ -214,7 +286,7 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
     setOffer(null);
     try {
       // typed a place without choosing a suggestion: take the best match, so the country is always right
-      let { country, city, place } = s;
+      let { country, city, place } = cur;
       if (!place && city.trim().length >= 2) {
         const hit = await stayApi<{ places: Place[] }>(`/world/places?q=${encodeURIComponent(city.trim())}`).then((r) => r.places.find((p) => p.kind === 'city' || p.kind === 'area') || r.places[0]).catch(() => undefined);
         if (hit) {
@@ -223,11 +295,18 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
           setS((x) => ({ ...x, country, city, place }));
         }
       }
-      const q: Record<string, string> = { country, city, ...stayBody() };
+      const q: Record<string, string> = { country, city, ...stayBody(cur) };
       if (place) q.place_id = place;
       setMoreError('');
       setResults(withListed(await stayApi<SearchResult>('/world/search', q)));
       setAsked(q);
+      // the search stays in the address (refresh or share it) and is offered again next visit
+      const done: Ask = { ...cur, country, city, place };
+      try { localStorage.setItem(LAST, JSON.stringify(done)); } catch { /* private mode */ }
+      const u = new URLSearchParams({ city, country, in: done.check_in, out: done.check_out, rooms: done.rooms, adults: done.adults });
+      if (place) u.set('pid', place);
+      if (done.ages.length) u.set('ages', done.ages.join(','));
+      window.history.replaceState(window.history.state, '', `${window.location.pathname}?${u}`);
     } catch (err) {
       setResults(null);
       fail(err);
@@ -447,69 +526,57 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
     );
   }
 
-  // ---- 1. search
+  // ---- 1. search: the bar on top, occasions, then the hotels with the filters beside them
+  const chips = OCCASIONS.find((o) => o[0] === occasion)?.[1] || [];
   return (
-    <div ref={top}>
-      <form className="enquiry-card wh-form" onSubmit={find} noValidate data-testid="world-search">
-        <h2 className="enquiry-title wh-title">Find a hotel anywhere in the world{world && <small className="wh-world" data-testid="world-total"> {world.total.toLocaleString('en-IN')} hotels in {world.countries} countries</small>}</h2>
-        {opts.sandbox && <div className="world-test-note">Test mode, shown only to testers: bookings made here are tests and no real money is taken.</div>}
-        {opts.indicative && !opts.sandbox && <IndicativeNote what="hotel" />}
-        {!canBook && <div className="world-test-note world-showcase-note">Look through hotels in every country and city, from 5-star to 2-star. Online booking opens soon: choose a room and tap <b>Ask us to book</b>, and our team books it for you.</div>}
-        <div className="stay-search world-search">
-          <div className="form-group stay-city">
-            <label className="form-label" htmlFor="wh-city">Where to *</label>
+    <div ref={top} className="wh">
+      <form className="wh-bar" onSubmit={find} noValidate data-testid="world-search">
+        <div className="wh-bar-in">
+          <div className="form-group wh-f-where">
+            <label className="form-label" htmlFor="wh-city">Where to</label>
             <WhereTo value={s.city} country={s.country} countryName={(countries.find((c) => c.code === s.country)?.name || '') + (world?.byCountry[s.country] ? ` · ${world.byCountry[s.country].toLocaleString('en-IN')} hotels` : '')}
-              onType={(v) => setS((x) => ({ ...x, city: v, place: '' }))} onPick={(p) => void pickPlace(p)} />
+              onType={(v) => setS((x) => ({ ...x, city: v, place: '' }))} onPick={(p) => { if (p.kind === 'hotel') void pickPlace(p); else void find(undefined, { city: p.name, country: p.country, place: p.id }); }} />
             <FieldError f={fields} k="city" />
             <FieldError f={fields} k="country" />
           </div>
           <div className="form-group">
-            <label className="form-label" htmlFor="wh-in">Check-in *</label>
+            <label className="form-label" htmlFor="wh-in">Check-in</label>
             <input id="wh-in" type="date" min={inDays(0)} className="form-control" value={s.check_in} onChange={set('check_in')} />
             <FieldError f={fields} k="check_in" />
           </div>
           <div className="form-group">
-            <label className="form-label" htmlFor="wh-out">Check-out *</label>
+            <label className="form-label" htmlFor="wh-out">Check-out{nights ? <em className="wh-n"> · {plural(nights, 'night')}</em> : null}</label>
             <input id="wh-out" type="date" min={s.check_in ? plusDays(s.check_in, 1) : inDays(1)} className="form-control" value={s.check_out} onChange={set('check_out')} />
             <FieldError f={fields} k="check_out" />
           </div>
-          <div className="form-group">
-            <label className="form-label" htmlFor="wh-rooms">Rooms</label>
-            <select id="wh-rooms" className="form-control" value={s.rooms} onChange={set('rooms')}>
-              {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}</option>)}
-            </select>
-            <FieldError f={fields} k="rooms" />
-          </div>
-          <div className="form-group">
-            <label className="form-label" htmlFor="wh-adults">Adults</label>
-            <select id="wh-adults" className="form-control" value={s.adults} onChange={set('adults')}>
-              {Array.from({ length: 30 }, (_, i) => i + 1).filter((n) => n >= Number(s.rooms) && n <= Number(s.rooms) * 6).map((n) => <option key={n} value={n}>{n}</option>)}
-            </select>
+          <div className="form-group wh-f-guests">
+            <label className="form-label" htmlFor="wh-guests">Rooms &amp; guests</label>
+            <GuestsPicker rooms={s.rooms} adults={s.adults} ages={s.ages} onChange={(v) => setS((x) => ({ ...x, ...v }))} />
             <FieldError f={fields} k="adults" />
-          </div>
-          <div className="form-group">
-            <label className="form-label" htmlFor="wh-kids">Children</label>
-            <select id="wh-kids" className="form-control" value={s.ages.length} onChange={(e) => setKids(Number(e.target.value))}>
-              {Array.from({ length: 9 }, (_, i) => i).map((n) => <option key={n} value={n}>{n}</option>)}
-            </select>
-          </div>
-        </div>
-        {s.ages.length > 0 && (
-          <div className="world-ages">
-            <span className="form-label">Age of each child on check-in day</span>
-            <div>
-              {s.ages.map((a, i) => (
-                <select key={i} className="form-control" aria-label={`Age of child ${i + 1}`} value={a} onChange={(e) => setS((x) => ({ ...x, ages: x.ages.map((v, j) => (j === i ? e.target.value : v)) }))}>
-                  {Array.from({ length: 18 }, (_, n) => n).map((n) => <option key={n} value={n}>{n === 0 ? 'under 1' : `${n} yr`}</option>)}
-                </select>
-              ))}
-            </div>
             <FieldError f={fields} k="children_ages" />
           </div>
-        )}
-        {error && !results && <div className="form-error" role="alert">{error}</div>}
-        <button type="submit" className="btn btn-primary cab-wide" disabled={busy}><Search size={16} /> {busy && !results ? 'Searching hotels…' : nights ? `Search ${plural(nights, 'night')}` : 'Search'}</button>
+          <button type="submit" className="btn btn-primary wh-go" disabled={busy}><Search size={17} /> {busy && !hotel ? 'Searching…' : 'Search'}</button>
+        </div>
       </form>
+
+      <div className="wh-occ" role="tablist" aria-label="Find hotels by occasion">
+        {OCCASIONS.map(([o]) => <button key={o} type="button" role="tab" aria-selected={occasion === o} className={occasion === o ? 'on' : ''} onClick={() => setOccasion(o)}>{o}</button>)}
+        {world && <span className="wh-world" data-testid="world-total">{world.total.toLocaleString('en-IN')} hotels in {world.countries} countries</span>}
+      </div>
+      <div className="wh-dests" data-testid="wh-dests">
+        {chips.map(([name, cc]) => (
+          <button key={name + cc} type="button" className={s.city.toLowerCase() === name.toLowerCase() ? 'on' : ''} disabled={busy} onClick={() => void find(undefined, { city: name, country: cc, place: '' })}>
+            <MapPin size={13} /> {name}
+          </button>
+        ))}
+      </div>
+      {opts.sandbox && <div className="world-test-note wh-note">Test mode, shown only to testers: bookings made here are tests and no real money is taken.</div>}
+      {opts.indicative && !opts.sandbox && <IndicativeNote what="hotel" />}
+      {!canBook && <div className="world-test-note world-showcase-note wh-note">Online booking opens soon: choose a room and tap <b>Ask us to book</b>, and our team books it for you.</div>}
+      {error && !results && <div className="form-error" role="alert">{error}</div>}
+      {busy && !results && (
+        <div className="wh-skel" aria-label="Finding hotels">{Array.from({ length: 4 }, (_, n) => <div key={n} />)}</div>
+      )}
 
       {results && (
         <div className="stay-results" data-testid="world-results">

@@ -644,7 +644,7 @@ html, body { max-width: 100%; }
 }
 
 /* ---------- Cabs page (/cabs) and the cab box on package pages ---------- */
-.cab-wrap { max-width: 860px; }
+.cab-wrap { max-width: none; }
 .cab-types { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 18px; }
 .cab-type { border: 1px solid var(--border-card); background: #fff; color: #26233A; border-radius: 999px; padding: 8px 16px; font-weight: 600; font-size: 0.9rem; cursor: pointer; }
 .cab-type.is-on { background: #5D5699; border-color: #5D5699; color: #fff; }
@@ -707,7 +707,7 @@ html, body { max-width: 100%; }
 .rfq-asking { border-style: dashed; }
 
 /* ---------- Hotels & homestays (/hotels) ---------- */
-.stay-wrap { max-width: 960px; }
+.stay-wrap { max-width: none; }
 .stay-search { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 0 14px; }
 .stay-search .form-group { min-width: 0; }
 @media (max-width: 720px) { .stay-search { grid-template-columns: 1fr 1fr; } .stay-city { grid-column: 1 / -1; } }
@@ -834,7 +834,7 @@ html, body { max-width: 100%; }
 .account-driver a { display: inline-flex; gap: 6px; align-items: center; }
 
 /* ---- hotels worldwide (WorldHotels.tsx) */
-.world-tabs { display: inline-flex; gap: 4px; padding: 4px; margin-bottom: 18px; border-radius: 999px; background: #f1f0f7; }
+.world-tabs { display: inline-flex; gap: 4px; padding: 4px; margin-bottom: 10px; border-radius: 999px; background: #f1f0f7; }
 .world-tabs button { border: 0; background: transparent; padding: 9px 18px; border-radius: 999px; font-weight: 600; color: #4a4760; cursor: pointer; }
 .world-tabs button.on { background: #26233a; color: #fff; }
 .world-search { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }

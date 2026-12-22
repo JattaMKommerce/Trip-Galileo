@@ -3,7 +3,7 @@
    then one framed travel photo; the search box (.ss-wrap) overlaps its bottom.
    ========================================================================== */
 .th-ribbon { margin-top: 72px; background: linear-gradient(90deg, #B5121B, #D7262E 50%, #B5121B); color: #fff; }
-.th-ribbon-in { max-width: 1320px; margin: 0 auto; padding: 8px 20px; display: flex; align-items: center; justify-content: center; gap: 14px; font-size: 0.9rem; line-height: 1.35; text-align: center; }
+.th-ribbon-in { max-width: 1680px; margin: 0 auto; padding: 8px 20px; display: flex; align-items: center; justify-content: center; gap: 14px; font-size: 0.9rem; line-height: 1.35; text-align: center; }
 .th-ribbon-in b { font-weight: 750; }
 .th-ribbon button { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 14px; border: 0; border-radius: 999px; background: #fff; color: #B5121B; font: inherit; font-size: 0.84rem; font-weight: 750; cursor: pointer; transition: transform 0.15s; }
 .th-ribbon button:hover { transform: translateY(-1px); }
@@ -19,7 +19,7 @@ main > .th:first-child { padding-top: 88px; }
   linear-gradient(90deg, rgba(16, 18, 30, 0.72) 0%, rgba(16, 18, 30, 0.38) 45%, rgba(16, 18, 30, 0.05) 75%),
   linear-gradient(0deg, rgba(16, 18, 30, 0.55) 0%, rgba(16, 18, 30, 0) 40%); }
 
-.th-in { position: relative; height: 100%; max-width: 1320px; margin: 0 auto; padding: clamp(40px, 6vw, 80px) clamp(24px, 4vw, 56px) 108px; display: flex; flex-direction: column; justify-content: center; }
+.th-in { position: relative; height: 100%; max-width: 1680px; margin: 0 auto; padding: clamp(40px, 6vw, 80px) clamp(24px, 4vw, 56px) 108px; display: flex; flex-direction: column; justify-content: center; }
 .th-copy { max-width: 600px; color: #fff; }
 .th-eyebrow { margin: 0; font-size: 0.74rem; font-weight: 650; letter-spacing: 0.22em; text-transform: uppercase; color: #F0D08A; }
 .th h1 { margin: 14px 0 14px; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 500; font-size: clamp(3.6rem, 8vw, 7rem); line-height: 0.98; letter-spacing: -0.01em; color: #fff; text-shadow: 0 2px 30px rgba(0, 0, 0, 0.25); }

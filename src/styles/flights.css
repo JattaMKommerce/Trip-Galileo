@@ -1,5 +1,5 @@
 /* Flights (/flights, /flights/booking): search, results, fares, travellers. Loaded with the page. */
-.fl-wrap { max-width: 1040px; }
+.fl-wrap { max-width: none; }
 .form-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 14px; }
 .fl-search { padding-top: 18px; }
 .fl-trip { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: #F4EFEA; margin-bottom: 14px; }
@@ -91,7 +91,7 @@
 }
 
 /* ---- results like the big travel sites: search summary, other days, filters on the left, sort tabs, fare comparison ---- */
-.fl-wrap { max-width: 1200px; }
+.fl-wrap { max-width: none; }
 .fl-sum { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 16px; background: #fff; border: 1px solid rgba(30, 33, 48, .1); }
 .fl-sum > svg { color: #F15B50; flex: none; }
 .fl-sum > div { flex: 1; min-width: 0; display: grid; gap: 2px; }
