@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Building2, Car, FlaskConical } from 'lucide-react';
+import { BadgeCheck, Building2, Car, FlaskConical, Smartphone } from 'lucide-react';
 import { navigate } from '../../router';
 import { IS_APP } from '../../services/apiBase';
 import { MARKETPLACE_LIVE, marketplaceUrl } from '../../services/marketplace';
@@ -31,15 +31,14 @@ export function useTester(): boolean {
 
 export const TesterAccess: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const go = (path: string) => { onClose(); navigate(path); };
-  const day = (n: number) => { const d = new Date(Date.now() + n * 86400000); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
   return (
     <div className="tester-box" role="region" aria-label="Tester quick access">
       <div className="tester-head"><FlaskConical size={15} /> Tester quick access <span>only testers see this</span></div>
       <div className="tester-grid">
         <a className="tester-btn" href={marketplaceUrl('/cab-partner/demo/cab')}><Car size={16} /> Cab partner<small>demo portal</small></a>
         <a className="tester-btn" href={marketplaceUrl('/cab-partner/demo/stay')}><Building2 size={16} /> Hotel partner<small>demo portal</small></a>
-        <button type="button" className="tester-btn" onClick={() => go('/cabs?city=Goa')}><Car size={16} /> Book a cab<small>demo, Goa</small></button>
-        <button type="button" className="tester-btn" onClick={() => go(`/hotels?city=Goa&tab=partners&in=${day(7)}&out=${day(9)}`)}><Building2 size={16} /> Book a room<small>demo, Goa</small></button>
+        <a className="tester-btn" href={marketplaceUrl('/drive/')}><BadgeCheck size={16} /> Chauffeur portal<small>driver sign-up</small></a>
+        <a className="tester-btn" href={marketplaceUrl('/driver')}><Smartphone size={16} /> Driver app<small>rides and earnings</small></a>
         <button type="button" className="tester-btn" onClick={() => go('/quotes/new?city=Goa')}><FlaskConical size={16} /> Ask for quotes<small>demo, Goa</small></button>
       </div>
     </div>
