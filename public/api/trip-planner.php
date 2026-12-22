@@ -83,18 +83,25 @@ if (($req['mode'] ?? '') === 'parse') {
         . '"interests":string (short, English, "" if none),"language":string (the language they wrote in, English name)}. '
         . 'Today is ' . date('j F Y') . '; dates are never in the past. "With my wife/husband" = 2 adults; "family" with kids = children > 0. '
         . 'If they give a start and an end date, days = the dates inclusive unless they clearly say a number of days. Never invent a destination.';
-    [$st, $bd] = groq([
-        'model' => PARSE_MODEL,
-        'messages' => [['role' => 'system', 'content' => $sys], ['role' => 'user', 'content' => $said]],
-        'temperature' => 0,
-        'max_tokens' => 400,
-        'response_format' => ['type' => 'json_object'],
-    ], $key, 15);
-    if ($st !== 200)
-        fail(502, 'ai_failed');
-    $f = json_decode((string) (json_decode($bd, true)['choices'][0]['message']['content'] ?? ''), true);
+    // the small model first (fast); if it cannot answer, the planner's own model
+    $f = null;
+    foreach ([PARSE_MODEL, PLAN_MODEL] as $model) {
+        [$st, $bd] = groq([
+            'model' => $model,
+            'messages' => [['role' => 'system', 'content' => $sys], ['role' => 'user', 'content' => $said]],
+            'temperature' => 0,
+            'max_tokens' => 1500,
+            'reasoning_effort' => 'low',
+            'response_format' => ['type' => 'json_object'],
+        ], $key, 20);
+        if ($st === 200) {
+            $f = json_decode((string) (json_decode($bd, true)['choices'][0]['message']['content'] ?? ''), true);
+            if (is_array($f))
+                break;
+        }
+    }
     if (!is_array($f))
-        fail(502, 'ai_bad_answer');
+        fail(502, 'ai_failed');
     $clean = static fn($v, int $n): string => mb_substr(trim(strip_tags((string) $v)), 0, $n);
     $date = static fn($v): string => preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $v) && (string) $v >= date('Y-m-d') ? (string) $v : '';
     $months = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
