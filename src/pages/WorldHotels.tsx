@@ -20,8 +20,63 @@ type Offer = DetailOffer;
 type HotelCard = WorldHotelCard;
 interface StayInfo { checkIn: string; checkOut: string; nights: number; rooms: number; adults: number; children: number; city?: string; country?: string }
 /** /world/search: one page of priced hotels; catalogue = hotels listed in the city (read up to a cap) */
-interface SearchResult { stay: StayInfo; hotels: HotelCard[]; notShown?: number; page?: number; more?: boolean; catalogue?: number; catalogueCapped?: boolean; lastAdded?: number }
+interface SearchResult { stay: StayInfo; hotels: HotelCard[]; unpriced?: HotelCard[]; notShown?: number; page?: number; more?: boolean; catalogue?: number; catalogueCapped?: boolean; lastAdded?: number }
 type HotelView = DetailView & { stay: StayInfo };
+/** a suggestion while typing where to: Nuitee's places (cities, areas, sights, hotels) with their country */
+interface Place { id: string; name: string; address: string; kind: 'city' | 'area' | 'landmark' | 'hotel'; country: string }
+const KIND: Record<Place['kind'], string> = { city: 'City', area: 'Area', landmark: 'Sight', hotel: 'Hotel' };
+/** priced hotels first, then the city's other listed hotels (no room for the dates) */
+const withListed = (r: SearchResult): SearchResult => {
+  const have = new Set(r.hotels.map((h) => h.id));
+  return { ...r, hotels: [...r.hotels, ...(r.unpriced || []).filter((h) => !have.has(h.id))] };
+};
+
+/** "Where to": type a city, area, sight or hotel anywhere; the country comes with the choice */
+const WhereTo: React.FC<{ value: string; country: string; countryName: string; onType: (v: string) => void; onPick: (p: Place) => void }> = ({ value, country, countryName, onType, onPick }) => {
+  const [list, setList] = useState<Place[]>([]);
+  const [open, setOpen] = useState(false);
+  const [at, setAt] = useState(-1);
+  const [typed, setTyped] = useState(false);
+  useEffect(() => {
+    if (!typed) return;
+    const q = value.trim();
+    if (q.length < 2) { setList([]); return; }
+    let live = true;
+    const t = setTimeout(() => {
+      stayApi<{ places: Place[] }>(`/world/places?q=${encodeURIComponent(q)}`).then((r) => { if (live) { setList(r.places); setAt(-1); } }).catch(() => live && setList([]));
+    }, 250);
+    return () => { live = false; clearTimeout(t); };
+  }, [value, typed]);
+  const pick = (p: Place) => { onPick(p); setOpen(false); setTyped(false); setList([]); };
+  return (
+    <div className="wh-where">
+      <input id="wh-city" className="form-control" value={value} placeholder="City, area, sight or hotel" maxLength={80} autoComplete="off"
+        role="combobox" aria-expanded={open && list.length > 0} aria-controls="wh-where-list" aria-autocomplete="list"
+        onChange={(e) => { onType(e.target.value); setTyped(true); setOpen(true); }}
+        onFocus={() => setOpen(true)} onBlur={() => setTimeout(() => setOpen(false), 150)}
+        onKeyDown={(e) => {
+          if (!open || !list.length) return;
+          if (e.key === 'ArrowDown') { e.preventDefault(); setAt((i) => Math.min(list.length - 1, i + 1)); }
+          else if (e.key === 'ArrowUp') { e.preventDefault(); setAt((i) => Math.max(0, i - 1)); }
+          else if (e.key === 'Enter' && at >= 0) { e.preventDefault(); pick(list[at]); }
+          else if (e.key === 'Escape') setOpen(false);
+        }} data-testid="wh-where" />
+      {countryName && value.trim() && !typed && <small className="wh-where-country" data-testid="wh-country-name"><MapPin size={12} /> {countryName}</small>}
+      {open && list.length > 0 && (
+        <ul id="wh-where-list" className="wh-where-list" role="listbox">
+          {list.map((p, i) => (
+            <li key={p.id} role="option" aria-selected={i === at} className={i === at ? 'is-on' : ''} onMouseDown={(e) => { e.preventDefault(); pick(p); }}>
+              <MapPin size={15} />
+              <span><b>{p.name}</b><small>{p.address}</small></span>
+              <em>{KIND[p.kind]}</em>
+            </li>
+          ))}
+        </ul>
+      )}
+      {country && <input type="hidden" name="country" value={country} />}
+    </div>
+  );
+};
 
 
 interface Booking {
@@ -92,12 +147,13 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
   const { client } = useSite();
   const q = new URLSearchParams(window.location.search);
   const [countries, setCountries] = useState<{ code: string; name: string }[]>([]);
-  const [cities, setCities] = useState<string[]>([]);
   const [s, setS] = useState(() => {
     const checkIn = /^\d{4}-\d{2}-\d{2}$/.test(q.get('in') || '') ? (q.get('in') as string) : inDays(7);
-    return { country: (q.get('country') || 'IN').toUpperCase().slice(0, 2), city: (q.get('city') || '').slice(0, 80), check_in: checkIn, check_out: plusDays(checkIn, 2), rooms: '1', adults: '2', ages: [] as string[] };
+    return { country: (q.get('country') || 'IN').toUpperCase().slice(0, 2), city: (q.get('city') || '').slice(0, 80), place: '', check_in: checkIn, check_out: plusDays(checkIn, 2), rooms: '1', adults: '2', ages: [] as string[] };
   });
   const [results, setResults] = useState<SearchResult | null>(null);
+  /** hotels our partner lists worldwide, counted from every country's list */
+  const [world, setWorld] = useState<{ total: number; countries: number; byCountry: Record<string, number> } | null>(null);
   const [asked, setAsked] = useState<Record<string, string> | null>(null);
   const [moreBusy, setMoreBusy] = useState(false);
   const [moreError, setMoreError] = useState('');
@@ -123,10 +179,14 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
     stayApi<{ countries: { code: string; name: string }[] }>('/world/countries').then((r) => setCountries(r.countries)).catch(() => setCountries([]));
   }, []);
   useEffect(() => {
-    setCities([]);
-    if (!/^[A-Z]{2}$/.test(s.country)) return;
-    stayApi<{ cities: string[] }>(`/world/cities?country=${s.country}`).then((r) => setCities(r.cities)).catch(() => setCities([]));
-  }, [s.country]);
+    let tries = 0;
+    let t: ReturnType<typeof setTimeout>;
+    const load = () => stayApi<{ total: number; countries: number; byCountry: Record<string, number>; pending: boolean }>('/world/stats')
+      .then((r) => { if (r.total > 0) setWorld(r); else if (++tries < 6) t = setTimeout(load, 30000); })
+      .catch(() => undefined);
+    void load();
+    return () => clearTimeout(t);
+  }, []);
 
   const fail = (err: unknown) => {
     setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
@@ -139,7 +199,7 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
       const n = { ...x, [k]: v };
       if (k === 'check_in' && v && n.check_out <= v) n.check_out = plusDays(v, 1);
       if (k === 'rooms' && Number(n.adults) < Number(v)) n.adults = v;
-      if (k === 'country') n.city = '';
+      if (k === 'country') { n.city = ''; n.place = ''; }
       return n;
     });
   };
@@ -153,9 +213,20 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
     setHotel(null);
     setOffer(null);
     try {
-      const q = { country: s.country, city: s.city, ...stayBody() };
+      // typed a place without choosing a suggestion: take the best match, so the country is always right
+      let { country, city, place } = s;
+      if (!place && city.trim().length >= 2) {
+        const hit = await stayApi<{ places: Place[] }>(`/world/places?q=${encodeURIComponent(city.trim())}`).then((r) => r.places.find((p) => p.kind === 'city' || p.kind === 'area') || r.places[0]).catch(() => undefined);
+        if (hit) {
+          if (hit.kind === 'hotel') { setBusy(false); await pickPlace(hit); return; }
+          ({ country } = hit); city = hit.name; place = hit.id;
+          setS((x) => ({ ...x, country, city, place }));
+        }
+      }
+      const q: Record<string, string> = { country, city, ...stayBody() };
+      if (place) q.place_id = place;
       setMoreError('');
-      setResults(await stayApi<SearchResult>('/world/search', q));
+      setResults(withListed(await stayApi<SearchResult>('/world/search', q)));
       setAsked(q);
     } catch (err) {
       setResults(null);
@@ -174,14 +245,38 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
       const next = await stayApi<SearchResult>('/world/search', { ...asked, page: String((results.page || 0) + 1) });
       setResults((r) => {
         if (!r) return r;
+        // a hotel listed without a room may get one priced on the next page: the priced card takes its place
+        const fresh = new Map(next.hotels.map((h) => [h.id, h]));
         const have = new Set(r.hotels.map((h) => h.id));
-        return { ...r, hotels: [...r.hotels, ...next.hotels.filter((h) => !have.has(h.id))], page: next.page, more: next.more, lastAdded: next.hotels.filter((h) => !have.has(h.id)).length };
+        const kept = r.hotels.filter((h) => h.from || !fresh.has(h.id));
+        const priced = kept.filter((h) => h.from), listed = kept.filter((h) => !h.from);
+        const added = next.hotels.filter((h) => !priced.some((p) => p.id === h.id));
+        return { ...r, hotels: [...priced, ...added, ...listed], page: next.page, more: next.more, lastAdded: added.filter((h) => !have.has(h.id)).length };
       });
     } catch (err) {
       setMoreError(err instanceof Error ? err.message : 'Could not load more hotels. Please try again.');
     } finally {
       setMoreBusy(false);
     }
+  };
+
+  /** a suggestion: a hotel opens straight away, a city or area fills the search with its country */
+  const pickPlace = async (p: Place) => {
+    setS((x) => ({ ...x, city: p.name, country: p.country, place: p.kind === 'hotel' ? '' : p.id }));
+    if (p.kind !== 'hotel') return;
+    setBusy(true);
+    try {
+      const r = await stayApi<{ hotel: { id: string; name: string; city: string } | null }>(`/world/find-hotel?name=${encodeURIComponent(p.name)}&country=${p.country}`);
+      if (r.hotel) {
+        setS((x) => ({ ...x, city: r.hotel!.city || p.name, place: '' }));
+        setBusy(false);
+        await openHotel(r.hotel.id);
+        return;
+      }
+      // not on our partner's list by that name: search the area around it instead
+      setS((x) => ({ ...x, place: p.id }));
+    } catch { /* the visitor can still search */ }
+    setBusy(false);
   };
 
   const openHotel = async (id: string) => {
@@ -356,24 +451,17 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
   return (
     <div ref={top}>
       <form className="enquiry-card wh-form" onSubmit={find} noValidate data-testid="world-search">
-        <h2 className="enquiry-title wh-title">Find a hotel anywhere in the world</h2>
+        <h2 className="enquiry-title wh-title">Find a hotel anywhere in the world{world && <small className="wh-world" data-testid="world-total"> {world.total.toLocaleString('en-IN')} hotels in {world.countries} countries</small>}</h2>
         {opts.sandbox && <div className="world-test-note">Test mode, shown only to testers: bookings made here are tests and no real money is taken.</div>}
         {opts.indicative && !opts.sandbox && <IndicativeNote what="hotel" />}
         {!canBook && <div className="world-test-note world-showcase-note">Look through hotels in every country and city, from 5-star to 2-star. Online booking opens soon: choose a room and tap <b>Ask us to book</b>, and our team books it for you.</div>}
         <div className="stay-search world-search">
-          <div className="form-group">
-            <label className="form-label" htmlFor="wh-country">Country *</label>
-            <select id="wh-country" className="form-control" value={s.country} onChange={set('country')}>
-              {!countries.some((c) => c.code === s.country) && <option value={s.country}>{s.country === 'IN' ? 'India' : s.country}</option>}
-              {countries.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
-            </select>
-            <FieldError f={fields} k="country" />
-          </div>
           <div className="form-group stay-city">
-            <label className="form-label" htmlFor="wh-city">City *</label>
-            <input id="wh-city" className="form-control" list="wh-city-list" value={s.city} onChange={set('city')} placeholder="e.g. Dubai, Paris, Bali" maxLength={80} autoComplete="off" />
-            <datalist id="wh-city-list">{cities.slice(0, 400).map((c) => <option key={c} value={c} />)}</datalist>
+            <label className="form-label" htmlFor="wh-city">Where to *</label>
+            <WhereTo value={s.city} country={s.country} countryName={(countries.find((c) => c.code === s.country)?.name || '') + (world?.byCountry[s.country] ? ` · ${world.byCountry[s.country].toLocaleString('en-IN')} hotels` : '')}
+              onType={(v) => setS((x) => ({ ...x, city: v, place: '' }))} onPick={(p) => void pickPlace(p)} />
             <FieldError f={fields} k="city" />
+            <FieldError f={fields} k="country" />
           </div>
           <div className="form-group">
             <label className="form-label" htmlFor="wh-in">Check-in *</label>
@@ -427,7 +515,7 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
         <div className="stay-results" data-testid="world-results">
           {error && <div className="form-error" role="alert">{error}</div>}
           {results.hotels.length === 0 ? (
-            <div className="cab-none"><p>No hotel in <strong>{results.stay.city}</strong> has a room free for these dates and guests{results.catalogue ? ` (we checked ${results.catalogue.toLocaleString('en-IN')}${results.catalogueCapped ? '+' : ''} hotels listed there)` : ''}. Try other dates or a nearby city.</p></div>
+            <div className="cab-none"><p>We found no hotels in <strong>{results.stay.city}</strong> for these dates and guests{results.catalogue ? ` (we checked ${results.catalogue.toLocaleString('en-IN')} hotels listed there)` : ''}. Check the spelling, try a nearby city or other dates.</p></div>
           ) : (
             <>
               <WorldResults stay={results.stay} hotels={results.hotels} busy={busy} onOpen={(id) => void openHotel(id)}

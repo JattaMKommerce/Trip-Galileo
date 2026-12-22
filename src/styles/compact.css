@@ -16,3 +16,10 @@ html:not(.is-app) .page-hero:not(.is-tall) .page-hero-subtitle { margin-top: 4px
 /* the first section under a compact header starts close to it (no 90 px gap) */
 html:not(.is-app) .page-hero:not(.is-tall) + .site-content-white > .section-wrapper:first-child,
 html:not(.is-app) .page-hero:not(.is-tall) + .section-wrapper { padding-top: 22px; }
+
+/* inner pages without the title banner: only room for the fixed header */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+html:not(.is-app) .page-hero.is-bare { min-height: 0; padding: 72px 0 0; background: none; border: 0; }
+html:not(.is-app) .page-hero.is-bare + .site-content-white > .section-wrapper:first-child,
+html:not(.is-app) .page-hero.is-bare + .section-wrapper { padding-top: 20px; }
+html.is-app .page-hero.is-bare { padding: 0 !important; }

@@ -16,13 +16,24 @@ interface PageHeroProps {
   crumbs?: Crumb[];
   children?: React.ReactNode;
   tall?: boolean;
+  /** keep the visible title block: only where the title is the content itself (a blog post) */
+  keep?: boolean;
 }
 
 /**
  * Clean deep-teal header used at the top of inner pages (no cover photo; only HomePage uses a cover photo).
  * It carries id="home" so the existing Navbar keeps its transparent → glass → white scroll behaviour.
  */
-export const PageHero: React.FC<PageHeroProps> = ({ title, subtitle, eyebrow, crumbs, children, image, tall }) => (
+export const PageHero: React.FC<PageHeroProps> = ({ title, subtitle, eyebrow, crumbs, children, image, tall, keep }) => {
+  // inner pages open straight on their tools (search, form, results): no banner of breadcrumb, label, title and blurb.
+  // The title stays for search engines and screen readers.
+  if (!tall && !keep) return (
+    <section className="page-hero is-bare">
+      <h1 className="sr-only">{title}</h1>
+      {children && <div className="container page-hero-inner">{children}</div>}
+    </section>
+  );
+  return (
   <section className={`page-hero${tall ? ' is-tall' : ''}`}>
     {/* in the app, a holiday's page opens on its photo, edge to edge */}
     {IS_APP && tall && image && <img className="app-hero-img" src={image} alt="" />}
@@ -43,4 +54,5 @@ export const PageHero: React.FC<PageHeroProps> = ({ title, subtitle, eyebrow, cr
       {children}
     </div>
   </section>
-);
+  );
+};

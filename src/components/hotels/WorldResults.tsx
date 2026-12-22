@@ -11,7 +11,9 @@ import '../../styles/hotels-list.css';
 
 export interface WorldOffer { offerId: string; name: string; board: string; sleeps: number; rooms: number; total: number; currency: string; payAtHotel: number; refundable: boolean; freeCancelUntil: string | null }
 export interface WorldHotelCard {
-  id: string; name: string; address: string; stars: number; rating: number; reviewCount: number; photo: string; from: WorldOffer;
+  id: string; name: string; address: string; stars: number; rating: number; reviewCount: number; photo: string;
+  /** the cheapest room for the dates; missing when the hotel is listed but has no room free for them */
+  from?: WorldOffer;
   lat?: number | null; lng?: number | null; type?: string; chain?: string; amenities?: string[];
   breakfastFrom?: number; freeCancelFrom?: number; payAtHotel?: boolean; roomCount?: number;
 }
@@ -67,13 +69,17 @@ export const WorldResults: React.FC<Props> = ({ stay, hotels, busy, onOpen, cata
   }, [drawer]);
 
   const nights = Math.max(1, stay.nights);
-  const currency = hotels[0]?.from.currency || 'INR';
-  /** the price we show: the cheapest room that matches the meal and cancellation filters */
-  const priceOf = (h: WorldHotelCard, x = f) => (x.breakfast && h.breakfastFrom ? h.breakfastFrom : x.freeCancel && h.freeCancelFrom ? h.freeCancelFrom : h.from.total);
+  const currency = hotels.find((h) => h.from)?.from?.currency || 'INR';
+  /** the price we show: the cheapest room that matches the meal and cancellation filters (0 = no room for the dates) */
+  const priceOf = (h: WorldHotelCard, x = f) => (!h.from ? 0 : x.breakfast && h.breakfastFrom ? h.breakfastFrom : x.freeCancel && h.freeCancelFrom ? h.freeCancelFrom : h.from.total);
+  const [onlyFree, setOnlyFree] = useState(false);
+  const withRooms = useMemo(() => hotels.filter((h) => h.from).length, [hotels]);
   const perNight = (h: WorldHotelCard, x = f) => priceOf(h, x) / nights;
 
   const pass = (h: WorldHotelCard, skip?: Key) => {
     if (skip !== 'name' && f.name && !`${h.name} ${h.address} ${h.chain || ''}`.toLowerCase().includes(f.name.trim().toLowerCase())) return false;
+    if (onlyFree && !h.from) return false;
+    if (skip !== 'band' && f.band.length && !h.from) return false;
     if (skip !== 'band' && f.band.length && !INR_BANDS.some(([lo, hi, l]) => f.band.includes(l) && perNight(h) >= lo && perNight(h) < hi)) return false;
     if (skip !== 'stars' && f.stars.length && !f.stars.includes(Math.min(5, Math.max(1, Math.round(h.stars)))) && !(f.stars.includes(0) && !h.stars)) return false;
     if (skip !== 'score' && f.score && h.rating < f.score) return false;
@@ -91,14 +97,16 @@ export const WorldResults: React.FC<Props> = ({ stay, hotels, busy, onOpen, cata
     const out = hotels.filter((h) => pass(h));
     const cmp: Record<SortBy, (a: WorldHotelCard, b: WorldHotelCard) => number> = {
       best: () => 0,
-      price: (a, b) => priceOf(a) - priceOf(b),
+      price: (a, b) => (priceOf(a) || Infinity) - (priceOf(b) || Infinity),
       price_desc: (a, b) => priceOf(b) - priceOf(a),
       rating: (a, b) => b.rating - a.rating || b.reviewCount - a.reviewCount,
       stars: (a, b) => b.stars - a.stars || b.rating - a.rating
     };
-    return sortBy === 'best' ? out : out.sort(cmp[sortBy]);
+    // hotels with a room for the dates first, then the rest of the city's list
+    const sorted = sortBy === 'best' ? out : out.sort(cmp[sortBy]);
+    return [...sorted.filter((h) => h.from), ...sorted.filter((h) => !h.from)];
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hotels, f, sortBy]);
+  }, [hotels, f, sortBy, onlyFree]);
 
   const tally = (pick: (h: WorldHotelCard) => string[]) => {
     const m = new Map<string, number>();
@@ -111,7 +119,7 @@ export const WorldResults: React.FC<Props> = ({ stay, hotels, busy, onOpen, cata
 
   const toggle = <K extends 'band' | 'types' | 'amenities' | 'chains'>(k: K, v: string) => setF((x) => ({ ...x, [k]: x[k].includes(v) ? x[k].filter((y) => y !== v) : [...x[k], v] }));
   const toggleStar = (n: number) => setF((x) => ({ ...x, stars: x.stars.includes(n) ? x.stars.filter((y) => y !== n) : [...x.stars, n] }));
-  const active = f.band.length + f.stars.length + f.types.length + f.amenities.length + f.chains.length + (f.score ? 1 : 0) + (f.breakfast ? 1 : 0) + (f.freeCancel ? 1 : 0) + (f.payAtHotel ? 1 : 0) + (f.name ? 1 : 0);
+  const active = (onlyFree ? 1 : 0) + f.band.length + f.stars.length + f.types.length + f.amenities.length + f.chains.length + (f.score ? 1 : 0) + (f.breakfast ? 1 : 0) + (f.freeCancel ? 1 : 0) + (f.payAtHotel ? 1 : 0) + (f.name ? 1 : 0);
 
   const Box: React.FC<{ on: boolean; set: () => void; n: number; label: React.ReactNode; radio?: boolean }> = ({ on, set, n, label, radio }) => (
     <label className={`hl-chk ${n === 0 && !on ? 'is-zero' : ''}`}>
@@ -129,15 +137,16 @@ export const WorldResults: React.FC<Props> = ({ stay, hotels, busy, onOpen, cata
       <aside className={`hl-filters ${drawer ? 'is-open' : ''}`} aria-label="Hotel filters">
         <div className="hl-fhead">
           <strong><SlidersHorizontal size={15} /> Filters</strong>
-          {active > 0 && <button type="button" className="hl-link" onClick={() => setF(EMPTY)}>Clear all</button>}
+          {active > 0 && <button type="button" className="hl-link" onClick={() => { setF(EMPTY); setOnlyFree(false); }}>Clear all</button>}
           <button type="button" className="hl-fclose" onClick={() => setDrawer(false)} aria-label="Close filters"><X size={18} /></button>
         </div>
         <div className="hl-fblock">
           <div className="wr-name"><Search size={14} /><input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="Hotel name or area" aria-label="Search by hotel name or area" /></div>
         </div>
-        {(nb > 0 || nc > 0 || np > 0) && (
+        {(nb > 0 || nc > 0 || np > 0 || withRooms < hotels.length) && (
           <div className="hl-fblock">
             <h4>Popular</h4>
+            {withRooms < hotels.length && <Box on={onlyFree} set={() => setOnlyFree(!onlyFree)} n={withRooms} label="Rooms free for my dates" />}
             {nb > 0 && <Box on={f.breakfast} set={() => setF({ ...f, breakfast: !f.breakfast })} n={nb} label={<><Coffee size={13} /> Breakfast included</>} />}
             {nc > 0 && <Box on={f.freeCancel} set={() => setF({ ...f, freeCancel: !f.freeCancel })} n={nc} label="Free cancellation" />}
             {np > 0 && <Box on={f.payAtHotel} set={() => setF({ ...f, payAtHotel: !f.payAtHotel })} n={np} label="Pay at hotel" />}
@@ -146,7 +155,7 @@ export const WorldResults: React.FC<Props> = ({ stay, hotels, busy, onOpen, cata
         {currency === 'INR' && (
           <div className="hl-fblock">
             <h4>Price <small>per night</small></h4>
-            {INR_BANDS.map(([lo, hi, l]) => <Box key={l} on={f.band.includes(l)} set={() => toggle('band', l)} n={count('band', (h) => perNight(h) >= lo && perNight(h) < hi)} label={l} />)}
+            {INR_BANDS.map(([lo, hi, l]) => <Box key={l} on={f.band.includes(l)} set={() => toggle('band', l)} n={count('band', (h) => !!h.from && perNight(h) >= lo && perNight(h) < hi)} label={l} />)}
           </div>
         )}
         <div className="hl-fblock">
@@ -185,7 +194,7 @@ export const WorldResults: React.FC<Props> = ({ stay, hotels, busy, onOpen, cata
 
       <div className="hl-results">
         <div className="hl-bar">
-          <span className="hl-count" aria-live="polite" data-testid="world-count"><b>{shown.length.toLocaleString('en-IN')}</b> of {hotels.length.toLocaleString('en-IN')} {hotels.length === 1 ? 'hotel' : 'hotels'} with rooms{stay.city ? ` in ${stay.city}` : ''}</span>
+          <span className="hl-count" aria-live="polite" data-testid="world-count"><b>{shown.length.toLocaleString('en-IN')}</b> {shown.length === 1 ? 'hotel' : 'hotels'}{stay.city ? ` in ${stay.city}` : ''} · {withRooms.toLocaleString('en-IN')} with rooms for your dates</span>
           <div className="hl-sort" role="radiogroup" aria-label="Sort by">
             <span>Sort</span>
             {SORTS.map(([k, l]) => <button key={k} type="button" role="radio" aria-checked={sortBy === k} className={sortBy === k ? 'is-on' : ''} onClick={() => setSortBy(k)}>{l}</button>)}
@@ -196,21 +205,22 @@ export const WorldResults: React.FC<Props> = ({ stay, hotels, busy, onOpen, cata
           <button type="button" className="hl-ftoggle" onClick={() => setDrawer(true)}><SlidersHorizontal size={15} /> Filters{active ? ` (${active})` : ''}</button>
         </div>
         <p className="hl-note">{plural(nights, 'night')} · {plural(stay.rooms, 'room')} · {plural(stay.adults, 'adult')}{stay.children ? `, ${plural(stay.children, 'child', 'children')}` : ''}. {indicative ? 'Prices are a guide from our hotel partner (our team confirms the final price before you pay) and include taxes unless shown as payable at the hotel.' : 'Prices are live from our hotel partner and include taxes unless shown as payable at the hotel.'}
-          {catalogue > 0 && <> {catalogue.toLocaleString('en-IN')}{catalogueCapped ? '+' : ''} hotels are listed in {stay.city || 'this city'}; we show the ones with a room free for your dates{more ? ', and you can load more below' : ''}.</>}</p>
+          {catalogue > 0 && <> Our hotel partner lists {Math.max(catalogue, hotels.length).toLocaleString('en-IN')}{catalogueCapped ? '+' : ''} hotels in {stay.city || 'this city'}{more ? '; load more below to price the rest' : ''}.</>}</p>
 
         {shown.length === 0 ? (
           <div className="hl-empty">
             <h3>No hotel matches these filters</h3>
             <p>Remove a filter to see more hotels.</p>
-            <button type="button" className="btn btn-primary" onClick={() => setF(EMPTY)}>Clear filters</button>
+            <button type="button" className="btn btn-primary" onClick={() => { setF(EMPTY); setOnlyFree(false); }}>Clear filters</button>
           </div>
         ) : (
           <div className="hl-list">
             {shown.slice(0, upTo).map((h) => {
               const price = priceOf(h);
               const amen = (h.amenities || []).filter((a) => TOP_AMENITIES.includes(a)).slice(0, 4);
+              const o = h.from;
               return (
-                <article className="hc wr-card" key={h.id} data-testid="world-hotel-card">
+                <article className={`hc wr-card${o ? '' : ' is-full'}`} key={h.id} data-testid="world-hotel-card">
                   <button type="button" className="hc-img" onClick={() => onOpen(h.id)} disabled={busy} aria-label={`See rooms at ${h.name}`}>
                     {h.photo ? <img src={h.photo} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <BedDouble size={36} />}
                   </button>
@@ -231,19 +241,29 @@ export const WorldResults: React.FC<Props> = ({ stay, hotels, busy, onOpen, cata
                       <p className="wr-score"><b>{h.rating.toFixed(1)}</b><span>{scoreWord(h.rating)}</span>{h.reviewCount > 0 && <small>{h.reviewCount.toLocaleString('en-IN')} reviews</small>}</p>
                     )}
                     {amen.length > 0 && <ul className="hc-inc wr-amen">{amen.map((a) => <li key={a} className="is-off">{a}</li>)}</ul>}
-                    <ul className="hc-inc">
-                      {h.breakfastFrom ? <li><Coffee size={13} /> Breakfast {h.breakfastFrom === h.from.total ? 'included' : 'available'}</li> : null}
-                      {h.freeCancelFrom ? <li><CheckCircle2 size={13} /> Free cancellation{h.freeCancelFrom === h.from.total ? '' : ' available'}</li> : <li className="is-off">Non-refundable</li>}
-                    </ul>
+                    {o && (
+                      <ul className="hc-inc">
+                        {h.breakfastFrom ? <li><Coffee size={13} /> Breakfast {h.breakfastFrom === o.total ? 'included' : 'available'}</li> : null}
+                        {h.freeCancelFrom ? <li><CheckCircle2 size={13} /> Free cancellation{h.freeCancelFrom === o.total ? '' : ' available'}</li> : <li className="is-off">Non-refundable</li>}
+                      </ul>
+                    )}
                   </div>
+                  {!o ? (
+                    <div className="hc-price wr-full">
+                      <span className="wr-full-tag">No rooms for your dates</span>
+                      <span className="hc-per">Try other dates, or see the hotel</span>
+                      <button type="button" className="hc-book is-ghost" onClick={() => onOpen(h.id)} disabled={busy}>See hotel <ChevronRight size={14} /></button>
+                    </div>
+                  ) : (
                   <div className="hc-price">
                     <span className="hc-from">{f.breakfast && h.breakfastFrom ? 'With breakfast' : f.freeCancel && h.freeCancelFrom ? 'Free cancellation' : 'Starts from'}</span>
-                    <strong>{money(price / nights, h.from.currency)}</strong>
+                    <strong>{money(price / nights, o.currency)}</strong>
                     <span className="hc-per">per night</span>
-                    <span className="hc-total">{money(price, h.from.currency)} for {plural(nights, 'night')}</span>
-                    {h.from.payAtHotel > 0 && price === h.from.total && <span className="hc-per">+ {money(h.from.payAtHotel, h.from.currency)} taxes at the hotel</span>}
+                    <span className="hc-total">{money(price, o.currency)} for {plural(nights, 'night')}</span>
+                    {o.payAtHotel > 0 && price === o.total && <span className="hc-per">+ {money(o.payAtHotel, o.currency)} taxes at the hotel</span>}
                     <button type="button" className="hc-book" onClick={() => onOpen(h.id)} disabled={busy}>See rooms <ChevronRight size={14} /></button>
                   </div>
+                  )}
                 </article>
               );
             })}

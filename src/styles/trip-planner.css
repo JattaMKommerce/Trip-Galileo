@@ -136,3 +136,18 @@
 .tp-fit-ask { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 14px 16px; border-radius: 16px; background: #FCFBFD; border: 1px dashed #D8D0DF; color: #4A4560; font-size: .9rem; }
 .tp-fit-ask span { display: inline-flex; align-items: center; gap: 8px; }
 .tp-fit-ask button { padding: 9px 14px; border-radius: 10px; border: 1.5px solid #D7262E; background: #fff; color: #B5121B; font-weight: 700; cursor: pointer; }
+
+/* idle: a short intro and ready requests, in place of the old page banner */
+.tp-intro h2 { margin: 10px 0 6px; font-size: clamp(1.6rem, 2.4vw, 2.1rem); line-height: 1.15; color: #27243B; }
+.tp-intro p { margin: 0; color: #5B5670; line-height: 1.55; max-width: 640px; }
+.tp-steps { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 14px 0 0; padding: 0; list-style: none; counter-reset: s; }
+.tp-steps li { counter-increment: s; display: flex; align-items: center; gap: 8px; color: #27243B; font-weight: 600; font-size: .9rem; }
+.tp-steps li::before { content: counter(s); display: inline-flex; width: 24px; height: 24px; align-items: center; justify-content: center; border-radius: 999px; background: #F15B50; color: #fff; font-size: .78rem; }
+.tp-samples h3 { margin: 0 0 12px; font-size: 1.05rem; color: #27243B; }
+.tp-samples > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.tp-samples button { display: flex; flex-direction: column; text-align: left; padding: 0; border: 1px solid #ECE7EF; border-radius: 16px; overflow: hidden; background: #fff; cursor: pointer; transition: transform .18s, box-shadow .18s; }
+.tp-samples button:hover { transform: translateY(-2px); box-shadow: 0 14px 30px -18px rgba(39, 36, 59, .45); }
+.tp-samples img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; }
+.tp-samples span { padding: 12px 14px 14px; color: #27243B; font-size: .9rem; line-height: 1.45; }
+@media (max-width: 1100px) { .tp-samples > div { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .tp-samples > div { grid-template-columns: 1fr 1fr; gap: 10px; } .tp-samples span { font-size: .8rem; padding: 9px 10px 11px; } }

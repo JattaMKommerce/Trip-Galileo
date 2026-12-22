@@ -278,11 +278,11 @@ export const WorldHotelDetail: React.FC<Props> = ({ view, canBook, busy, similar
 
   // similar hotels: same search, close in stars and price
   const like = useMemo(() => {
-    if (!cheapest) return [];
-    const per = cheapest.total / nights;
+    // a hotel with no room for the dates: the closest in stars that do have one
+    const per = cheapest ? cheapest.total / nights : 0;
     return similar
       .filter((x) => x.id !== h.id && x.from)
-      .map((x) => ({ x, d: Math.abs((x.stars || 0) - (h.stars || 0)) * 2 + Math.abs(x.from.total / nights - per) / Math.max(1, per) }))
+      .map((x) => ({ x, d: Math.abs((x.stars || 0) - (h.stars || 0)) * 2 + (per ? Math.abs(x.from!.total / nights - per) / Math.max(1, per) : -(x.rating || 0) / 10) }))
       .sort((a, b) => a.d - b.d)
       .slice(0, 10)
       .map((v) => v.x);
@@ -526,7 +526,7 @@ export const WorldHotelDetail: React.FC<Props> = ({ view, canBook, busy, similar
                 {x.photo ? <img src={x.photo} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <span className="whd-sim-empty"><BedDouble size={28} /></span>}
                 <b>{x.name}</b>
                 <span className="whd-sim-meta"><Stars n={x.stars} />{x.rating > 0 && <em>{x.rating.toFixed(1)}</em>}</span>
-                <span className="whd-sim-price">{money(x.from.total / nights, x.from.currency)} <small>per night</small></span>
+                <span className="whd-sim-price">{x.from ? <>{money(x.from.total / nights, x.from.currency)} <small>per night</small></> : null}</span>
               </button>
             ))}
           </div>

@@ -19,7 +19,19 @@ interface Plan {
   estimate: { low: number; high: number; currency: string; note: string } | null;
   destination?: string;
   budget_fit?: { target: number; fits: boolean; changes: string[]; date_tip: string };
+  /** what the AI read from their words: who, what kind of trip, the dates */
+  trip?: { adults: number; children: number; style: string; start_date: string; end_date: string; from: string; month: string; suggested: boolean };
 }
+/** ready-to-try requests: one tap writes it and creates the package */
+const SAMPLES: Array<[Parameters<typeof img>[0], string]> = [
+  ['family', '6 days in Singapore with my wife and 2 kids in May, Universal Studios and Sentosa'],
+  ['honeymoon', '5 nights honeymoon in Bali in March, private pool villa and beaches'],
+  ['kerala', 'Kerala for 7 days with parents in January: Munnar, a houseboat and slow mornings'],
+  ['switzerland', '8 days in Switzerland in June for 2, scenic trains and snow at Jungfraujoch'],
+  ['ladakh', 'Ladakh adventure for 4 friends in July, Nubra, Pangong and a bike day'],
+  ['dubai', 'Dubai for 5 days with family in February, desert safari and theme parks']
+];
+const fmtDay = (d: string) => new Date(`${d}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
 const STYLES: Array<[string, string, React.ElementType]> = [
   ['honeymoon', 'Honeymoon', Heart], ['family', 'Family', Baby], ['friends', 'Friends', PartyPopper],
@@ -123,6 +135,16 @@ export const TripPlannerPage: React.FC = () => {
       if (!r.ok || !j.plan) throw new Error(ERRORS[j.error] || 'Our planner could not finish this plan. Try again, or send your details below and our team will plan it for you.');
       setPlan(j.plan); setStatus('done');
       if (!dest.trim() && j.plan.destination) setDest(j.plan.destination);
+      // their own words win: keep the form in step with what the AI read (who, style, where from, month)
+      const t = (j.plan as Plan).trip;
+      if (t && said.trim()) {
+        if (t.adults > 0) setAdults(Math.min(12, t.adults));
+        setKids(Math.min(6, t.children || 0));
+        if (STYLES.some((x) => x[0] === t.style)) setStyle(t.style);
+        if (t.from && !from.trim()) setFrom(t.from);
+        const m = t.start_date ? MONTHS[new Date(`${t.start_date}T00:00:00`).getMonth() + 1] : MONTHS.find((x) => x.toLowerCase() === (t.month || '').toLowerCase());
+        if (m) setMonth(m);
+      }
       if (j.plan.days?.length >= 2 && j.plan.days.length <= 15) setDays(j.plan.days.length);
     } catch (err) {
       setError((err as Error).message || 'Something went wrong.'); setStatus('error');
@@ -133,7 +155,7 @@ export const TripPlannerPage: React.FC = () => {
     `AI package request: ${plan.title}`,
     said ? `In their words${lang ? ` (${lang})` : ''}: ${said}` : '',
     plan.budget_fit ? `Budget per person: ${formatInr(plan.budget_fit.target)} (${plan.budget_fit.fits ? 'fits' : 'does not fit'})` : '',
-    `${dest || plan.destination || ''}${from ? ` from ${from}` : ''} · ${plan.days.length} days · ${month} · ${travellers} · ${BUDGETS.find((b) => b[0] === budget)?.[1]} · ${STYLES.find((s) => s[0] === style)?.[1]}`,
+    `${dest || plan.destination || ''}${from ? ` from ${from}` : ''} · ${plan.days.length} days · ${plan.trip?.start_date ? `${fmtDay(plan.trip.start_date)}${plan.trip.end_date ? ` – ${fmtDay(plan.trip.end_date)}` : ''}` : month} · ${travellers} · ${BUDGETS.find((b) => b[0] === budget)?.[1]} · ${STYLES.find((s) => s[0] === style)?.[1]}`,
     ...plan.days.map((d) => `Day ${d.day}: ${d.title} (${d.place})`),
     plan.estimate ? `AI estimate: ${formatInr(plan.estimate.low)} – ${formatInr(plan.estimate.high)} per person` : '',
     interests ? `Interests: ${interests}` : ''
@@ -141,13 +163,7 @@ export const TripPlannerPage: React.FC = () => {
 
   return (
     <>
-      <PageHero
-        eyebrow="Make your own package"
-        title="Design your trip with AI"
-        subtitle="Anywhere in the world. Tell us where, when and how you like to travel: you get a day-by-day package with a price estimate in seconds, and our travel experts make it real."
-        image={img('planning', 1600)}
-        crumbs={[{ label: 'Home', to: '/' }, { label: 'Make your own package' }]}
-      />
+      <PageHero title="Design your trip with AI" />
       <div className="site-content-white">
         <section className="section-wrapper">
           <div className="container tp">
@@ -236,11 +252,12 @@ export const TripPlannerPage: React.FC = () => {
               {status === 'done' && plan && (
                 <article className="tp-plan">
                   <header className="tp-plan-head">
-                    <span className="tp-badge"><Sparkles size={13} /> Your AI package</span>
+                    <span className="tp-badge"><Sparkles size={13} /> {plan.trip?.suggested ? 'Our AI picked this for you' : 'Your AI package'}</span>
                     <h2>{plan.title}</h2>
                     <p>{plan.summary}</p>
                     <div className="tp-facts">
-                      <span><CalendarDays size={15} /> {plan.days.length} days / {plan.days.length - 1} nights</span>
+                      <span><CalendarDays size={15} /> {plan.days.length} days / {plan.days.length - 1} nights{plan.trip?.start_date ? ` · ${fmtDay(plan.trip.start_date)}${plan.trip.end_date ? ` – ${fmtDay(plan.trip.end_date)}` : ''}` : ''}</span>
+                      {plan.trip?.style && <span>{STYLES.find((x) => x[0] === plan.trip!.style)?.[1]} trip</span>}
                       <span><Users size={15} /> {travellers}</span>
                       {plan.best_time && <span><Sparkles size={15} /> {plan.best_time}</span>}
                     </div>
@@ -305,7 +322,7 @@ export const TripPlannerPage: React.FC = () => {
                       title="Send my package"
                       subtitle="We reply within 2 working hours."
                       fields={['email', 'date', 'notes']}
-                      defaults={{ destination: dest, adults, children: kids }}
+                      defaults={{ destination: dest || plan.destination || '', adults, children: kids, travelDate: plan.trip?.start_date || '' }}
                       appendNotes={planText}
                       notesPlaceholder="Anything to change? Hotel area, pace, special requests…"
                       submitLabel="Send to our team"
@@ -327,11 +344,25 @@ export const TripPlannerPage: React.FC = () => {
                 </section>
               )}
               {status === 'idle' && (
-                <section className="tp-how">
-                  {[['1', 'Tell us your trip', 'Where, when, who and your budget.'], ['2', 'AI drafts the package', 'Day by day, with stays and a price estimate.'], ['3', 'Experts make it real', 'Real hotels, real prices, on WhatsApp.']].map(([n, t, d]) => (
-                    <div key={n}><span>{n}</span><b>{t}</b><p>{d}</p></div>
-                  ))}
-                </section>
+                <>
+                  <header className="tp-intro">
+                    <span className="tp-badge"><Sparkles size={13} /> Make your own package</span>
+                    <h2>Design your trip with AI</h2>
+                    <p>Say or type your trip in any language. You get a day-by-day package with a price estimate in seconds; our travel experts then confirm hotels and the final price.</p>
+                    <ol className="tp-steps"><li>Tell us your trip</li><li>AI drafts the package</li><li>Experts make it real</li></ol>
+                  </header>
+                  <section className="tp-samples" aria-label="Try one of these">
+                    <h3>Try one of these</h3>
+                    <div>
+                      {SAMPLES.map(([k, text]) => (
+                        <button key={k} type="button" onClick={() => { setSaid(text); setLang(''); setDest(''); setTimeout(() => document.querySelector<HTMLButtonElement>('.tp-go')?.click(), 0); }}>
+                          <img src={img(k, 480)} alt="" loading="lazy" />
+                          <span>{text}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </section>
+                </>
               )}
             </div>
           </div>

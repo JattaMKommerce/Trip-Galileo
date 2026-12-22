@@ -21,7 +21,7 @@
 .wh-form { padding: 14px 16px 12px; border-radius: 16px; }
 .wh-form .wh-title { font-size: 1.05rem; margin: 0 0 8px; font-family: inherit; font-weight: 700; letter-spacing: 0; }
 .wh-form .world-test-note { padding: 6px 10px; font-size: .78rem; margin-bottom: 10px; }
-.wh-form .world-search { display: grid; grid-template-columns: 1.1fr 1.4fr 1fr 1fr .7fr .7fr .7fr; gap: 0 8px; }
+.wh-form .world-search { display: grid; grid-template-columns: 2.2fr 1fr 1fr .7fr .7fr .7fr; gap: 0 8px; }
 .wh-form .form-group { margin-bottom: 8px; }
 .wh-form .form-label { font-size: .7rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #6E6A7A; margin-bottom: 3px; }
 .wh-form .form-control { height: 40px; padding: 0 10px; font-size: .92rem; }
@@ -30,10 +30,29 @@
 @media (max-width: 640px) {
   .wh-form { padding: 12px; }
   .wh-form .world-search { grid-template-columns: 1fr 1fr; }
-  .wh-form .stay-city { grid-column: auto; }
+  .wh-form .stay-city { grid-column: 1 / -1; }
   .wh-form .world-search .form-group:nth-child(n+5) { grid-column: auto; }
 }
 
 /* worldwide hotels: draw more cards / ask the server for more hotels */
 .hl-more { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 18px 0 6px; text-align: center; }
 .hl-more small { color: #6b6375; font-size: 12.5px; }
+
+/* listed hotel with no room free for the dates */
+.wr-card.is-full .hc-img img { filter: saturate(.7); }
+.wr-full { justify-content: center; }
+.wr-full-tag { display: inline-block; padding: 4px 10px; border-radius: 999px; background: #F4F1EE; color: #6B6577; font-size: 12px; font-weight: 600; }
+.hc-book.is-ghost { background: #fff; color: #26233A; border: 1px solid #D9D4DE; }
+
+/* Where to: one field for city, area, sight or hotel; the country comes with the choice */
+.wh-where { position: relative; }
+.wh-where-country { display: flex; align-items: center; gap: 4px; margin-top: 4px; color: #6B6577; font-size: 12px; }
+.wh-where-list { position: absolute; z-index: 60; top: calc(100% + 4px); left: 0; right: 0; min-width: 300px; margin: 0; padding: 6px; list-style: none; background: #fff; border: 1px solid #E6E1EA; border-radius: 12px; box-shadow: 0 14px 34px rgba(38, 35, 58, .16); max-height: 360px; overflow: auto; }
+.wh-where-list li { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px; cursor: pointer; color: #26233A; }
+.wh-where-list li > svg { flex: none; color: #F15B50; }
+.wh-where-list li span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.wh-where-list li b { font-weight: 600; font-size: 14px; }
+.wh-where-list li small { color: #6B6577; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wh-where-list li em { flex: none; font-style: normal; font-size: 11px; font-weight: 600; color: #6B6577; background: #F4F1EE; padding: 2px 8px; border-radius: 999px; }
+.wh-where-list li:hover, .wh-where-list li.is-on { background: #FFF1EF; }
+.wh-world { display: inline-block; margin-left: 8px; font-size: 13px; font-weight: 500; color: #6B6577; }

@@ -254,6 +254,7 @@ export const BlogPostPage: React.FC<{ slug: string }> = ({ slug }) => {
   return (
     <>
       <PageHero
+        keep
         title={post.title}
         subtitle={post.excerpt}
         eyebrow={`${post.category} · ${post.readMinutes} min read · ${fmtDate(post.date)}`}
