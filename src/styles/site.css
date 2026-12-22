@@ -255,6 +255,7 @@ footer {
 .detail-subnav a:hover { color: var(--text-dark); }
 .detail-subnav a.is-active { color: var(--primary); border-bottom-color: var(--accent); }
 .detail-layout { display: grid; grid-template-columns: 1fr 370px; gap: 48px; align-items: start; padding-top: 40px; padding-bottom: 80px; }
+.detail-layout > * { min-width: 0; } /* wide rows inside (day plan photos, galleries) scroll in place, not stretch the page */
 .detail-section { scroll-margin-top: 140px; padding: 28px 0; border-bottom: 1px solid var(--bg-muted); }
 .detail-section:last-child { border-bottom: none; }
 .detail-section h2 { font-size: 1.6rem; letter-spacing: -0.025em; margin-bottom: 16px; }

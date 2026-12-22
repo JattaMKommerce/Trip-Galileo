@@ -34,3 +34,4 @@ public/demo-screens/
 # security counters and secrets made by public/api/secure.php when run locally
 .tripgalileo-private/
 public/api/.private/
+.tripgalileo-places-cache/

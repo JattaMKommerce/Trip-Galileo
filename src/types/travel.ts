@@ -43,6 +43,8 @@ export interface ItineraryDay {
   activities?: string[];
   meals?: string[];
   hotelRecommendation?: string;
+  /** the day's photo from the CRM (banner, else the first gallery image) */
+  image?: string;
 }
 
 export interface GITPriceOption {

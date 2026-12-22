@@ -237,6 +237,11 @@ export default defineConfig(({ mode }) => {
           target: `http://127.0.0.1:${env.HANNAH_PHP_PORT || '8096'}`,
           changeOrigin: false
         },
+        // places on the holiday day plan (Wikipedia photos, OpenStreetMap restaurants), cached by public/api/places.php
+        '/api/places.php': {
+          target: `http://127.0.0.1:${env.PLACES_PHP_PORT || '8097'}`,
+          changeOrigin: false
+        },
         // weather on the /explore globe (MET Norway, cached), same PHP server as Hannah
         '/api/weather.php': {
           target: `http://127.0.0.1:${env.HANNAH_PHP_PORT || '8096'}`,

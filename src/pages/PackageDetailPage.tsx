@@ -157,6 +157,13 @@ export const PackageDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
 
   const slots = upcomingSlots(pkg);
   const inclusions = pkg.inclusions.length ? pkg.inclusions : f?.inclusions || [];
+  // the meals the CRM's inclusions name (not a guess)
+  const mealsText = (() => {
+    const has = (re: RegExp) => inclusions.some((l) => re.test(l) && !/\b(not included|excluded|excluding|extra|own cost|unless)\b/i.test(l));
+    if (has(/all meals|all inclusive|full board/i)) return 'All meals';
+    const m = [has(/breakfast|\bcp\b|\bmap\b|half board/i) && 'Breakfast', has(/lunch/i) && 'lunch', has(/dinner|\bmap\b|half board/i) && 'dinner'].filter(Boolean) as string[];
+    return m.length ? m.join(m.length === 2 ? ' & ' : ', ').replace(/, (\w+)$/, ' & $1') : 'As per plan';
+  })();
   const exclusions = pkg.exclusions.length ? pkg.exclusions : f?.exclusions || [];
   const sections = SECTIONS.filter((s) => {
     if (s.id === 'departures') return slots.length > 0;
@@ -266,7 +273,7 @@ export const PackageDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
                 <div><Clock size={18} /><span>Duration</span><strong>{pkg.durationNights}N / {pkg.durationDays}D</strong></div>
                 <div><MapPin size={18} /><span>Places</span><strong>{cities.length} {cities.length === 1 ? 'city' : 'stops'}</strong></div>
                 <div><Hotel size={18} /><span>Stays</span><strong>{hotelCats.length ? `${hotelCats.length} hotel ${hotelCats.length === 1 ? 'category' : 'categories'}` : hotels.length ? `${hotels.length} ${hotels.length === 1 ? 'hotel' : 'hotels'}` : 'Hotel included'}</strong></div>
-                <div><Utensils size={18} /><span>Meals</span><strong>{pkg.region === 'domestic' ? 'Breakfast & dinner' : 'As per plan'}</strong></div>
+                <div><Utensils size={18} /><span>Meals</span><strong>{mealsText}</strong></div>
               </div>
 
               {pkg.highlights && pkg.highlights.length > 0 && (

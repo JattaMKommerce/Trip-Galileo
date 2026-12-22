@@ -262,6 +262,12 @@ export async function fetchCrmPackageDetail(summary: CrmPackage): Promise<CrmPac
     });
   };
 
+  const dayPhoto = (d: Row): string | undefined => {
+    const g = pick(d, ['gallery_images']);
+    const list = Array.isArray(g) ? g.map(String) : typeof g === 'string' && g.trim().startsWith('[') ? (() => { try { return (JSON.parse(g) as unknown[]).map(String); } catch { return []; } })() : [];
+    const raw = [str(d, ['banner_image']), ...list].find((u) => /^https?:\/\//.test(u) || u.startsWith('/'));
+    return raw ? resolveCrmImage(raw, '') || undefined : undefined;
+  };
   const dayItinerary: ItineraryDay[] = days.map((d, i) => {
     const sv = servicesForDay(d, i);
     const hotels = sv.filter((x) => /hotel/i.test(str(x, ['service_type', 'type', 'category'])));
@@ -272,7 +278,8 @@ export async function fetchCrmPackageDetail(summary: CrmPackage): Promise<CrmPac
       location: str(d, ['destination', 'city', 'location', 'destination_name'], base.destinationName),
       description: stripHtml(str(d, ['description', 'day_description', 'details', 'content'])),
       activities: others.map((x) => str(x, ['item_title', 'title', 'service_name', 'name'])).filter(Boolean),
-      hotelRecommendation: hotels.map((x) => str(x, ['item_title', 'title', 'hotel_name', 'service_name', 'name'])).filter(Boolean).join(', ') || undefined
+      hotelRecommendation: hotels.map((x) => str(x, ['item_title', 'title', 'hotel_name', 'service_name', 'name'])).filter(Boolean).join(', ') || undefined,
+      image: dayPhoto(d)
     };
   });
 

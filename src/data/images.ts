@@ -77,6 +77,7 @@ const IDS = {
   plane: '1436491865332-7a61a109cc05',
   planeTakeoff: '1544016768-982d1554f0b9',
   hotel: '1566073771259-6a8506099945',
+  car: '1533473359331-0135ef1b58bf', // white SUV on an open road (cab / transfer)
   planning: '1488646953014-85cb44e25828',
   balloons: '1530789253388-582c481c54b0'
 } as const;
