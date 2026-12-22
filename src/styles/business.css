@@ -296,13 +296,6 @@
 .bz-hero { --mx: 0; --my: 0; }
 .bz-hero::before { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; background-image: radial-gradient(rgba(38, 35, 58, 0.08) 1px, transparent 1px); background-size: 26px 26px; mask-image: radial-gradient(ellipse 70% 60% at 50% 35%, #000 30%, transparent 75%); -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 35%, #000 30%, transparent 75%); }
 
-/* rotating word */
-.wr { position: relative; display: inline-grid; vertical-align: bottom; overflow: hidden; height: 1.12em; padding-bottom: 0.1em; text-align: left; }
-.wr-sizer { visibility: hidden; grid-area: 1 / 1; }
-.wr-w { grid-area: 1 / 1; justify-self: start; transform: translateY(110%); opacity: 0; transition: transform 0.7s var(--bz-ease), opacity 0.5s; color: var(--bz-accent); background: linear-gradient(transparent 62%, #F6E3A6 62%, #F6E3A6 90%, transparent 90%); padding: 0 0.04em; }
-.wr-w.is-on { transform: none; opacity: 1; }
-.wr-w.is-out { transform: translateY(-110%); opacity: 0; }
-
 /* sky route */
 .sky { position: absolute; left: 0; right: 0; top: 40px; width: 100%; height: 420px; z-index: 0; pointer-events: none; }
 .sky > path { fill: none; stroke: rgba(93, 86, 153, 0.28); stroke-width: 1.6; stroke-dasharray: 2 9; stroke-linecap: round; }

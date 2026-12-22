@@ -84,13 +84,6 @@ export function nearestAirport(at: Spot, only?: (a: AirportLocation) => boolean)
   return best;
 }
 
-/** the Indian city closest to a point, for trains and buses (none if the traveller is far from India) */
-export function nearestIndianCity(at: Spot, maxKm = 200): { name: string; sub: string; km: number } | null {
-  const n = nearestAirport(at, (a) => a.country === 'India');
-  if (!n || n.km > maxKm) return null;
-  return { name: cityOnly(n.airport.city), sub: n.airport.state || 'India', km: n.km };
-}
-
 /** the main airport for a country (its best-known city first), for "flights to" a place picked on the globe */
 export function airportForCountry(country: string, city?: string): AirportLocation | null {
   const name = country === 'United States of America' ? 'United States' : country;

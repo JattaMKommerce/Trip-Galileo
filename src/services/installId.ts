@@ -23,7 +23,3 @@ export function installId(): string {
   return cached;
 }
 
-/** true the first time the app is opened on this phone (before installId() is ever called) */
-export function isFirstOpen(): boolean {
-  try { return !localStorage.getItem(KEY); } catch { return false; }
-}

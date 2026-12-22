@@ -1,28 +1,9 @@
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Store, Inbox, Sparkles, MessageCircle, Wallet, BarChart3, Plane, Check, RotateCcw, Wand2 } from 'lucide-react';
 import { img, ImageKey } from '../../data/images';
 import { useInView } from '../voyage/motion';
 
 const reduced = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-/* ───────── Rotating word in the headline ───────── */
-export const WordRotator: React.FC<{ words: string[]; ms?: number }> = ({ words, ms = 2200 }) => {
-  const [i, setI] = useState(0);
-  useEffect(() => {
-    if (reduced()) return;
-    const t = window.setInterval(() => setI((x) => (x + 1) % words.length), ms);
-    return () => window.clearInterval(t);
-  }, [words.length, ms]);
-  const longest = useMemo(() => words.reduce((a, b) => (b.length > a.length ? b : a), ''), [words]);
-  return (
-    <span className="wr" aria-live="polite">
-      <span className="wr-sizer" aria-hidden>{longest}</span>
-      {words.map((w, k) => (
-        <span key={w} className={`wr-w ${k === i ? 'is-on' : k === (i + words.length - 1) % words.length ? 'is-out' : ''}`}>{w}</span>
-      ))}
-    </span>
-  );
-};
 
 /* ───────── Mouse parallax: sets --mx / --my (-1..1) on the element ───────── */
 export function useParallax<T extends HTMLElement>(): React.RefObject<T> {
