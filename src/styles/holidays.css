@@ -456,3 +456,8 @@
   .ib-pref-grid { grid-template-columns: 1fr; }
 }
 
+
+/* the vehicle and a pet (day plan preferences) */
+.ib-car-pick { margin: 14px 0 10px; }
+.ib-pref-label { display: block; font-size: 13px; font-weight: 650; color: var(--text-muted, #5E5D68); }
+.ib-pet { color: #1F9D63; margin-left: 4px; vertical-align: -1px; }

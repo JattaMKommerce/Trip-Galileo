@@ -9,6 +9,8 @@ import { HotelMap } from '../components/hotels/HotelMap';
 import { ThingsToDo } from '../components/hotels/ThingsToDo';
 import { CompareBar, COMPARE_MAX, type CompareHotel } from '../components/hotels/Compare';
 import { PageLoader } from '../components/common/PageLoader';
+import { TransferPick, defaultTransfer, transferName } from '../components/ride/TransferPick';
+import { usePets } from '../services/tester';
 import { BookedReceipt } from '../components/hotels/BookedReceipt';
 import { WorldHotelDetail, type DetailOffer, type DetailView } from '../components/hotels/WorldHotelDetail';
 import { BookingProgress, IndicativeNote, PayLaterNote, StatusChips } from '../components/booking/PayPending';
@@ -269,7 +271,8 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
   const [error, setError] = useState('');
   const [fields, setFields] = useState<Fields>({});
   /** the guest's preferences and add-ons, sent with the booking request */
-  const [prefs, setPrefs] = useState({ meal_pref: '', allergies: '', arrival_time: '', pickup: false, pickup_info: '', drop: false, drop_info: '' });
+  const pets = usePets();
+  const [prefs, setPrefs] = useState({ meal_pref: '', allergies: '', arrival_time: '', pickup: false, pickup_info: '', drop: false, drop_info: '', car: '', pet: false });
   const [acts, setActs] = useState<string[]>([]);
   const [roomPic, setRoomPic] = useState(0);
   /** the checkout, kept in this tab so Back, a reload or editing never loses what was typed */
@@ -442,8 +445,9 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
     setFields({});
     try {
       const r = await stayApi<Started>('/world/book', {
-        offer_id: offer.offerId, first_name: who.first_name, last_name: who.last_name, email: who.email, mobile: who.mobile, special_requests: who.special_requests, agree: who.agree ? 'yes' : '',
-        meal_pref: prefs.meal_pref, allergies: prefs.allergies, arrival_time: prefs.arrival_time, pickup: prefs.pickup ? 'yes' : '', pickup_info: prefs.pickup_info, drop: prefs.drop ? 'yes' : '', drop_info: prefs.drop_info, activities: acts.join('|'),
+        offer_id: offer.offerId, first_name: who.first_name, last_name: who.last_name, email: who.email, mobile: who.mobile, special_requests: [prefs.pet ? 'Travelling with a pet: please confirm the hotel accepts pets.' : '', who.special_requests].filter(Boolean).join(' ').slice(0, 300), agree: who.agree ? 'yes' : '',
+        meal_pref: prefs.meal_pref, allergies: prefs.allergies, arrival_time: prefs.arrival_time,
+        pickup: prefs.pickup ? 'yes' : '', pickup_info: carInfo(prefs.pickup_info), drop: prefs.drop ? 'yes' : '', drop_info: carInfo(prefs.drop_info), activities: acts.join('|'),
         guests: others.map((x) => x.trim()).filter(Boolean).join('|'),
         bill_name: bill.name || `${who.first_name} ${who.last_name}`.trim(), bill_address: bill.address, bill_city: bill.city, bill_state: bill.state, bill_pincode: bill.pincode, bill_country: bill.country,
         bill_gstin: bill.gst ? bill.gstin : '', bill_company: bill.gst ? bill.company : '',
@@ -522,6 +526,10 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
     };
   }, [started]);
 
+  // the vehicle chosen for the pick-up and drop goes with its details (our team books it and confirms the price)
+  const guestsCount = hotel ? hotel.stay.adults + hotel.stay.children : 2;
+  const carOf = () => prefs.car || defaultTransfer(guestsCount);
+  const carInfo = (info: string) => `${transferName(carOf())}${prefs.pet ? ', with a pet' : ''}: ${info.trim() || 'details to follow'}`.slice(0, 120);
   const setW = (k: 'first_name' | 'last_name' | 'email' | 'mobile' | 'special_requests') => (e: React.ChangeEvent<HTMLInputElement>) => setWho((x) => ({ ...x, [k]: e.target.value }));
   const nights = s.check_in && s.check_out && s.check_out > s.check_in ? Math.round((Date.parse(s.check_out) - Date.parse(s.check_in)) / 86400_000) : 0;
 
@@ -796,8 +804,23 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
                     <span><b>Drop from the hotel</b><small>To the airport, station or bus stand on {nice(hotel.stay.checkOut)}</small></span>
                   </label>
                   {prefs.drop && <input className="form-control" value={prefs.drop_info} onChange={setP('drop_info')} placeholder="Flight or train number and departure time, or the drop address" maxLength={120} />}
-                  {(prefs.pickup || prefs.drop) && <p className="rb-muted">Our team books the cab and confirms its price with you before you pay. Nothing is charged now.</p>}
+                  {(prefs.pickup || prefs.drop) && (
+                    <>
+                      <TransferPick value={carOf()} onChange={(k) => setPrefs((x) => ({ ...x, car: k }))} pax={guestsCount} city={hotel.hotel.city} date={hotel.stay.checkIn} pet={prefs.pet} testid="rb-car" />
+                      <p className="rb-muted">Our team books the {transferName(carOf()).toLowerCase()} and confirms its price with you before you pay. Nothing is charged now. The driver's name, car number and photos come before the trip.</p>
+                    </>
+                  )}
                 </div>
+                {pets && <h3 className="cab-step-title rb-sub">Travelling with a pet?</h3>}
+                {pets && <label className={`pet-toggle${prefs.pet ? ' on' : ''}`}>
+                  <input type="checkbox" checked={prefs.pet} onChange={(e) => setPrefs((x) => ({ ...x, pet: e.target.checked }))} data-testid="rb-pet" />
+                  <span>
+                    <b>Yes, a pet is coming with us</b>
+                    <small>{hotel.hotel.facilities.some((f) => /pets? (allowed|welcome|friendly)/i.test(f)) || (hotel.hotel.policies || []).some((p) => /pets are allowed/i.test(p.text))
+                      ? 'This hotel lists pets as allowed. We tell the hotel, and confirm any pet fee before you pay.'
+                      : 'This hotel does not list pets as allowed: our team asks the hotel first and tells you before anything is confirmed.'}</small>
+                  </span>
+                </label>}
   
                 </section>
                 <section className="rb-card" data-testid="ck-insurance">
@@ -825,7 +848,7 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
                     {who.special_requests && <div><dt>Requests</dt><dd>{who.special_requests}</dd><button type="button" onClick={() => setCk(0)}>Edit</button></div>}
                     <div><dt>Billing</dt><dd>{bill.name || `${who.first_name} ${who.last_name}`}<small>{[bill.address, bill.city, bill.state, bill.pincode].filter(Boolean).join(', ')}{bill.gst ? ` · GSTIN ${bill.gstin} (${bill.company})` : ''}</small></dd><button type="button" onClick={() => setCk(1)}>Edit</button></div>
                     <div><dt>Room</dt><dd>{offer.name}<small>{offer.board || 'Room only'} · <CancelLine o={offer} /></small></dd><button type="button" onClick={() => setCk(2)}>Change</button></div>
-                    <div><dt>Add-ons</dt><dd>{[prefs.meal_pref && `${prefs.meal_pref} food`, prefs.allergies && `allergies: ${prefs.allergies}`, prefs.arrival_time && `arriving ${prefs.arrival_time}`, prefs.pickup && 'pick-up', prefs.drop && 'drop', ...acts].filter(Boolean).join(' · ') || 'None'}</dd><button type="button" onClick={() => setCk(2)}>Edit</button></div>
+                    <div><dt>Add-ons</dt><dd>{[prefs.meal_pref && `${prefs.meal_pref} food`, prefs.allergies && `allergies: ${prefs.allergies}`, prefs.arrival_time && `arriving ${prefs.arrival_time}`, prefs.pickup && `pick-up (${transferName(carOf())})`, prefs.drop && `drop (${transferName(carOf())})`, prefs.pet && 'with a pet', ...acts].filter(Boolean).join(' · ') || 'None'}</dd><button type="button" onClick={() => setCk(2)}>Edit</button></div>
                     <div><dt>Insurance</dt><dd>{insurance === 'yes' ? 'Yes: our team sends the plans' : 'No'}</dd><button type="button" onClick={() => setCk(2)}>Edit</button></div>
                   </dl>
                 </section>
@@ -863,7 +886,7 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
                   {offer.payAtHotel > 0 && <tr><td>Local taxes, paid at the hotel</td><td>{money(offer.payAtHotel, offer.currency)}</td></tr>}
                   {discount > 0 && <tr className="ck-disc"><td>Coupon {COUPON}</td><td>−{money(discount, offer.currency)}</td></tr>}
                   {insurance === 'yes' && <tr><td>Travel insurance</td><td className="rb-muted">Quote to follow</td></tr>}
-                  {(prefs.pickup || prefs.drop) && <tr><td>{[prefs.pickup && 'Pick-up', prefs.drop && 'drop'].filter(Boolean).join(' and ')}</td><td className="rb-muted">Quote to follow</td></tr>}
+                  {(prefs.pickup || prefs.drop) && <tr><td>{[prefs.pickup && 'Pick-up', prefs.drop && 'drop'].filter(Boolean).join(' and ')} · {transferName(carOf())}</td><td className="rb-muted">Quote to follow</td></tr>}
                   {acts.length > 0 && <tr><td>{plural(acts.length, 'activity', 'activities')}</td><td className="rb-muted">Quote to follow</td></tr>}
                   <tr className="stay-price-total"><td>{payNow ? 'Total to pay now' : 'Final amount'}</td><td data-testid="ck-final">{money(finalTotal, offer.currency)}</td></tr>
                 </tbody>

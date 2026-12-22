@@ -1,10 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight, BedDouble, Car, ChevronDown, Compass, Plane, Sparkles, Stamp, Users } from 'lucide-react';
+import { ArrowRight, BedDouble, Car, ChevronDown, Compass, Dog, Plane, Sparkles, Stamp, Users } from 'lucide-react';
 import { DOMESTIC_DESTINATIONS, INTERNATIONAL_DESTINATIONS } from '../../data/navDestinations';
 import { THEMES } from '../../data/catalog';
 import { PROMO } from '../../data/promo';
 import { navigate } from '../../router';
 import { MARKETPLACE_LIVE } from '../../services/marketplace';
+import { usePets } from '../../services/tester';
 
 /**
  * The traveller site's menus. Four menus and one link, each thing in one place only:
@@ -17,7 +18,7 @@ import { MARKETPLACE_LIVE } from '../../services/marketplace';
  */
 export type MenuKey = 'holidays' | 'india' | 'intl' | 'book';
 
-export interface BookItem { label: string; sub: string; to: string; icon: React.ElementType; guide: string }
+export interface BookItem { label: string; sub: string; to: string; icon: React.ElementType; guide: string; pets?: boolean }
 export const BOOK_ITEMS: BookItem[] = [
   { label: 'Flights', sub: 'Fares from every airline', to: '/flights', icon: Plane, guide: 'flights' },
   ...(MARKETPLACE_LIVE
@@ -27,8 +28,12 @@ export const BOOK_ITEMS: BookItem[] = [
       ]
     : []),
   { label: 'Sightseeing & activities', sub: 'Tours, tickets and experiences', to: '/sightseeing', icon: Compass, guide: 'sightseeing' },
-  { label: 'Visa', sub: 'Visa help for 100+ countries', to: '/visa', icon: Stamp, guide: 'visa' }
+  { label: 'Visa', sub: 'Visa help for 100+ countries', to: '/visa', icon: Stamp, guide: 'visa' },
+  // testers only until the owner turns pet-friendly travel on (services/tester.ts)
+  { label: 'Pet-friendly travel', sub: 'Stays, food, rides and flights with your pet', to: '/pet-friendly', icon: Dog, guide: 'pets', pets: true }
 ];
+/** the Book menu for this visitor */
+const useBookItems = () => { const pets = usePets(); return BOOK_ITEMS.filter((b) => !b.pets || pets); };
 const HOLIDAY_TYPES = [{ key: '', label: 'All holidays', blurb: 'Every package, cheapest first' }, ...THEMES.map((t) => ({ key: t.key, label: t.label, blurb: t.blurb }))];
 const holidayLink = (key: string) => (key ? `/packages?theme=${key}` : '/packages');
 
@@ -40,6 +45,7 @@ interface Props {
 
 export const DesktopMenus: React.FC<Props> = ({ white, setActiveFilter, activeFilter }) => {
   const [open, setOpen] = useState<MenuKey | null>(null);
+  const bookItems = useBookItems();
   const timer = useRef<number | null>(null);
   const bar = useRef<HTMLUListElement>(null);
   const clear = () => { if (timer.current) window.clearTimeout(timer.current); timer.current = null; };
@@ -173,7 +179,7 @@ export const DesktopMenus: React.FC<Props> = ({ white, setActiveFilter, activeFi
         {book.button}
         {open === 'book' && (
           <div className="nm-panel nm-book" role="menu" aria-label="Book">
-            {BOOK_ITEMS.map(({ label, sub, to, icon: Icon, guide }) => (
+            {bookItems.map(({ label, sub, to, icon: Icon, guide }) => (
               <button key={to} type="button" role="menuitem" data-guide={`book-${guide}`} onClick={() => go(to)}>
                 <span className="nm-ico"><Icon size={19} /></span>
                 <span><b>{label}</b><small>{sub}</small></span>
@@ -196,6 +202,7 @@ export const DesktopMenus: React.FC<Props> = ({ white, setActiveFilter, activeFi
 /** the phone menu: the same sections, as accordions */
 export const MobileMenuSections: React.FC<{ onDone: () => void; setActiveFilter: Props['setActiveFilter'] }> = ({ onDone, setActiveFilter }) => {
   const [open, setOpen] = useState<MenuKey | null>(null);
+  const bookItems = useBookItems();
   const go = (to: string, filter?: 'domestic' | 'international') => {
     if (filter) setActiveFilter(filter);
     onDone();
@@ -232,7 +239,7 @@ export const MobileMenuSections: React.FC<{ onDone: () => void; setActiveFilter:
       {head('book', 'Book')}
       {open === 'book' && (
         <div className="nm-m-list">
-          {BOOK_ITEMS.map(({ label, to, icon: Icon }) => <button key={to} type="button" onClick={() => go(to)}><Icon size={16} /> {label}</button>)}
+          {bookItems.map(({ label, to, icon: Icon }) => <button key={to} type="button" onClick={() => go(to)}><Icon size={16} /> {label}</button>)}
         </div>
       )}
       <button type="button" className="nm-m-head nm-m-ai" onClick={() => go('/make-your-own-package')}><span><Sparkles size={16} /> Plan with AI</span></button>

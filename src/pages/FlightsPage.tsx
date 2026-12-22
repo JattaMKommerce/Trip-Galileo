@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { PageLoader } from '../components/common/PageLoader';
-import { ArrowLeftRight, Briefcase, CalendarPlus, CheckCircle2, ChevronDown, Clock, Lock, Luggage, Pencil, Plane, Printer, Search, Share2, SlidersHorizontal, Sparkles, XCircle } from 'lucide-react';
+import { ArrowLeftRight, Briefcase, CalendarPlus, CheckCircle2, ChevronDown, Clock, Dog, Lock, Luggage, Pencil, Plane, Printer, Search, Share2, SlidersHorizontal, Sparkles, XCircle } from 'lucide-react';
 import { submitLead, validateLead } from '../services/leads';
 import { PageHero } from '../components/site/PageHero';
 import { navigate, usePageTitle } from '../router';
@@ -9,6 +9,7 @@ import { stayApi, CabApiError as ApiError, type Fields } from '../services/cabAp
 import { loadPayScript, money } from './WorldHotels';
 import { flightOptions, type FlightOptions } from '../services/flights';
 import '../styles/flights.css';
+import { usePets } from '../services/tester';
 
 /**
  * Flights (Nuitee, through TripGalileo_Platform /stay-api/flights): search any route in the world, pick a
@@ -29,7 +30,7 @@ interface Checked { fare: Fare; legs: Leg[]; passengers: { adults: number; child
 interface Booking {
   ref: string; status: string; statusText: string; sandbox: boolean; indicative?: boolean; from: string; to: string; roundTrip: boolean; departAt: string; returnAt: string | null; airline: string; cabin: string;
   legs: Leg[]; family: string; checkedBag: string; cabinBag: string; terms: string[]; adults: number; children: number; infants: number; travellers: string; total: number; currency: string;
-  refundable: boolean; changeable: boolean; contact: string; pnr: string; refund: { amount: number; fee: number } | null; canCancel: boolean;
+  refundable: boolean; changeable: boolean; contact: string; requests?: string | null; pnr: string; refund: { amount: number; fee: number } | null; canCancel: boolean;
   /** a submitted request (no ticket, not paid) the traveller can still withdraw */
   canWithdraw?: boolean; payment?: { state: string; text: string; paid: number }; submittedAt?: string;
 }
@@ -231,6 +232,10 @@ const FlightBooker: React.FC<{ opts: FlightOptions }> = ({ opts }) => {
   const [people, setPeople] = useState<Pax[]>([]);
   const [contact, setContact] = useState({ first_name: '', last_name: '', email: '', phone_code: '91', mobile: '' });
   const [agree, setAgree] = useState(false);
+  // travelling with a pet: a request our team makes to the airline (approval and fee are the airline's)
+  const [pet, setPet] = useState({ where: '', details: '' });
+  const pets = usePets();
+  useEffect(() => { if (new URLSearchParams(window.location.search).get('pet') === '1') setPet((p) => ({ ...p, where: p.where || 'cabin' })); }, []);
   const [passport, setPassport] = useState(false);
   const [started, setStarted] = useState<Started | null>(null);
   const [busy, setBusy] = useState('');
@@ -305,7 +310,7 @@ const FlightBooker: React.FC<{ opts: FlightOptions }> = ({ opts }) => {
     try {
       const c = { ...contact, first_name: contact.first_name || people[0]?.first_name || '', last_name: contact.last_name || people[0]?.last_name || '' };
       const r = await stayApi<Started>('/flights/book', {
-        offer_id: checked.fare.offerId, cabin, agree,
+        offer_id: checked.fare.offerId, cabin, agree, ...(pet.where ? { pet: pet.where, pet_details: pet.details } : {}),
         passengers: people.map((p) => (passport ? p : { ...p, doc_number: '', doc_expiry: '', doc_country: '' })),
         contact: c
       });
@@ -489,6 +494,31 @@ const FlightBooker: React.FC<{ opts: FlightOptions }> = ({ opts }) => {
             <label className="world-agree"><input type="checkbox" checked={passport} onChange={(e) => setPassport(e.target.checked)} /><span>Add passport details now (optional for this flight; needed later for most international trips)</span></label>
           )}
           <FieldError f={fields} k="passengers" />
+
+          {pets && <div className="cab-step fl-pet" data-testid="fl-pet">
+            <label className={`pet-toggle${pet.where ? ' on' : ''}`}>
+              <input type="checkbox" checked={!!pet.where} onChange={(e) => setPet({ ...pet, where: e.target.checked ? 'cabin' : '' })} data-testid="fl-pet-on" />
+              <span><b><Dog size={14} /> Travelling with a pet</b><small>Our team asks the airline for you after booking. Each airline decides and charges its own pet fee; nothing about the pet is promised until they confirm.</small></span>
+            </label>
+            {pet.where && (
+              <div className="form-grid-2">
+                <div className="form-group">
+                  <label className="form-label" htmlFor="fl-pet-where">Where</label>
+                  <select id="fl-pet-where" className="form-control" value={pet.where} onChange={(e) => setPet({ ...pet, where: e.target.value })}>
+                    <option value="cabin">In the cabin (small pet in a carrier, usually up to 7–8 kg)</option>
+                    <option value="hold">In the hold (larger pets, in an airline crate)</option>
+                  </select>
+                  <FieldError f={fields} k="pet" />
+                </div>
+                <div className="form-group">
+                  <label className="form-label" htmlFor="fl-pet-what">Your pet</label>
+                  <input id="fl-pet-what" className="form-control" value={pet.details} onChange={(e) => setPet({ ...pet, details: e.target.value })} placeholder="e.g. dog, beagle, 9 kg with crate" maxLength={160} data-testid="fl-pet-details" />
+                  <FieldError f={fields} k="pet_details" />
+                </div>
+              </div>
+            )}
+            {pet.where && <p className="rb-muted">Usually needed: a vet health certificate (within 10 days), vaccination record, and for international trips the destination's import permit. Snub-nosed breeds are often refused in the hold.</p>}
+          </div>}
 
           <div className="cab-step">
             <h3 className="cab-step-title">Contact for the e-ticket</h3>
@@ -940,6 +970,7 @@ export const FlightBookingPage: React.FC = () => {
                 <table className="stay-price">
                   <tbody>
                     <tr><td>Travellers</td><td>{b.travellers}</td></tr>
+                    {b.requests && <tr><td>Requests</td><td>{b.requests}</td></tr>}
                     {(b.cabinBag || b.checkedBag) && <tr><td>Baggage per person</td><td>{[b.cabinBag && `cabin ${b.cabinBag}`, b.checkedBag ? `check-in ${b.checkedBag}` : 'no check-in bag'].filter(Boolean).join(', ')}</td></tr>}
                     <tr className="stay-price-total"><td>{paid || !b.payment ? 'Total paid' : submitted ? 'Total (fare checked when you submitted)' : 'Total'}</td><td>{money(b.total, b.currency)}</td></tr>
                     {submitted && b.payment && <tr><td>Payment</td><td data-testid="payment-row">{b.payment.text}</td></tr>}

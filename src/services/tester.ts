@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react';
 import { IS_APP } from './apiBase';
+import { cabApi } from './cabApi';
 import { MARKETPLACE_LIVE, marketplaceUrl } from './marketplace';
 
 /**
@@ -32,4 +34,33 @@ export async function testerOff(): Promise<void> {
   if (!ON) return;
   await fetch(marketplaceUrl('/cab-api/tester-off'), { cache: 'no-store', credentials: 'same-origin', redirect: 'manual' }).catch(() => undefined);
   window.dispatchEvent(new Event(TESTER_EVENT));
+}
+
+// ---------------------------------------------------------------- is this browser a tester's now?
+/**
+ * New features show only to testers until the owner says they are ready. Asked once per page load and
+ * shared by every caller; asked again after a sign-in or sign-out (TESTER_EVENT).
+ */
+let asked: Promise<boolean> | null = null;
+if (typeof window !== 'undefined') window.addEventListener(TESTER_EVENT, () => { asked = null; });
+export const testerNow = (): Promise<boolean> => (asked ??= cabApi<{ tester: boolean }>('/tester').then((r) => !!r.tester).catch(() => false));
+
+/** null while asking, then true or false */
+export function useTester(): boolean | null {
+  const [t, setT] = useState<boolean | null>(null);
+  useEffect(() => {
+    let gone = false;
+    const ask = () => void testerNow().then((v) => { if (!gone) setT(v); });
+    ask();
+    window.addEventListener(TESTER_EVENT, ask);
+    return () => { gone = true; window.removeEventListener(TESTER_EVENT, ask); };
+  }, []);
+  return t;
+}
+
+/** pet-friendly travel (hotels, food, rides, flights, holidays): testers only until the owner turns it on */
+export const PETS_FOR_EVERYONE = false;
+export function usePets(): boolean {
+  const t = useTester();
+  return PETS_FOR_EVERYONE || t === true;
 }

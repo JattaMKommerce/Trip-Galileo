@@ -1,12 +1,14 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ArrowRight, BedDouble, Camera, Car, Check, ChevronRight, Coffee, Landmark, Leaf, MapPin, Moon, Plane, Plus,
+  ArrowRight, BedDouble, Camera, Car, Check, ChevronRight, Coffee, Dog, Landmark, Leaf, MapPin, Moon, Plane, Plus,
   RotateCcw, Route, Sun, Sunrise, Sunset, Trash2, Utensils, X
 } from 'lucide-react';
 import type { HolidayPackage } from '../../types/travel';
 import { SIGHTSEEING, type Activity } from '../../data/sightseeing';
 import { img } from '../../data/images';
 import { formatPrice } from '../../utils/currency';
+import { TRANSFER_KINDS, TransferPick, defaultTransfer, transferName } from '../ride/TransferPick';
+import { usePets } from '../../services/tester';
 
 /**
  * The holiday, day by day: each day's transfers, cab, sightseeing stops, activities, meals and hotel night, read
@@ -36,7 +38,7 @@ type Kind = 'transfer' | 'hotel' | 'meal' | 'activity' | 'car' | 'sight';
 type Slot = 'morning' | 'day' | 'evening' | 'night';
 interface Item { id: string; kind: Kind; slot: Slot; title: string; sub?: string; included: boolean; removable: boolean; price?: number; photo?: string }
 interface Photo { name: string; title: string; image: string; desc?: string; url?: string; credit?: string }
-interface Eat { name: string; cuisine?: string; veg?: boolean; vegOnly?: boolean; km?: number; url?: string }
+interface Eat { name: string; cuisine?: string; veg?: boolean; vegOnly?: boolean; pets?: boolean; km?: number; url?: string }
 interface Food { place: string; restaurants: Eat[] }
 
 const NOT = /\b(not included|excluded|excluding|exclude|extra|own cost|on request)\b/i;
@@ -132,7 +134,12 @@ export const TripBuilder: React.FC<Props> = ({ pkg, inclusions, hotelCats, categ
   const sightCar = has(/(car|cab|vehicle|coach).*(sightseeing)|(sightseeing).*(car|cab|vehicle|coach)/i);
   const catName = category || hotelCats[0]?.name || '';
   const pax = Math.max(1, travellers);
-  const vehicle = pax <= 3 ? 'Private sedan, seats up to 3' : pax <= 6 ? 'Private SUV, seats up to 6' : 'Tempo Traveller, seats up to 12';
+  // the vehicle for transfers and drives: the traveller can choose another (TransferPick); our team confirms it
+  const [car, setCar] = useState(() => defaultTransfer(pax));
+  const [pet, setPet] = useState(false);
+  const pets = usePets();
+  useEffect(() => { setCar((c) => ((TRANSFER_KINDS.find((x) => x.k === c)?.seats ?? 0) >= pax ? c : defaultTransfer(pax))); }, [pax]);
+  const vehicle = `Private ${transferName(car).toLowerCase().replace('innova / muv', 'Innova')}, seats up to ${TRANSFER_KINDS.find((x) => x.k === car)?.seats ?? 4}${pet ? ', pet-friendly' : ''}`;
   const country = pkg.region === 'domestic' ? 'India' : pkg.destinationName;
 
   // the places every day visits, from its text (the cities themselves are the route, not stops)
@@ -190,10 +197,12 @@ export const TripBuilder: React.FC<Props> = ({ pkg, inclusions, hotelCats, categ
     if (arrive.trim()) lines.push(`Arrival (for pick-up): ${arrive.trim()}`);
     if (leave.trim()) lines.push(`Departure (for drop): ${leave.trim()}`);
     if (occasion) lines.push(`Occasion: ${occasion}`);
+    if (car !== defaultTransfer(pax)) lines.push(`Vehicle for transfers and drives: ${transferName(car)}`);
+    if (pet) lines.push('Travelling with a pet: pet-friendly hotels, cars and restaurants please');
     const addOns = Object.values(added).flat().reduce((s, it) => s + (it.price || 0) * pax, 0);
     const count = removed.length + Object.values(added).flat().length;
     onChange({ lines, addOns, count });
-  }, [base, removed, added, food, allergy, arrive, leave, occasion, pax]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [base, removed, added, food, allergy, arrive, leave, occasion, pax, car, pet]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* ---------- photos and restaurants for the days coming into view ---------- */
   const [near, setNear] = useState<number[]>([]);
@@ -423,11 +432,11 @@ export const TripBuilder: React.FC<Props> = ({ pkg, inclusions, hotelCats, categ
         {m.loading && <div className="ib-eat-list"><span className="ib-skel" /><span className="ib-skel" /><span className="ib-skel" /></div>}
         {!m.loading && m.list.length > 0 && (
           <div className="ib-eat-list">
-            {m.list.map((r) => {
+            {(pet ? [...m.list].sort((a, b) => Number(!!b.pets) - Number(!!a.pets)) : m.list).map((r) => {
               const on = !!chosen?.title.includes(`at ${r.name}`);
               return (
                 <button key={r.name} type="button" className={`ib-rest${on ? ' on' : ''}`} onClick={() => pickR(r)} data-testid="ib-eat-add" aria-pressed={on}>
-                  <span className="ib-rest-name">{isVeg(r) && <Leaf size={12} className="ib-veg" aria-label="Vegetarian options" />}{r.name}</span>
+                  <span className="ib-rest-name">{isVeg(r) && <Leaf size={12} className="ib-veg" aria-label="Vegetarian options" />}{r.name}{r.pets && <Dog size={12} className="ib-pet" aria-label="Pets welcome" />}</span>
                   <small>{[r.vegOnly ? 'Pure veg' : '', r.cuisine ? r.cuisine.replace(/[_;]/g, ' ').replace(/\s+/g, ' ') : 'Restaurant', dist(r.km) ? `${dist(r.km)} away` : ''].filter(Boolean).join(' · ')}</small>
                   <em>{on ? <><Check size={12} /> Chosen</> : <><Plus size={12} /> {includedAtHotel ? 'Eat here' : `Add ${meal}`}</>}</em>
                 </button>
@@ -587,6 +596,14 @@ export const TripBuilder: React.FC<Props> = ({ pkg, inclusions, hotelCats, categ
           {!(transfers || isAdded(0, 'add-pickup')) && <label><span>Arrival</span><input className="form-control" value={arrive} onChange={(e) => setArrive(e.target.value)} placeholder="Flight or train number and time" maxLength={100} /></label>}
           {!(transfers || isAdded(days.length - 1, 'add-drop')) && <label><span>Departure</span><input className="form-control" value={leave} onChange={(e) => setLeave(e.target.value)} placeholder="Flight or train number and time" maxLength={100} /></label>}
         </div>
+        <div className="ib-car-pick">
+          <span className="ib-pref-label">Your vehicle for transfers and drives</span>
+          <TransferPick value={car} onChange={setCar} pax={pax} city={days[0]?.location || pkg.destinationName} date={travelDate} pet={pet} testid="ib-car" />
+        </div>
+        {pets && <label className={`pet-toggle${pet ? ' on' : ''}`}>
+          <input type="checkbox" checked={pet} onChange={(e) => setPet(e.target.checked)} data-testid="ib-pet" />
+          <span><b>Travelling with a pet</b><small>We choose pet-friendly hotels and cars, and mark restaurants where pets are welcome (<Dog size={11} />, from OpenStreetMap). Our team confirms each one.</small></span>
+        </label>}
         <p className="ib-muted"><ChevronRight size={13} /> Your changes go to our team with your request: they confirm the hotels, cabs, restaurants and activities and the final price before you pay.</p>
       </section>
     </div>

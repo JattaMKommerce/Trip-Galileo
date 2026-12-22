@@ -7,6 +7,12 @@
  *   GET /api/places.php?kind=food&places=Calangute|Baga|North%20Goa&country=India
  *       → { "place", "restaurants": [ { "name", "cuisine", "veg", "km", "url" } ] }
  *       (the first of the places that is a town or a sight is used; a whole district or state is too wide)
+ *       Each restaurant says "pets": true when OpenStreetMap marks dogs as welcome (dog=yes / leashed / outside).
+ *
+ * For the cabs map (no Google key needed):
+ *   GET /api/places.php?kind=search&q=Baga%20beach&lat=15.5&lng=73.8  → { "places": [ { "name", "address", "lat", "lng" } ] }  (Photon)
+ *   GET /api/places.php?kind=reverse&lat=15.55&lng=73.75             → { "name", "address", "city", "country" }             (Photon)
+ *   GET /api/places.php?kind=route&points=15.5,73.8;15.6,73.7         → { "km", "minutes", "path": [[lat, lng], …] }          (OSRM, by road)
  *
  * Sources: Wikipedia (page photos, CC licences, linked back) and OpenStreetMap (Nominatim to find the place,
  * Overpass for named restaurants within 3 km; data © OpenStreetMap contributors, ODbL). Both ask for an
@@ -189,7 +195,7 @@ if ($kind === 'food') {
     $places = array_values(array_filter(array_map(fn ($n) => clean($n, 60), explode('|', (string) ($_GET['places'] ?? ($_GET['place'] ?? '')))), fn ($n) => mb_strlen($n) >= 2));
     $places = array_slice($places, 0, 4);
     if (!$places) out(400, ['error' => 'places']);
-    $fkey = 'food3|' . mb_strtolower(implode('|', $places) . '|' . $country);
+    $fkey = 'food4|' . mb_strtolower(implode('|', $places) . '|' . $country);
     $hit = cached($fkey, 14 * 86400);
     if ($hit !== null) out(200, $hit);
     count_lookup();
@@ -257,9 +263,10 @@ if ($kind === 'food') {
         $vegTag = (string) ($t['diet:vegetarian'] ?? '');
         $veg = in_array($vegTag, ['yes', 'only'], true) || stripos($cuisine, 'vegetarian') !== false;
         // places with more details (cuisine, hours, website, phone) are usually established ones: first
-        $score = (isset($t['cuisine']) ? 3 : 0) + (isset($t['opening_hours']) ? 2 : 0) + (isset($t['website']) || isset($t['contact:website']) ? 2 : 0) + (isset($t['phone']) || isset($t['contact:phone']) ? 1 : 0) - $km / 2;
+        $score = (isset($t['dog']) ? 1 : 0) + (isset($t['cuisine']) ? 3 : 0) + (isset($t['opening_hours']) ? 2 : 0) + (isset($t['website']) || isset($t['contact:website']) ? 2 : 0) + (isset($t['phone']) || isset($t['contact:phone']) ? 1 : 0) - $km / 2;
         if ($wide) $km = 0.0;
-        $list[] = ['name' => $name, 'cuisine' => mb_substr($cuisine, 0, 50), 'veg' => $veg, 'vegOnly' => $vegTag === 'only', 'km' => $wide ? null : $km, 'url' => 'https://www.openstreetmap.org/' . ($e['type'] ?? 'node') . '/' . (int) ($e['id'] ?? 0), 's' => $score];
+        $pets = in_array((string) ($t['dog'] ?? ''), ['yes', 'leashed', 'outside'], true);
+        $list[] = ['name' => $name, 'cuisine' => mb_substr($cuisine, 0, 50), 'veg' => $veg, 'vegOnly' => $vegTag === 'only', 'pets' => $pets, 'km' => $wide ? null : $km, 'url' => 'https://www.openstreetmap.org/' . ($e['type'] ?? 'node') . '/' . (int) ($e['id'] ?? 0), 's' => $score];
     }
     usort($list, fn ($a, $b) => $b['s'] <=> $a['s']);
     $seen = [];
@@ -274,6 +281,92 @@ if ($kind === 'food') {
     }
     $res = ['place' => $place, 'restaurants' => $top];
     if ($top) keep($fkey, $res);
+    out(200, $res);
+}
+
+// ---- the cabs map: search a place, name a point, the road route (open data; no key)
+/** a point from the query: two numbers in range, else null */
+function point_of($lat, $lng): ?array
+{
+    if (!is_numeric($lat) || !is_numeric($lng)) return null;
+    $a = round((float) $lat, 6);
+    $b = round((float) $lng, 6);
+    return abs($a) <= 90 && abs($b) <= 180 && ($a != 0.0 || $b != 0.0) ? [$a, $b] : null;
+}
+/** a Photon feature as a place: its name, a short address, its point */
+function photon_place(array $f): ?array
+{
+    $p = $f['properties'] ?? [];
+    $c = $f['geometry']['coordinates'] ?? null;
+    if (!is_array($c) || count($c) < 2) return null;
+    $name = (string) ($p['name'] ?? '');
+    $street = trim(((string) ($p['housenumber'] ?? '')) . ' ' . ((string) ($p['street'] ?? '')));
+    $parts = array_values(array_unique(array_filter([$street, (string) ($p['district'] ?? ''), (string) ($p['city'] ?? ($p['town'] ?? ($p['village'] ?? ''))), (string) ($p['state'] ?? ''), (string) ($p['country'] ?? '')], fn ($x) => $x !== '' && $x !== $name)));
+    if ($name === '') $name = $street !== '' ? $street : (string) ($parts[0] ?? '');
+    if ($name === '') return null;
+    return [
+        'name' => mb_substr($name, 0, 120), 'address' => mb_substr(implode(', ', $parts), 0, 200),
+        'city' => (string) ($p['city'] ?? ($p['town'] ?? ($p['village'] ?? ($p['county'] ?? '')))), 'country' => (string) ($p['country'] ?? ''),
+        'lat' => round((float) $c[1], 6), 'lng' => round((float) $c[0], 6)
+    ];
+}
+
+if ($kind === 'search') {
+    $q = clean((string) ($_GET['q'] ?? ''), 100);
+    if (mb_strlen($q) < 2) out(400, ['error' => 'q']);
+    $near = point_of($_GET['lat'] ?? null, $_GET['lng'] ?? null);
+    $skey = 'srch1|' . mb_strtolower($q) . '|' . ($near ? round($near[0], 1) . ',' . round($near[1], 1) : '');
+    $hit = cached($skey, 7 * 86400);
+    if ($hit !== null) out(200, $hit);
+    count_lookup();
+    $args = ['q' => $q, 'limit' => 7, 'lang' => 'en'];
+    if ($near) $args += ['lat' => $near[0], 'lon' => $near[1], 'location_bias_scale' => 0.4];
+    $j = get_json('https://photon.komoot.io/api/?' . http_build_query($args), null, 8);
+    if ($j === null) out(200, ['places' => []]);
+    $list = [];
+    foreach ($j['features'] ?? [] as $f) {
+        $pl = is_array($f) ? photon_place($f) : null;
+        if ($pl) $list[] = $pl;
+    }
+    $res = ['places' => $list];
+    if ($list) keep($skey, $res);
+    out(200, $res);
+}
+
+if ($kind === 'reverse') {
+    $pt = point_of($_GET['lat'] ?? null, $_GET['lng'] ?? null);
+    if (!$pt) out(400, ['error' => 'point']);
+    $rkey = 'rev1|' . round($pt[0], 4) . ',' . round($pt[1], 4);
+    $hit = cached($rkey, 30 * 86400);
+    if ($hit !== null) out(200, $hit);
+    count_lookup();
+    $j = get_json('https://photon.komoot.io/reverse?' . http_build_query(['lat' => $pt[0], 'lon' => $pt[1], 'limit' => 1, 'lang' => 'en']), null, 8);
+    $pl = is_array($j['features'][0] ?? null) ? photon_place($j['features'][0]) : null;
+    if (!$pl) out(200, ['name' => '', 'address' => '', 'city' => '', 'country' => '']);
+    unset($pl['lat'], $pl['lng']);
+    keep($rkey, $pl);
+    out(200, $pl);
+}
+
+if ($kind === 'route') {
+    $pts = [];
+    foreach (array_slice(explode(';', (string) ($_GET['points'] ?? '')), 0, 6) as $raw) {
+        $xy = explode(',', $raw);
+        $pt = point_of($xy[0] ?? null, $xy[1] ?? null);
+        if ($pt) $pts[] = $pt;
+    }
+    if (count($pts) < 2) out(400, ['error' => 'points']);
+    $rkey = 'route1|' . implode(';', array_map(fn ($p) => round($p[0], 4) . ',' . round($p[1], 4), $pts));
+    $hit = cached($rkey, 7 * 86400);
+    if ($hit !== null) out(200, $hit);
+    count_lookup();
+    $coords = implode(';', array_map(fn ($p) => $p[1] . ',' . $p[0], $pts));
+    $j = get_json('https://router.project-osrm.org/route/v1/driving/' . $coords . '?overview=simplified&geometries=geojson&steps=false', null, 10);
+    $r = $j['routes'][0] ?? null;
+    if (!is_array($r) || ($j['code'] ?? '') !== 'Ok') out(200, ['km' => null, 'minutes' => null, 'path' => []]);
+    $path = array_map(fn ($c) => [round((float) $c[1], 5), round((float) $c[0], 5)], $r['geometry']['coordinates'] ?? []);
+    $res = ['km' => round(((float) $r['distance']) / 1000, 1), 'minutes' => (int) ceil(((float) $r['duration']) / 60), 'path' => $path];
+    keep($rkey, $res);
     out(200, $res);
 }
 

@@ -54,6 +54,7 @@ const HolidayLockPage = lazy(() => import('./pages/HolidayLockPage').then((m) =>
 const GroupToursPage = lazy(() => import('./pages/GroupToursPage').then((m) => ({ default: m.GroupToursPage })));
 const VisaPage = lazy(() => import('./pages/VisaPage').then((m) => ({ default: m.VisaPage })));
 const CabsPage = lazy(() => import('./pages/CabsPage').then((m) => ({ default: m.CabsPage })));
+const PetFriendlyPage = lazy(() => import('./pages/PetFriendlyPage').then((m) => ({ default: m.PetFriendlyPage })));
 const QuotesPage = lazy(() => import('./pages/QuotesPage').then((m) => ({ default: m.QuotesPage })));
 const HotelsPage = lazy(() => import('./pages/HotelsPage').then((m) => ({ default: m.HotelsPage })));
 const FlightsPage = lazy(() => import('./pages/FlightsPage').then((m) => ({ default: m.FlightsPage })));
@@ -486,6 +487,7 @@ export const App: React.FC = () => {
     if ((m = matchPath('/international/:slug', p))) return <PackagesListPage region="international" destinationSlug={m.slug} query={route.query} />;
     if ((m = matchPath('/package/:slug', p))) return <PackageDetailPage slug={m.slug} />;
     if (p === '/group-tours') return <GroupToursPage />;
+    if (p === '/pet-friendly') return <PetFriendlyPage />;
     if (MARKETPLACE_LIVE) {
       if (p === '/cabs') return <CabsPage />;
       if (p === '/hotels') return <HotelsPage />;

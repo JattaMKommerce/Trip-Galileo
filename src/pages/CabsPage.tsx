@@ -5,12 +5,13 @@ import { CabsSoon } from '../components/cabs/CabsSoon';
 import { usePageTitle } from '../router';
 import { useSite } from '../context/SiteContext';
 import { cabApi, CabApiError as ApiError, type Fields } from '../services/cabApi';
+import { testerNow } from '../services/tester';
 import { navigate } from '../router';
 import { holidayCart, useHolidayCart } from '../services/holidayCart';
 import { mapsKey, roadRoute, loadMaps, type Point, type Route } from '../services/googleMaps';
 import { PlaceSearch } from '../components/maps/PlaceSearch';
 import { TripMap } from '../components/maps/TripMap';
-import { RideNow } from '../components/maps/RideNow';
+import { RideApp } from '../components/ride/RideApp';
 
 /**
  * Cabs: the customer picks a city and a trip, sees a price for each vehicle type, and books.
@@ -20,6 +21,8 @@ import { RideNow } from '../components/maps/RideNow';
  * Holiday package pages open this with ?city=…&type=…&pkg=<package title>.
  * With a Google Maps key (from /cab-api/options): pickup and drop are searched on Google, shown on a map
  * with the road route, and the route's distance is used for the price. Without one: typed addresses.
+ * "Ride" (components/ride/RideApp): the taxi-app way, now or scheduled, on the open map, while the
+ * platform says rides are on (testers, until the owner turns them on for everyone).
  */
 
 interface Options { cities: string[]; vehicles: Record<string, string>; tripTypes: Record<string, string> }
@@ -43,7 +46,7 @@ export const CabsPage: React.FC = () => {
 
   /** cabs are open to testers only for now: everyone else sees "launching soon" */
   const [tester, setTester] = useState<boolean | null>(null);
-  useEffect(() => { cabApi<{ tester: boolean }>('/tester').then((r) => setTester(!!r.tester)).catch(() => setTester(false)); }, []);
+  useEffect(() => { void testerNow().then(setTester); }, []);
   const [opts, setOpts] = useState<Options | null>(null);
   const [trip, setTrip] = useState({
     city: (q.get('city') || '').slice(0, 80),
@@ -272,20 +275,17 @@ export const CabsPage: React.FC = () => {
         <section className="section-wrapper">
           <div className="container cab-wrap">
             {rideOn && !done && !pkg && (
-              <div className="ride-modes" role="tablist" aria-label="When">
+              <div className="ride-modes" role="tablist" aria-label="Kind of cab">
                 <button type="button" role="tab" aria-selected={mode === 'now'} className={`ride-mode${mode === 'now' ? ' is-on' : ''}`} onClick={() => setMode('now')} data-testid="mode-now">
-                  <Car size={18} /> <span><b>Ride now</b><small>A car in minutes</small></span>
+                  <Car size={18} /> <span><b>Ride</b><small>Bike, auto or car · now or scheduled</small></span>
                 </button>
                 <button type="button" role="tab" aria-selected={mode === 'later'} className={`ride-mode${mode === 'later' ? ' is-on' : ''}`} onClick={() => { sessionStorage.setItem('tg:ride-seen', '1'); setMode('later'); }} data-testid="mode-later">
-                  <Clock size={18} /> <span><b>Book for later</b><small>Airport, local, outstation</small></span>
+                  <Clock size={18} /> <span><b>Airport, rental, outstation</b><small>Transfers, hourly packages, trips</small></span>
                 </button>
               </div>
             )}
             {rideOn && mode === 'now' && !done && !pkg ? (
-              <div className="enquiry-card">
-                <h2 className="enquiry-title">Ride now</h2>
-                <RideNow name={who.customer_name} mobile={who.customer_mobile} onLater={later} />
-              </div>
+              <RideApp name={who.customer_name} mobile={who.customer_mobile} onMoreWays={later} />
             ) : done ? (
               <div className="enquiry-card enquiry-success" data-testid="cab-done">
                 <CheckCircle2 size={44} className="enquiry-success-icon" />
