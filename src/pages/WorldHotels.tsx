@@ -808,7 +808,7 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
                   {tester && (prefs.pickup || prefs.drop) && (
                     <>
                       <TransferPick value={carOf()} onChange={(k) => setPrefs((x) => ({ ...x, car: k }))} pax={guestsCount} city={hotel.hotel.city} date={hotel.stay.checkIn} pet={prefs.pet} testid="rb-car" />
-                      <p className="rb-muted">Our team books the {transferName(carOf()).toLowerCase()} and confirms its price with you before you pay. Nothing is charged now. The driver's name, car number and photos come before the trip.</p>
+                      <p className="rb-muted">Our team books the {transferName(carOf()).replace(/^(Hatchback|Sedan)$/, (m) => m.toLowerCase())} and confirms its price with you before you pay. Nothing is charged now. The driver's name, car number and photos come before the trip.</p>
                     </>
                   )}
                 </div>
