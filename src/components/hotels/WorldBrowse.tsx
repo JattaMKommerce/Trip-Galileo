@@ -1,6 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { BedDouble, ChevronLeft, ChevronRight, MapPin, Search, SlidersHorizontal, Star, X } from 'lucide-react';
+import { BedDouble, ChevronLeft, ChevronRight, List, Map as MapIcon, MapPin, Search, SlidersHorizontal, Star, X } from 'lucide-react';
 import { stayApi } from '../../services/cabApi';
+import { HotelMap } from './HotelMap';
+import { PriceDates } from './PriceDates';
+import { CompareToggle, COMPARE_MAX, type CompareHotel } from './Compare';
+import { CityPanel, CountryGrid } from './WhereExplorer';
 import '../../styles/hotels-list.css';
 
 /**
@@ -10,10 +14,10 @@ import '../../styles/hotels-list.css';
  */
 
 interface BrowseHotel { id: string; name: string; address: string; city: string; stars: number; rating: number; reviewCount: number; photo: string; type: string; chain: string; amenities: string[]; lat: number | null; lng: number | null; country?: string }
-interface BrowsePage { country: string; city: string; hotels: BrowseHotel[]; total: number; page: number; perPage: number; pages: number; countries?: number; options: { types: string[]; amenities: string[] } }
+interface BrowsePage { country: string; city: string; hotels: BrowseHotel[]; total: number; page: number; perPage: number; pages: number; countries?: number; sorted?: number; sortedFrom?: number; options: { types: string[]; amenities: string[] } }
 interface Price { total: number; currency: string; refundable: boolean; board: string; breakfast: boolean }
 
-export interface BrowseFilters { cc: string; city: string; name: string; stars: number[]; rating: number; reviews: number; types: string[]; amenities: string[]; page: number }
+export interface BrowseFilters { cc: string; city: string; exact: boolean; sort: '' | 'rating' | 'reviews'; name: string; stars: number[]; rating: number; reviews: number; types: string[]; amenities: string[]; page: number }
 
 const TYPES = ['Hotels', 'Resorts', 'Apartments', 'Villas & holiday homes', 'Homestays & guest houses', 'Hostels', 'B&Bs & inns', 'Heritage & palaces', 'Lodges & camps', 'Houseboats', 'Motels'];
 const AMENITIES = ['Free WiFi', 'Swimming pool', 'Free parking', 'Restaurant', 'Fitness centre', 'Spa', 'Airport shuttle', 'Bar', 'Room service', 'Air conditioning', '24-hour front desk', 'Family rooms', 'Wheelchair accessible', 'Pets allowed', 'Kitchen'];
@@ -31,6 +35,8 @@ export function browseFromUrl(q: URLSearchParams, fallbackCountry: string): Brow
   return {
     cc: /^(ALL|[A-Za-z]{2})$/.test(q.get('cc') || '') ? (q.get('cc') as string).toUpperCase() : fallbackCountry,
     city: (q.get('area') || '').slice(0, 80),
+    exact: q.get('ex') === '1',
+    sort: q.get('sort') === 'rating' || q.get('sort') === 'reviews' ? (q.get('sort') as 'rating' | 'reviews') : '',
     name: (q.get('name') || '').slice(0, 60),
     stars: (q.get('stars') || '').split(',').map(Number).filter((n) => n >= 1 && n <= 5),
     rating: Number(q.get('score')) || 0,
@@ -42,10 +48,12 @@ export function browseFromUrl(q: URLSearchParams, fallbackCountry: string): Brow
 }
 function toUrl(f: BrowseFilters) {
   const q = new URLSearchParams(window.location.search);
-  ['city', 'q', 'country', 'pid', 'cc', 'area', 'name', 'stars', 'score', 'reviews', 'types', 'amen', 'pg'].forEach((k) => q.delete(k));
+  ['city', 'q', 'country', 'pid', 'cc', 'area', 'ex', 'sort', 'name', 'stars', 'score', 'reviews', 'types', 'amen', 'pg'].forEach((k) => q.delete(k));
   q.set('all', '1');
   q.set('cc', f.cc);
   if (f.city) q.set('area', f.city);
+  if (f.city && f.exact) q.set('ex', '1');
+  if (f.sort) q.set('sort', f.sort);
   if (f.name) q.set('name', f.name);
   if (f.stars.length) q.set('stars', f.stars.join(','));
   if (f.rating) q.set('score', String(f.rating));
@@ -66,9 +74,14 @@ interface Props {
   nights: number;
   busy: boolean;
   onOpen: (id: string) => void;
+  /** a day picked on the price-by-date strip: the stay moves to it */
+  onDay: (day: string) => void;
+  compare: CompareHotel[];
+  onCompare: (h: CompareHotel) => void;
 }
 
-export const WorldBrowse: React.FC<Props> = ({ countries, byCountry, worldTotal, initial, stay, nights, busy, onOpen }) => {
+export const WorldBrowse: React.FC<Props> = ({ countries, byCountry, worldTotal, initial, stay, nights, busy, onOpen, onDay, compare, onCompare }) => {
+  const [view, setView] = useState<'list' | 'map'>('list');
   const [f, setF] = useState<BrowseFilters>(initial);
   const [cityText, setCityText] = useState(initial.city);
   const [nameText, setNameText] = useState(initial.name);
@@ -87,7 +100,7 @@ export const WorldBrowse: React.FC<Props> = ({ countries, byCountry, worldTotal,
   const change = (x: Partial<BrowseFilters>) => setF((o) => ({ ...o, ...x, page: 'page' in x ? (x.page as number) : 0 }));
   // typing in the city or name boxes searches once the visitor stops typing
   useEffect(() => {
-    const t = setTimeout(() => { if (cityText.trim() !== f.city || nameText.trim() !== f.name) change({ city: cityText.trim(), name: nameText.trim() }); }, 700);
+    const t = setTimeout(() => { if (cityText.trim() !== f.city || nameText.trim() !== f.name) change({ city: cityText.trim(), exact: cityText.trim() === f.city && f.exact, name: nameText.trim() }); }, 700);
     return () => clearTimeout(t);
   }, [cityText, nameText]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -97,7 +110,8 @@ export const WorldBrowse: React.FC<Props> = ({ countries, byCountry, worldTotal,
     setLoading(true);
     setError('');
     const q = new URLSearchParams({ country: f.cc, page: String(f.page) });
-    if (f.cc === 'ALL') { /* the filters are per country */ } else if (f.city) q.set('city', f.city);
+    if (f.cc === 'ALL') { /* the filters are per country */ } else if (f.city) { q.set('city', f.city); if (f.exact) q.set('exact', '1'); }
+    if (f.cc !== 'ALL' && f.sort) q.set('sort', f.sort);
     if (f.cc !== 'ALL') {
       if (f.name) q.set('name', f.name);
       if (f.stars.length) q.set('stars', f.stars.join(','));
@@ -135,7 +149,7 @@ export const WorldBrowse: React.FC<Props> = ({ countries, byCountry, worldTotal,
   };
   const toggle = (k: 'types' | 'amenities', v: string) => change({ [k]: f[k].includes(v) ? f[k].filter((y) => y !== v) : [...f[k], v] });
   const toggleStar = (n: number) => change({ stars: f.stars.includes(n) ? f.stars.filter((y) => y !== n) : [...f.stars, n].sort() });
-  const clearAll = () => { setCityText(''); setNameText(''); change({ city: '', name: '', stars: [], rating: 0, reviews: 0, types: [], amenities: [] }); };
+  const clearAll = () => { setCityText(''); setNameText(''); change({ city: '', exact: false, name: '', stars: [], rating: 0, reviews: 0, types: [], amenities: [] }); };
 
   const all = f.cc === 'ALL';
   const nameOf = (cc: string) => countries.find((c) => c.code === cc)?.name || cc;
@@ -143,7 +157,7 @@ export const WorldBrowse: React.FC<Props> = ({ countries, byCountry, worldTotal,
 
   const sorted = [...countries].filter((c) => (byCountry[c.code] ?? 1) > 0).sort((a, b) => a.name.localeCompare(b.name));
   const chips: Array<[string, () => void]> = all ? [] : [
-    ...(f.city ? [[`In ${f.city}`, () => { setCityText(''); change({ city: '' }); }] as [string, () => void]] : []),
+    ...(f.city ? [[`In ${f.city}`, () => { setCityText(''); change({ city: '', exact: false }); }] as [string, () => void]] : []),
     ...(f.name ? [[`“${f.name}”`, () => { setNameText(''); change({ name: '' }); }] as [string, () => void]] : []),
     ...f.stars.map((n) => [`${n} star`, () => toggleStar(n)] as [string, () => void]),
     ...(f.rating ? [[`Guest rating ${f.rating}+`, () => change({ rating: 0 })] as [string, () => void]] : []),
@@ -185,7 +199,7 @@ export const WorldBrowse: React.FC<Props> = ({ countries, byCountry, worldTotal,
         <fieldset className="wb-set" disabled={all}>
         <div className="hl-fblock">
           <h4>City or area</h4>
-          <div className="wr-name"><MapPin size={14} /><input value={cityText} onChange={(e) => setCityText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') change({ city: cityText.trim() }); }} placeholder={`Anywhere in ${countryName}`} aria-label="City or area" data-testid="wb-city" /></div>
+          <div className="wr-name"><MapPin size={14} /><input value={cityText} onChange={(e) => setCityText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') change({ city: cityText.trim(), exact: false }); }} placeholder={`Anywhere in ${countryName}`} aria-label="City or area" data-testid="wb-city" /></div>
         </div>
         <div className="hl-fblock">
           <h4>Hotel name or brand</h4>
@@ -225,7 +239,19 @@ export const WorldBrowse: React.FC<Props> = ({ countries, byCountry, worldTotal,
             {data ? <><b>{inr(data.total)}</b> {data.total === 1 ? 'hotel' : 'hotels'} {all ? `worldwide, in ${data.countries || ''} countries` : `in ${data.city ? `${data.city}, ` : ''}${nameOf(data.country)}`}</> : 'Finding hotels…'}
             {!all && !chips.length && worldTotal > 0 && <small className="wb-of"> of {inr(worldTotal)} worldwide</small>}
           </span>
-          <span className="wb-sortnote">{all ? (data?.hotels[0]?.country ? `Now showing ${nameOf(data.hotels[0].country)}` : '') : 'Most popular first'}</span>
+          {all ? <span className="wb-sortnote">{data?.hotels[0]?.country ? `Now showing ${nameOf(data.hotels[0].country)}` : ''}</span> : (
+            <label className="wb-sort"><span>Sort</span>
+              <select value={f.sort} onChange={(e) => change({ sort: e.target.value as BrowseFilters['sort'] })} aria-label="Sort by" data-testid="wb-sort">
+                <option value="">Popular</option>
+                <option value="rating">Guest rating: high to low</option>
+                <option value="reviews">Most reviewed</option>
+              </select>
+            </label>
+          )}
+          <div className="wb-view" role="group" aria-label="View">
+            <button type="button" className={view === 'list' ? 'on' : ''} onClick={() => setView('list')}><List size={14} /> List</button>
+            <button type="button" className={view === 'map' ? 'on' : ''} onClick={() => setView('map')} data-testid="wb-map-btn"><MapIcon size={14} /> Map</button>
+          </div>
           <button type="button" className="hl-ftoggle" onClick={() => setDrawer(true)}><SlidersHorizontal size={15} /> Filters{chips.length ? ` (${chips.length})` : ''}</button>
         </div>
         {chips.length > 0 && (
@@ -233,6 +259,15 @@ export const WorldBrowse: React.FC<Props> = ({ countries, byCountry, worldTotal,
             {chips.map(([l, off]) => <button key={l} type="button" onClick={off}>{l} <X size={12} /></button>)}
             <button type="button" className="wb-clear" onClick={clearAll}>Clear all</button>
           </div>
+        )}
+        {all && worldTotal > 0 && <CountryGrid countries={countries} byCountry={byCountry} total={worldTotal} onPick={(cc) => { setCityText(''); change({ cc, city: '', exact: false }); }} />}
+        {!all && !f.city && <CityPanel country={f.cc} countryName={countryName} onPick={(c) => { setCityText(c); change({ city: c, exact: true }); top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} />}
+        {!all && f.city && <button type="button" className="wb-back" onClick={() => { setCityText(''); change({ city: '', exact: false }); }}><ChevronLeft size={15} /> All places in {countryName}</button>}
+        {data && f.sort && !all && (
+          <p className="wb-sortinfo">{data.sortedFrom ? `Sorted by ${f.sort === 'rating' ? 'guest rating' : 'number of reviews'}: the ${inr(data.sorted || 0)} hotels ${f.sort === 'rating' ? `rated ${data.sortedFrom}+` : `with ${inr(data.sortedFrom)}+ reviews`}. Choose a city to sort every hotel.` : `Sorted by ${f.sort === 'rating' ? 'guest rating (hotels with 10 or more reviews first)' : 'number of reviews'}: all ${inr(data.sorted || 0)} hotels.`}</p>
+        )}
+        {data && data.hotels.length > 1 && nights > 0 && stay.check_in && (
+          <PriceDates mode="list" hotelIds={data.hotels.map((h) => h.id)} checkIn={stay.check_in} nights={nights} rooms={stay.rooms} adults={stay.adults} childrenAges={stay.children_ages} onPick={onDay} />
         )}
         <p className="hl-note">{nights > 0 ? `Prices are for ${nights} ${nights === 1 ? 'night' : 'nights'} on your dates in the search bar above, from our hotel partner, and are a guide until our team confirms them.` : 'Choose dates above to see prices.'}</p>
         {error && <div className="form-error" role="alert">{error} <button type="button" className="hl-link" onClick={() => setF({ ...f })}>Try again</button></div>}
@@ -245,7 +280,16 @@ export const WorldBrowse: React.FC<Props> = ({ countries, byCountry, worldTotal,
             <button type="button" className="btn btn-primary" onClick={clearAll}>Clear filters</button>
           </div>
         )}
-        {data && data.hotels.length > 0 && (
+        {data && data.hotels.length > 0 && view === 'map' && (
+          <div className="wb-mapbox">
+            <HotelMap pins={data.hotels.filter((h) => h.lat && h.lng).map((h) => {
+              const p = prices?.[h.id];
+              return { id: h.id, lat: h.lat as number, lng: h.lng as number, label: p ? money(p.total / Math.max(1, nights), p.currency) : h.rating ? `★ ${h.rating.toFixed(1)}` : h.name.slice(0, 14), title: h.name, sub: [h.city, h.rating ? `${h.rating.toFixed(1)} · ${inr(h.reviewCount)} reviews` : ''].filter(Boolean).join(' · '), photo: h.photo };
+            })} onOpen={onOpen} />
+            <small className="wb-mapnote">The {data.hotels.length} hotels on this page. Tap a pin to see the hotel.</small>
+          </div>
+        )}
+        {data && data.hotels.length > 0 && view === 'list' && (
           <div className={`hl-list${loading ? ' wb-loading' : ''}`}>
             {data.hotels.map((h) => {
               const p = prices?.[h.id];
@@ -259,6 +303,8 @@ export const WorldBrowse: React.FC<Props> = ({ countries, byCountry, worldTotal,
                     <div className="hc-top">
                       {h.type && h.type !== 'Hotels' && <span className="hc-place">{h.type.replace(/s$/, '')}</span>}
                       {h.chain && <span className="hc-place">{h.chain}</span>}
+                      <CompareToggle on={compare.some((c) => c.id === h.id)} full={compare.length >= COMPARE_MAX}
+                        onToggle={() => onCompare({ ...h, price: p ? { total: p.total, currency: p.currency, nights: Math.max(1, nights) } : null })} />
                     </div>
                     <h3 className="hc-title"><button type="button" className="wr-name-btn" onClick={() => onOpen(h.id)} disabled={busy}>{h.name}</button>
                       {h.stars > 0 && <span className="wr-stars" aria-label={`${h.stars} stars`}>{Array.from({ length: Math.min(5, Math.round(h.stars)) }, (_, i) => <Star key={i} size={12} fill="currentColor" />)}</span>}

@@ -1,11 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { CheckCircle2, Lock, MapPin, Printer, Search, XCircle } from 'lucide-react';
+import { BedDouble, CheckCircle2, Coffee, Eye, Lock, MapPin, Maximize2, Printer, Search, Users, XCircle } from 'lucide-react';
 import { PageHero } from '../components/site/PageHero';
 import { navigate, usePageTitle } from '../router';
 import { useSite } from '../context/SiteContext';
 import { stayApi, CabApiError as ApiError, type Fields } from '../services/cabApi';
 import { WorldResults, type WorldHotelCard } from '../components/hotels/WorldResults';
 import { WorldBrowse, browseFromUrl } from '../components/hotels/WorldBrowse';
+import { HotelMap } from '../components/hotels/HotelMap';
+import { ThingsToDo } from '../components/hotels/ThingsToDo';
+import { CompareBar, COMPARE_MAX, type CompareHotel } from '../components/hotels/Compare';
 import { WorldHotelDetail, type DetailOffer, type DetailView } from '../components/hotels/WorldHotelDetail';
 import { BookingProgress, IndicativeNote, PayLaterNote, StatusChips } from '../components/booking/PayPending';
 
@@ -136,11 +139,12 @@ const WhereTo: React.FC<{ value: string; country: string; countryName: string; o
 
 
 interface Booking {
-  ref: string; status: string; statusText: string; sandbox: boolean; indicative?: boolean; hotel: { id: string; name: string; address: string; city: string; country: string };
+  ref: string; status: string; statusText: string; sandbox: boolean; indicative?: boolean; hotel: { id: string; name: string; address: string; city: string; country: string; lat?: number | null; lng?: number | null };
   room: string; board: string; checkIn: string; checkOut: string; nights: number; rooms: number; adults: number; children: number; total: number; currency: string;
   refundable: boolean; freeCancelUntil: string | null; guest: string; hotelConfirmation: string; refund: { amount: number; fee: number } | null; canCancel: boolean;
   /** a submitted request (not booked, not paid) the customer can still withdraw */
   canWithdraw?: boolean; payment?: { state: string; text: string; paid: number }; submittedAt?: string;
+  extras?: { meal: string; allergies: string; arrival: string; pickup: string | null; drop: string | null; activities: string[] } | null;
 }
 interface Started { token: string; booking: Booking; priceChanged: boolean; cancellationChanged: boolean; payment: { secretKey: string; publicKey: string; returnUrl: string } | null }
 
@@ -241,6 +245,14 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [fields, setFields] = useState<Fields>({});
+  /** the guest's preferences and add-ons, sent with the booking request */
+  const [prefs, setPrefs] = useState({ meal_pref: '', allergies: '', arrival_time: '', pickup: false, pickup_info: '', drop: false, drop_info: '' });
+  const [acts, setActs] = useState<string[]>([]);
+  const [roomPic, setRoomPic] = useState(0);
+  /** hotels picked to compare, kept while the visitor looks around */
+  const [compare, setCompare] = useState<CompareHotel[]>(() => { try { return (JSON.parse(sessionStorage.getItem('tg-compare') || '[]') as CompareHotel[]).slice(0, COMPARE_MAX); } catch { return []; } });
+  useEffect(() => { try { sessionStorage.setItem('tg-compare', JSON.stringify(compare)); } catch { /* private mode */ } }, [compare]);
+  const toggleCompare = (h: CompareHotel) => setCompare((l) => (l.some((x) => x.id === h.id) ? l.filter((x) => x.id !== h.id) : l.length >= COMPARE_MAX ? l : [...l, h]));
   const canBook = opts.canBook !== false;
   const payNow = opts.payNow === true;
   /** booking is not open to this visitor yet: the hotel goes to our team as a request */
@@ -366,17 +378,26 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
     setBusy(false);
   };
 
-  const openHotel = async (id: string) => {
+  const openHotel = async (id: string, x?: Ask) => {
     setBusy(true);
     setError('');
     try {
-      setHotel(await stayApi<HotelView>('/world/hotel', { hotel_id: id, ...stayBody() }));
+      setHotel(await stayApi<HotelView>('/world/hotel', { hotel_id: id, ...stayBody(x) }));
       scrollUp();
     } catch (err) {
       fail(err);
     } finally {
       setBusy(false);
     }
+  };
+
+  /** a day picked on a price-by-date strip: the stay moves there, same number of nights */
+  const moveTo = (day: string) => {
+    const n = Math.max(1, s.check_in && s.check_out > s.check_in ? Math.round((Date.parse(s.check_out) - Date.parse(s.check_in)) / 86400_000) : 1);
+    const next: Ask = { ...s, check_in: day, check_out: plusDays(day, n) };
+    setS(next);
+    if (hotel) void openHotel(hotel.hotel.id, next);
+    else if (!all) void find(undefined, { check_in: next.check_in, check_out: next.check_out });
   };
 
   const book = async (e: React.FormEvent) => {
@@ -386,7 +407,7 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
     setError('');
     setFields({});
     try {
-      const r = await stayApi<Started>('/world/book', { offer_id: offer.offerId, first_name: who.first_name, last_name: who.last_name, email: who.email, mobile: who.mobile, special_requests: who.special_requests, agree: who.agree ? 'yes' : '' });
+      const r = await stayApi<Started>('/world/book', { offer_id: offer.offerId, first_name: who.first_name, last_name: who.last_name, email: who.email, mobile: who.mobile, special_requests: who.special_requests, agree: who.agree ? 'yes' : '', meal_pref: prefs.meal_pref, allergies: prefs.allergies, arrival_time: prefs.arrival_time, pickup: prefs.pickup ? 'yes' : '', pickup_info: prefs.pickup_info, drop: prefs.drop ? 'yes' : '', drop_info: prefs.drop_info, activities: acts.join('|') });
       // no payment gateway yet: the booking is submitted (payment pending); its own page shows where it stands
       if (!r.payment) return navigate(`/hotels/world/booking?t=${encodeURIComponent(r.token)}`);
       setStarted(r);
@@ -449,65 +470,174 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
     );
   }
 
-  // ---- 3. guest details for the chosen room
+  // ---- 3. review and book: the chosen room in full, the guest, their preferences and add-ons, the price beside it
   if (hotel && offer) {
+    const h = hotel.hotel;
+    const room = (h.rooms || []).find((r) => offer.roomId && r.id === offer.roomId) || null;
+    const photos = room?.photos.length ? room.photos : h.images.slice(0, 6);
+    const pic = photos[Math.min(roomPic, Math.max(0, photos.length - 1))];
+    const setP = (k: 'meal_pref' | 'allergies' | 'arrival_time' | 'pickup_info' | 'drop_info') => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setPrefs((x) => ({ ...x, [k]: e.target.value }));
+    const hasMap = !!(h.lat && h.lng);
     return (
       <div ref={top}>
-      <form className="enquiry-card" onSubmit={book} noValidate data-testid="world-guest">
-        <button type="button" className="btn btn-link cab-back" onClick={() => { setOffer(null); setError(''); setFields({}); }}>&larr; Back to rooms</button>
-        <h2 className="enquiry-title">{hotel.hotel.name}</h2>
-        <p className="enquiry-subtitle"><MapPin size={14} /> {place(hotel.hotel.address, hotel.hotel.city)}</p>
-        <div className="stay-summary">
-          <div><span>Room</span><b>{offer.name}</b><small>{offer.board || 'Room only'}</small></div>
-          <div><span>Dates</span><b>{nice(hotel.stay.checkIn)} → {nice(hotel.stay.checkOut)}</b><small>{plural(hotel.stay.nights, 'night')}{hotel.hotel.checkIn ? ` · check-in from ${hotel.hotel.checkIn}` : ''}</small></div>
-          <div><span>Guests</span><b>{plural(hotel.stay.rooms, 'room')}</b><small>{guests(hotel.stay)}</small></div>
-        </div>
-        <table className="stay-price">
-          <tbody>
-            <tr className="stay-price-total"><td>{payNow ? 'Total to pay now' : 'Total'}</td><td>{money(offer.total, offer.currency)}</td></tr>
-            {offer.payAtHotel > 0 && <tr><td>Local taxes, paid at the hotel</td><td>{money(offer.payAtHotel, offer.currency)}</td></tr>}
-          </tbody>
-        </table>
-        <p><CancelLine o={offer} /></p>
-        <div className="cab-step">
-          <h3 className="cab-step-title">Main guest (as on their photo ID)</h3>
-          <div className="form-grid-2">
-            <div className="form-group">
-              <label className="form-label" htmlFor="wh-first">First name *</label>
-              <input id="wh-first" className="form-control" value={who.first_name} onChange={setW('first_name')} autoComplete="given-name" maxLength={60} />
-              <FieldError f={fields} k="first_name" />
-            </div>
-            <div className="form-group">
-              <label className="form-label" htmlFor="wh-last">Last name *</label>
-              <input id="wh-last" className="form-control" value={who.last_name} onChange={setW('last_name')} autoComplete="family-name" maxLength={60} />
-              <FieldError f={fields} k="last_name" />
-            </div>
+      <form className="rb" onSubmit={book} noValidate data-testid="world-guest">
+        <button type="button" className="btn btn-link cab-back rb-back" onClick={() => { setOffer(null); setError(''); setFields({}); }}>&larr; Back to rooms</button>
+        <h2 className="rb-title">Review your booking</h2>
+        <div className="rb-grid">
+          <div className="rb-main">
+            <section className="rb-card" data-testid="rb-room">
+              <div className="rb-hotel">
+                <div>
+                  <h3>{h.name}</h3>
+                  <p className="rb-muted"><MapPin size={14} /> {place(h.address, h.city)}</p>
+                  {h.rating > 0 && <p className="rb-rate"><b>{h.rating.toFixed(1)}</b> {h.reviewCount > 0 ? `${h.reviewCount.toLocaleString('en-IN')} reviews` : 'Guest rating'}</p>}
+                </div>
+              </div>
+              <div className="rb-dates">
+                <div><span>Check-in</span><b>{nice(hotel.stay.checkIn)}</b><small>{h.checkIn ? `from ${h.checkIn}` : ''}</small></div>
+                <div className="rb-nights">{plural(hotel.stay.nights, 'night')}</div>
+                <div><span>Check-out</span><b>{nice(hotel.stay.checkOut)}</b><small>{h.checkOut ? `by ${h.checkOut}` : ''}</small></div>
+                <div><span>Guests</span><b>{plural(hotel.stay.rooms, 'room')}</b><small>{guests(hotel.stay)}</small></div>
+              </div>
+              <div className="rb-room">
+                <div className="rb-gallery">
+                  {pic ? <img src={pic} alt={offer.name} referrerPolicy="no-referrer" /> : <div className="rb-noimg"><BedDouble size={40} /></div>}
+                  {photos.length > 1 && (
+                    <div className="rb-thumbs">
+                      {photos.slice(0, 8).map((u, i) => <button key={u} type="button" className={i === roomPic ? 'on' : ''} onClick={() => setRoomPic(i)} aria-label={`Photo ${i + 1}`}><img src={u} alt="" loading="lazy" referrerPolicy="no-referrer" /></button>)}
+                    </div>
+                  )}
+                </div>
+                <div className="rb-room-info">
+                  <small className="rb-kicker">Your room</small>
+                  <h4>{offer.name}</h4>
+                  <ul className="rb-facts">
+                    {room?.size && <li><Maximize2 size={14} /> {room.size}</li>}
+                    {room?.beds && <li><BedDouble size={14} /> {room.beds}</li>}
+                    {!!room?.views.length && <li><Eye size={14} /> {room.views.join(', ')}</li>}
+                    {(room?.sleeps || offer.sleeps) > 0 && <li><Users size={14} /> Sleeps {room?.sleeps || offer.sleeps}</li>}
+                  </ul>
+                  <ul className="rb-incl">
+                    <li className={/breakfast|board|inclusive/i.test(offer.board) ? 'is-yes' : ''}><Coffee size={14} /> {offer.board || 'Room only'}</li>
+                    <li className={offer.refundable ? 'is-yes' : 'is-no'}>{offer.refundable ? <CheckCircle2 size={14} /> : <XCircle size={14} />} <CancelLine o={offer} /></li>
+                    {offer.rooms > 1 && <li>{plural(offer.rooms, 'room')} of this type</li>}
+                  </ul>
+                  {!!room?.amenities.length && <ul className="rb-amen">{room.amenities.slice(0, 12).map((a) => <li key={a}>{a}</li>)}</ul>}
+                </div>
+              </div>
+              {hasMap && (
+                <div className="rb-map">
+                  <HotelMap height={220} pins={[{ id: h.id, lat: Number(h.lat), lng: Number(h.lng), label: h.name.slice(0, 22), title: h.name, sub: place(h.address, h.city) }]} onOpen={() => window.open(`https://www.google.com/maps/search/?api=1&query=${h.lat},${h.lng}`, '_blank', 'noopener')} openText="Open in Google Maps" />
+                  <a className="rb-maplink" href={`https://www.google.com/maps/dir/?api=1&destination=${h.lat},${h.lng}`} target="_blank" rel="noopener noreferrer"><MapPin size={14} /> Directions to the hotel</a>
+                </div>
+              )}
+            </section>
+
+            <section className="rb-card">
+              <h3 className="cab-step-title">Main guest (as on their photo ID)</h3>
+              <div className="form-grid-2">
+                <div className="form-group">
+                  <label className="form-label" htmlFor="wh-first">First name *</label>
+                  <input id="wh-first" className="form-control" value={who.first_name} onChange={setW('first_name')} autoComplete="given-name" maxLength={60} />
+                  <FieldError f={fields} k="first_name" />
+                </div>
+                <div className="form-group">
+                  <label className="form-label" htmlFor="wh-last">Last name *</label>
+                  <input id="wh-last" className="form-control" value={who.last_name} onChange={setW('last_name')} autoComplete="family-name" maxLength={60} />
+                  <FieldError f={fields} k="last_name" />
+                </div>
+              </div>
+              <div className="form-grid-2">
+                <div className="form-group">
+                  <label className="form-label" htmlFor="wh-email">Email *</label>
+                  <input id="wh-email" type="email" className="form-control" value={who.email} onChange={setW('email')} autoComplete="email" />
+                  <FieldError f={fields} k="email" />
+                </div>
+                <div className="form-group">
+                  <label className="form-label" htmlFor="wh-mobile">Mobile / WhatsApp *</label>
+                  <input id="wh-mobile" type="tel" inputMode="tel" className="form-control" value={who.mobile} onChange={setW('mobile')} placeholder="+91 98765 43210" autoComplete="tel" />
+                  <FieldError f={fields} k="mobile" />
+                </div>
+              </div>
+            </section>
+
+            <section className="rb-card" data-testid="rb-prefs">
+              <h3 className="cab-step-title">Your preferences</h3>
+              <div className="rb-pref-grid">
+                <div className="form-group">
+                  <label className="form-label">Food preference</label>
+                  <div className="rb-seg" role="radiogroup" aria-label="Food preference">
+                    {['', 'Vegetarian', 'Non-vegetarian', 'Jain', 'Vegan', 'Eggetarian'].map((m) => (
+                      <button key={m || 'any'} type="button" role="radio" aria-checked={prefs.meal_pref === m} className={prefs.meal_pref === m ? 'on' : ''} onClick={() => setPrefs((x) => ({ ...x, meal_pref: m }))} data-testid="rb-meal">{m || 'No preference'}</button>
+                    ))}
+                  </div>
+                </div>
+                <div className="form-grid-2">
+                  <div className="form-group">
+                    <label className="form-label" htmlFor="rb-allergy">Food allergies</label>
+                    <input id="rb-allergy" className="form-control" value={prefs.allergies} onChange={setP('allergies')} placeholder="e.g. peanuts, gluten, shellfish" maxLength={150} />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label" htmlFor="rb-arrive">Arriving at the hotel around</label>
+                    <input id="rb-arrive" type="time" className="form-control" value={prefs.arrival_time} onChange={setP('arrival_time')} />
+                    <FieldError f={fields} k="arrival_time" />
+                  </div>
+                </div>
+              </div>
+              <h3 className="cab-step-title rb-sub">Pick-up and drop</h3>
+              <div className="rb-transfer">
+                <label className={`rb-tx${prefs.pickup ? ' on' : ''}`}>
+                  <input type="checkbox" checked={prefs.pickup} onChange={(e) => setPrefs((x) => ({ ...x, pickup: e.target.checked }))} data-testid="rb-pickup" />
+                  <span><b>Pick-up to the hotel</b><small>From the airport, station or bus stand on {nice(hotel.stay.checkIn)}</small></span>
+                </label>
+                {prefs.pickup && <input className="form-control" value={prefs.pickup_info} onChange={setP('pickup_info')} placeholder="Flight or train number and arrival time, or the pick-up address" maxLength={120} data-testid="rb-pickup-info" />}
+                <label className={`rb-tx${prefs.drop ? ' on' : ''}`}>
+                  <input type="checkbox" checked={prefs.drop} onChange={(e) => setPrefs((x) => ({ ...x, drop: e.target.checked }))} data-testid="rb-drop" />
+                  <span><b>Drop from the hotel</b><small>To the airport, station or bus stand on {nice(hotel.stay.checkOut)}</small></span>
+                </label>
+                {prefs.drop && <input className="form-control" value={prefs.drop_info} onChange={setP('drop_info')} placeholder="Flight or train number and departure time, or the drop address" maxLength={120} />}
+                {(prefs.pickup || prefs.drop) && <p className="rb-muted">Our team books the cab and confirms its price with you before you pay. Nothing is charged now.</p>}
+              </div>
+              <div className="form-group">
+                <label className="form-label" htmlFor="wh-req">Requests for the hotel</label>
+                <input id="wh-req" className="form-control" value={who.special_requests} onChange={setW('special_requests')} placeholder="e.g. late arrival, twin beds, a quiet room (not guaranteed)" maxLength={300} />
+              </div>
+            </section>
+
+            <section className="rb-card">
+              <ThingsToDo city={h.city} country={h.country} lat={h.lat} lng={h.lng} picked={acts} onToggle={(t) => setActs((a) => (a.includes(t) ? a.filter((x) => x !== t) : [...a, t].slice(0, 10)))} title={`Add sightseeing in ${h.city || 'the area'}`} />
+            </section>
           </div>
-          <div className="form-grid-2">
-            <div className="form-group">
-              <label className="form-label" htmlFor="wh-email">Email *</label>
-              <input id="wh-email" type="email" className="form-control" value={who.email} onChange={setW('email')} autoComplete="email" />
-              <FieldError f={fields} k="email" />
+
+          <aside className="rb-side">
+            <div className="rb-card rb-sum" data-testid="rb-summary">
+              <h3>Price summary</h3>
+              <table className="stay-price">
+                <tbody>
+                  <tr><td>{plural(hotel.stay.rooms, 'room')} × {plural(hotel.stay.nights, 'night')}</td><td>{money(offer.total, offer.currency)}</td></tr>
+                  <tr><td className="rb-muted">Per night</td><td className="rb-muted">{money(offer.total / Math.max(1, hotel.stay.nights), offer.currency)}</td></tr>
+                  {offer.payAtHotel > 0 && <tr><td>Local taxes, paid at the hotel</td><td>{money(offer.payAtHotel, offer.currency)}</td></tr>}
+                  <tr className="stay-price-total"><td>{payNow ? 'Total to pay now' : 'Total'}</td><td>{money(offer.total, offer.currency)}</td></tr>
+                </tbody>
+              </table>
+              {(prefs.pickup || prefs.drop || acts.length > 0) && (
+                <ul className="rb-adds">
+                  {prefs.pickup && <li>Pick-up to the hotel <small>price confirmed by our team</small></li>}
+                  {prefs.drop && <li>Drop from the hotel <small>price confirmed by our team</small></li>}
+                  {acts.map((a) => <li key={a}>{a} <small>price confirmed by our team</small></li>)}
+                </ul>
+              )}
+              <label className="world-agree">
+                <input type="checkbox" checked={who.agree} onChange={(e) => setWho((x) => ({ ...x, agree: e.target.checked }))} />
+                <span>I accept the booking terms and this room's cancellation policy{offer.refundable ? '' : ' (non-refundable)'}.</span>
+              </label>
+              <FieldError f={fields} k="agree" />
+              {error && <div className="form-error" role="alert">{error}</div>}
+              <button type="submit" className="btn btn-primary cab-wide" disabled={busy} data-testid="world-submit"><Lock size={16} /> {busy ? (payNow ? 'Holding your room…' : 'Checking the price with the hotel…') : payNow ? `Continue to payment · ${money(offer.total, offer.currency)}` : `Submit booking · ${money(offer.total, offer.currency)}`}</button>
+              {!payNow && <PayLaterNote what="hotel" />}
+              {opts.indicative && !opts.sandbox && <IndicativeNote what="hotel" />}
             </div>
-            <div className="form-group">
-              <label className="form-label" htmlFor="wh-mobile">Mobile / WhatsApp *</label>
-              <input id="wh-mobile" type="tel" inputMode="tel" className="form-control" value={who.mobile} onChange={setW('mobile')} placeholder="+91 98765 43210" autoComplete="tel" />
-              <FieldError f={fields} k="mobile" />
-            </div>
-          </div>
-          <div className="form-group">
-            <label className="form-label" htmlFor="wh-req">Requests for the hotel</label>
-            <input id="wh-req" className="form-control" value={who.special_requests} onChange={setW('special_requests')} placeholder="e.g. late arrival, twin beds (not guaranteed)" maxLength={500} />
-          </div>
-          <label className="world-agree">
-            <input type="checkbox" checked={who.agree} onChange={(e) => setWho((x) => ({ ...x, agree: e.target.checked }))} />
-            <span>I accept the booking terms and this room's cancellation policy{offer.refundable ? '' : ' (non-refundable)'}.</span>
-          </label>
-          <FieldError f={fields} k="agree" />
-          {error && <div className="form-error" role="alert">{error}</div>}
-          {!payNow && <PayLaterNote what="hotel" />}
-          {opts.indicative && !opts.sandbox && <IndicativeNote what="hotel" />}
-          <button type="submit" className="btn btn-primary cab-wide" disabled={busy} data-testid="world-submit"><Lock size={16} /> {busy ? (payNow ? 'Holding your room…' : 'Checking the price with the hotel…') : payNow ? `Continue to payment · ${money(offer.total, offer.currency)}` : `Submit booking · ${money(offer.total, offer.currency)}`}</button>
+          </aside>
         </div>
       </form>
       </div>
@@ -524,12 +654,15 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
           canBook={canBook}
           busy={busy}
           similar={results?.hotels || []}
-          onChoose={(o) => { setOffer(o); setError(''); setFields({}); scrollUp(); }}
+          onChoose={(o) => { setOffer(o); setRoomPic(0); setError(''); setFields({}); scrollUp(); }}
           onAsk={() => askUs(h.name, h.city, hotel.stay.nights)}
           onOpenHotel={(id) => void openHotel(id)}
+          onDay={moveTo}
+          childrenAges={s.ages.join(',')}
           onBack={() => { setHotel(null); setError(''); }}
         />
         {error && <div className="form-error" role="alert">{error}</div>}
+        <CompareBar list={compare} onRemove={(id) => setCompare((l) => l.filter((x) => x.id !== id))} onClear={() => setCompare([])} onOpen={(id) => void openHotel(id)} />
       </div>
     );
   }
@@ -584,7 +717,8 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
       {!canBook && <div className="world-test-note world-showcase-note wh-note">Online booking opens soon: choose a room and tap <b>Ask us to book</b>, and our team books it for you.</div>}
       {all && (
         <WorldBrowse countries={countries} byCountry={world?.byCountry || {}} worldTotal={world?.total || 0}
-          initial={browseFromUrl(new URLSearchParams(window.location.search), 'ALL')} stay={stayBody()} nights={nights} busy={busy} onOpen={(id) => void openHotel(id)} />
+          initial={browseFromUrl(new URLSearchParams(window.location.search), 'ALL')} stay={stayBody()} nights={nights} busy={busy} onOpen={(id) => void openHotel(id)}
+          onDay={moveTo} compare={compare} onCompare={toggleCompare} />
       )}
       {all && error && <div className="form-error" role="alert">{error}</div>}
       {!all && error && !results && <div className="form-error" role="alert">{error}</div>}
@@ -600,11 +734,13 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
           ) : (
             <>
               <WorldResults stay={results.stay} hotels={results.hotels} busy={busy} onOpen={(id) => void openHotel(id)}
-                catalogue={results.catalogue} catalogueCapped={results.catalogueCapped} more={!!results.more} moreBusy={moreBusy} moreError={moreError} onMore={() => void loadMore()} indicative={!!opts.indicative && !opts.sandbox} />
+                catalogue={results.catalogue} catalogueCapped={results.catalogueCapped} more={!!results.more} moreBusy={moreBusy} moreError={moreError} onMore={() => void loadMore()} indicative={!!opts.indicative && !opts.sandbox}
+                compare={compare} onCompare={toggleCompare} onDay={moveTo} childrenAges={s.ages.join(',')} />
             </>
           )}
         </div>
       )}
+      <CompareBar list={compare} onRemove={(id) => setCompare((l) => l.filter((x) => x.id !== id))} onClear={() => setCompare([])} onOpen={(id) => void openHotel(id)} />
     </div>
   );
 };
@@ -680,6 +816,17 @@ export const WorldBookingPage: React.FC = () => {
                   <div><span>Dates</span><b>{nice(b.checkIn)} → {nice(b.checkOut)}</b><small>{plural(b.nights, 'night')}</small></div>
                   <div><span>Room</span><b>{b.room}</b><small>{b.board || 'Room only'} · {plural(b.rooms, 'room')}, {guests(b)}</small></div>
                 </div>
+                {b.extras && (
+                  <ul className="rb-noted" data-testid="booking-extras">
+                    {b.extras.meal && <li><b>Food</b> {b.extras.meal}</li>}
+                    {b.extras.allergies && <li><b>Allergies</b> {b.extras.allergies}</li>}
+                    {b.extras.arrival && <li><b>Arriving</b> around {b.extras.arrival}</li>}
+                    {b.extras.pickup && <li><b>Pick-up</b> {b.extras.pickup}</li>}
+                    {b.extras.drop && <li><b>Drop</b> {b.extras.drop}</li>}
+                    {b.extras.activities.length > 0 && <li><b>Sightseeing</b> {b.extras.activities.join(', ')}</li>}
+                    <li className="rb-muted">Our team arranges these and confirms any price with you before you pay.</li>
+                  </ul>
+                )}
                 <table className="stay-price">
                   <tbody>
                     <tr><td>Main guest</td><td>{b.guest}</td></tr>
@@ -711,6 +858,17 @@ export const WorldBookingPage: React.FC = () => {
                     <button type="button" className="btn btn-link" onClick={() => setSure(false)}>Keep it</button>
                   </div>
                 )}
+              </div>
+            )}
+            {b && b.hotel.lat && b.hotel.lng && (
+              <div className="enquiry-card rb-after">
+                <h3 className="cab-step-title">Where you are staying</h3>
+                <HotelMap height={260} pins={[{ id: b.hotel.id, lat: Number(b.hotel.lat), lng: Number(b.hotel.lng), label: b.hotel.name.slice(0, 22), title: b.hotel.name, sub: place(b.hotel.address, b.hotel.city) }]} onOpen={() => window.open(`https://www.google.com/maps/dir/?api=1&destination=${b.hotel.lat},${b.hotel.lng}`, '_blank', 'noopener')} openText="Get directions" />
+              </div>
+            )}
+            {b && !['cancelled', 'cancelled_with_charges', 'withdrawn', 'failed'].includes(b.status) && (b.hotel.city || b.hotel.lat) && (
+              <div className="enquiry-card rb-after">
+                <ThingsToDo city={b.hotel.city} country={b.hotel.country} lat={b.hotel.lat} lng={b.hotel.lng} title={`Make the most of ${b.hotel.city || 'your trip'}: sightseeing & activities`} />
               </div>
             )}
           </div>

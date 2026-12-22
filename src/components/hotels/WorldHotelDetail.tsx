@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { PriceDates } from './PriceDates';
+import { ThingsToDo } from './ThingsToDo';
 import { BedDouble, Camera, CheckCircle2, ChevronLeft, ChevronRight, Coffee, Eye, MapPin, Maximize2, Plane, Star, ThumbsDown, ThumbsUp, Users, X, XCircle } from 'lucide-react';
 import type { WorldHotelCard } from './WorldResults';
 import '../../styles/hotel-detail.css';
@@ -37,6 +39,9 @@ interface Props {
   onAsk: () => void;
   onOpenHotel: (id: string) => void;
   onBack: () => void;
+  /** a day picked on the price-by-date strip: the stay moves to it */
+  onDay?: (day: string) => void;
+  childrenAges?: string;
 }
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
@@ -214,9 +219,9 @@ const Reviews: React.FC<{ r: DetailReviews | null | undefined; rating: number; c
 
 // ---------------------------------------------------------------- the page
 
-type Tab = 'rooms' | 'amenities' | 'reviews' | 'rules' | 'location' | 'similar';
+type Tab = 'rooms' | 'amenities' | 'reviews' | 'rules' | 'location' | 'similar' | 'todo';
 
-export const WorldHotelDetail: React.FC<Props> = ({ view, canBook, busy, similar, onChoose, onAsk, onOpenHotel, onBack }) => {
+export const WorldHotelDetail: React.FC<Props> = ({ view, canBook, busy, similar, onChoose, onAsk, onOpenHotel, onBack, onDay, childrenAges = '' }) => {
   const h = view.hotel;
   const stay = view.stay;
   const nights = Math.max(1, stay.nights);
@@ -289,14 +294,15 @@ export const WorldHotelDetail: React.FC<Props> = ({ view, canBook, busy, similar
   }, [similar, h.id, h.stars, cheapest, nights]);
 
   // tabs: scroll to a section; the one in view is marked
-  const refs = { rooms: useRef<HTMLElement>(null), amenities: useRef<HTMLElement>(null), reviews: useRef<HTMLElement>(null), rules: useRef<HTMLElement>(null), location: useRef<HTMLElement>(null), similar: useRef<HTMLElement>(null) };
+  const refs = { rooms: useRef<HTMLElement>(null), amenities: useRef<HTMLElement>(null), reviews: useRef<HTMLElement>(null), rules: useRef<HTMLElement>(null), location: useRef<HTMLElement>(null), todo: useRef<HTMLElement>(null), similar: useRef<HTMLElement>(null) };
   const tabs: Array<[Tab, string, boolean]> = [
     ['rooms', 'Rooms', true],
     ['amenities', 'Amenities', h.facilities.length > 0],
     ['reviews', 'Reviews', h.rating > 0 || !!view.reviews?.reviews.length || !!h.liked?.length],
     ['rules', 'House rules', !!(h.policies?.length || h.important || h.checkIn || h.checkOut)],
     ['location', 'Location', !!(h.lat && h.lng) || !!h.address],
-    ['similar', 'Similar hotels', like.length > 0]
+    ['similar', 'Similar hotels', like.length > 0],
+    ['todo', 'Things to do', !!h.city || !!(h.lat && h.lng)]
   ];
   const [active, setActive] = useState<Tab>('rooms');
   useEffect(() => {
@@ -379,6 +385,10 @@ export const WorldHotelDetail: React.FC<Props> = ({ view, canBook, busy, similar
           )}
         </aside>
       </div>
+
+      {onDay && (
+        <PriceDates mode="hotel" hotelIds={[h.id]} checkIn={stay.checkIn} nights={nights} rooms={String(stay.rooms)} adults={String(stay.adults)} childrenAges={childrenAges} onPick={onDay} />
+      )}
 
       {(h.liked?.length || h.description) && (
         <section className="whd-card whd-about">
@@ -530,6 +540,12 @@ export const WorldHotelDetail: React.FC<Props> = ({ view, canBook, busy, similar
               </button>
             ))}
           </div>
+        </section>
+      )}
+
+      {tabs[6]![2] && (
+        <section ref={refs.todo} data-tab="todo" className="whd-card" aria-label="Things to do">
+          <ThingsToDo city={h.city} country={h.country} lat={h.lat} lng={h.lng} title={`Things to do near ${h.name}`} />
         </section>
       )}
 

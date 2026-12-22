@@ -132,18 +132,11 @@ export const HotelsPage: React.FC = () => {
 
   // hotels worldwide (Nuitee): shown first when switched on on the server
   const [world, setWorld] = useState<WorldOptions | null>(null);
-  const [tab, setTab] = useState<'world' | 'partners'>(() => (q.get('tab') === 'partners' ? 'partners' : 'world'));
   useEffect(() => {
     stayApi<WorldOptions>('/world/options').then(setWorld).catch(() => setWorld(null));
   }, []);
-  const pick = (t: 'world' | 'partners') => {
-    setTab(t);
-    const u = new URL(window.location.href);
-    if (t === 'partners') u.searchParams.set('tab', 'partners');
-    else u.searchParams.delete('tab');
-    window.history.replaceState(window.history.state, '', u.pathname + u.search);
-  };
-  const showWorld = !!world?.on && tab === 'world';
+  // the hotels worldwide; the local homestay partners' search shows only when worldwide hotels are off
+  const showWorld = !!world?.on;
 
   useEffect(() => {
     stayApi<Options>('/options').then(setOpts).catch(() => setOpts({ cities: [], holdMinutes: 15, maxRooms: 10, maxNights: 30 }));
@@ -274,12 +267,6 @@ export const HotelsPage: React.FC = () => {
       <div className="site-content-white">
         <section className="section-wrapper">
           <div className="container stay-wrap" ref={top}>
-            {world?.on && !hold && !done && (
-              <div className="world-tabs" role="tablist" aria-label="Kind of stay">
-                <button type="button" role="tab" aria-selected={tab === 'world'} className={tab === 'world' ? 'on' : ''} onClick={() => pick('world')}>Hotels worldwide</button>
-                <button type="button" role="tab" aria-selected={tab === 'partners'} className={tab === 'partners' ? 'on' : ''} onClick={() => pick('partners')}>Homestays &amp; local stays</button>
-              </div>
-            )}
             {showWorld && world ? (
               <WorldHotels opts={world} />
             ) : done && hold ? (

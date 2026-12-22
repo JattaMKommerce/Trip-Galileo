@@ -1,5 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { BedDouble, CheckCircle2, Coffee, MapPin, Search, SlidersHorizontal, Star, X, ChevronRight } from 'lucide-react';
+import { BedDouble, CheckCircle2, Coffee, List, Map as MapIcon, MapPin, Search, SlidersHorizontal, Star, X, ChevronRight } from 'lucide-react';
+import { HotelMap } from './HotelMap';
+import { PriceDates } from './PriceDates';
+import { CompareToggle, COMPARE_MAX, type CompareHotel } from './Compare';
 import '../../styles/hotels-list.css';
 
 /**
@@ -17,7 +20,7 @@ export interface WorldHotelCard {
   lat?: number | null; lng?: number | null; type?: string; chain?: string; amenities?: string[];
   breakfastFrom?: number; freeCancelFrom?: number; payAtHotel?: boolean; roomCount?: number;
 }
-interface Stay { city?: string; nights: number; rooms: number; adults: number; children: number }
+interface Stay { city?: string; checkIn?: string; nights: number; rooms: number; adults: number; children: number }
 
 type SortBy = 'best' | 'price' | 'price_desc' | 'rating' | 'stars';
 const SORTS: [SortBy, string][] = [['best', 'Popular'], ['price', 'Price: low to high'], ['price_desc', 'Price: high to low'], ['rating', 'Guest rating'], ['stars', 'Star rating']];
@@ -42,11 +45,17 @@ interface Props {
   more?: boolean; moreBusy?: boolean; moreError?: string; onMore?: () => void;
   /** prices from the partner's preview (sandbox) connection: our team confirms the final price */
   indicative?: boolean;
+  compare?: CompareHotel[];
+  onCompare?: (h: CompareHotel) => void;
+  /** a day picked on the price-by-date strip */
+  onDay?: (day: string) => void;
+  childrenAges?: string;
 }
 /** cards drawn at a time: a big city can bring thousands of hotels */
 const BATCH = 30;
 
-export const WorldResults: React.FC<Props> = ({ stay, hotels, busy, onOpen, catalogue = 0, catalogueCapped, more, moreBusy, moreError, onMore, indicative }) => {
+export const WorldResults: React.FC<Props> = ({ stay, hotels, busy, onOpen, catalogue = 0, catalogueCapped, more, moreBusy, moreError, onMore, indicative, compare = [], onCompare, onDay, childrenAges = '' }) => {
+  const [view, setView] = useState<'list' | 'map'>('list');
   const [f, setF] = useState<Filters>(EMPTY);
   const [sortBy, setSortBy] = useState<SortBy>('best');
   const [drawer, setDrawer] = useState(false);
@@ -202,12 +211,24 @@ export const WorldResults: React.FC<Props> = ({ stay, hotels, busy, onOpen, cata
           <select className="hl-sort-m" aria-label="Sort by" value={sortBy} onChange={(e) => setSortBy(e.target.value as SortBy)}>
             {SORTS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
           </select>
+          <div className="wb-view" role="group" aria-label="View">
+            <button type="button" className={view === 'list' ? 'on' : ''} onClick={() => setView('list')}><List size={14} /> List</button>
+            <button type="button" className={view === 'map' ? 'on' : ''} onClick={() => setView('map')} data-testid="wr-map-btn"><MapIcon size={14} /> Map</button>
+          </div>
           <button type="button" className="hl-ftoggle" onClick={() => setDrawer(true)}><SlidersHorizontal size={15} /> Filters{active ? ` (${active})` : ''}</button>
         </div>
+        {onDay && stay.checkIn && withRooms > 0 && (
+          <PriceDates mode="list" hotelIds={hotels.filter((h) => h.from).slice(0, 30).map((h) => h.id)} checkIn={stay.checkIn} nights={nights} rooms={String(stay.rooms)} adults={String(stay.adults)} childrenAges={childrenAges} onPick={onDay} />
+        )}
         <p className="hl-note">{plural(nights, 'night')} · {plural(stay.rooms, 'room')} · {plural(stay.adults, 'adult')}{stay.children ? `, ${plural(stay.children, 'child', 'children')}` : ''}. {indicative ? 'Prices are a guide from our hotel partner (our team confirms the final price before you pay) and include taxes unless shown as payable at the hotel.' : 'Prices are live from our hotel partner and include taxes unless shown as payable at the hotel.'}
           {catalogue > 0 && <> Our hotel partner lists {Math.max(catalogue, hotels.length).toLocaleString('en-IN')}{catalogueCapped ? '+' : ''} hotels in {stay.city || 'this city'}{more ? '; load more below to price the rest' : ''}.</>}</p>
 
-        {shown.length === 0 ? (
+        {view === 'map' && shown.length > 0 ? (
+          <div className="wb-mapbox">
+            <HotelMap pins={shown.filter((h) => h.lat && h.lng).slice(0, 400).map((h) => ({ id: h.id, lat: h.lat as number, lng: h.lng as number, label: h.from ? money(priceOf(h) / nights, h.from.currency) : 'No rooms', title: h.name, sub: h.rating ? `${h.rating.toFixed(1)} ${scoreWord(h.rating)} · ${h.reviewCount.toLocaleString('en-IN')} reviews` : h.address, photo: h.photo }))} onOpen={onOpen} />
+            <small className="wb-mapnote">{Math.min(400, shown.filter((h) => h.lat && h.lng).length).toLocaleString('en-IN')} hotels on the map, with these filters. Tap a pin to see the hotel.</small>
+          </div>
+        ) : shown.length === 0 ? (
           <div className="hl-empty">
             <h3>No hotel matches these filters</h3>
             <p>Remove a filter to see more hotels.</p>
@@ -228,6 +249,8 @@ export const WorldResults: React.FC<Props> = ({ stay, hotels, busy, onOpen, cata
                     <div className="hc-top">
                       {h.type && h.type !== 'Hotels' && <span className="hc-place">{h.type.replace(/s$/, '')}</span>}
                       {h.chain && <span className="hc-place">{h.chain}</span>}
+                      {onCompare && <CompareToggle on={compare.some((c) => c.id === h.id)} full={compare.length >= COMPARE_MAX}
+                        onToggle={() => onCompare({ id: h.id, name: h.name, photo: h.photo, stars: h.stars, rating: h.rating, reviewCount: h.reviewCount, address: h.address, city: stay.city, type: h.type, chain: h.chain, amenities: h.amenities, lat: h.lat, lng: h.lng, price: h.from ? { total: h.from.total, currency: h.from.currency, nights } : null })} />}
                     </div>
                     <h3 className="hc-title"><button type="button" className="wr-name-btn" onClick={() => onOpen(h.id)} disabled={busy}>{h.name}</button>
                       {h.stars > 0 && <span className="wr-stars" aria-label={`${h.stars} stars`}>{Array.from({ length: Math.min(5, Math.round(h.stars)) }, (_, i) => <Star key={i} size={12} fill="currentColor" />)}</span>}
@@ -269,7 +292,7 @@ export const WorldResults: React.FC<Props> = ({ stay, hotels, busy, onOpen, cata
             })}
           </div>
         )}
-        {shown.length > upTo && (
+        {view === 'list' && shown.length > upTo && (
           <div ref={sentinel} className="hl-more">
             <button type="button" className="btn btn-outline" onClick={() => setUpTo((n) => n + BATCH * 2)} data-testid="world-show-more">Show more hotels ({(shown.length - upTo).toLocaleString('en-IN')} more)</button>
           </div>
