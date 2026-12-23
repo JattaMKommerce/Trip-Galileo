@@ -306,7 +306,7 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
 
   // hotels show as soon as the page opens: the search in the address, the last search, or Goa
   useEffect(() => {
-    if (!all) void find();
+    if (!all) void find(undefined, undefined, !!q.get('city'));
     // ?hotel=<id> (e.g. from Your recent activity): open that hotel again for the dates in the address
     const id = q.get('hotel');
     if (id && /^[A-Za-z0-9_-]{1,40}$/.test(id)) void openHotel(id);
@@ -340,7 +340,8 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
     });
   };
 
-  const find = async (e?: React.FormEvent, over?: Partial<Ask>) => {
+  /** remember: false for the automatic first search of a plain /hotels visit (not the visitor's own search) */
+  const find = async (e?: React.FormEvent, over?: Partial<Ask>, remember = true) => {
     e?.preventDefault();
     const cur: Ask = { ...s, ...over };
     if (over) setS(cur);
@@ -373,7 +374,7 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
       if (place) u.set('pid', place);
       if (done.ages.length) u.set('ages', done.ages.join(','));
       const guests = Number(done.adults) + done.ages.length;
-      recordRecent({ key: `stays:${city}:${done.check_in}:${done.check_out}`, kind: 'stay-search', title: `Stays in ${city}`, sub: `${shortDay(done.check_in)} – ${shortDay(done.check_out)} · ${guests} guest${guests === 1 ? '' : 's'}`, to: `/hotels?${u}` });
+      if (remember) recordRecent({ key: `stays:${city}:${done.check_in}:${done.check_out}`, kind: 'stay-search', title: `Stays in ${city}`, sub: `${shortDay(done.check_in)} – ${shortDay(done.check_out)} · ${guests} guest${guests === 1 ? '' : 's'}`, to: `/hotels?${u}` });
       // the visitor moved on to All hotels while this search ran: that list keeps the address
       if (allRef.current) return;
       window.history.replaceState(window.history.state, '', `${window.location.pathname}?${u}`);
