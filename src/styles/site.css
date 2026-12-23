@@ -953,11 +953,13 @@ html, body { max-width: 100%; }
 /* Sort: one tidy dropdown everywhere (holidays, hotels) */
 .hl-sort-dd, .wb-sort { position: relative; display: inline-flex; align-items: center; gap: 8px; margin-left: auto; height: 40px; padding: 0 4px 0 12px; border: 1px solid rgba(25, 30, 59, .12); border-radius: 12px; background: #fff; box-shadow: 0 2px 8px rgba(25, 30, 59, .04); }
 .hl-sort-dd > span, .wb-sort > span { display: inline !important; font-size: .76rem; font-weight: 700; color: var(--sm-text-3); text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; }
-.hl-sort-dd select, .wb-sort select { appearance: none; -webkit-appearance: none; height: 34px; min-width: 170px; border: 0 !important; border-radius: 9px; padding: 0 30px 0 10px !important; background: var(--sm-pale) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23D9443A' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center; font: 700 .86rem/1 inherit; color: var(--sm-navy); cursor: pointer; }
+.hl-sort-dd select, .wb-sort select { appearance: none; -webkit-appearance: none; height: 34px; min-width: 170px; border: 0 !important; border-radius: 9px; padding: 0 30px 0 10px !important; background: var(--sm-pale) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23191E3B' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center; font: 700 .86rem/1 inherit; color: var(--sm-navy); cursor: pointer; }
 .hl-sort-dd select:focus-visible, .wb-sort select:focus-visible { outline: 2px solid var(--sm-blue); outline-offset: 2px; }
 @media (max-width: 760px) {
   .hl-sort-dd, .wb-sort { flex: 1; min-width: 0; margin-left: 0; }
   .hl-sort-dd select, .wb-sort select { flex: 1; min-width: 0; }
+  /* phones: the box is narrow, so the chosen sort shows instead of the 'Sort by' label */
+  .hl-sort-dd > span, .wb-sort > span { display: none !important; }
 }
 
 /* ---- My bookings: the website's own bookings, with photos (components/account/MyTrips.tsx) */

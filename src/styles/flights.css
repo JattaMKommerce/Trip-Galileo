@@ -178,7 +178,7 @@ html.fl-filters-open body { overflow: hidden; }
 .fl-quick { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 0 10px; }
 .fl-quick::-webkit-scrollbar { display: none; }
 .fl-quick button { flex: none; border: 1px solid rgba(25, 30, 59, .16); background: #fff; border-radius: 999px; padding: 7px 12px; font: 600 .8rem/1 inherit; color: var(--sm-navy); cursor: pointer; }
-.fl-quick button.is-on { background: var(--sm-pale); border-color: var(--sm-navy); color: #C23B32; }
+.fl-quick button.is-on { background: var(--sm-chip-on); border-color: var(--sm-navy); color: var(--sm-navy); box-shadow: inset 0 0 0 1px var(--sm-navy); }
 .fl-quick button:disabled { opacity: .4; cursor: default; }
 .fl-air-q { width: 100%; height: 34px; border: 1px solid rgba(25, 30, 59, .16); border-radius: 8px; padding: 0 10px; font: inherit; font-size: .84rem; margin-bottom: 6px; }
 .fl-more { border: 0; background: none; color: var(--sm-blue-hover); font: 600 .82rem/1 inherit; padding: 6px 0; cursor: pointer; }
