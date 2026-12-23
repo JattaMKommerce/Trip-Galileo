@@ -4,6 +4,7 @@ import { Globe, Search, X, Check } from 'lucide-react';
 import { CURRENCIES, chosenCurrency, setDisplayCurrency, useCurrency } from '../../utils/currency';
 import { LANGUAGES } from '../../data/languages';
 import { browserLanguage, chosenLanguage, languageLabel, setLanguage, useLanguage } from '../../utils/language';
+import { REGIONS, flagUrl, regionName, setRegion, useRegion } from '../../utils/region';
 
 /** "Show prices in": a compact currency picker for the navbar and the mobile menu. Payments stay in INR. */
 export const CurrencyPicker: React.FC<{ className?: string; long?: boolean }> = ({ className = '', long = false }) => {
@@ -132,6 +133,76 @@ export const LanguageSuggest: React.FC = () => {
       <span>See TripGalileo in <b lang={code}>{languageLabel(code)}</b>?</span>
       <button type="button" className="is-yes" onClick={() => { done(); setLanguage(code); }} lang={code}>{languageLabel(code)}</button>
       <button type="button" onClick={done}>Keep English</button>
+    </div>
+  );
+};
+
+/** a region's flag; hidden if the picture cannot load */
+export const Flag: React.FC<{ code: string }> = ({ code }) => (
+  <img className="tg-flag" src={flagUrl(code)} alt="" width={22} height={15} loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+);
+
+/** Region, language and currency, together (the panel opened from the menu bar, and the phone menu's section) */
+export const LocaleFields: React.FC<{ onLanguagePicked?: () => void }> = ({ onLanguagePicked }) => {
+  const region = useRegion();
+  return (
+    <div className="tg-locale-fields">
+      <label className="tg-locale-row">
+        <span>Region</span>
+        <span className="tg-locale-select">
+          <Flag code={region} />
+          <select value={region} onChange={(e) => setRegion(e.target.value)} aria-label="Region" data-testid="region-select">
+            {REGIONS.map(([c, n]) => <option key={c} value={c}>{n}</option>)}
+          </select>
+        </span>
+      </label>
+      <div className="tg-locale-row">
+        <span>Language</span>
+        <LanguagePicker className="is-menu" long onPicked={onLanguagePicked} />
+      </div>
+      <div className="tg-locale-row">
+        <span>Currency</span>
+        <CurrencyPicker className="is-menu" long />
+      </div>
+      <p className="tg-locale-note">Changing your region switches prices to its currency. You always pay in INR; other currencies are shown for reference.</p>
+    </div>
+  );
+};
+
+/** The menu bar's "INR • flag" button: opens Region, language and currency */
+export const LocaleSettings: React.FC<{ className?: string }> = ({ className = '' }) => {
+  useCurrency();
+  const region = useRegion();
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: MouseEvent) => {
+      // the language list opens as its own dialog: choosing in it must not close this panel first
+      if ((e.target as HTMLElement).closest?.('.tg-lang-back')) return;
+      if (box.current && !box.current.contains(e.target as Node)) setOpen(false);
+    };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.querySelector('.tg-lang-back')) setOpen(false); };
+    document.addEventListener('mousedown', away);
+    document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('mousedown', away); document.removeEventListener('keydown', esc); };
+  }, [open]);
+  return (
+    <div className="tg-locale notranslate" translate="no" ref={box}>
+      <button type="button" className={`tg-locale-btn ${className}`} onClick={() => setOpen(!open)} aria-expanded={open} aria-haspopup="dialog"
+        aria-label={`Region ${regionName(region)}, currency ${chosenCurrency()}. Change region, language and currency`} data-testid="locale-button">
+        <span>{chosenCurrency()}</span><i aria-hidden="true">•</i><Flag code={region} />
+      </button>
+      {open && (
+        <div className="tg-locale-panel" role="dialog" aria-label="Region, language and currency" data-testid="locale-panel">
+          <header>
+            <h2>Region, language and currency</h2>
+            <button type="button" className="tg-lang-x" onClick={() => setOpen(false)} aria-label="Close"><X size={18} /></button>
+          </header>
+          <LocaleFields />
+          <button type="button" className="tg-locale-done" onClick={() => setOpen(false)}>Done</button>
+        </div>
+      )}
     </div>
   );
 };

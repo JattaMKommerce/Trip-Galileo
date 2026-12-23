@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { CurrencyPicker, LanguagePicker } from './LocalePicker';
+import { LocaleFields, LocaleSettings } from './LocalePicker';
+import { CarsIcon, FlightsIcon, PackagesIcon, PlanAiIcon, StaysIcon, ThingsIcon } from './NavIcons';
 import { 
-  ChevronDown, X, Menu, UserRound, LogOut, Briefcase, Heart, Luggage, CarTaxiFront, Download, Smartphone, BedDouble, Plane, Car, Palmtree, Ticket
+  ChevronDown, X, Menu, UserRound, LogOut, Briefcase, Heart, Luggage, CarTaxiFront, Download, Smartphone, MessageSquareText, Building2, LifeBuoy
 } from 'lucide-react';
 import { TenantConfig, Destination } from '../../types/travel';
 import { ShiningLogo } from './ShiningLogo';
@@ -26,25 +27,29 @@ interface NavbarProps {
   setActiveFilter: (filter: 'all' | 'domestic' | 'international') => void;
 }
 
-/** the travel categories under the menu bar (Expedia-style): each opens its existing page */
+/** the travel categories under the menu bar (Expedia-style, with illustrated icons): each opens its existing page */
 const CATEGORIES = [
-  { key: 'stays', label: 'Stays', to: '/hotels', icon: BedDouble, on: (p: string) => p.startsWith('/hotels') || p.startsWith('/stay') },
-  { key: 'flights', label: 'Flights', to: '/flights', icon: Plane, on: (p: string) => p.startsWith('/flights') },
-  { key: 'cars', label: 'Cars', to: '/cabs', icon: Car, on: (p: string) => p.startsWith('/cabs') },
-  { key: 'packages', label: 'Holiday Packages', to: '/packages', icon: Palmtree, on: (p: string) => /^\/(packages|package\/|holidays|domestic|international|group-tours)/.test(p) },
-  { key: 'things', label: 'Things to Do', to: '/sightseeing', icon: Ticket, on: (p: string) => p.startsWith('/sightseeing') }
+  { key: 'stays', label: 'Stays', to: '/hotels', icon: StaysIcon, on: (p: string) => p.startsWith('/hotels') || p.startsWith('/stay') },
+  { key: 'flights', label: 'Flights', to: '/flights', icon: FlightsIcon, on: (p: string) => p.startsWith('/flights') },
+  { key: 'cars', label: 'Cars', to: '/cabs', icon: CarsIcon, on: (p: string) => p.startsWith('/cabs') },
+  { key: 'packages', label: 'Holiday Packages', short: 'Packages', to: '/packages', icon: PackagesIcon, on: (p: string) => /^\/(packages|package\/|holidays|domestic|international)/.test(p) },
+  { key: 'things', label: 'Things to Do', to: '/sightseeing', icon: ThingsIcon, on: (p: string) => p.startsWith('/sightseeing') },
+  { key: 'ai', label: 'Plan with AI', to: '/make-your-own-package', icon: PlanAiIcon, on: (p: string) => p.startsWith('/make-your-own-package') }
 ] as const;
 
 const CategoryBar: React.FC<{ path: string }> = ({ path }) => (
   <nav className="nav-cats" aria-label="Travel categories" data-testid="nav-cats">
     <div className="nav-cats-in">
-      {CATEGORIES.map(({ key, label, to, icon: Icon, on }) => {
+      {CATEGORIES.map((c) => {
+        const { key, label, to, icon: Icon, on } = c;
+        const short = 'short' in c ? c.short : '';
         const active = on(path);
         return (
           <a key={key} href={to} className={`nav-cat${active ? ' is-active' : ''}`} aria-current={active ? 'page' : undefined} data-testid={`nav-cat-${key}`}
+            data-guide={key === 'ai' ? 'nav-ai' : undefined}
             onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); navigate(to); }}>
-            <Icon size={20} strokeWidth={1.8} aria-hidden="true" />
-            <span>{label}</span>
+            <Icon className="nav-cat-ic" />
+            {short ? <><span className="nav-cat-long">{label}</span><span className="nav-cat-short" aria-hidden="true">{short}</span></> : <span>{label}</span>}
           </a>
         );
       })}
@@ -66,19 +71,23 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [cabAppOpen, setCabAppOpen] = useState(false);
-  const { client, openSignIn, signOut } = useSite();
+  const { client, openSignIn, signOut, openAgencyPortal } = useSite();
   // people the owner added (Developer Portal): the test shortcuts, in the account menu
   const tester = useTester();
   const route = useRoute();
   // the category row makes the fixed header taller: pages and sticky bars move down by --cats-h (index.css)
   useEffect(() => {
     document.documentElement.classList.add('tg-cats');
-    return () => document.documentElement.classList.remove('tg-cats');
+    return () => document.documentElement.classList.remove('tg-cats', 'tg-cats-sm');
   }, []);
   const wishlist = useTripBoard();
   const cart = useHolidayCart();
   const showCart = MARKETPLACE_LIVE && cart.length > 0;
   const firstName = clientDisplayName(client).split(' ')[0];
+  // List your property: the business (B2B) site, with partner sign-up open
+  const listProperty = () => { navigate('/business'); window.setTimeout(() => openAgencyPortal('signup'), 60); };
+  const openTrips = () => (client ? navigate('/account') : openSignIn(() => navigate('/account')));
+  const openChat = () => window.dispatchEvent(new CustomEvent('tg:open-chat', { detail: {} }));
 
   useEffect(() => {
     if (!cabAppOpen) return;
@@ -97,6 +106,9 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   useEffect(() => {
     const handleScroll = () => {
+      // the icon row folds to a slim row once the page scrolls (sticky bars follow --cats-h)
+      const html = document.documentElement;
+      if (window.scrollY > 140) html.classList.add('tg-cats-sm'); else if (window.scrollY < 60) html.classList.remove('tg-cats-sm');
       const hero = document.getElementById('home');
       if (!hero) {
         setScrollTheme('white');
@@ -136,13 +148,18 @@ export const Navbar: React.FC<NavbarProps> = ({
         {/* Brand Logo */}
         <ShiningLogo to="/explore" height={52} className="vita-brand-box nav-logo" id="nav-brand-logo" />
 
-        {/* Navigation: Holidays, India, International, Book, Plan with AI (NavMenus.tsx) */}
+        {/* Shop travel: holiday ideas, India, International (NavMenus.tsx) */}
         <DesktopMenus white={isWhiteNav} activeFilter={activeFilter} setActiveFilter={setActiveFilter} />
 
-        {/* Right CTA Button: "Explore" */}
+        {/* Right side: region/language/currency, partners, support, trips, chat, wishlist, account */}
         <div className="vita-explore-box">
-          <LanguagePicker className={isWhiteNav ? 'is-white' : ''} />
-          <CurrencyPicker className={isWhiteNav ? 'is-white' : ''} />
+          <LocaleSettings className={isWhiteNav ? 'is-white' : ''} />
+          <button type="button" className={`nav-text ${isWhiteNav ? 'is-white' : ''}`} onClick={listProperty} data-testid="nav-list-property">List your property</button>
+          <button type="button" className={`nav-text ${isWhiteNav ? 'is-white' : ''}`} onClick={() => navigate('/contact')} data-testid="nav-support">Support</button>
+          <button type="button" className={`nav-text ${isWhiteNav ? 'is-white' : ''}`} onClick={openTrips} data-testid="nav-trips">Trips</button>
+          <button type="button" className={`nav-wish nav-chat ${isWhiteNav ? 'is-white' : ''}`} onClick={openChat} aria-label="Chat with Lexi, our AI assistant" title="Chat with Lexi" data-testid="nav-chat">
+            <MessageSquareText size={19} />
+          </button>
           {showCart && (
             <button type="button" className={`nav-wish ${isWhiteNav ? 'is-white' : ''}`} onClick={() => navigate('/trip')} aria-label={`Holiday cart, ${cart.length} part${cart.length === 1 ? '' : 's'}`} title="Holiday cart" data-testid="nav-cart">
               <Luggage size={18} />
@@ -254,7 +271,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           gap: '16px',
           zIndex: 999,
           boxShadow: '0 20px 40px rgba(0, 0, 0, 0.1)',
-          maxHeight: 'calc(100dvh - 68px)',
+          maxHeight: 'calc(100dvh - 68px - var(--cats-h, 0px))',
           overflowY: 'auto',
           overscrollBehavior: 'contain'
         }} className="nm-drawer">
@@ -270,13 +287,13 @@ export const Navbar: React.FC<NavbarProps> = ({
           >
             {client ? `My account (${firstName})` : 'Sign in'}
           </button>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 0', color: '#27243B' }}>
-            <span style={{ fontSize: '1.05rem', fontWeight: 500 }}>Language</span>
-            <LanguagePicker className="is-menu" long onPicked={() => setMobileMenuOpen(false)} />
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 0', color: '#27243B' }}>
-            <span style={{ fontSize: '1.05rem', fontWeight: 500 }}>Show prices in</span>
-            <CurrencyPicker className="is-menu" long />
+          <button type="button" className="nm-m-link" onClick={() => { setMobileMenuOpen(false); listProperty(); }} data-testid="menu-list-property"><Building2 size={18} /> List your property</button>
+          <button type="button" className="nm-m-link" onClick={() => { setMobileMenuOpen(false); navigate('/contact'); }} data-testid="menu-support"><LifeBuoy size={18} /> Support</button>
+          <button type="button" className="nm-m-link" onClick={() => { setMobileMenuOpen(false); openTrips(); }} data-testid="menu-trips"><Briefcase size={18} /> Trips</button>
+          <button type="button" className="nm-m-link" onClick={() => { setMobileMenuOpen(false); openChat(); }} data-testid="menu-chat"><MessageSquareText size={18} /> Chat with Lexi</button>
+          <div className="nm-m-locale">
+            <p className="nm-m-title">Region, language and currency</p>
+            <LocaleFields onLanguagePicked={() => setMobileMenuOpen(false)} />
           </div>
           {tester && (
             <a href="/download/TripGalileo-Driver.apk" download style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#27243B', fontSize: '1.05rem', fontWeight: 500, padding: '8px 0', textDecoration: 'none' }} data-testid="menu-cabapp">
