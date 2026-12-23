@@ -56,6 +56,9 @@ AddType application/vnd.android.package-archive .apk
   # hannah/ folder on the server turned /hannah into /hannah/ and "403 Forbidden".
   RewriteRule ^hannah/?$ /index.html [L]
 
+  # Samreen M D's digital visiting card: its own small site in samreen/ (built from samreen-card/).
+  RewriteRule ^samreen$ /samreen/ [R=301,L]
+
   # Real files and folders (crm/, ajax/, api/, images/ …) are served as they are.
   RewriteRule ^index\.html$ - [L]
   RewriteCond %{REQUEST_FILENAME} !-f
