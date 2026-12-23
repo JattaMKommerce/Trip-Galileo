@@ -2,7 +2,7 @@
 
 /* ---- account menu ---- */
 .am { position: absolute; right: 0; top: calc(100% + 10px); z-index: 1200; width: 360px; max-width: calc(100vw - 24px); max-height: calc(100vh - 90px); overflow-y: auto;
-  background: #FFFFFF; border-radius: 14px; box-shadow: 0 0 0 1px rgba(30, 33, 48, 0.06), 0 18px 50px -12px rgba(30, 24, 60, 0.28); color: #1E2130; font-family: var(--font-ios, inherit); text-align: left; animation: fadeIn 0.16s ease-out; }
+  background: #FFFFFF; border-radius: 14px; box-shadow: 0 0 0 1px rgba(30, 33, 48, 0.06), 0 18px 50px -12px rgba(30, 24, 60, 0.28); color: #1E2130; font-family: var(--font-ios, inherit); text-align: left; animation: none; }
 .am-who { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 22px 22px 6px; }
 .am-who > div { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .am-who b { font-size: 1.06rem; font-weight: 600; }
@@ -109,3 +109,4 @@
   .rw-act-s { grid-column: 2 / 4; grid-row: 2; }
   .rw-bar { margin-right: 24px; }
 }
+
