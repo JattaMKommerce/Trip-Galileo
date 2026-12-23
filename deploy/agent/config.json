@@ -1,0 +1,30 @@
+{
+  "release_base": "https://github.com/JattaMKommerce/Trip-Galileo/releases/download/deploy-store",
+  "home": "~",
+  "base": "tg-deploy",
+  "target": "domains/tripgalileo.com/public_html",
+  "site_url": "https://tripgalileo.com",
+  "php": "/usr/bin/php",
+  "max_seconds": 1500,
+  "keep_backups": 5,
+  "checks": [
+    { "path": "/", "status": 200, "entry": true },
+    { "path": "/hotels", "status": 200, "entry": true },
+    { "path": "/business", "status": 200, "entry": true },
+    { "path": "/flights", "status": 200, "entry": true },
+    { "path": "/packages", "status": 200, "entry": true },
+    { "path": "/account", "status": 200, "entry": true },
+    { "path": "/crm/", "status": 302 },
+    { "path": "/crm/index.php", "status": 302 },
+    { "path": "/api/crm.php", "status": 403 },
+    { "path": "/api/client-auth.php", "status": 405 },
+    { "path": "/stay-api/options", "status": 200, "type": "json" },
+    { "path": "/cab-api/options", "status": 200, "type": "json" },
+    { "path": "/samreen/", "status": 200 },
+    { "path": "/dev-portal/login", "status": 200 },
+    { "path": "/driver/login", "status": 200 },
+    { "path": "/drive/", "status": 200 },
+    { "path": "/hannah-ai/hannah.js", "status": 200 },
+    { "path": "/download/TripGalileo.apk", "status": 200, "head": true }
+  ]
+}

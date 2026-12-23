@@ -1,0 +1,26 @@
+{
+  "_about": "CRM additions, applied in this order after the website is live (only when scripts/crm or this file changed). copy: file from scripts/crm to 'deploy:' (~/tg-deploy) or 'site:' (public_html). run: a PHP script in ~/tg-deploy, run from the home folder with these arguments ({target} = public_html, relative to home); output lines containing a 'warn' word become warnings. A step never fails the website deploy: if the CRM looks broken afterwards (PHP syntax error in a changed file, or /crm/ answers differently), every CRM file is put back as it was.",
+  "requires": "site:crm/inc.php",
+  "steps": [
+    { "copy": "add-visa-menu.php", "to": "deploy:add-visa-menu.php" },
+    { "copy": "add-hannah-menu.php", "to": "deploy:add-hannah-menu.php" },
+    { "copy": "tg-hannah.php", "to": "site:crm/tg-hannah.php" },
+    { "run": ["add-visa-menu.php", "{target}/crm/left.php"], "warn": ["nothing changed", "could not", "not found"] },
+    { "run": ["add-hannah-menu.php", "{target}/crm/left.php"], "warn": ["nothing changed", "could not", "not found"] },
+
+    { "copy": "assets/css/tg-business.css", "to": "site:crm/css/tg-business.css" },
+    { "copy": "assets/css/lexi-crm.css", "to": "site:crm/css/lexi-crm.css" },
+    { "copy": "assets/js/lexi-crm.js", "to": "site:crm/js/lexi-crm.js" },
+    { "copy": "tg-crm-update.php", "to": "deploy:tg-crm-update.php" },
+    { "run": ["tg-crm-update.php", "{target}/crm", "tg-deploy/crm-backups/2026-12-07"], "warn": ["skipped", "not as expected", "could not", "not found"] },
+
+    { "copy": "tg-app.php", "to": "site:crm/tg-app.php" },
+    { "copy": "tg-app-update.php", "to": "deploy:tg-app-update.php" },
+    { "run": ["tg-app-update.php", "{target}/crm/left.php", "tg-deploy/crm-backups/app-menu"], "warn": ["nothing changed", "could not", "not found"] },
+
+    { "copy": "assets/tg-remember.php", "to": "site:crm/tg-remember.php" },
+    { "copy": "assets/tg-mail-brand.php", "to": "site:crm/tg-mail-brand.php" },
+    { "copy": "tg-crm-update-2026-12-08.php", "to": "deploy:tg-crm-update-2026-12-08.php" },
+    { "run": ["tg-crm-update-2026-12-08.php", "{target}/crm", "tg-deploy/crm-backups/2026-12-08"], "warn": ["skipped", "not as expected", "could not", "not found"] }
+  ]
+}

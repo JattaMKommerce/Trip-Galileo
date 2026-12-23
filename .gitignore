@@ -35,3 +35,6 @@ public/demo-screens/
 .tripgalileo-private/
 public/api/.private/
 .tripgalileo-places-cache/
+
+# deploy packages (scripts/deploy/package.py)
+deploy-out/

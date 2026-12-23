@@ -1,34 +1,44 @@
-# Build the website and upload it to Hostinger (tripgalileo.com) on every push to main.
+# Build the website and deploy it to Hostinger (tripgalileo.com) on every push to main.
 #
-# Safe by design: it only ADDS / REPLACES the new site's files in public_html. It never deletes the
-# CRM (/crm), the old PHP files the site still uses (ajax/, payment-init.php …) or anything else,
-# except stale build files inside assets/ (which only this site uses).
-# The only CRM changes are small, checked additions:
-#   - "Visa" and "Hannah learning" items in the CRM menu (scripts/crm/add-*-menu.php keep a backup of
-#     crm/left.php and change nothing if the file looks different);
-#   - crm/tg-hannah.php: Hannah's voice recordings and the answers staff approve for her (its own
-#     page and two tables of its own; it changes nothing else in the CRM).
-#
-# Repository secrets needed (GitHub → Settings → Secrets and variables → Actions):
-#   HOSTINGER_SSH_HOST   e.g. 145.xx.xx.xx            (hPanel → Advanced → SSH Access)
-#   HOSTINGER_SSH_PORT   e.g. 65002
-#   HOSTINGER_SSH_USER   e.g. u123456789
-#   HOSTINGER_SSH_KEY    the private deploy key (its public half is added in hPanel → SSH Access)
-#   HOSTINGER_PATH       optional, default domains/tripgalileo.com/public_html
+# Since 2026-12-23 GitHub never connects to the server (the SSH upload failed again and again: Hostinger
+# drops SSH connections from many GitHub runner addresses). Instead (details: deploy/README.md):
+#   1. this workflow builds and tests the site, packs it with every file's checksum and publishes it on
+#      the repository's "deploy-store" release (pointer.json = the build to install);
+#   2. it asks the server to fetch it (POST https://tripgalileo.com/api/deploy-hook.php); the server
+#      also looks by itself every 5 minutes (hPanel cron job), so a deploy never depends on this step;
+#   3. the server's deploy agent (~/tg-deploy/agent) checks every file, checks the live site before,
+#      puts the build live (index.html last), checks the live site again and undoes the update by
+#      itself if anything is wrong; then the CRM additions in scripts/crm (deploy/agent/crm-steps.json);
+#   4. this workflow waits for https://tripgalileo.com/deploy-status.json to say "live" for this build
+#      and checks the site from outside.
+# It only adds / replaces the build's own files in public_html and never deletes anything outside
+# assets/ (old build files there are moved into a backup on the server, not deleted).
+# No repository secrets are needed: the HOSTINGER_SSH_* secrets are no longer used.
 name: Deploy to Hostinger
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      attempt:
+        description: 'Attempt number (the workflow sets it when it starts itself again on another runner)'
+        required: false
+        default: '1'
 
+# one deploy at a time; a newer push waits for the running one instead of cutting it off
 concurrency:
   group: deploy-hostinger
   cancel-in-progress: false
 
+permissions:
+  contents: write # publish the build on the deploy-store release
+  actions: write # start this workflow again on another runner if tripgalileo.com cannot be reached
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     env:
       VITE_CRM_ENABLED: '1'
       # Cabs, Hotels and quotes: served by the TripGalileo_Platform (Node) server, live on tripgalileo.com
@@ -37,12 +47,14 @@ jobs:
       VITE_MARKETPLACE_LIVE: '1'
       # Its address if it gets one of its own (e.g. https://partners.tripgalileo.com); empty: same address.
       VITE_MARKETPLACE_ORIGIN: ''
-      HAS_KEY: ${{ secrets.HOSTINGER_SSH_KEY != '' }}
-      TARGET: ${{ secrets.HOSTINGER_PATH || 'domains/tripgalileo.com/public_html' }}
+      SITE: https://tripgalileo.com
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # commit history only (no old file contents): to never deploy an older commit
+          filter: blob:none
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 20
           cache: npm
@@ -53,155 +65,39 @@ jobs:
       - name: Type check
         run: |
           npx tsc --noEmit -p .
-          for f in public/api/*.php scripts/crm/*.php; do php -l "$f" > /dev/null || exit 1; done
+          for f in public/api/*.php scripts/crm/*.php scripts/crm/assets/*.php; do php -l "$f" > /dev/null || exit 1; done
+          python3 -m py_compile deploy/agent/agent.py scripts/deploy/package.py scripts/deploy/publish.py
+          bash -n deploy/agent/deploy.sh && bash -n scripts/deploy/trigger-and-wait.sh
+          jq -e . deploy/agent/config.json deploy/agent/crm-steps.json > /dev/null
 
       - name: Build
         run: npm run build
 
-      - name: Not configured yet
-        if: env.HAS_KEY != 'true'
-        run: echo "::warning::Build OK, but HOSTINGER_SSH_KEY is not set, so nothing was uploaded. See the comments at the top of this file."
+      - name: Test the deploy agent (deploy, refuse, roll back on a test copy)
+        run: python3 deploy/test/test_deploy.py
 
-      - name: SSH key
-        if: env.HAS_KEY == 'true'
+      - name: Pack the build
         run: |
-          mkdir -p ~/.ssh
-          printf '%s\n' "${{ secrets.HOSTINGER_SSH_KEY }}" > ~/.ssh/deploy_key
-          chmod 600 ~/.ssh/deploy_key
-          # Hostinger's SSH host keys, pinned (hashed: the address is not written here), so the deploy does
-          # not depend on an ssh-keyscan answer. Fingerprints: ED25519 SHA256:xAwIj4JUzZ+2E9fOo0glW/5IrgiPD9ImnZhlJbQTH+c,
-          # ECDSA SHA256:g1/Yb/cSasM0n82+kM3nHKXhRswTAKjY+pPpoCIFhn8. If Hostinger ever changes them, replace
-          # these lines with the output of: ssh-keyscan -H -p PORT HOST
-          cat > ~/.ssh/known_hosts <<'KEYS'
-            |1|yvbc3yqT+QJhSR5jwPJL4M8qB/o=|uTjFS6yK7YSD/LCGm5dCskio6aU= ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN9c1h8HM3WjlBpodgi4U9QuruTmdo5rYuPxVZRUgJdn
-            |1|H9S+kzY7bxeU1n9MLKyDi5WjwgI=|FpDMVnhgeR0IH80Itt6+fjOXt5M= ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBA798f0PlLKah+suz3AeHFYC0u3Qs3QjUZVLviGupET3xCQlRUWR90yXdAnsaPZosOs0ENHl6NYQtzBU9ZVDF34=
-          KEYS
-          # every ssh / rsync: wait up to 30 s per try, retry the connection, keep it alive
-          cat > ~/.ssh/config <<'CFG'
-          Host *
-            IdentityFile ~/.ssh/deploy_key
-            StrictHostKeyChecking yes
-            ConnectTimeout 30
-            ConnectionAttempts 5
-            ServerAliveInterval 15
-            ServerAliveCountMax 4
-          CFG
-          sed -i 's/^[[:space:]]*//' ~/.ssh/known_hosts
-          chmod 600 ~/.ssh/config ~/.ssh/known_hosts
-          # Hostinger sometimes does not answer for a minute or two: keep trying (about 6 minutes) before giving up.
-          # (GitHub runs this with bash -e: a failed try must not end the step, hence the "if".)
-          ok=''
-          for try in 1 2 3 4 5 6 7 8; do
-            if ssh -p "${{ secrets.HOSTINGER_SSH_PORT }}" "${{ secrets.HOSTINGER_SSH_USER }}@${{ secrets.HOSTINGER_SSH_HOST }}" true; then ok=1; break; fi
-            echo "Hostinger did not answer (try $try of 8), retrying in 20 s"; sleep 20
-          done
-          [ -n "$ok" ] || { echo "::error::Could not reach Hostinger over SSH after 8 tries"; exit 1; }
+          python3 scripts/deploy/package.py --dist dist --public public --out deploy-out \
+            --sha "$GITHUB_SHA" --build "$GITHUB_RUN_ID.$GITHUB_RUN_ATTEMPT" --seq "$GITHUB_RUN_NUMBER"
 
-      - name: Upload to Hostinger
-        if: env.HAS_KEY == 'true'
-        run: |
-          SSH="ssh -i ~/.ssh/deploy_key -p ${{ secrets.HOSTINGER_SSH_PORT }}"
-          DEST="${{ secrets.HOSTINGER_SSH_USER }}@${{ secrets.HOSTINGER_SSH_HOST }}"
-          # a dropped connection is tried again (rsync with --checksum simply carries on where it stopped)
-          retry() { for n in 1 2 3 4 5; do if "$@"; then return 0; fi; echo "failed (try $n of 5), retrying in 15 s"; sleep 15; done; return 1; }
-          # keep one copy of the old site's .htaccess the first time, just in case
-          retry $SSH "$DEST" "cd '$TARGET' && { [ -f .htaccess.old-site-backup ] || cp -p .htaccess .htaccess.old-site-backup 2>/dev/null || true; }"
-          # 1) everything the new site needs (no deletions)
-          retry rsync -rlz --checksum --exclude 'assets/' -e "$SSH" dist/ "$DEST:$TARGET/"
-          # 2) the build's own assets folder: replace exactly (old hashed files removed)
-          retry rsync -rlz --checksum --delete -e "$SSH" dist/assets/ "$DEST:$TARGET/assets/"
-          # Hannah's files moved from hannah/ to hannah-ai/: the old folder made the /hannah page "403
-          # Forbidden". Once the new folder is there, the old one is moved out of public_html (kept as a backup).
-          retry $SSH "$DEST" "cd '$TARGET' && if [ -f hannah-ai/hannah.js ] && [ -d hannah ]; then mkdir -p ~/tg-deploy && rm -rf ~/tg-deploy/old-hannah-folder && mv hannah ~/tg-deploy/old-hannah-folder && echo 'moved the old hannah/ folder to ~/tg-deploy/old-hannah-folder'; fi"
-          echo "Deployed $(git rev-parse --short HEAD) to $TARGET"
-          # the live page must now load this build
-          want=$(grep -o 'assets/index-[^"]*\.js' dist/index.html | head -1)
-          for n in 1 2 3 4 5 6; do
-            got=$(curl -fsS "https://tripgalileo.com/?deploy=$(date +%s)" | grep -o 'assets/index-[^"]*\.js' | head -1 || true)
-            [ "$got" = "$want" ] && { echo "Live: $want"; break; }
-            echo "live page still shows ${got:-nothing} (want $want), checking again in 10 s"; sleep 10
-          done
-          [ "$got" = "$want" ] || echo "::warning::Uploaded, but tripgalileo.com still serves $got instead of $want (cache?)"
+      - name: Publish the build for the server
+        id: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/deploy/publish.py --out deploy-out
 
-      - name: CRM - Hannah page, Visa and Hannah menu items
-        if: env.HAS_KEY == 'true'
-        run: |
-          SSH="ssh -i ~/.ssh/deploy_key -p ${{ secrets.HOSTINGER_SSH_PORT }}"
-          DEST="${{ secrets.HOSTINGER_SSH_USER }}@${{ secrets.HOSTINGER_SSH_HOST }}"
-          # the menu scripts live outside public_html; none of this ever fails the deploy
-          $SSH "$DEST" "mkdir -p tg-deploy" \
-            && rsync -z -e "$SSH" scripts/crm/add-visa-menu.php scripts/crm/add-hannah-menu.php "$DEST:tg-deploy/" \
-            || echo "::warning::Could not upload the CRM menu scripts."
-          # Hannah's page goes in only where the CRM really is
-          if $SSH "$DEST" "test -f '$TARGET/crm/inc.php'"; then
-            rsync -z --checksum -e "$SSH" scripts/crm/tg-hannah.php "$DEST:$TARGET/crm/tg-hannah.php" \
-              || echo "::warning::Could not install crm/tg-hannah.php."
-          else
-            echo "::warning::$TARGET/crm/inc.php not found: Hannah's CRM page was not installed."
-          fi
-          # the visa item first: the Hannah item goes right after it
-          $SSH "$DEST" "php tg-deploy/add-visa-menu.php '$TARGET/crm/left.php'; php tg-deploy/add-hannah-menu.php '$TARGET/crm/left.php'" 2>&1 \
-            | while read -r line; do case "$line" in *"nothing changed"*|*"could not"*|*"not found"*) echo "::warning::$line";; *) echo "$line";; esac; done
+      - name: Deploy on the server and wait until it is live
+        id: wait
+        if: steps.publish.outputs.skip != 'true'
+        run: bash scripts/deploy/trigger-and-wait.sh
 
-      # Tester feedback 2026-12-07 + the business-page look for the CRM (scripts/crm/tg-crm-update.php):
-      # Lexi instead of "Ask Hannah" (drag to move), no Priority in Edit Query, the saved comment shows,
-      # and the CRM in the business page's colours. Only new files are added; existing CRM files are
-      # changed by small checked edits (originals kept once in ~/tg-deploy/crm-backups/2026-12-07).
-      - name: CRM - Lexi, Edit Query fixes and the business-page look
-        if: env.HAS_KEY == 'true'
+      - name: Start again on another runner
+        if: failure() && steps.wait.outputs.unreachable == 'true' && fromJSON(inputs.attempt || '1') < 3
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ATTEMPT: ${{ inputs.attempt || '1' }}
         run: |
-          SSH="ssh -i ~/.ssh/deploy_key -p ${{ secrets.HOSTINGER_SSH_PORT }}"
-          DEST="${{ secrets.HOSTINGER_SSH_USER }}@${{ secrets.HOSTINGER_SSH_HOST }}"
-          if ! $SSH "$DEST" "test -f '$TARGET/crm/inc.php'"; then
-            echo "::warning::$TARGET/crm/inc.php not found: the CRM update was not installed."
-            exit 0
-          fi
-          $SSH "$DEST" "mkdir -p tg-deploy '$TARGET/crm/css' '$TARGET/crm/js'" \
-            && rsync -z --checksum -e "$SSH" scripts/crm/assets/css/tg-business.css scripts/crm/assets/css/lexi-crm.css "$DEST:$TARGET/crm/css/" \
-            && rsync -z --checksum -e "$SSH" scripts/crm/assets/js/lexi-crm.js "$DEST:$TARGET/crm/js/" \
-            && rsync -z -e "$SSH" scripts/crm/tg-crm-update.php "$DEST:tg-deploy/" \
-            || { echo "::warning::Could not upload the CRM update files."; exit 0; }
-          $SSH "$DEST" "php tg-deploy/tg-crm-update.php '$TARGET/crm' tg-deploy/crm-backups/2026-12-07" 2>&1 \
-            | while read -r line; do case "$line" in *"skipped"*|*"not as expected"*|*"could not"*|*"not found"*) echo "::warning::$line";; *) echo "$line";; esac; done
-
-      # The TripGalileo app's page in the CRM (scripts/crm/tg-app.php): every install, its phone, place,
-      # account and activity, for CRM admins; plus "Mobile app" in the menu under Queries
-      # (scripts/crm/tg-app-update.php: checked edit of crm/left.php, original kept once in
-      # ~/tg-deploy/crm-backups/app-menu). The page makes its own tables (tg_app_*) and changes nothing else.
-      - name: CRM - Mobile app page and menu item
-        if: env.HAS_KEY == 'true'
-        run: |
-          SSH="ssh -i ~/.ssh/deploy_key -p ${{ secrets.HOSTINGER_SSH_PORT }}"
-          DEST="${{ secrets.HOSTINGER_SSH_USER }}@${{ secrets.HOSTINGER_SSH_HOST }}"
-          if ! $SSH "$DEST" "test -f '$TARGET/crm/inc.php'"; then
-            echo "::warning::$TARGET/crm/inc.php not found: the Mobile app page was not installed."
-            exit 0
-          fi
-          $SSH "$DEST" "mkdir -p tg-deploy" \
-            && rsync -z --checksum -e "$SSH" scripts/crm/tg-app.php "$DEST:$TARGET/crm/tg-app.php" \
-            && rsync -z -e "$SSH" scripts/crm/tg-app-update.php "$DEST:tg-deploy/" \
-            || { echo "::warning::Could not upload the Mobile app page."; exit 0; }
-          $SSH "$DEST" "php tg-deploy/tg-app-update.php '$TARGET/crm/left.php' tg-deploy/crm-backups/app-menu" 2>&1 \
-            | while read -r line; do case "$line" in *"nothing changed"*|*"could not"*|*"not found"*) echo "::warning::$line";; *) echo "$line";; esac; done
-
-      # Testing report 2026-12-08 (scripts/crm/tg-crm-update-2026-12-08.php): "Email sent" / "Email not
-      # sent" shown on the page with a sending notice, a 30 s limit on the mail server, the Mail page
-      # loading in one request instead of hundreds, "Remember me" on the login page (tg-remember.php) and
-      # every CRM email in the TripGalileo business layout with the company details (tg-mail-brand.php).
-      # Only two new files are added; existing CRM files get small checked edits (originals kept once in
-      # ~/tg-deploy/crm-backups/2026-12-08). Each change shows in the run's annotations.
-      - name: CRM - email notices, Mail page, remember me, business email layout
-        if: env.HAS_KEY == 'true'
-        run: |
-          SSH="ssh -i ~/.ssh/deploy_key -p ${{ secrets.HOSTINGER_SSH_PORT }}"
-          DEST="${{ secrets.HOSTINGER_SSH_USER }}@${{ secrets.HOSTINGER_SSH_HOST }}"
-          if ! $SSH "$DEST" "test -f '$TARGET/crm/inc.php'"; then
-            echo "::warning::$TARGET/crm/inc.php not found: the 2026-12-08 CRM update was not installed."
-            exit 0
-          fi
-          $SSH "$DEST" "mkdir -p tg-deploy" \
-            && rsync -z --checksum -e "$SSH" scripts/crm/assets/tg-remember.php scripts/crm/assets/tg-mail-brand.php "$DEST:$TARGET/crm/" \
-            && rsync -z -e "$SSH" scripts/crm/tg-crm-update-2026-12-08.php "$DEST:tg-deploy/" \
-            || { echo "::warning::Could not upload the 2026-12-08 CRM update."; exit 0; }
-          $SSH "$DEST" "php tg-deploy/tg-crm-update-2026-12-08.php '$TARGET/crm' tg-deploy/crm-backups/2026-12-08" 2>&1 \
-            | while read -r line; do case "$line" in *"skipped"*|*"not as expected"*|*"could not"*|*"not found"*) echo "::warning::$line";; *"done:"*|*"already"*) echo "::notice::$line";; *) echo "$line";; esac; done
+          NEXT=$((ATTEMPT + 1))
+          gh workflow run deploy.yml --repo "$GITHUB_REPOSITORY" --ref main -f attempt="$NEXT"
+          echo "::notice::tripgalileo.com could not be reached from this runner: started attempt $NEXT on another one."
