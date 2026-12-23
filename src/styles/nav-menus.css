@@ -147,3 +147,39 @@
 .nm-m-services button { display: flex; align-items: center; gap: 10px; padding: 8px 6px; border: 0; border-radius: 12px; background: none; text-align: left; font: inherit; font-size: 0.92rem; font-weight: 550; color: #2E2B40; cursor: pointer; }
 .nm-m-services .nm-svc-art, .nm-m-services .nm-svc-ic { width: 34px; height: 34px; flex: none; border-radius: 10px; }
 .nm-m-link .nav-trips-n { margin-left: 4px; }
+
+/* ── Navbar v4 (Expedia-style): smaller, calmer type, one weight, plain "Sign in", compact logo ── */
+@media (min-width: 641px) { .vita-header .nav-logo .tg-logo { --h: 44px !important; } }
+.vita-header .vita-explore-box { gap: 2px; }
+.vita-header .vita-explore-box .nav-text,
+.vita-header .vita-explore-box .tg-locale-btn,
+.vita-header .vita-nav-link.nm-shop-btn,
+.vita-header .vita-explore-box .nav-signin-btn,
+.vita-header .vita-explore-box .nav-account-btn {
+  height: 36px; padding: 0 10px; border: 0; border-radius: 8px; background: none; box-shadow: none;
+  font-family: var(--font-ios, inherit); font-size: 0.875rem !important; font-weight: 500; letter-spacing: 0; line-height: 1;
+}
+.vita-header .vita-nav-link.nm-shop-btn { gap: 4px; }
+.vita-header .vita-explore-box .nav-signin-btn,
+.vita-header .vita-explore-box .nav-account-btn { color: #fff; }
+.vita-header .vita-explore-box .nav-text.is-white,
+.vita-header .vita-explore-box .tg-locale-btn.is-white,
+.vita-header .vita-nav-link.nm-shop-btn.is-white,
+.vita-header .vita-explore-box .nav-signin-btn.is-white,
+.vita-header .vita-explore-box .nav-account-btn.is-white { color: #1E2130; }
+.vita-header .vita-explore-box .nav-text.is-white:hover,
+.vita-header .vita-explore-box .tg-locale-btn.is-white:hover,
+.vita-header .vita-nav-link.nm-shop-btn.is-white:hover,
+.vita-header .nm-shop.is-open .nm-shop-btn.is-white,
+.vita-header .vita-explore-box .nav-signin-btn.is-white:hover,
+.vita-header .vita-explore-box .nav-account-btn.is-white:hover { background: #F4F1EE; }
+.vita-header .vita-explore-box .nav-signin-btn:hover:not(.is-white),
+.vita-header .vita-explore-box .nav-account-btn:hover:not(.is-white) { background: rgba(255, 255, 255, 0.14); }
+.vita-header .vita-explore-box .nav-signin-btn,
+.vita-header .vita-explore-box .nav-account { margin-left: 2px; }
+/* signed in: a round initial, the name, and "My account" under it */
+.vita-header .vita-explore-box .nav-account-btn { height: 44px; padding: 0 10px 0 4px; gap: 10px; border-radius: 24px; }
+.vita-header .nav-avatar { width: 32px; height: 32px; flex: none; background: #3B2A4A; color: #fff; font-size: 0.85rem; font-weight: 600; }
+.nav-account-who { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; text-align: left; }
+.nav-account-who b { font-size: 0.875rem; font-weight: 600; line-height: 1; }
+.nav-account-who small { font-size: 0.75rem; font-weight: 400; line-height: 1; opacity: 0.72; }

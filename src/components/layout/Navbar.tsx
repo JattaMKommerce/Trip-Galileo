@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { LocaleFields, LocaleSettings } from './LocalePicker';
 import { 
-  ChevronDown, X, Menu, UserRound, LogOut, Briefcase, Heart, Luggage, Building2, LifeBuoy
+  X, Menu, UserRound, LogOut, Briefcase, Heart, Luggage, Building2, LifeBuoy
 } from 'lucide-react';
 import { TenantConfig, Destination } from '../../types/travel';
 import { ShiningLogo } from './ShiningLogo';
@@ -149,8 +149,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 aria-expanded={accountOpen}
               >
                 <span className="nav-avatar">{firstName.charAt(0).toUpperCase()}</span>
-                <span>{firstName}</span>
-                <ChevronDown size={14} />
+                <span className="nav-account-who"><b>{firstName}</b><small>My account</small></span>
               </button>
               {accountOpen && (
                 <div className={`nav-account-menu${tester ? ' with-tester' : ''}`}>
@@ -169,7 +168,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               onClick={() => openSignIn()}
               className={`vita-explore-btn nav-signin-btn ${isWhiteNav ? 'is-white' : ''}`}
             >
-              <UserRound size={15} />
               <span>Sign in</span>
             </button>
           )}
