@@ -41,6 +41,7 @@ import { onboardingDone, markOnboarded, locationAsked } from './app/onboardingFl
 const BookDemo = lazy(() => import('./components/biz/BookDemo').then((m) => ({ default: m.BookDemo })));
 const AgencyPortalModal = lazy(() => import('./components/saas/AgencyPortalModal').then((m) => ({ default: m.AgencyPortalModal })));
 const AccountPage = lazy(() => import('./pages/AccountPage').then((m) => ({ default: m.AccountPage })));
+const RewardsPage = lazy(() => import('./pages/RewardsPage').then((m) => ({ default: m.RewardsPage })));
 // Pages other than the landing page load when first opened, so the first visit downloads less.
 const HomePage = lazy(() => import('./pages/HomePage').then((m) => ({ default: m.HomePage })));
 const EnquiryPage = lazy(() => import('./pages/EnquiryPage').then((m) => ({ default: m.EnquiryPage })));
@@ -505,6 +506,7 @@ export const App: React.FC = () => {
     if (p === '/corporate-mice') return <MicePage />;
     if (p === '/account') return <AccountPage tab="bookings" />;
     if (p === '/account/profile') return <AccountPage tab="profile" />;
+    if (p === '/account/rewards') return <RewardsPage />;
     if (p === '/about') return <AboutPage />;
     if (p === '/contact') return <ContactPage />;
     if (p === '/app') return <AppPage />;

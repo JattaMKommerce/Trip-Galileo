@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { LocaleFields, LocaleSettings } from './LocalePicker';
 import { 
-  X, Menu, UserRound, LogOut, Briefcase, Heart, Luggage, Building2, LifeBuoy
+  X, Menu, Briefcase, Heart, Luggage, Building2, LifeBuoy
 } from 'lucide-react';
 import { TenantConfig, Destination } from '../../types/travel';
 import { ShiningLogo } from './ShiningLogo';
@@ -14,6 +14,8 @@ import { clientDisplayName } from '../../services/clientAuth';
 import { MARKETPLACE_LIVE } from '../../services/marketplace';
 import { TesterAccess, useTester } from '../auth/TesterAccess';
 import { useHolidayCart } from '../../services/holidayCart';
+import { AccountMenu } from './AccountMenu';
+import { useRewards } from '../../services/rewards';
 
 interface NavbarProps {
   tenant: TenantConfig;
@@ -47,6 +49,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   const cart = useHolidayCart();
   const showCart = MARKETPLACE_LIVE && cart.length > 0;
   const firstName = clientDisplayName(client).split(' ')[0];
+  // TripGalileo Rewards (testers until the owner says ready): the tier under the name, cash in the menu
+  const { data: rewards } = useRewards(client ? String(client.id || client.email || client.mobile || '') : '');
   // List your property: the business (B2B) site, with partner sign-up open
   const listProperty = () => { navigate('/business'); window.setTimeout(() => openAgencyPortal('signup'), 60); };
   // Trips: the saved trips (wishlist) and the bookings, in one place
@@ -149,16 +153,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                 aria-expanded={accountOpen}
               >
                 <span className="nav-avatar">{firstName.charAt(0).toUpperCase()}</span>
-                <span className="nav-account-who"><b>{firstName}</b><small>My account</small></span>
+                <span className="nav-account-who"><b>{firstName}</b><small>{rewards?.enabled && rewards.tier ? `${rewards.tier.name} tier` : 'My account'}</small></span>
               </button>
-              {accountOpen && (
-                <div className={`nav-account-menu${tester ? ' with-tester' : ''}`}>
-                  <button type="button" onClick={() => { setAccountOpen(false); navigate('/account'); }}><Briefcase size={15} /> My bookings</button>
-                  <button type="button" onClick={() => { setAccountOpen(false); navigate('/account/profile'); }}><UserRound size={15} /> Profile</button>
-                  <button type="button" onClick={async () => { setAccountOpen(false); await signOut(); }}><LogOut size={15} /> Sign out</button>
-                  {tester && <TesterAccess onClose={() => setAccountOpen(false)} />}
-                </div>
-              )}
+              {accountOpen && <AccountMenu client={client} firstName={firstName} rewards={rewards} tester={tester} onClose={() => setAccountOpen(false)} signOut={signOut} />}
             </div>
           ) : (
             <button
