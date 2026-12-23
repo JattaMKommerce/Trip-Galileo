@@ -27,7 +27,7 @@
 
 /* ---- Good to know cards ---- */
 .hmx-ask { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-.hmx-card { position: relative; display: flex; align-items: stretch; gap: 8px; min-height: 210px; padding: 24px 18px 22px 26px; border-radius: 20px; overflow: hidden; }
+.hmx-card { position: relative; display: flex; align-items: stretch; gap: 22px; min-height: 210px; padding: 24px 24px 24px 26px; border-radius: 20px; overflow: hidden; }
 .hmx-card.is-bundle { background: #FBF3E6; }
 .hmx-card.is-shop { background: #EEF4FA; }
 .hmx-card-txt { flex: 1 1 56%; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
@@ -38,7 +38,8 @@
 .hmx-go i { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: #3B2A4A; color: #FFFFFF; transition: transform 0.15s; }
 .hmx-go:hover i { transform: translateX(3px); }
 .hmx-go:focus-visible { outline: 2px solid #6B4E7A; outline-offset: 3px; border-radius: 24px; }
-.hmx-art { flex: 0 0 42%; align-self: center; width: 42%; max-width: 230px; height: auto; }
+.hmx-pic { flex: 0 0 auto; align-self: center; width: 210px; aspect-ratio: 1 / 1; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 24px -16px rgba(30, 24, 60, 0.45); background: #EDE7E1; }
+.hmx-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
 @media (max-width: 960px) {
   .hmx-ask { grid-template-columns: 1fr; }
@@ -48,9 +49,9 @@
   .hmx-head h2 { font-size: 1.12rem; }
   .hmx-rail { grid-auto-columns: 82%; }
   .hmx-thumb { width: 52px; height: 52px; }
-  .hmx-card { min-height: 0; padding: 18px 12px 18px 18px; gap: 4px; }
+  .hmx-card { min-height: 0; padding: 18px 16px 18px 18px; gap: 14px; }
   .hmx-card h3 { font-size: 1.05rem; }
   .hmx-card p { font-size: 0.82rem; }
-  .hmx-art { flex-basis: 36%; width: 36%; }
+  .hmx-pic { width: 34%; max-width: 132px; border-radius: 12px; }
   .hmx-go i { width: 36px; height: 36px; }
 }
