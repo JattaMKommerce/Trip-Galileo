@@ -1,5 +1,5 @@
 import React from 'react';
-import { Phone, Mail, ArrowUp, ArrowRight, Briefcase, Instagram, Facebook, Youtube, MessageCircle, Download, Tag } from 'lucide-react';
+import { Phone, Mail, ArrowUp, Briefcase, Instagram, Facebook, Youtube, MessageCircle, Download, Tag } from 'lucide-react';
 import { PROMO } from '../../data/promo';
 import { prefillSearch } from '../explore/SuperSearch';
 import { TenantConfig, Destination } from '../../types/travel';
@@ -52,7 +52,6 @@ export const Footer: React.FC<FooterProps> = ({ tenant }) => {
             <Link to="/business" className="ft-biz" data-testid="footer-business">
               <span className="ft-biz-ico"><Briefcase size={18} /></span>
               <span className="ft-biz-txt"><b>TripGalileo for Business</b>For travel agencies &amp; companies: AI travel CRM, global marketplace, corporate &amp; MICE</span>
-              <span className="ft-biz-go">Business enquiries <ArrowRight size={14} /></span>
             </Link>
           )}
           {/* Get the app: a QR code on computers, a button on phones; not shown inside the app itself */}
@@ -96,6 +95,8 @@ export const Footer: React.FC<FooterProps> = ({ tenant }) => {
             <Link to="/about">About us</Link>
             <Link to="/blog">Travel blog</Link>
             <Link to="/business">For business</Link>
+            {/* TripGalileo is powered by Jatta M Kommerce: jobs are on its careers page */}
+            <a href="https://jattamkommerce.com/careers" target="_blank" rel="noopener noreferrer" data-testid="footer-careers">Careers</a>
             <button type="button" onClick={() => openAgencyPortal()}>Partner sign in</button>
             <a href="/driver/login">Driver sign in</a>
             <Link to="/app">Get the app</Link>

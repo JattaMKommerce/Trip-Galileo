@@ -2,7 +2,7 @@ import React, { useMemo, useRef, useState } from 'react';
 import {
   ChevronLeft, ChevronRight, ArrowRight, Stamp,
   Heart, MessageCircle, FileCheck2, Headphones, Plus, Minus, Clock, SlidersHorizontal, X,
-  Sparkles, BadgePercent, ShieldCheck, Globe2, MapPin, CheckCircle2
+  Sparkles, BadgePercent, ShieldCheck, Globe2, MapPin
 } from 'lucide-react';
 import { PROMO } from '../../data/promo';
 import { SIGHTSEEING } from '../../data/sightseeing';
@@ -22,6 +22,9 @@ import { useSite } from '../../context/SiteContext';
 import { Tab, prefillSearch } from './SuperSearch';
 import { byPrice, demoDestinationPrice, shownPrice } from '../../data/demoPrices';
 import { DOMESTIC_DESTINATIONS, INTERNATIONAL_DESTINATIONS } from '../../data/navDestinations';
+import { vibeOf } from '../../utils/vibe';
+import { TopStays } from './TopStays';
+import { PetPromo } from './PetPromo';
 
 /* ───────── building blocks ───────── */
 const Rail: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className = '' }) => {
@@ -36,12 +39,12 @@ const Rail: React.FC<{ children: React.ReactNode; className?: string }> = ({ chi
   );
 };
 
-const Card: React.FC<{ eyebrow?: string; title: React.ReactNode; sub?: string; right?: React.ReactNode; children: React.ReactNode; id?: string }> = ({ eyebrow, title, sub, right, children, id }) => (
-  <section className="mx-card" id={id}>
-    <header className="mx-head">
+const Card: React.FC<{ eyebrow?: string; title?: React.ReactNode; sub?: string; right?: React.ReactNode; children: React.ReactNode; id?: string; label?: string }> = ({ eyebrow, title, sub, right, children, id, label }) => (
+  <section className="mx-card" id={id} aria-label={label}>
+    {title && <header className="mx-head">
       <div>{eyebrow && <span className="mx-eyebrow">{eyebrow}</span>}<h2>{title}</h2>{sub && <p>{sub}</p>}</div>
       {right && <div className="mx-head-r">{right}</div>}
-    </header>
+    </header>}
     {children}
   </section>
 );
@@ -67,7 +70,7 @@ const PkgCard: React.FC<{ pkg: HolidayPackage; onOpen: (p: HolidayPackage) => vo
       <div className="mx-pkg-img">
         <img src={pkg.imageUrl} alt="" loading="lazy" />
         <span className="mx-pkg-dur"><Clock size={12} /> {pkg.durationNights}N/{pkg.durationDays}D</span>
-        {pkg.sample && <span className="tg-sample-tag">Sample</span>}
+        <span className="tg-vibe">{vibeOf(pkg)}</span>
         <button
           type="button" className={`mx-pkg-heart ${saved ? 'is-on' : ''}`} aria-label={saved ? 'Remove from wishlist' : 'Add to wishlist'}
           onClick={(e) => { e.stopPropagation(); const first = !saved && board.ids.length === 0; board.toggle(pkg.slug); if (first && !client) window.dispatchEvent(new CustomEvent('tg:signup-nudge')); }}
@@ -76,7 +79,7 @@ const PkgCard: React.FC<{ pkg: HolidayPackage; onOpen: (p: HolidayPackage) => vo
       <div className="mx-pkg-body">
         <b>{niceTitle(pkg.title)}</b>
         <small>{pkg.destinationName}</small>
-        <span className="mx-pkg-price">{pkg.startingPrice > 0 ? <>from <em>{priceLabel(pkg)}</em><i>/person</i></> : price.demo ? <>from <em>{formatPrice(price.amount)}</em><i>/person</i> <span className="mx-demo">Sample price</span></> : <em className="is-muted">Price on request</em>}</span>
+        <span className="mx-pkg-price">{pkg.startingPrice > 0 ? <>from <em>{priceLabel(pkg)}</em><i>/person</i></> : price.demo ? <>from <em>{formatPrice(price.amount)}</em><i>/person</i></> : <em className="is-muted">Price on request</em>}</span>
       </div>
     </article>
   );
@@ -108,7 +111,6 @@ const GROUP_KINDS: Array<[string, string, ImageKey, string]> = [
 ];
 
 type Segment = 'all' | 'popular' | 'luxury' | 'honeymoon' | 'new';
-const SEGMENTS: Array<[Segment, string]> = [['all', 'All packages'], ['popular', 'Most popular'], ['luxury', 'Luxury'], ['honeymoon', 'Honeymoon'], ['new', 'New']];
 
 /* ───────── personalised: budget, interests, who's going and travel history ───────── */
 const LIKES: Array<[string, string]> = [['beach', 'Beaches'], ['hills', 'Mountains'], ['honeymoon', 'Romance'], ['family', 'Family fun'], ['adventure', 'Adventure'], ['spiritual', 'Culture & temples'], ['luxury', 'Luxury']];
@@ -151,7 +153,7 @@ const ForYou: React.FC<{ packages: HolidayPackage[]; onOpen: (p: HolidayPackage)
   return (
     <section className="mx-card mx-fy" id="for-you">
       <header className="mx-head mx-fy-head">
-        <div><span className="mx-eyebrow">Personalised</span><h2>Recommended for you</h2><p>{history.last ? `Based on your choices and trips like ${niceTitle(history.last.title)}.` : 'Tell us what you like: the picks change as you choose.'}</p></div>
+        <div><span className="mx-eyebrow">Personalised</span><h2>Picked for you</h2><p>{history.last ? `Based on your choices and trips like ${niceTitle(history.last.title)}.` : 'Tell us what you like: the picks change as you choose.'}</p></div>
       </header>
       <div className="mx-fy-prefs">
         <div className="mx-fy-pref"><span>Budget per person</span><Chips value={prefs.budget} onChange={(v) => setPrefs({ ...prefs, budget: v as TravelPrefs['budget'] })} options={BUDGET} /></div>
@@ -162,14 +164,19 @@ const ForYou: React.FC<{ packages: HolidayPackage[]; onOpen: (p: HolidayPackage)
 
       <div className="mx-fy-plan" id="personal-plan">
         <div className="mx-fy-pitch">
-          <span className="mx-eyebrow">Free, no payment</span>
-          <h3>Get a personal plan</h3>
+          <span className="mx-fy-badge"><Sparkles size={13} /> Free, no payment</span>
+          <h3>Get a <mark>personal plan</mark></h3>
           <p>A travel expert builds a trip around you, usually the same day.</p>
           <ul>
-            <li><CheckCircle2 size={16} /> Day-by-day plan with hotels</li>
-            <li><CheckCircle2 size={16} /> Clear price, no hidden costs</li>
-            <li><CheckCircle2 size={16} /> Quote on WhatsApp and email</li>
+            <li><span><MapPin size={15} /></span> Day-by-day plan with hotels</li>
+            <li><span><ShieldCheck size={15} /></span> Clear price, no hidden costs</li>
+            <li><span><MessageCircle size={15} /></span> Quote on WhatsApp and email</li>
           </ul>
+          <div className="mx-fy-ticket" aria-label={`${PROMO.short} with code ${PROMO.code}`}>
+            <b>₹{PROMO.amount}<small>OFF</small></b>
+            <span>your first booking<em>Code {PROMO.code}</em></span>
+            <a href="/terms" target="_blank" rel="noopener noreferrer">T&amp;C apply</a>
+          </div>
           {summary && <p className="mx-fy-sum"><b>Your picks:</b> {summary}</p>}
         </div>
         <div className="mx-fy-form">
@@ -201,7 +208,8 @@ interface Props {
 
 export const ExploreBelow: React.FC<Props> = ({ tab, packages, onOpen, picks, testimonials, faqs }) => {
   const [pkgRegion, setPkgRegion] = useState('all');
-  const [seg, setSeg] = useState<Segment>('all');
+  // the package-type chips were taken off the home page (owner 2026-12-23): every package shows
+  const [seg] = useState<Segment>('all');
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [fDur, setFDur] = useState('any');
   const [fBudget, setFBudget] = useState('any');
@@ -262,7 +270,7 @@ export const ExploreBelow: React.FC<Props> = ({ tab, packages, onOpen, picks, te
   /* the block that follows the selected search tab */
   const tabBlock = (() => {
     if (tab === 'flights') return (
-      <Card eyebrow="Flights" title="Popular flight routes" sub="Tap a route to fill the search. Our team shares the best options for your dates.">
+      <Card eyebrow="Flights" title="Fly the favourites" sub="Tap a route to fill the search. Our team shares the best options for your dates.">
         <Rail>
           {FLIGHT_ROUTES.map(([f, t, fc, tc, im]) => (
             <button key={f + t} type="button" className="mx-route" onClick={() => prefillSearch({ tab: 'flights', from: f, to: t })}>
@@ -274,7 +282,7 @@ export const ExploreBelow: React.FC<Props> = ({ tab, packages, onOpen, picks, te
       </Card>
     );
     if (tab === 'hotels') return (
-      <Card eyebrow="Hotels" title="Popular hotel destinations" sub="Choose a city to start your hotel request.">
+      <Card label="Popular hotel destinations">
         <Rail>
           {HOTEL_CITIES.map(([c, d, im]) => (
             <button key={c} type="button" className="mx-tile" onClick={() => prefillSearch({ tab: 'hotels', city: c })}>
@@ -334,17 +342,8 @@ export const ExploreBelow: React.FC<Props> = ({ tab, packages, onOpen, picks, te
       <div className="container mx-stack">
         {tabBlock}
 
-        <Card
-          id="packages-section"
-          eyebrow="Holidays"
-          title="Holiday packages"
-          sub="Handpicked trips, planned day by day."
-          right={<ViewAll to={seg === 'honeymoon' ? '/packages?theme=honeymoon' : seg === 'luxury' ? '/packages?theme=luxury' : pkgRegion === 'all' ? '/packages' : `/${pkgRegion}`} />}
-        >
-          <div className="mx-segbar">
-            <div className="mx-segs" role="tablist" aria-label="Package type">
-              {SEGMENTS.map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={seg === k} className={seg === k ? 'is-on' : ''} onClick={() => setSeg(k)}>{l}</button>)}
-            </div>
+        <Card id="packages-section" label="Holiday packages">
+          <div className="mx-segbar is-bare">
             <button type="button" className={`mx-filter-btn ${filtersOpen || activeFilters ? 'is-on' : ''}`} onClick={() => setFiltersOpen(!filtersOpen)} aria-expanded={filtersOpen}>
               <SlidersHorizontal size={15} /> Filters{activeFilters ? ` (${activeFilters})` : ''}
             </button>
@@ -360,6 +359,41 @@ export const ExploreBelow: React.FC<Props> = ({ tab, packages, onOpen, picks, te
           {pkgList.length ? <Rail>{pkgList.map((p) => <PkgCard key={p.id} pkg={p} onOpen={onOpen} tester={tester} />)}</Rail> : <div className="mx-empty"><p>No packages match these filters.</p><button type="button" className="bz-btn is-primary" onClick={() => navigate('/make-your-own-package')}><Sparkles size={16} /> Make your own package</button></div>}
         </Card>
 
+
+        {honeymoon.length > 0 && (
+          <Card
+            id="honeymoon-section"
+            eyebrow="For two"
+            title="Just the two of you"
+            sub="Water villas, houseboats, cave suites and candlelight dinners for two."
+            right={<ViewAll to="/packages?theme=honeymoon" />}
+          >
+            <Rail>{honeymoon.map((p) => <PkgCard key={p.id} pkg={p} onOpen={onOpen} tester={tester} />)}</Rail>
+          </Card>
+        )}
+
+        {/* pet-friendly travel: marketing first, right after the honeymoon trips (owner 2026-12-24) */}
+        <PetPromo />
+
+        <Card
+          eyebrow="Places"
+          title="Where the world is going"
+          right={<><Chips value={destRegion} onChange={(v) => setDestRegion(v as typeof destRegion)} options={[['international', 'International'], ['domestic', 'India']]} /><ViewAll to={`/${destRegion}`} /></>}
+        >
+          <Rail>
+            {dests.map((d) => (
+              <Link key={d.slug} to={`/${destRegion}/${d.slug}`} className="mx-dest">
+                <img src={d.image} alt="" loading="lazy" onError={(e) => { const fb = destinationImage(d.slug, 600); if (e.currentTarget.src !== fb) e.currentTarget.src = fb; }} />
+                <span><b>{d.name}</b><small>{d.count > 0 ? `${d.count} ${d.count === 1 ? 'package' : 'packages'}` : 'Plan a trip'}</small>{isFinite(d.from) && d.from > 0 && <em className="mx-price">from <strong>{formatPrice(d.from)}</strong> <i>/person</i></em>}</span>
+              </Link>
+            ))}
+          </Rail>
+        </Card>
+
+        {/* real hotels with real guest scores and today's prices (green score badge, like Expedia) */}
+        <TopStays wrap={(rail, chips) => <Card eyebrow="Stays" title="Loved by guests" right={chips}>{rail}</Card>} />
+
+        {/* Make your own package (AI), under Loved by guests (owner 2026-12-24: swapped with the pet card) */}
         <section className="mx-ai">
           <div className="mx-ai-copy">
             <span className="mx-eyebrow is-light"><Sparkles size={13} /> New · AI trip designer</span>
@@ -374,36 +408,9 @@ export const ExploreBelow: React.FC<Props> = ({ tab, packages, onOpen, picks, te
           </ol>
         </section>
 
-        {honeymoon.length > 0 && (
-          <Card
-            id="honeymoon-section"
-            eyebrow="Honeymoon"
-            title="Honeymoon packages"
-            sub="Water villas, houseboats, cave suites and candlelight dinners for two."
-            right={<ViewAll to="/packages?theme=honeymoon" />}
-          >
-            <Rail>{honeymoon.map((p) => <PkgCard key={p.id} pkg={p} onOpen={onOpen} tester={tester} />)}</Rail>
-          </Card>
-        )}
-
-        <Card
-          eyebrow="Places"
-          title="Top destinations"
-          right={<><Chips value={destRegion} onChange={(v) => setDestRegion(v as typeof destRegion)} options={[['international', 'International'], ['domestic', 'India']]} /><ViewAll to={`/${destRegion}`} /></>}
-        >
-          <Rail>
-            {dests.map((d) => (
-              <Link key={d.slug} to={`/${destRegion}/${d.slug}`} className="mx-dest">
-                <img src={d.image} alt="" loading="lazy" onError={(e) => { const fb = destinationImage(d.slug, 600); if (e.currentTarget.src !== fb) e.currentTarget.src = fb; }} />
-                <span><b>{d.name}</b><small>{d.demo ? `${d.count > 0 ? `${d.count} ${d.count === 1 ? 'package' : 'packages'} · ` : ''}from ${formatPrice(d.from)} · sample price` : d.count > 0 ? `${d.count} ${d.count === 1 ? 'package' : 'packages'}${isFinite(d.from) && d.from > 0 ? ` · from ${formatPrice(d.from)}` : ''}` : 'Plan a trip'}</small></span>
-              </Link>
-            ))}
-          </Rail>
-        </Card>
-
         {/* every other way to book, always on the page (the selected tab's own block is at the top) */}
         {tab !== 'hotels' && (
-          <Card eyebrow="Stays" title="Hotels & stays" sub="Beach resorts, houseboats, heritage palaces and city hotels." right={<ViewAll to="/hotels" />}>
+          <Card label="Hotels and stays">
             <Rail>
               {HOTEL_CITIES.map(([c, d, im]) => (
                 <Link key={c} to={`/hotels?city=${encodeURIComponent(c)}`} className="mx-tile">
@@ -415,7 +422,7 @@ export const ExploreBelow: React.FC<Props> = ({ tab, packages, onOpen, picks, te
           </Card>
         )}
 
-        <Card eyebrow="Cabs" title="Cabs & transfers" sub="Airport pickups, city rides, outstation trips and a car with driver." right={<ViewAll to="/cabs" />}>
+        <Card eyebrow="Rides" title="Door to door, sorted" sub="Airport pickups, city rides, outstation trips and a car with driver." right={<ViewAll to="/cabs" />}>
           <Rail>
             {CAB_KINDS.map(([t, d, im, type]) => (
               <Link key={t} to={`/cabs?type=${type}`} className="mx-tile">
@@ -426,19 +433,19 @@ export const ExploreBelow: React.FC<Props> = ({ tab, packages, onOpen, picks, te
           </Rail>
         </Card>
 
-        <Card eyebrow="Things to do" title="Sightseeing & activities" sub="Tours, tickets and experiences: add them to any trip or book on their own." right={<ViewAll to="/sightseeing" />}>
+        <Card eyebrow="Things to do" title="Moments worth the trip" sub="Tours, tickets and experiences: add them to any trip or book on their own." right={<ViewAll to="/sightseeing" />}>
           <Rail>
             {SIGHTSEEING.slice(0, 12).map((a) => (
               <Link key={a.id} to={`/sightseeing?city=${encodeURIComponent(a.city)}#${a.id}`} className="mx-act">
                 <div className="mx-act-img"><img src={img(a.image, 500)} alt="" loading="lazy" /><span className="mx-pkg-dur"><Clock size={12} /> {a.duration}</span></div>
-                <span className="mx-act-b"><b>{a.title}</b><small><MapPin size={12} /> {a.city}</small><em>from {formatPrice(a.from)} <i>· sample price</i></em></span>
+                <span className="mx-act-b"><b>{a.title}</b><small><MapPin size={12} /> {a.city}</small><em>from {formatPrice(a.from)} <i>per person</i></em></span>
               </Link>
             ))}
           </Rail>
         </Card>
 
         {tab !== 'groups' && departures.length === 0 && (
-          <Card eyebrow="Travel together" title="Group tours" sub="Friends, families and teams: we plan the whole group trip." right={<ViewAll to="/group-tours" />}>
+          <Card eyebrow="Travel together" title="Better together" sub="Friends, families and teams: we plan the whole group trip." right={<ViewAll to="/group-tours" />}>
             <Rail>
               {GROUP_KINDS.map(([t, d, im, to]) => (
                 <Link key={t} to={to} className="mx-tile">
@@ -451,7 +458,7 @@ export const ExploreBelow: React.FC<Props> = ({ tab, packages, onOpen, picks, te
         )}
 
         {tab !== 'flights' && (
-          <Card eyebrow="Flights" title="Popular flight routes" sub="Tap a route to fill the search. Our team shares the best options for your dates.">
+          <Card eyebrow="Flights" title="Fly the favourites" sub="Tap a route to fill the search. Our team shares the best options for your dates.">
             <Rail>
               {FLIGHT_ROUTES.map(([f, t, fc, tc, im]) => (
                 <button key={f + t} type="button" className="mx-route" onClick={() => prefillSearch({ tab: 'flights', from: f, to: t })}>
@@ -464,7 +471,7 @@ export const ExploreBelow: React.FC<Props> = ({ tab, packages, onOpen, picks, te
         )}
 
         {tab !== 'groups' && departures.length > 0 && (
-          <Card eyebrow="Travel together" title="Upcoming group departures" right={<ViewAll to="/group-tours" />}>
+          <Card eyebrow="Travel together" title="Join a group, on set dates" right={<ViewAll to="/group-tours" />}>
             <Rail>
               {departures.map(({ pkg, slot }) => {
                 const d = new Date(slot.startDate + 'T00:00:00');
@@ -498,7 +505,7 @@ export const ExploreBelow: React.FC<Props> = ({ tab, packages, onOpen, picks, te
         <TravellerStories list={testimonials} />
 
         {faqs.length > 0 && (
-          <Card eyebrow="Good to know" title="Frequently asked questions" right={<ViewAll to="/contact" label="Ask us" />}>
+          <Card eyebrow="Good to know" title="Quick answers" right={<ViewAll to="/contact" label="Ask us" />}>
             <ul className="mx-faq">
               {faqs.slice(0, 8).map((q, i) => (
                 <li key={i} className={faqOpen === i ? 'is-open' : ''}>

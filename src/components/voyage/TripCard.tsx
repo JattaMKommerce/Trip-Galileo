@@ -5,6 +5,7 @@ import { useSite } from '../../context/SiteContext';
 import { priceLabel } from '../lux/util';
 import { useTripBoard, openTripBoard } from './tripBoard';
 import { nextDeparture, themeWords, niceTitle } from './travelMeta';
+import { vibeOf } from '../../utils/vibe';
 
 interface Props {
   pkg: HolidayPackage;
@@ -25,7 +26,7 @@ export const TripCard: React.FC<Props> = ({ pkg, onOpen, onEnquire }) => {
     <article className="tc">
       <div className="tc-img" onClick={open} role="button" tabIndex={0} aria-label={`View ${pkg.title}`} onKeyDown={(e) => e.key === 'Enter' && open()}>
         <img src={pkg.imageUrl} alt="" loading="lazy" />
-        {pkg.sample && <span className="tg-sample-tag">Sample</span>}
+        <span className="tg-vibe">{vibeOf(pkg)}</span>
         <span className="tc-dur"><Clock size={13} /> {pkg.durationNights}N / {pkg.durationDays}D</span>
         {dep && dep.remainingSeats <= 10 && <span className="tc-tag">{dep.remainingSeats} seats left</span>}
         <button

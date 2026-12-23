@@ -4,6 +4,7 @@ import { PROMO } from '../../data/promo';
 import { useSite } from '../../context/SiteContext';
 import { Lead, LeadSource, submitLead, validateLead, leadWhatsAppText } from '../../services/leads';
 import { generateWhatsAppLink } from '../../utils/whatsapp';
+import { DateBox } from '../explore/InnerSearch';
 
 type Field = 'email' | 'destination' | 'date' | 'travellers' | 'company' | 'groupSize' | 'budget' | 'notes';
 
@@ -162,8 +163,8 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
           )}
           {has('date') && (
             <div className="form-group">
-              <label className="form-label" htmlFor={`${idPrefix}-date`}>Travel date</label>
-              <input id={`${idPrefix}-date`} type="date" min={today} className="form-control" value={form.travelDate} onChange={set('travelDate')} />
+              <span className="form-label">Travel date</span>
+              <DateBox value={form.travelDate} min={today} onChange={(d) => setForm((x) => ({ ...x, travelDate: d }))} testId={`${idPrefix}-date`} />
             </div>
           )}
         </div>
@@ -219,7 +220,7 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
       {error && <div className="form-error" role="alert">{error}</div>}
 
       {source !== 'visa' && source !== 'demo-request' && source !== 'partner-request' && (
-        <p className="tg-promo-line"><Tag size={14} /> <span>Code <b>{PROMO.code}</b> applied: {PROMO.short}</span></p>
+        <p className="tg-promo-line"><Tag size={14} /> <span>Code <b>{PROMO.code}</b> applied: {PROMO.short}</span> <a href="/terms" className="tg-tc" target="_blank" rel="noopener noreferrer">T&amp;C apply</a></p>
       )}
       <button type="submit" className="btn btn-primary" style={{ width: '100%' }} disabled={status === 'sending'}>
         <Send size={16} /> {status === 'sending' ? 'Sending…' : submitLabel}

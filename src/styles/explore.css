@@ -49,8 +49,8 @@
 .ss-field-btn:hover, .ss-field.is-open .ss-field-btn { background: rgba(25, 30, 59, 0.05); }
 .ss-label { display: inline-flex; align-items: center; gap: 5px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sm-text-3); }
 .ss-main { margin-top: 4px; font-family: var(--font-display); font-size: 1.55rem; font-weight: 700; letter-spacing: -0.02em; color: var(--sm-navy); line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.ss-main small { font-family: 'Inter', sans-serif; font-size: 0.85rem; font-weight: 600; color: var(--sm-text-2); margin-right: 6px; }
-.ss-main em { font-style: normal; font-family: 'Inter', sans-serif; font-size: 1rem; font-weight: 600; color: var(--sm-text-3); }
+.ss-main small { font-family: var(--sm-font); font-size: 0.85rem; font-weight: 600; color: var(--sm-text-2); margin-right: 6px; }
+.ss-main em { font-style: normal; font-family: var(--sm-font); font-size: 1rem; font-weight: 600; color: var(--sm-text-3); }
 .ss-sub { font-size: 0.78rem; color: var(--sm-text-3); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .ss-ghost .ss-field-btn { opacity: 0.85; }
 .ss-date input[type='date'] { position: absolute; left: 18px; bottom: 6px; width: 1px; height: 1px; opacity: 0; pointer-events: none; }

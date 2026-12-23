@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { BedDouble, CheckCircle2, Coffee, Eye, Lock, MapPin, MessageCircle, Maximize2, Printer, Search, Users, XCircle } from 'lucide-react';
+import { BedDouble, CheckCircle2, Plane, Coffee, Eye, Lock, MapPin, MessageCircle, Maximize2, Printer, Users, XCircle } from 'lucide-react';
 import { navigate, usePageTitle } from '../router';
 import { useSite } from '../context/SiteContext';
 import { stayApi, CabApiError as ApiError, type Fields } from '../services/cabApi';
@@ -13,8 +13,14 @@ import { TransferPick, defaultTransfer, transferName } from '../components/ride/
 import { usePets, useTester } from '../services/tester';
 import { BookedReceipt } from '../components/hotels/BookedReceipt';
 import { WorldHotelDetail, type DetailOffer, type DetailView } from '../components/hotels/WorldHotelDetail';
-import { recordRecent, shortDay } from '../services/recent';
+import { recordRecent, removeRecent, shortDay } from '../services/recent';
 import { BookingProgress, IndicativeNote, PayLaterNote, StatusChips } from '../components/booking/PayPending';
+import { PROMO } from '../data/promo';
+import { InnerSearch, InnerSlot, InnerAddon } from '../components/explore/InnerSearch';
+import { PlaceField, RangeField, airportOptions, cityOnly } from '../components/explore/SuperSearch';
+import { useHotelDayPrices } from '../components/hotels/useDayPrices';
+import { searchAirports } from '../data/airportsData';
+import { locate, nearestAirport } from '../services/nearMe';
 
 /**
  * Hotels worldwide (Nuitee, through TripGalileo_Platform /stay-api/world): search a city anywhere, see a
@@ -39,16 +45,6 @@ const withListed = (r: SearchResult): SearchResult => {
   return { ...r, hotels: [...r.hotels, ...(r.unpriced || []).filter((h) => !have.has(h.id))] };
 };
 
-/** occasions, as the big hotel sites group them: each a few real destinations (searched live when chosen) */
-const OCCASIONS: Array<[string, Array<[string, string]>]> = [
-  ['Popular', [['Goa', 'IN'], ['Dubai', 'AE'], ['Bali', 'ID'], ['Jaipur', 'IN'], ['Singapore', 'SG'], ['Manali', 'IN'], ['Bangkok', 'TH'], ['Paris', 'FR'], ['Mumbai', 'IN'], ['London', 'GB'], ['New York', 'US'], ['Maldives', 'MV']]],
-  ['Beach', [['Goa', 'IN'], ['Andaman and Nicobar Islands', 'IN'], ['Varkala', 'IN'], ['Puducherry', 'IN'], ['Gokarna', 'IN'], ['Bali', 'ID'], ['Phuket', 'TH'], ['Maldives', 'MV'], ['Mauritius', 'MU'], ['Boracay', 'PH']]],
-  ['Hills & snow', [['Manali', 'IN'], ['Shimla', 'IN'], ['Munnar', 'IN'], ['Darjeeling', 'IN'], ['Gangtok', 'IN'], ['Ooty', 'IN'], ['Srinagar', 'IN'], ['Mussoorie', 'IN'], ['Interlaken', 'CH'], ['Zermatt', 'CH']]],
-  ['Royal stays', [['Udaipur', 'IN'], ['Jaipur', 'IN'], ['Jodhpur', 'IN'], ['Jaisalmer', 'IN'], ['Mysuru', 'IN'], ['Agra', 'IN'], ['Hyderabad', 'IN']]],
-  ['Pilgrimage', [['Varanasi', 'IN'], ['Amritsar', 'IN'], ['Tirupati', 'IN'], ['Rishikesh', 'IN'], ['Shirdi', 'IN'], ['Puri', 'IN'], ['Haridwar', 'IN'], ['Katra', 'IN'], ['Mecca', 'SA']]],
-  ['Weekend getaways', [['Lonavala', 'IN'], ['Coorg', 'IN'], ['Mahabaleshwar', 'IN'], ['Alibag', 'IN'], ['Nainital', 'IN'], ['Rishikesh', 'IN'], ['Pondicherry', 'IN'], ['Chikmagalur', 'IN']]],
-  ['City breaks', [['Dubai', 'AE'], ['Singapore', 'SG'], ['London', 'GB'], ['Paris', 'FR'], ['New York', 'US'], ['Istanbul', 'TR'], ['Tokyo', 'JP'], ['Delhi', 'IN'], ['Bengaluru', 'IN'], ['Kuala Lumpur', 'MY']]]
-];
 const LAST = 'tg-hotel-last';
 interface Ask { country: string; city: string; place: string; check_in: string; check_out: string; rooms: string; adults: string; ages: string[] }
 
@@ -225,6 +221,14 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
   const clientRef = useRef(client);
   clientRef.current = client;
   const q = new URLSearchParams(window.location.search);
+  // "+ Car" in the home Packages builder
+  const [carAdd] = useState(() => q.get('car') === '1');
+  // "Add a flight" from the home search: kept from the first address (the page rewrites it after searching)
+  const [fly, setFly] = useState(() => {
+    const code = (v: string | null) => (/^[A-Z]{3}$/.test(v || '') ? (v as string) : '');
+    const from = code(q.get('fly'));
+    return from ? { from, fromName: (q.get('flyName') || from).slice(0, 60), to: code(q.get('flyTo')), toName: (q.get('flyToName') || '').slice(0, 60) } : null;
+  });
   const [countries, setCountries] = useState<{ code: string; name: string }[]>([]);
   const [s, setS] = useState<Ask>(() => {
     const day = (v: string | null) => (/^\d{4}-\d{2}-\d{2}$/.test(v || '') && (v as string) >= inDays(0) ? (v as string) : '');
@@ -243,7 +247,10 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
       ages: (q.get('ages') ? (q.get('ages') as string).split(',').filter((x) => /^\d{1,2}$/.test(x)) : from.ages) || []
     };
   });
-  const [occasion, setOccasion] = useState('Popular');
+  /** the city found from the visitor's location ("Stays near you"), or a note when it could not be found */
+  const [near, setNear] = useState<{ city?: string; note?: string; busy?: boolean }>({});
+  /** the newest search: an older one that answers late must not replace it */
+  const searchNo = useRef(0);
   /** every hotel our partner lists, with filters ("All hotels"), instead of a destination search */
   const [all, setAll] = useState(q.get('all') === '1');
   const allRef = useRef(all);
@@ -283,6 +290,7 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
   const [others, setOthers] = useState<string[]>(() => (Array.isArray(saved.others) ? (saved.others as string[]) : []));
   const [bill, setBill] = useState<Billing>(() => ({ name: '', address: '', city: '', state: '', pincode: '', country: 'IN', gst: false, gstin: '', company: '', ...((saved.bill as Partial<Billing>) || {}) }));
   const [insurance, setInsurance] = useState<'' | 'yes' | 'no'>(() => (saved.insurance === 'yes' || saved.insurance === 'no' ? saved.insurance : ''));
+  const [couponOpen, setCouponOpen] = useState(false);
   const [coupon, setCoupon] = useState<{ code: string; on: boolean }>(() => { const c = saved.coupon as { code?: string; on?: boolean } | undefined; return { code: String(c?.code || ''), on: c?.on === true }; });
   const [pay, setPay] = useState<'later'>('later');
   useEffect(() => { try { sessionStorage.setItem('tg-hotel-checkout', JSON.stringify({ others, bill, insurance, coupon })); } catch { /* private mode */ } }, [others, bill, insurance, coupon]);
@@ -307,6 +315,8 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
   // hotels show as soon as the page opens: the search in the address, the last search, or Goa
   useEffect(() => {
     if (!all) void find(undefined, undefined, !!q.get('city'));
+    // a plain /hotels visit (no city in the address): ask where the visitor is and show the stays near them
+    if (!all && !q.get('city') && !q.get('q') && !q.get('hotel')) void nearMeSearch(false);
     // ?hotel=<id> (e.g. from Your recent activity): open that hotel again for the dates in the address
     const id = q.get('hotel');
     if (id && /^[A-Za-z0-9_-]{1,40}$/.test(id)) void openHotel(id);
@@ -328,18 +338,38 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
     setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
     setFields(err instanceof ApiError ? err.fields : {});
   };
-  const stayBody = (x: Ask = s) => ({ check_in: x.check_in, check_out: x.check_out, rooms: x.rooms, adults: x.adults, children_ages: x.ages.join(',') });
-  const set = (k: 'country' | 'city' | 'check_in' | 'check_out' | 'rooms' | 'adults') => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    const v = e.target.value;
-    setS((x) => {
-      const n = { ...x, [k]: v };
-      if (k === 'check_in' && v && n.check_out <= v) n.check_out = plusDays(v, 1);
-      if (k === 'rooms' && Number(n.adults) < Number(v)) n.adults = v;
-      if (k === 'country') { n.city = ''; n.place = ''; }
-      return n;
-    });
+  // the search bar: "Add a flight" (as on the home page) and the price of each day inside its calendar
+  const [flyFrom, setFlyFrom] = useState(() => ({ name: fly?.fromName || 'Bengaluru', sub: '', code: fly?.from || 'BLR' }));
+  const flyFor = (city: string, from = flyFrom) => {
+    const d = searchAirports(city)[0];
+    return { from: from.code, fromName: from.name, to: d && d.code !== from.code ? d.code : '', toName: d ? cityOnly(d.city) : city };
   };
-
+  const [browseIds, setBrowseIds] = useState<string[]>([]);
+  const nightsNow = s.check_in && s.check_out > s.check_in ? Math.round((Date.parse(s.check_out) - Date.parse(s.check_in)) / 86400_000) : 1;
+  const dayPrices = useHotelDayPrices({ hotelIds: all ? browseIds : (results?.hotels || []).slice(0, 30).map((h) => h.id), nights: nightsNow, rooms: s.rooms, adults: s.adults, childrenAges: s.ages.join(','), around: s.check_in });
+  const stayBody = (x: Ask = s) => ({ check_in: x.check_in, check_out: x.check_out, rooms: x.rooms, adults: x.adults, children_ages: x.ages.join(',') });
+  /**
+   * "Stays near me": the browser asks the visitor first; the position stays in this browser (only the nearest
+   * city's name is searched, see services/nearMe). asked = the visitor tapped the button (say why when it fails).
+   */
+  const nearMeSearch = async (asked: boolean) => {
+    setNear((x) => ({ ...x, busy: true, note: '' }));
+    const r = await locate();
+    if (!r.ok) {
+      setNear({ note: asked ? (r.reason === 'denied' ? 'Location is turned off for TripGalileo. Allow it in your browser to see stays near you.' : 'We could not find your location. Type a city instead.') : '' });
+      return;
+    }
+    const hit = nearestAirport(r.spot);
+    if (!hit || hit.km > 250) {
+      setNear({ note: asked ? 'We could not find a city near you. Type a city instead.' : '' });
+      return;
+    }
+    const city = cityOnly(hit.airport.city);
+    setNear({ city });
+    if (allRef.current) return;
+    const got = await find(undefined, { city, place: '' }, asked);
+    if (got) setNear({ city: got });
+  };
   /** remember: false for the automatic first search of a plain /hotels visit (not the visitor's own search) */
   const find = async (e?: React.FormEvent, over?: Partial<Ask>, remember = true) => {
     e?.preventDefault();
@@ -365,7 +395,10 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
       const q: Record<string, string> = { country, city, ...stayBody(cur) };
       if (place) q.place_id = place;
       setMoreError('');
-      setResults(withListed(await stayApi<SearchResult>('/world/search', q)));
+      const no = ++searchNo.current;
+      const found = withListed(await stayApi<SearchResult>('/world/search', q));
+      if (no !== searchNo.current) return;
+      setResults(found);
       setAsked(q);
       // the search stays in the address (refresh or share it) and is offered again next visit
       const done: Ask = { ...cur, country, city, place };
@@ -378,6 +411,7 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
       // the visitor moved on to All hotels while this search ran: that list keeps the address
       if (allRef.current) return;
       window.history.replaceState(window.history.state, '', `${window.location.pathname}?${u}`);
+      return city;
     } catch (err) {
       setResults(null);
       fail(err);
@@ -455,6 +489,14 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
     else if (!all) void find(undefined, { check_in: next.check_in, check_out: next.check_out });
   };
 
+  // a checkout they open and leave shows on the home page as "Finish booking" (until it is submitted)
+  useEffect(() => {
+    if (!offer || !hotel) return;
+    const st = hotel.stay, guests = st.adults + st.children;
+    const u = new URLSearchParams({ city: hotel.hotel.city || s.city, country: hotel.hotel.country || s.country, in: st.checkIn, out: st.checkOut, rooms: String(st.rooms), adults: String(st.adults), hotel: hotel.hotel.id });
+    recordRecent({ key: `checkout:${hotel.hotel.id}`, kind: 'checkout', title: hotel.hotel.name, sub: `${shortDay(st.checkIn)} – ${shortDay(st.checkOut)} · ${guests} guest${guests === 1 ? '' : 's'}`, to: `/hotels?${u}` });
+  }, [offer?.offerId, hotel?.hotel.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const book = async (e?: React.FormEvent) => {
     e?.preventDefault();
     if (!offer) return;
@@ -474,6 +516,7 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
         insurance: insurance === 'yes' ? 'yes' : '', coupon: coupon.on ? COUPON : ''
       });
       try { sessionStorage.removeItem('tg-hotel-checkout'); } catch { /* private mode */ }
+      if (hotel) removeRecent(`checkout:${hotel.hotel.id}`);
       // no payment gateway yet: the booking is submitted (or, in the test demo, confirmed); its own page shows where it stands
       if (!r.payment) return navigate(`/hotels/world/booking?t=${encodeURIComponent(r.token)}`);
       setStarted(r);
@@ -607,59 +650,12 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
         </ol>
         <div className="rb-grid">
           <div className="rb-main">
-            <section className={`rb-card${ck > 0 ? ' rb-room-mini' : ''}`} data-testid="rb-room">
-              <div className="rb-hotel">
-                <div>
-                  <h3>{h.name}</h3>
-                  <p className="rb-muted"><MapPin size={14} /> {place(h.address, h.city)}</p>
-                  {h.rating > 0 && <p className="rb-rate"><b>{h.rating.toFixed(1)}</b> {h.reviewCount > 0 ? `${h.reviewCount.toLocaleString('en-IN')} reviews` : 'Guest rating'}</p>}
-                </div>
-              </div>
-              <div className="rb-dates">
-                <div><span>Check-in</span><b>{nice(hotel.stay.checkIn)}</b><small>{h.checkIn ? `from ${h.checkIn}` : ''}</small></div>
-                <div className="rb-nights">{plural(hotel.stay.nights, 'night')}</div>
-                <div><span>Check-out</span><b>{nice(hotel.stay.checkOut)}</b><small>{h.checkOut ? `by ${h.checkOut}` : ''}</small></div>
-                <div><span>Guests</span><b>{plural(hotel.stay.rooms, 'room')}</b><small>{guests(hotel.stay)}</small></div>
-              </div>
-              <div className="rb-room">
-                <div className="rb-gallery">
-                  {pic ? <img src={pic} alt={offer.name} referrerPolicy="no-referrer" /> : <div className="rb-noimg"><BedDouble size={40} /></div>}
-                  {photos.length > 1 && (
-                    <div className="rb-thumbs">
-                      {photos.slice(0, 8).map((u, i) => <button key={u} type="button" className={i === roomPic ? 'on' : ''} onClick={() => setRoomPic(i)} aria-label={`Photo ${i + 1}`}><img src={u} alt="" loading="lazy" referrerPolicy="no-referrer" /></button>)}
-                    </div>
-                  )}
-                </div>
-                <div className="rb-room-info">
-                  <small className="rb-kicker">Your room</small>
-                  <h4>{offer.name}</h4>
-                  <ul className="rb-facts">
-                    {room?.size && <li><Maximize2 size={14} /> {room.size}</li>}
-                    {room?.beds && <li><BedDouble size={14} /> {room.beds}</li>}
-                    {!!room?.views.length && <li><Eye size={14} /> {room.views.join(', ')}</li>}
-                    {(room?.sleeps || offer.sleeps) > 0 && <li><Users size={14} /> Sleeps {room?.sleeps || offer.sleeps}</li>}
-                  </ul>
-                  <ul className="rb-incl">
-                    <li className={/breakfast|board|inclusive/i.test(offer.board) ? 'is-yes' : ''}><Coffee size={14} /> {offer.board || 'Room only'}</li>
-                    <li className={offer.refundable ? 'is-yes' : 'is-no'}>{offer.refundable ? <CheckCircle2 size={14} /> : <XCircle size={14} />} <CancelLine o={offer} /></li>
-                    {offer.rooms > 1 && <li>{plural(offer.rooms, 'room')} of this type</li>}
-                  </ul>
-                  {!!room?.amenities.length && <ul className="rb-amen">{room.amenities.slice(0, 12).map((a) => <li key={a}>{a}</li>)}</ul>}
-                </div>
-              </div>
-              {hasMap && (
-                <div className="rb-map">
-                  <HotelMap height={220} pins={[{ id: h.id, lat: Number(h.lat), lng: Number(h.lng), label: h.name.slice(0, 22), title: h.name, sub: place(h.address, h.city) }]} onOpen={() => window.open(`https://www.google.com/maps/search/?api=1&query=${h.lat},${h.lng}`, '_blank', 'noopener')} openText="Open in Google Maps" />
-                  <a className="rb-maplink" href={`https://www.google.com/maps/dir/?api=1&destination=${h.lat},${h.lng}`} target="_blank" rel="noopener noreferrer"><MapPin size={14} /> Directions to the hotel</a>
-                </div>
-              )}
-            </section>
 
             {ck === 0 && (
               <>
             <section className="rb-card" data-testid="ck-guests">
-              <h3 className="cab-step-title">Main guest (as on their photo ID)</h3>
-              <p className="rb-muted ck-why">The booking is sent to this email and on WhatsApp to this number.</p>
+              <h3 className="cab-step-title ck-h">Who's checking in? <small className="ck-req">* Required</small></h3>
+              <p className="rb-muted ck-why">Main guest, as on their photo ID. The booking is sent to this email and on WhatsApp to this number.</p>
               <div className="form-grid-2">
                 <div className="form-group">
                   <label className="form-label" htmlFor="wh-first">First name *</label>
@@ -844,7 +840,7 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
   
                 </section>
                 <section className="rb-card" data-testid="ck-insurance">
-                  <h3 className="cab-step-title">Travel insurance</h3>
+                  <h3 className="cab-step-title">Protect your trip with travel insurance</h3>
                   <p className="rb-muted ck-why">Cover for medical emergencies, trip cancellation, delays and lost baggage. Our team sends you the plans and their price on WhatsApp; you choose before paying.</p>
                   <div className="ck-ins">
                     <label className={`rb-tx${insurance === 'yes' ? ' on' : ''}`}><input type="radio" name="ck-ins" checked={insurance === 'yes'} onChange={() => setInsurance('yes')} data-testid="ck-ins-yes" /><span><b>Yes, send me insurance plans</b><small>Price confirmed by our team before you pay</small></span></label>
@@ -873,7 +869,7 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
                   </dl>
                 </section>
                 <section className="rb-card" data-testid="ck-pay">
-                  <h3 className="cab-step-title">Payment</h3>
+                  <h3 className="cab-step-title">Payment details</h3>
                   <div className="ck-pay">
                     <label className={`rb-tx${pay === 'later' ? ' on' : ''}`}><input type="radio" name="ck-pay" checked={pay === 'later'} onChange={() => setPay('later')} />
                       <span><b>{opts.demo ? 'Book now, no payment (TEST DEMO)' : 'Book now, pay later'}</b><small>{opts.demo ? 'Confirmed on our supplier\'s test system. Nothing is charged and it is not a real reservation.' : 'Nothing is charged now: our team contacts you to complete payment, then confirms.'}</small></span></label>
@@ -897,8 +893,55 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
           </div>
 
           <aside className="rb-side">
+            <section className="rb-card rb-sum-stay" data-testid="rb-room">
+              <div className="rb-hotel">
+                <div>
+                  <h3>{h.name}</h3>
+                  <p className="rb-muted"><MapPin size={14} /> {place(h.address, h.city)}</p>
+                  {h.rating > 0 && <p className="rb-rate"><b>{h.rating.toFixed(1)}</b> {h.reviewCount > 0 ? `${h.reviewCount.toLocaleString('en-IN')} reviews` : 'Guest rating'}</p>}
+                </div>
+              </div>
+              <div className="rb-dates">
+                <div><span>Check-in</span><b>{nice(hotel.stay.checkIn)}</b><small>{h.checkIn ? `from ${h.checkIn}` : ''}</small></div>
+                <div className="rb-nights">{plural(hotel.stay.nights, 'night')}</div>
+                <div><span>Check-out</span><b>{nice(hotel.stay.checkOut)}</b><small>{h.checkOut ? `by ${h.checkOut}` : ''}</small></div>
+                <div><span>Guests</span><b>{plural(hotel.stay.rooms, 'room')}</b><small>{guests(hotel.stay)}</small></div>
+              </div>
+              <div className="rb-room">
+                <div className="rb-gallery">
+                  {pic ? <img src={pic} alt={offer.name} referrerPolicy="no-referrer" /> : <div className="rb-noimg"><BedDouble size={40} /></div>}
+                  {photos.length > 1 && (
+                    <div className="rb-thumbs">
+                      {photos.slice(0, 8).map((u, i) => <button key={u} type="button" className={i === roomPic ? 'on' : ''} onClick={() => setRoomPic(i)} aria-label={`Photo ${i + 1}`}><img src={u} alt="" loading="lazy" referrerPolicy="no-referrer" /></button>)}
+                    </div>
+                  )}
+                </div>
+                <div className="rb-room-info">
+                  <small className="rb-kicker">Your room</small>
+                  <h4>{offer.name}</h4>
+                  <ul className="rb-facts">
+                    {room?.size && <li><Maximize2 size={14} /> {room.size}</li>}
+                    {room?.beds && <li><BedDouble size={14} /> {room.beds}</li>}
+                    {!!room?.views.length && <li><Eye size={14} /> {room.views.join(', ')}</li>}
+                    {(room?.sleeps || offer.sleeps) > 0 && <li><Users size={14} /> Sleeps {room?.sleeps || offer.sleeps}</li>}
+                  </ul>
+                  <ul className="rb-incl">
+                    <li className={/breakfast|board|inclusive/i.test(offer.board) ? 'is-yes' : ''}><Coffee size={14} /> {offer.board || 'Room only'}</li>
+                    <li className={offer.refundable ? 'is-yes' : 'is-no'}>{offer.refundable ? <CheckCircle2 size={14} /> : <XCircle size={14} />} <CancelLine o={offer} /></li>
+                    {offer.rooms > 1 && <li>{plural(offer.rooms, 'room')} of this type</li>}
+                  </ul>
+                  {!!room?.amenities.length && <ul className="rb-amen">{room.amenities.slice(0, 12).map((a) => <li key={a}>{a}</li>)}</ul>}
+                </div>
+              </div>
+              {hasMap && (
+                <div className="rb-map">
+                  <HotelMap height={220} pins={[{ id: h.id, lat: Number(h.lat), lng: Number(h.lng), label: h.name.slice(0, 22), title: h.name, sub: place(h.address, h.city) }]} onOpen={() => window.open(`https://www.google.com/maps/search/?api=1&query=${h.lat},${h.lng}`, '_blank', 'noopener')} openText="Open in Google Maps" />
+                  <a className="rb-maplink" href={`https://www.google.com/maps/dir/?api=1&destination=${h.lat},${h.lng}`} target="_blank" rel="noopener noreferrer"><MapPin size={14} /> Directions to the hotel</a>
+                </div>
+              )}
+            </section>
             <div className="rb-card rb-sum" data-testid="rb-summary">
-              <h3>Price summary</h3>
+              <h3>Price details</h3>
               <table className="stay-price">
                 <tbody>
                   <tr><td>Room charges<small className="rb-muted"> · {plural(hotel.stay.rooms, 'room')} × {plural(hotel.stay.nights, 'night')}</small></td><td>{money(offer.total, offer.currency)}</td></tr>
@@ -914,6 +957,7 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
               <div className="ck-coupon">
                 {coupon.on
                   ? <p className="ck-coupon-on"><CheckCircle2 size={15} /> <b>{COUPON}</b> applied: {money(discount, offer.currency)} off your first booking <button type="button" onClick={() => setCoupon({ code: '', on: false })}>Remove</button></p>
+                  : !couponOpen && !fields.coupon ? <button type="button" className="ck-coupon-link" onClick={() => setCouponOpen(true)} data-testid="ck-coupon-open">Use a coupon</button>
                   : <div className="ck-coupon-in">
                       <input className="form-control" value={coupon.code} onChange={(e) => setCoupon({ code: e.target.value.toUpperCase(), on: false })} placeholder="Coupon code" maxLength={20} aria-label="Coupon code" data-testid="ck-coupon" />
                       <button type="button" className="btn btn-outline" onClick={() => { if (coupon.code.trim() === COUPON && offer.currency === 'INR') { setCoupon({ code: COUPON, on: true }); setFields((f) => { const n = { ...f }; delete n.coupon; return n; }); } else setFields((f) => ({ ...f, coupon: offer.currency === 'INR' ? 'This code is not valid.' : 'This code works on prices in rupees.' })); }}>Apply</button>
@@ -959,58 +1003,37 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
     );
   }
 
-  // ---- 1. search: the bar on top, occasions, then the hotels with the filters beside them
-  const chips = OCCASIONS.find((o) => o[0] === occasion)?.[1] || [];
+  // ---- 1. search: the bar on top, then the hotels with the filters beside them
   return (
     <div ref={top} className="wh">
-      <form className="wh-bar" onSubmit={find} noValidate data-testid="world-search">
-        <div className="wh-bar-in">
-          <div className="form-group wh-f-where">
-            <label className="form-label" htmlFor="wh-city">Where to</label>
-            <WhereTo value={s.city} country={s.country} countryName={(countries.find((c) => c.code === s.country)?.name || '') + (world?.byCountry[s.country] ? ` · ${world.byCountry[s.country].toLocaleString('en-IN')} hotels` : '')}
-              onType={(v) => setS((x) => ({ ...x, city: v, place: '' }))} onPick={(p) => { if (p.kind === 'hotel') void pickPlace(p); else void find(undefined, { city: p.name, country: p.country, place: p.id }); }} />
-            <FieldError f={fields} k="city" />
-            <FieldError f={fields} k="country" />
-          </div>
-          <div className="form-group">
-            <label className="form-label" htmlFor="wh-in">Check-in</label>
-            <input id="wh-in" type="date" min={inDays(0)} className="form-control" value={s.check_in} onChange={set('check_in')} />
-            <FieldError f={fields} k="check_in" />
-          </div>
-          <div className="form-group">
-            <label className="form-label" htmlFor="wh-out">Check-out{nights ? <em className="wh-n"> · {plural(nights, 'night')}</em> : null}</label>
-            <input id="wh-out" type="date" min={s.check_in ? plusDays(s.check_in, 1) : inDays(1)} className="form-control" value={s.check_out} onChange={set('check_out')} />
-            <FieldError f={fields} k="check_out" />
-          </div>
-          <div className="form-group wh-f-guests">
-            <label className="form-label" htmlFor="wh-guests">Rooms &amp; guests</label>
+      <form className="wh-bar is-pill" onSubmit={find} noValidate>
+        <InnerSearch kind="hotels" onSearch={() => void find()} busy={busy && !hotel && !all} testId="world-search"
+          addon={<InnerAddon on={!!fly} onChange={(v) => setFly(v ? flyFor(s.city) : null)} text="Add a flight to Smart Bundle & Save*" note={`*₹${PROMO.amount} off your first stay with code ${PROMO.code}`} testId="wh-add-flight" />}>
+          {fly && <PlaceField label="Leaving from" value={{ name: flyFrom.name, sub: flyFrom.code ? `${flyFrom.code}${flyFrom.sub ? `, ${flyFrom.sub}` : ''}` : flyFrom.sub }} options={airportOptions}
+            onPick={(v) => { const f = { name: v.name, sub: v.sub, code: v.code || '' }; setFlyFrom(f); setFly(flyFor(s.city, f)); }} placeholder="City or airport" icon={<Plane size={20} />} testId="wh-fly-from" />}
+          <InnerSlot icon={<MapPin size={20} />} className="wh-f-where">
+            <WhereTo value={s.city} country={s.country} countryName={countries.find((c) => c.code === s.country)?.name || ''}
+              onType={(v) => setS((x) => ({ ...x, city: v, place: '' }))} onPick={(p) => { if (fly) setFly(flyFor(p.name)); if (p.kind === 'hotel') void pickPlace(p); else void find(undefined, { city: p.name, country: p.country, place: p.id }); }} />
+          </InnerSlot>
+          <RangeField start={s.check_in} end={s.check_out} min={inDays(0)} testId="wh-dates" onChange={(a, b) => setS((x) => ({ ...x, check_in: a, check_out: b }))}
+            prices={dayPrices.prices} low={dayPrices.low} priceNote={dayPrices.note} onView={dayPrices.onView} />
+          <InnerSlot icon={<Users size={20} />} className="is-right wh-f-guests">
             <GuestsPicker rooms={s.rooms} adults={s.adults} ages={s.ages} onChange={(v) => setS((x) => ({ ...x, ...v }))} />
-            <FieldError f={fields} k="adults" />
-            <FieldError f={fields} k="children_ages" />
-          </div>
-          <button type="submit" className="btn btn-primary wh-go" disabled={busy}><Search size={17} /> {busy && !hotel && !all ? 'Searching…' : 'Search'}</button>
-        </div>
+          </InnerSlot>
+        </InnerSearch>
+        {(['city', 'country', 'check_in', 'check_out', 'adults', 'children_ages'] as const).some((k) => fields[k]) && (
+          <div className="wh-bar-errs">{(['city', 'country', 'check_in', 'check_out', 'adults', 'children_ages'] as const).map((k) => <FieldError key={k} f={fields} k={k} />)}</div>
+        )}
       </form>
 
-      <div className="wh-occ" role="tablist" aria-label="Find hotels by occasion">
-        <button type="button" role="tab" aria-selected={all} className={`wh-all${all ? ' on' : ''}`} onClick={() => setAll(true)} data-testid="wh-all">All hotels{world ? ` · ${world.total.toLocaleString('en-IN')}` : ''}</button>
-        {OCCASIONS.map(([o]) => <button key={o} type="button" role="tab" aria-selected={!all && occasion === o} className={!all && occasion === o ? 'on' : ''} onClick={() => { setOccasion(o); if (all) void find(); }}>{o}</button>)}
-        {world && <span className="wh-world" data-testid="world-total">{world.total.toLocaleString('en-IN')} hotels in {world.countries} countries</span>}
-      </div>
-      {!all && <div className="wh-dests" data-testid="wh-dests">
-        {chips.map(([name, cc]) => (
-          <button key={name + cc} type="button" className={s.city.toLowerCase() === name.toLowerCase() ? 'on' : ''} disabled={busy} onClick={() => void find(undefined, { city: name, country: cc, place: '' })}>
-            <MapPin size={13} /> {name}
-          </button>
-        ))}
-      </div>}
+      {(near.city || near.note) && !all && <p className={`wh-nearnote${near.note ? ' is-off' : ''}`} data-testid="wh-nearnote">{near.city && s.city === near.city ? <><MapPin size={13} /> Showing stays near you, in {near.city}.</> : near.note}</p>}
       {opts.sandbox && <div className="world-test-note wh-note">Test mode, shown only to testers: bookings made here are tests and no real money is taken.</div>}
       {opts.indicative && !opts.sandbox && <IndicativeNote what="hotel" />}
       {!canBook && <div className="world-test-note world-showcase-note wh-note">Online booking opens soon: choose a room and tap <b>Ask us to book</b>, and our team books it for you.</div>}
       {all && (
         <WorldBrowse countries={countries} byCountry={world?.byCountry || {}} worldTotal={world?.total || 0}
           initial={browseFromUrl(new URLSearchParams(window.location.search), 'ALL')} stay={stayBody()} nights={nights} busy={busy} onOpen={(id) => void openHotel(id)}
-          onDay={moveTo} compare={compare} onCompare={toggleCompare} />
+          onIds={setBrowseIds} compare={compare} onCompare={toggleCompare} />
       )}
       {all && error && <div className="form-error" role="alert">{error}</div>}
       {!all && error && !results && <div className="form-error" role="alert">{error}</div>}
@@ -1022,13 +1045,34 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
       {!all && results && (
         <div className="stay-results" data-testid="world-results">
           {error && <div className="form-error" role="alert">{error}</div>}
+          {carAdd && (
+            <div className="wh-bundle" data-testid="wh-car">
+              <span className="wh-bundle-ico" aria-hidden="true"><img src="/images/icons/tab-cars.webp" alt="" width={40} height={40} /></span>
+              <span className="wh-bundle-t"><b>Car added to your trip</b><small>Airport transfers or a car with driver in {results.stay.city}</small></span>
+              <button type="button" className="wh-bundle-go" onClick={() => navigate(`/cabs?type=airport`)} data-testid="wh-car-go">See cars</button>
+            </div>
+          )}
+          {fly && (() => {
+            // "Add a flight" was ticked under Stays: the flight for the same trip is one tap away (real fares on /flights)
+            const st = results.stay, n = Number(s.adults) || 1, toName = fly.toName || results.stay.city || '';
+            const f = new URLSearchParams({ from: fly.from, fromName: fly.fromName, ...(fly.to ? { to: fly.to, toName } : {}), date: st.checkIn, ret: st.checkOut, a: String(n), c: '0', i: '0', cabin: 'ECONOMY' });
+            return (
+              <div className="wh-bundle" data-testid="wh-bundle">
+                <span className="wh-bundle-ico" aria-hidden="true"><img src="/images/icons/tab-flights.webp" alt="" width={40} height={40} /></span>
+                <span className="wh-bundle-t"><b>Flight added to your trip <em className="wh-bundle-save">Save ₹{PROMO.amount} on this stay with {PROMO.code}</em></b><small>{fly.fromName} → {toName} · {shortDay(st.checkIn)} – {shortDay(st.checkOut)} · {n} traveller{n === 1 ? '' : 's'}</small></span>
+                {fly.to
+                  ? <button type="button" className="wh-bundle-go" onClick={() => navigate(`/flights?${f}`)} data-testid="wh-bundle-flights">See flights</button>
+                  : <button type="button" className="wh-bundle-go" onClick={() => navigate(`/enquiry?destination=${encodeURIComponent(toName)}`)}>Ask us for the flight</button>}
+              </div>
+            );
+          })()}
           {results.hotels.length === 0 ? (
             <div className="cab-none"><p>We found no hotels in <strong>{results.stay.city}</strong> for these dates and guests{results.catalogue ? ` (we checked ${results.catalogue.toLocaleString('en-IN')} hotels listed there)` : ''}. Check the spelling, try a nearby city or other dates.</p></div>
           ) : (
             <>
               <WorldResults stay={results.stay} hotels={results.hotels} busy={busy} onOpen={(id) => void openHotel(id)}
                 catalogue={results.catalogue} catalogueCapped={results.catalogueCapped} more={!!results.more} moreBusy={moreBusy} moreError={moreError} onMore={() => void loadMore()} indicative={!!opts.indicative && !opts.sandbox}
-                compare={compare} onCompare={toggleCompare} onDay={moveTo} childrenAges={s.ages.join(',')} />
+                compare={compare} onCompare={toggleCompare} childrenAges={s.ages.join(',')} />
             </>
           )}
         </div>

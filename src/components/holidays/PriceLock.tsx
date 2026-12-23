@@ -8,6 +8,7 @@ import { useSite } from '../../context/SiteContext';
 import { formatPrice } from '../../utils/currency';
 import { navigate } from '../../router';
 import { crmIdOf } from './holidayData';
+import { DateBox } from '../explore/InnerSearch';
 
 /**
  * Book now, pay later: the visitor locks today's CRM price of a holiday for a few hours (HOLIDAY_LOCK_HOURS on
@@ -130,7 +131,7 @@ export const PriceLockForm: React.FC<Props> = ({ pkg, facts, option: option0, in
           </div>
         )}
         <div className="pl-grid">
-          <div className="form-group"><label className="form-label" htmlFor="pl-date">Travel date</label><input id="pl-date" type="date" min={tomorrow} className="form-control" value={f.date} onChange={set('date')} required /><E k="travel_date" /></div>
+          <div className="form-group"><span className="form-label">Travel date</span><DateBox value={f.date} min={tomorrow} onChange={(d) => setF((x) => ({ ...x, date: d }))} testId="pl-date" /><E k="travel_date" /></div>
           <div className="form-group"><label className="form-label" htmlFor="pl-from">Starting city</label><input id="pl-from" className="form-control" value={f.from} onChange={set('from')} placeholder="e.g. Mumbai" /></div>
           <div className="form-group"><label className="form-label" htmlFor="pl-ad">Adults</label><select id="pl-ad" className="form-control" value={f.adults} onChange={set('adults')}>{Array.from({ length: 20 }, (_, i) => i + 1).map((n) => <option key={n}>{n}</option>)}</select><E k="adults" /></div>
           <div className="form-group"><label className="form-label" htmlFor="pl-ch">Children (2–11)</label><select id="pl-ch" className="form-control" value={f.children} onChange={set('children')}>{Array.from({ length: 11 }, (_, i) => i).map((n) => <option key={n}>{n}</option>)}</select></div>

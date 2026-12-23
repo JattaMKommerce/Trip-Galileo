@@ -59,3 +59,33 @@
   .hmx-pic { width: min(82%, 340px); }
   .hmx-go i { width: 36px; height: 36px; }
 }
+
+/* recent activity: an icon and one short line, like Expedia; a booking left part-way says "Finish booking" */
+.hmx-rail { grid-auto-columns: minmax(230px, 260px); }
+.hmx-open { padding: 12px 34px 12px 12px; border-radius: 16px; }
+.hmx-ico { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--sm-bg, #EFF3F7); color: var(--sm-navy, #191E3B); }
+.hmx-ico.is-checkout { background: #FCDB32; color: #191E3B; }
+.hmx-ico.is-package { background: #E7F6ED; color: #227950; }
+.hmx-item.is-left .hmx-open { border-color: #191E3B; }
+.hmx-finish { font-style: normal; display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 13px; font-weight: 700; color: #1668E3; }
+.hmx-txt em.hmx-finish { color: #1668E3; font-size: 13px; }
+@media (max-width: 640px) { .hmx-rail { grid-auto-columns: 74%; } }
+/* the owner's icons: white picture background melts into the card */
+.hmx-ico { width: 48px; height: 48px; border-radius: 12px; background: transparent !important; }
+.hmx-ico img { width: 44px; height: 44px; object-fit: contain; mix-blend-mode: multiply; display: block; }
+
+/* Plan with AI: one calm, full-width card */
+.hmx-ai { display: flex; align-items: center; gap: 20px; padding: 24px 28px; border-radius: 16px; background: #FFFFFF; border: 1px solid #DFE0E4; }
+.hmx-ai-ico { flex: none; width: 64px; height: 64px; border-radius: 16px; display: grid; place-items: center; background: #FEF2BB; }
+.hmx-ai-ico svg, .hmx-ai-ico .hmx-ai-art { width: 40px; height: 40px; }
+.hmx-ai-txt { flex: 1; min-width: 0; }
+html:not(.is-app) .hmx-ai-txt h2 { margin: 0 0 4px; font-size: 18px !important; font-weight: 600 !important; color: #191E3B; }
+.hmx-ai-txt p { margin: 0; font-size: 14px; line-height: 1.5; color: #5B6578; }
+.hmx-ai-go { flex: none; height: 48px; padding: 0 28px; border: 0; border-radius: 999px; background: #1668E3; color: #fff; font-size: 16px; font-weight: 500; cursor: pointer; }
+.hmx-ai-go:hover { background: #1257C2; }
+@media (max-width: 640px) {
+  .hmx-ai { flex-wrap: wrap; gap: 14px; padding: 18px; }
+  .hmx-ai-ico { width: 52px; height: 52px; }
+  .hmx-ai-txt { flex: 1 1 calc(100% - 70px); }
+  .hmx-ai-go { width: 100%; }
+}

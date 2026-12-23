@@ -114,7 +114,7 @@
 .tb-item small { font-size: 0.74rem; color: var(--vy-muted); font-weight: 600; }
 .tb-item strong { font-size: 1rem; color: var(--vy-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tb-item em { font-style: normal; font-family: var(--font-display); font-weight: 800; color: var(--vy-ink); }
-.tb-item em i { font-family: Inter, sans-serif; font-weight: 500; font-size: 0.75rem; color: var(--vy-muted); font-style: normal; }
+.tb-item em i { font-family: var(--sm-font); font-weight: 500; font-size: 0.75rem; color: var(--vy-muted); font-style: normal; }
 .tb-del { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; color: var(--sm-text-3); margin-right: 8px; flex-shrink: 0; }
 .tb-del:hover { color: var(--sm-navy); background: #FFE4E6; }
 .tb-compare { flex: 1; overflow: auto; padding: 0 12px 12px; }
@@ -128,7 +128,7 @@
 .tb-cmp-head strong { font-family: var(--font-display); font-size: 1.05rem; color: var(--vy-ink); line-height: 1.2; }
 .tb-compare b { font-family: var(--font-display); font-size: 1.15rem; color: var(--vy-ink); }
 .tb-best { position: relative; }
-.tb-best::after { content: 'Lowest'; margin-left: 8px; font-family: Inter, sans-serif; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--vy-mint); background: var(--sm-green-soft); padding: 3px 7px; border-radius: 99px; vertical-align: 3px; }
+.tb-best::after { content: 'Lowest'; margin-left: 8px; font-family: var(--sm-font); font-size: 0.66rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--vy-mint); background: var(--sm-green-soft); padding: 3px 7px; border-radius: 99px; vertical-align: 3px; }
 .tb-sun { display: inline-flex; align-items: center; gap: 5px; color: var(--sm-navy); font-weight: 600; }
 .tb-foot { display: flex; flex-wrap: wrap; gap: 10px; padding: 16px 20px 20px; border-top: 1px solid var(--vy-line); }
 .tb-foot .vy-btn { flex: 1 1 200px; }

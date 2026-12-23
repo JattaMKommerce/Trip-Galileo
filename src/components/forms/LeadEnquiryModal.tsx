@@ -4,6 +4,7 @@ import { TenantConfig, HolidayPackage, GITSlot } from '../../types/travel';
 import { generateWhatsAppLink } from '../../utils/whatsapp';
 import { submitLead, validateLead } from '../../services/leads';
 import { useSite } from '../../context/SiteContext';
+import { DateBox } from '../explore/InnerSearch';
 
 interface LeadEnquiryModalProps {
   tenant: TenantConfig;
@@ -232,18 +233,11 @@ export const LeadEnquiryModal: React.FC<LeadEnquiryModalProps> = ({
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label" htmlFor="lead-travel-date">
+                  <span className="form-label">
                     <Calendar size={13} style={{ color: 'var(--accent)' }} />
                     <span>Travel Date</span>
-                  </label>
-                  <input
-                    type="date"
-                    id="lead-travel-date"
-                    value={travelDate}
-                    min={new Date().toISOString().slice(0, 10)}
-                    onChange={(e) => setTravelDate(e.target.value)}
-                    className="form-control"
-                  />
+                  </span>
+                  <DateBox value={travelDate} min={new Date().toISOString().slice(0, 10)} onChange={setTravelDate} testId="lead-travel-date" />
                 </div>
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>

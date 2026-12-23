@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import { BedDouble, ChevronLeft, ChevronRight, List, Map as MapIcon, MapPin, Search, SlidersHorizontal, Star, X } from 'lucide-react';
 import { stayApi } from '../../services/cabApi';
 import { HotelMap } from './HotelMap';
-import { PriceDates } from './PriceDates';
 import { CompareToggle, COMPARE_MAX, type CompareHotel } from './Compare';
 import { CityPanel, CountryGrid } from './WhereExplorer';
 import '../../styles/hotels-list.css';
@@ -75,17 +74,21 @@ interface Props {
   busy: boolean;
   onOpen: (id: string) => void;
   /** a day picked on the price-by-date strip: the stay moves to it */
-  onDay: (day: string) => void;
+  onDay?: (day: string) => void;
+  /** the hotels on show: the search bar's calendar prices each day for them */
+  onIds?: (ids: string[]) => void;
   compare: CompareHotel[];
   onCompare: (h: CompareHotel) => void;
 }
 
-export const WorldBrowse: React.FC<Props> = ({ countries, byCountry, worldTotal, initial, stay, nights, busy, onOpen, onDay, compare, onCompare }) => {
+export const WorldBrowse: React.FC<Props> = ({ countries, byCountry, worldTotal, initial, stay, nights, busy, onOpen, onIds, compare, onCompare }) => {
   const [view, setView] = useState<'list' | 'map'>('list');
   const [f, setF] = useState<BrowseFilters>(initial);
   const [cityText, setCityText] = useState(initial.city);
   const [nameText, setNameText] = useState(initial.name);
   const [data, setData] = useState<BrowsePage | null>(null);
+  const idsKey = data ? data.hotels.slice(0, 30).map((h) => h.id).join(',') : '';
+  useEffect(() => { onIds?.(idsKey ? idsKey.split(',') : []); }, [idsKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [prices, setPrices] = useState<Record<string, Price> | null>(null);
@@ -266,9 +269,7 @@ export const WorldBrowse: React.FC<Props> = ({ countries, byCountry, worldTotal,
         {data && f.sort && !all && (
           <p className="wb-sortinfo">{data.sortedFrom ? `Sorted by ${f.sort === 'rating' ? 'guest rating' : 'number of reviews'}: the ${inr(data.sorted || 0)} hotels ${f.sort === 'rating' ? `rated ${data.sortedFrom}+` : `with ${inr(data.sortedFrom)}+ reviews`}. Choose a city to sort every hotel.` : `Sorted by ${f.sort === 'rating' ? 'guest rating (hotels with 10 or more reviews first)' : 'number of reviews'}: all ${inr(data.sorted || 0)} hotels.`}</p>
         )}
-        {data && data.hotels.length > 1 && nights > 0 && stay.check_in && (
-          <PriceDates mode="list" hotelIds={data.hotels.map((h) => h.id)} checkIn={stay.check_in} nights={nights} rooms={stay.rooms} adults={stay.adults} childrenAges={stay.children_ages} onPick={onDay} />
-        )}
+        {/* price by date: inside the calendar of the search bar above (no strip here) */}
         <p className="hl-note">{nights > 0 ? `Prices are for ${nights} ${nights === 1 ? 'night' : 'nights'} on your dates in the search bar above, from our hotel partner, and are a guide until our team confirms them.` : 'Choose dates above to see prices.'}</p>
         {error && <div className="form-error" role="alert">{error} <button type="button" className="hl-link" onClick={() => setF({ ...f })}>Try again</button></div>}
         {loading && !data && <div className="wh-skel" aria-label="Finding hotels">{Array.from({ length: 4 }, (_, n) => <div key={n} />)}</div>}

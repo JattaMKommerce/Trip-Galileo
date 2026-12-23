@@ -6,36 +6,38 @@
  *    own square picture (public/images/home) and a button to the answer.
  */
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, BedDouble, Clock, Hotel, Palmtree, Plane, X } from 'lucide-react';
+import { ArrowRight, X } from 'lucide-react';
 import { navigate } from '../../router';
-import { ago, clearRecent, removeRecent, useRecent, type RecentItem, type RecentKind } from '../../services/recent';
+import { PerksModal } from './PerksModal';
+import { ago, clearRecent, removeRecent, useRecent, type RecentKind } from '../../services/recent';
 import '../../styles/home-extras.css';
 
-const KIND: Record<RecentKind, { label: string; Icon: typeof Hotel }> = {
-  hotel: { label: 'Hotel', Icon: Hotel },
-  'stay-search': { label: 'Stays search', Icon: BedDouble },
-  package: { label: 'Holiday', Icon: Palmtree },
-  'flight-search': { label: 'Flights search', Icon: Plane },
+/** the owner's own yellow tab icons (public/images/icons), the same ones as the search tabs */
+const KIND: Record<RecentKind, { label: string; pic: string }> = {
+  hotel: { label: 'Hotel', pic: 'stays' },
+  'stay-search': { label: 'Stays', pic: 'stays' },
+  package: { label: 'Holiday', pic: 'packages' },
+  'flight-search': { label: 'Flights', pic: 'flights' },
+  checkout: { label: 'Booking', pic: 'stays' },
 };
 
-const Thumb: React.FC<{ item: RecentItem }> = ({ item }) => {
-  const [bad, setBad] = useState(false);
-  const { Icon } = KIND[item.kind];
-  return (
-    <span className={`hmx-thumb is-${item.kind}`}>
-      {item.image && !bad ? <img src={item.image} alt="" loading="lazy" onError={() => setBad(true)} /> : <Icon size={24} strokeWidth={1.8} />}
-    </span>
-  );
+/** only the dates (or the first short part): the card stays a quick reminder, not the full details */
+const brief = (sub: string) => {
+  const parts = sub.split(' · ').map((x) => x.trim()).filter(Boolean);
+  return parts.find((x) => /\d{1,2} [A-Z][a-z]{2}/.test(x)) || parts[0] || '';
 };
 
 export const RecentActivity: React.FC = () => {
-  const items = useRecent();
+  const all = useRecent();
   // "5 min ago" stays right while the page is open
   const [, tick] = useState(0);
   useEffect(() => {
     const t = window.setInterval(() => tick((n) => n + 1), 60000);
     return () => window.clearInterval(t);
   }, []);
+  // a booking they left part-way comes first; the same hotel's plain "viewed" entry is not shown twice
+  const open = new Set(all.filter((x) => x.kind === 'checkout').map((x) => x.key.slice('checkout:'.length)));
+  const items = [...all.filter((x) => x.kind === 'checkout'), ...all.filter((x) => x.kind !== 'checkout' && !(x.kind === 'hotel' && open.has(x.key.slice('hotel:'.length))))];
   if (!items.length) return null;
   return (
     <section className="hmx-recent" aria-labelledby="hmx-recent-title" data-testid="recent-activity">
@@ -44,21 +46,24 @@ export const RecentActivity: React.FC = () => {
         <button type="button" className="hmx-clear" onClick={clearRecent} data-testid="recent-clear">Clear all</button>
       </header>
       <ul className="hmx-rail">
-        {items.map((it) => (
-          <li key={it.key} className="hmx-item" data-testid="recent-item">
-            <button type="button" className="hmx-open" onClick={() => navigate(it.to)}>
-              <Thumb item={it} />
-              <span className="hmx-txt">
-                <b>{it.title}</b>
-                <small>{it.sub}</small>
-                <em><Clock size={11} /> {KIND[it.kind].label} · {ago(it.at)}</em>
-              </span>
-            </button>
-            <button type="button" className="hmx-x" onClick={() => removeRecent(it.key)} aria-label={`Remove ${it.title} from your recent activity`} data-testid="recent-remove"><X size={14} /></button>
-          </li>
-        ))}
+        {items.map((it) => {
+          const { pic, label } = KIND[it.kind] || KIND.hotel;
+          const left = it.kind === 'checkout';
+          return (
+            <li key={it.key} className={`hmx-item${left ? ' is-left' : ''}`} data-testid="recent-item">
+              <button type="button" className="hmx-open" onClick={() => navigate(it.to)} aria-label={left ? `Finish booking: ${it.title}` : `Open again: ${it.title}`}>
+                <span className={`hmx-ico is-${it.kind}`} aria-hidden="true"><img src={`/images/icons/tab-${pic}.webp`} alt="" width={44} height={44} /></span>
+                <span className="hmx-txt">
+                  <b>{it.title}</b>
+                  <small>{left ? 'You left before finishing' : `${label} · ${brief(it.sub) || ago(it.at)}`}</small>
+                  {left && <em className="hmx-finish" data-testid="recent-finish">Finish booking <ArrowRight size={13} /></em>}
+                </span>
+              </button>
+              <button type="button" className="hmx-x" onClick={() => removeRecent(it.key)} aria-label={`Remove ${it.title} from your recent activity`} data-testid="recent-remove"><X size={14} /></button>
+            </li>
+          );
+        })}
       </ul>
-      <p className="hmx-note">Only you see this. It is kept in this browser.</p>
     </section>
   );
 };
@@ -74,43 +79,33 @@ const Pic: React.FC<{ name: string; alt: string }> = ({ name, alt }) => (
 
 /* ---------- Good to know ---------- */
 
-const openShop = () => {
-  const shop = document.querySelector<HTMLElement>('[data-testid="nav-shop"]');
-  if (shop && shop.offsetParent) {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    window.setTimeout(() => window.dispatchEvent(new CustomEvent('tg:guide-menu', { detail: 'book' })), 120);
-  } else {
-    // phones: the search card above has every service as a tab
-    document.getElementById('live-transit-engine')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
-};
 
-export const AskCards: React.FC = () => (
-  <section className="hmx-ask" aria-label="Good to know about TripGalileo" data-testid="ask-cards">
-    <article className="hmx-card is-bundle">
-      <div className="hmx-card-txt">
-        <span className="hmx-eyebrow">Asked often</span>
-        <h3>Can I book my stay, sightseeing and transfers together?</h3>
-        <p>Yes. A TripGalileo holiday puts them in one booking. Each package lists what is included, and you can change parts of it before you book.</p>
-        <button type="button" className="hmx-go" onClick={() => navigate('/packages')} data-testid="ask-holidays">
-          <span>See holidays</span><i><ArrowRight size={18} /></i>
-        </button>
-      </div>
+export const AskCards: React.FC = () => {
+  const [perks, setPerks] = useState(false);
+  return (
+  <section className="hmx-ask is-three" aria-label="Good to know about TripGalileo" data-testid="ask-cards">
+    <article className="hmx-card is-bundle" aria-label="Holiday packages">
+      <button type="button" className="hmx-go" onClick={() => navigate('/packages')} data-testid="ask-holidays">
+        <span>See holidays</span><i><ArrowRight size={18} /></i>
+      </button>
       <Pic name="bundle-trip-yellow" alt="A TripGalileo plane carrying a hotel and a van, strapped together" />
     </article>
-    <article className="hmx-card is-shop">
-      <div className="hmx-card-txt">
-        <span className="hmx-eyebrow">Asked often</span>
-        <h3>What can I book on TripGalileo?</h3>
-        <p>Flights, hotels worldwide, holiday packages and things to do, plus help with your visa. All in one place, with prices in your currency.</p>
-        <button type="button" className="hmx-go" onClick={openShop} data-testid="ask-shop">
-          <span>Shop travel</span><i><ArrowRight size={18} /></i>
-        </button>
-      </div>
+    <article className="hmx-card is-tag" aria-label="Smart luggage tag and vouchers">
+      <button type="button" className="hmx-go" onClick={() => setPerks(true)} data-testid="ask-tag">
+        <span>Get your tag</span><i><ArrowRight size={18} /></i>
+      </button>
+      <Pic name="luggage-tag-yellow" alt="Two TripGalileo suitcases with yellow QR luggage tags" />
+    </article>
+    <article className="hmx-card is-shop" aria-label="Explore our stays">
+      <button type="button" className="hmx-go" onClick={() => navigate('/hotels')} data-testid="ask-shop">
+        <span>Explore stays</span><i><ArrowRight size={18} /></i>
+      </button>
       <Pic name="travel-basket-yellow" alt="A basket with a TripGalileo tote, a suitcase and travel things" />
     </article>
+    <PerksModal open={perks} onClose={() => setPerks(false)} />
   </section>
-);
+  );
+};
 
 export const HomeExtras: React.FC = () => (
   <div className="hmx">

@@ -364,7 +364,7 @@ export const BizGlobe: React.FC = () => {
   const phone = (
     <div className={`bgw-phone${lead ? '' : ' is-empty'}`} aria-hidden={!lead}>
       <div className="bgw-phone-screen">
-        <div className="bgw-phone-bar"><b>9:41</b><span className="bgw-phone-island" /><em>Sample</em></div>
+        <div className="bgw-phone-bar"><b>9:41</b><span className="bgw-phone-island" /><em>TripGalileo</em></div>
         {lead && picked ? (
           <div className="bgw-phone-trip" key={picked}>
             <div className="bgw-phone-photo">

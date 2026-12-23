@@ -354,13 +354,13 @@ export const TripBuilder: React.FC<Props> = ({ pkg, inclusions, hotelCats, categ
     return (
       <li key={it.id} className={`ib-item is-${it.kind}${gone ? ' is-gone' : ''}${mine ? ' is-added' : ''}${it.photo ? ' has-photo' : ''}`} data-testid="ib-item">
         {it.photo
-          ? <span className="ib-thumb"><img src={it.photo} alt="" loading="lazy" />{(it.kind === 'car' || it.kind === 'transfer' || it.kind === 'hotel') && <em>Sample photo</em>}</span>
+          ? <span className="ib-thumb"><img src={it.photo} alt="" loading="lazy" />{(it.kind === 'car' || it.kind === 'transfer' || it.kind === 'hotel') && <em>Photo is indicative</em>}</span>
           : <span className="ib-ico">{ICON[it.kind]}</span>}
         <div className="ib-what">
           <small>{LABEL[it.kind]}{mine ? ' · added by you' : gone ? ' · removed' : ''}</small>
           <b>{it.title}</b>
           {it.sub && <span>{it.sub}</span>}
-          {it.price ? <span className="ib-price">from {formatPrice(it.price)} per person · sample price</span> : null}
+          {it.price ? <span className="ib-price">from {formatPrice(it.price)} per person</span> : null}
           {(pickup || drop) && !gone && (
             <input className="ib-inline" value={pickup ? arrive : leave} onChange={(e) => (pickup ? setArrive : setLeave)(e.target.value)} maxLength={100}
               placeholder={pickup ? 'Your arrival flight or train, and time' : 'Your departure flight or train, and time'} aria-label={pickup ? 'Arrival details' : 'Departure details'} data-testid={pickup ? 'ib-arrive' : 'ib-leave'} />

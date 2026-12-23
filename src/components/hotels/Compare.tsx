@@ -4,7 +4,7 @@ import { BedDouble, Check, MapPin, Minus, Scale, Star, X } from 'lucide-react';
 import { HotelMap } from './HotelMap';
 
 /**
- * Compare hotels side by side: up to four, picked from any list (All hotels, a destination search). The bar at the
+ * Compare hotels side by side: up to five, picked from any list (All hotels, a destination search). The bar at the
  * bottom keeps them while the visitor looks around; the table shows price, stars, rating, type, brand, location,
  * amenities and a map of all of them.
  */
@@ -15,7 +15,7 @@ export interface CompareHotel {
   /** the cheapest stay for the dates, when known */
   price?: { total: number; currency: string; nights: number } | null;
 }
-export const COMPARE_MAX = 4;
+export const COMPARE_MAX = 5;
 
 const money = (n: number, currency: string) => {
   try { return new Intl.NumberFormat('en-IN', { style: 'currency', currency, maximumFractionDigits: currency === 'INR' ? 0 : 2 }).format(n); } catch { return `${currency} ${n.toFixed(2)}`; }

@@ -1,7 +1,7 @@
 /* ==========================================================================
    Bottom-right contact stack (AI chat assistant, WhatsApp, call, Gmail) + chat panel — cdock-*
    ========================================================================== */
-.cdock { position: fixed; right: max(20px, env(safe-area-inset-right, 0px)); bottom: max(20px, env(safe-area-inset-bottom, 0px)); z-index: 9000; font-family: 'Inter', system-ui, sans-serif; }
+.cdock { position: fixed; right: max(20px, env(safe-area-inset-right, 0px)); bottom: max(20px, env(safe-area-inset-bottom, 0px)); z-index: 9000; font-family: var(--sm-font); }
 .cdock-stack { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .cdock-btn { position: relative; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; color: #fff; border: 0; cursor: pointer; text-decoration: none; box-shadow: 0 12px 26px -10px rgba(25, 30, 59, 0.45); transition: transform 0.2s ease, box-shadow 0.2s ease; }
 .cdock-btn:hover { transform: translateY(-2px); box-shadow: 0 16px 30px -10px rgba(25, 30, 59, 0.5); }
@@ -44,7 +44,7 @@
 .cdock-typing i:nth-child(2) { animation-delay: 0.15s; } .cdock-typing i:nth-child(3) { animation-delay: 0.3s; }
 @keyframes cdockDot { 50% { transform: translateY(-3px); opacity: 0.5; } }
 .cdock-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
-.cdock-chips button { padding: 8px 12px; border-radius: 999px; border: 1px solid var(--sm-border); background: #fff; color: var(--sm-navy); font: 600 13px 'Inter', sans-serif; cursor: pointer; }
+.cdock-chips button { padding: 8px 12px; border-radius: 999px; border: 1px solid var(--sm-border); background: #fff; color: var(--sm-navy); font: 600 13px var(--sm-font); cursor: pointer; }
 .cdock-chips button:hover { background: var(--sm-bg); }
 .cdock-offer { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .cdock-offer a, .cdock-offer button { border: 0; cursor: pointer; font-family: inherit; }
@@ -56,13 +56,13 @@
 .cdock-enq-h b { font-size: 13px; color: var(--sm-navy); }
 .cdock-enq-h button { width: 24px; height: 24px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--sm-text-3); cursor: pointer; }
 .cdock-enq-h button:hover { background: var(--sm-bg); color: var(--sm-navy); }
-.cdock-enq input { width: 100%; min-width: 0; height: 34px; padding: 0 10px; border: 1px solid var(--sm-border); border-radius: 9px; font: 16px 'Inter', sans-serif; color: var(--sm-navy); outline: none; background: #fff; }
+.cdock-enq input { width: 100%; min-width: 0; height: 34px; padding: 0 10px; border: 1px solid var(--sm-border); border-radius: 9px; font: 16px var(--sm-font); color: var(--sm-navy); outline: none; background: #fff; }
 .cdock-enq input:focus { border-color: var(--sm-navy); box-shadow: 0 0 0 3px rgba(25, 30, 59, 0.14); }
 .cdock-enq-err { font-size: 12px; color: #B91C1C; }
-.cdock-enq > button[type="submit"] { height: 34px; border: 0; border-radius: 9px; background: var(--sm-blue); color: #fff; font: 600 13.5px 'Inter', sans-serif; cursor: pointer; }
+.cdock-enq > button[type="submit"] { height: 34px; border: 0; border-radius: 9px; background: var(--sm-blue); color: #fff; font: 600 13.5px var(--sm-font); cursor: pointer; }
 .cdock-enq > button[type="submit"]:disabled { background: var(--sm-line-strong); cursor: default; }
 .cdock-in { flex: none; display: flex; align-items: flex-end; gap: 8px; padding: 8px 10px; border-top: 1px solid var(--sm-bg); }
-.cdock-in textarea { flex: 1; min-height: 38px; max-height: 96px; resize: none; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--sm-border); font: 16px/1.3 'Inter', sans-serif; color: var(--sm-navy); outline: none; background: #fff; }
+.cdock-in textarea { flex: 1; min-height: 38px; max-height: 96px; resize: none; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--sm-border); font: 16px/1.3 var(--sm-font); color: var(--sm-navy); outline: none; background: #fff; }
 .cdock-in textarea:focus { border-color: var(--sm-navy); box-shadow: 0 0 0 3px rgba(25, 30, 59, 0.14); }
 .cdock-in button { width: 38px; height: 38px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--sm-blue); color: #fff; border: 0; cursor: pointer; }
 .cdock-in button:disabled { background: var(--sm-line-strong); cursor: default; }

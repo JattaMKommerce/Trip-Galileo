@@ -6,7 +6,8 @@
  */
 import { useSyncExternalStore } from 'react';
 
-export type RecentKind = 'hotel' | 'stay-search' | 'package' | 'flight-search';
+/** checkout: a booking they started and did not finish (removed once it is submitted) */
+export type RecentKind = 'hotel' | 'stay-search' | 'package' | 'flight-search' | 'checkout';
 export interface RecentItem {
   key: string;          // one entry per thing (the same hotel viewed again moves to the top)
   kind: RecentKind;

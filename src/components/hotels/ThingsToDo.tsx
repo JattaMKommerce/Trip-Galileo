@@ -83,7 +83,7 @@ export const ThingsToDo: React.FC<Props> = ({ city, country, lat, lng, picked = 
               <div className="ttd-body">
                 <b>{a.title}</b>
                 <p>{a.blurb}</p>
-                <div className="ttd-foot"><span>from {formatPrice(a.from)} <small>per person · sample price</small></span><Btn t={`${a.title} (${a.city})`} /></div>
+                <div className="ttd-foot"><span>from {formatPrice(a.from)} <small>per person</small></span><Btn t={`${a.title} (${a.city})`} /></div>
               </div>
             </article>
           ))}

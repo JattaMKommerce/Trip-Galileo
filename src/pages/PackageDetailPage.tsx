@@ -9,7 +9,8 @@ import {
 import { useTripBoard, openTripBoard } from '../components/voyage/tripBoard';
 import { PageHero } from '../components/site/PageHero';
 import { PackageGrid, SectionHeader } from '../components/site/ui';
-import { GitSlotCalculator } from '../components/packages/GitSlotCalculator';
+import { GitSlotCalculator, SoloDate, slotPrices } from '../components/packages/GitSlotCalculator';
+import { RangeField } from '../components/explore/SuperSearch';
 import { useSite } from '../context/SiteContext';
 import { navigate, usePageTitle } from '../router';
 import { ALL_PACKAGES, getPackage, packageSlugs, upcomingSlots, THEMES, findDestination, updatePackage } from '../data/catalog';
@@ -27,6 +28,7 @@ import '../styles/holidays.css';
 import { TripBuilder, type TripChanges } from '../components/holidays/TripBuilder';
 import { generateWhatsAppLink, createPackageWhatsAppMessage } from '../utils/whatsapp';
 import { NotFoundPage } from './NotFoundPage';
+import { vibeOf } from '../utils/vibe';
 
 const SECTIONS = [
   { id: 'overview', label: 'Overview' },
@@ -460,7 +462,7 @@ export const PackageDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
 
           {/* Booking sidebar */}
           <aside className="booking-card" aria-label="Price and enquiry">
-            {pkg.sample && <span className="tg-sample-tag is-inline">Sample holiday</span>}
+            <span className="tg-vibe is-inline">{vibeOf(pkg)}</span>
             <span className="booking-from">{hasPrice ? (chosen ? `${chosen.name} hotels` : 'Starting from') : 'Price'}</span>
             <div className="booking-price" data-testid="pd-price">
               {hasPrice ? <>{formatPrice(price)} <small>/ adult</small></> : 'On request'}
@@ -478,8 +480,14 @@ export const PackageDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
             <p className="tg-promo-line" style={{ marginTop: 12 }}><Tag size={14} /> <span>First booking? Code <b>{PROMO.code}</b>: {PROMO.short}</span></p>
 
             <div className="form-group" style={{ marginTop: 18 }}>
-              <label className="form-label" htmlFor="bk-date"><CalendarDays size={14} /> Travel date</label>
-              <input id="bk-date" type="date" className="form-control" min={new Date().toISOString().slice(0, 10)} value={travelDate} onChange={(e) => setTravelDate(e.target.value)} />
+              <span className="form-label"><CalendarDays size={14} /> Travel date</span>
+              {/* a calendar: the group departures show their price on their day, inside it */}
+              <SoloDate>
+                <RangeField single oneMonth start={travelDate} end="" min={new Date().toISOString().slice(0, 10)} label="Travel date" placeholder="Choose a date" testId="pd-date" className="is-right"
+                  prices={slots.length ? slotPrices(slots).prices : undefined} low={slots.length ? slotPrices(slots).low : undefined}
+                  priceNote={slots.length ? `Prices on our group departure days.${hasPrice ? ` Other days: from ${formatPrice(price)} a person.` : ''}` : undefined}
+                  onChange={(d) => setTravelDate(d)} />
+              </SoloDate>
             </div>
             <Stepper label="Adults" hint="12+ years" value={adults} min={1} max={20} onChange={setAdults} />
             <Stepper label="Children" hint="2–11 years" value={children} min={0} max={10} onChange={setChildren} />
@@ -488,7 +496,7 @@ export const PackageDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
               <div className="ib-sum" data-testid="ib-summary">
                 <b>Your changes ({changes.count})</b>
                 <ul>{changes.lines.filter((l) => /^Day /.test(l)).slice(0, 8).map((l) => <li key={l}>{l}</li>)}</ul>
-                {changes.addOns > 0 && <span>Activities added: about {formatPrice(changes.addOns)} (sample prices)</span>}
+                {changes.addOns > 0 && <span>Activities added: about {formatPrice(changes.addOns)}</span>}
                 <small>Our team prices removed and added services when they confirm.</small>
               </div>
             )}

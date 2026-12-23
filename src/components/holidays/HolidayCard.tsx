@@ -7,6 +7,7 @@ import { formatPrice } from '../../utils/currency';
 import { navigate } from '../../router';
 import { useTripBoard, openTripBoard } from '../voyage/tripBoard';
 import { Guests, placesOf, routeOf, soonDeparture } from './holidayData';
+import { vibeOf } from '../../utils/vibe';
 
 interface Props {
   pkg: HolidayPackage;
@@ -57,7 +58,7 @@ export const HolidayCard: React.FC<Props> = ({ pkg, facts, price, guests, views 
       <div className="hc-img" role="button" tabIndex={0} aria-label={`View ${pkg.title}`} onClick={() => open()} onKeyDown={(e) => e.key === 'Enter' && open()}>
         {photo && <img src={photo} alt="" loading="lazy" />}
         <span className="hc-dur"><Clock size={12} /> {pkg.durationNights}N / {pkg.durationDays}D</span>
-        {pkg.sample && <span className="tg-sample-tag">Sample</span>}
+        <span className="tg-vibe">{vibeOf(pkg)}</span>
         <button type="button" className={`hc-heart ${saved ? 'is-on' : ''}`} aria-pressed={saved} aria-label={saved ? 'Remove from wishlist' : 'Add to wishlist'} onClick={toggleSave}>
           <Heart size={16} fill={saved ? 'currentColor' : 'none'} />
         </button>

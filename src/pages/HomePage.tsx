@@ -8,7 +8,7 @@ import { featuredPackages } from '../data/catalog';
 import { HolidayPackage } from '../types/travel';
 import { QuickView } from '../components/lux/QuickView';
 import { useSiteContent } from '../services/siteContent';
-import { SignupRibbon, TravelHero } from '../components/explore/TravelHero';
+import { TravelHero } from '../components/explore/TravelHero';
 import '../styles/travel-hero.css';
 import '../styles/search-glass.css';
 
@@ -31,7 +31,7 @@ export const HomePage: React.FC = () => {
   return (
     <>
       {/* Section 1 — sign up free, then one large travel photo with the promise (in place of the globe) */}
-      <SignupRibbon />
+      {/* the yellow "Sign up free" ribbon was removed at the owner's request (2026-12-23) */}
       <TravelHero onExplore={() => { setTab('holidays'); search.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} />
 
       <div className="site-content-white" ref={search}>

@@ -1,77 +1,76 @@
-import React, { useEffect, useState } from 'react';
-import { ArrowRight, BadgeCheck, Check, MessageCircle, UserPlus, Sparkles } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { ArrowRight, Check, Sparkles } from 'lucide-react';
 import { navigate } from '../../router';
 import { useSite } from '../../context/SiteContext';
 import { clientDisplayName } from '../../services/clientAuth';
 
+const SLOGAN_STEP = 0.035;
+
 /**
- * The first screen of the traveller site (in place of the globe): the original front-page slideshow
- * (one-word title, a line and a button per photo, slow zoom and cross-fade) inside a framed hero;
- * the search box below overlaps its bottom edge (the box is SuperSearch, unchanged).
+ * The slogan moves like a wave, letter by letter, and a small dog takes the place of the full stop (we are pet
+ * friendly). It plays every time the page opens or is reloaded, when the visitor comes back to the page or the tab,
+ * and when they scroll back up to it.
  */
-const SLIDES = [
-  { image: '/images/hero/slide-1-mountains.jpg', title: 'Travel', line: 'With purpose. Book retreats, active tours, and boutique stays in one place.', button: 'Explore Retreats', to: '/packages' },
-  { image: '/images/hero/slide-2-beach.jpg', title: 'Escape', line: 'Untouched coastal hideaways, private islands, and azure ocean sanctuaries.', button: 'Explore Islands', to: '/international/maldives' },
-  { image: '/images/hero/slide-3-wildlife.jpg', title: 'Wild', line: 'Untamed golden savannas, big-game trails and luxury safari camps.', button: 'Explore Safaris', to: '/international/kenya' },
-  { image: '/images/hero/slide-4-tajmahal.jpg', title: 'Heritage', line: 'Imperial palaces, timeless monuments, and royal bespoke hospitality.', button: 'Explore Heritage', to: '/domestic/uttarpradesh' },
-  { image: '/images/hero/slide-5-balloons.jpg', title: 'Journey', line: 'Sunrise balloon expeditions, surreal landscapes, and unforgettable journeys.', button: 'Explore Cappadocia', to: '/international/turkey' },
-  { image: '/images/hero/slide-6-snow-town.jpg', title: 'Alpine', line: 'Snow-capped peaks, pine-scented valleys, and cozy winter retreats.', button: 'Explore Winter', to: '/domestic/manali' },
-  { image: '/images/hero/slide-7-lake-boat.jpg', title: 'Serenity', line: 'Hidden limestone coves, emerald waters, and untouched tropical wonders.', button: 'Explore Waters', to: '/international/thailand' },
-  { image: '/images/hero/slide-8-paris.png', title: 'Wander', line: 'Iconic European capitals, world-renowned architecture, and timeless romance.', button: 'Explore Europe', to: '/international/france' },
-  { image: '/images/hero/slide-9-dubai.jpg', title: 'Luxury', line: 'Ultra-modern skylines, desert glamour, and world-class luxury hospitality.', button: 'Explore Dubai', to: '/international/dubai' }
-];
-
-export const TravelHero: React.FC<{ onExplore: () => void }> = () => {
-  const [i, setI] = useState(0);
+const WaveLine: React.FC<{ text: string }> = ({ text }) => {
+  const [play, setPlay] = useState(0);
+  const ref = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const t = window.setInterval(() => setI((n) => (n + 1) % SLIDES.length), 3500);
-    return () => window.clearInterval(t);
-  }, [i]);
-
+    const again = () => setPlay((n) => n + 1);
+    // back to the tab, or back to the page from the browser history
+    const seen = () => { if (document.visibilityState === 'visible') again(); };
+    const shown = (e: PageTransitionEvent) => { if (e.persisted) again(); };
+    document.addEventListener('visibilitychange', seen);
+    window.addEventListener('pageshow', shown);
+    // scrolled away and back up again
+    let away = false;
+    const io = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(([e]) => {
+      if (!e) return;
+      if (!e.isIntersecting) away = true;
+      else if (away) { away = false; again(); }
+    }, { threshold: 0.2 });
+    if (ref.current && io) io.observe(ref.current);
+    return () => { document.removeEventListener('visibilitychange', seen); window.removeEventListener('pageshow', shown); io?.disconnect(); };
+  }, []);
+  let i = 0;
+  const words = text.split(' ');
   return (
-    <section className="th" aria-label="TripGalileo">
-      <div className="th-frame">
-        {SLIDES.map((x, n) => (
-          <img key={x.image} className={`th-photo${n === i ? ' is-on' : ''}`} src={x.image} alt={n === i ? x.title : ''} aria-hidden={n !== i} loading={n === 0 ? 'eager' : 'lazy'} />
+    <h1 ref={ref} className="th-wave" aria-label={`${text}.`}>
+      <span key={play} aria-hidden="true" className="th-wave-in">
+        {words.map((w, wi) => (
+          <React.Fragment key={wi}>
+            <span className="th-wave-w">
+              {[...w].map((c) => <span key={i} className="th-wave-c" style={{ animationDelay: `${(i++) * SLOGAN_STEP}s` }}>{c}</span>)}
+              {wi === words.length - 1 && <span className="th-wave-dog" style={{ animationDelay: `${i * SLOGAN_STEP + 0.35}s` }}><picture><source type="image/webp" srcSet="/images/home/dog-mark.webp" /><img src="/images/home/dog-mark.png" alt="" width={261} height={200} /></picture></span>}
+            </span>
+            {wi < words.length - 1 && ' '}
+          </React.Fragment>
         ))}
-        <div className="th-shade" aria-hidden="true" />
-
-        <div className="th-in">
-          {/* Every slide's words stay on the page (only the current one shows), so a translated page
-              has them all translated already when the photo changes. */}
-          <div className="th-copy">
-            <p className="th-eyebrow">Holidays · Flights · Hotels · Cabs · Visas</p>
-            <div className="th-stack">
-              {SLIDES.map((x, n) => (
-                <div key={x.image} className={`th-slide${n === i ? ' is-on' : ''}`} aria-hidden={n !== i}>
-                  <h1>{x.title}</h1>
-                  <p className="th-lede">{x.line}</p>
-                </div>
-              ))}
-            </div>
-            <div className="th-acts">
-              <span className="th-stack">
-                {SLIDES.map((x, n) => (
-                  <button key={x.image} type="button" className={`th-btn is-light th-slide${n === i ? ' is-on' : ''}`} aria-hidden={n !== i} tabIndex={n === i ? 0 : -1} onClick={() => navigate(x.to)}>{x.button} <ArrowRight size={17} /></button>
-                ))}
-              </span>
-              <button type="button" className="th-btn is-ghost" onClick={() => navigate('/make-your-own-package')}><Sparkles size={15} /> Make your own package</button>
-            </div>
-            <ul className="th-trust">
-              <li><BadgeCheck size={16} /> Real travel experts</li>
-              <li><MessageCircle size={16} /> Quotes on WhatsApp</li>
-              <li><UserPlus size={16} /> Free to sign up</li>
-            </ul>
-          </div>
-          <div className="th-dots" role="tablist" aria-label="Slides">
-            {SLIDES.map((x, n) => <button key={x.image} type="button" role="tab" aria-selected={n === i} aria-label={x.title} className={n === i ? 'is-on' : ''} onClick={() => setI(n)} />)}
-          </div>
-        </div>
-      </div>
-    </section>
+      </span>
+    </h1>
   );
 };
+
+/**
+ * The first screen of the traveller site, laid out like Expedia's: one wide photo (Mount Fuji, the
+ * Chureito pagoda and cherry blossom) in a box with large rounded corners on all four sides, a centred
+ * headline, and the search box overlapping its bottom edge (SuperSearch, unchanged). No slideshow.
+ */
+export const TravelHero: React.FC<{ onExplore: () => void }> = () => (
+  <section className="th th-one th-ex" aria-label="TripGalileo">
+    <div className="th-frame">
+      <picture>
+        <source type="image/webp" srcSet="/images/hero/japan-fuji.webp" />
+        <img className="th-photo is-on" src="/images/hero/japan-fuji.jpg" alt="Mount Fuji behind a red pagoda and cherry blossom in Japan" loading="eager" {...{ fetchpriority: 'high' }} width={1672} height={941} />
+      </picture>
+      <div className="th-shade" aria-hidden="true" />
+      <div className="th-in">
+        <div className="th-copy">
+          <WaveLine text="See the world, your way, with us" />
+        </div>
+      </div>
+    </div>
+  </section>
+);
 
 /** why it is worth signing up: plain benefits that are all real on the site today */
 const PERKS = ['Save trips and hotels to your wishlist', 'Get quotes on WhatsApp in minutes', 'Lock a holiday price now, pay later', 'Every booking and voucher in one place'];

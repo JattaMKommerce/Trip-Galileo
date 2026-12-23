@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { PageLoader } from '../components/common/PageLoader';
-import { ArrowLeftRight, Briefcase, CalendarPlus, CheckCircle2, ChevronDown, Clock, Dog, Lock, Luggage, Pencil, Plane, Printer, Search, Share2, SlidersHorizontal, Sparkles, XCircle } from 'lucide-react';
+import { MapPin, Users, ArrowLeftRight, Briefcase, CalendarPlus, CheckCircle2, ChevronDown, Clock, Dog, Lock, Luggage, Plane, Printer, Search, Share2, SlidersHorizontal, Sparkles, XCircle } from 'lucide-react';
 import { submitLead, validateLead } from '../services/leads';
 import { PageHero } from '../components/site/PageHero';
 import { navigate, usePageTitle } from '../router';
@@ -11,6 +11,9 @@ import { flightOptions, type FlightOptions } from '../services/flights';
 import '../styles/flights.css';
 import { recordRecent, shortDay } from '../services/recent';
 import { usePets } from '../services/tester';
+import { PROMO } from '../data/promo';
+import { InnerSearch, InnerAddon } from '../components/explore/InnerSearch';
+import { Counter, Field, PlaceField, RangeField, airportOptions, type DayPrices } from '../components/explore/SuperSearch';
 
 /**
  * Flights (Nuitee, through TripGalileo_Platform /stay-api/flights): search any route in the world, pick a
@@ -61,47 +64,10 @@ const paxText = (p: { adults: number; children: number; infants: number }) =>
 const FieldError: React.FC<{ f: Fields; k: string }> = ({ f, k }) => (f[k] ? <div className="cab-field-error">{f[k]}</div> : null);
 
 
-const apLabel = (a: Airport) => (a.city || a.name ? `${a.city || a.name} (${a.code})` : a.code);
+/** an airport for the search bar: the city, then its code and name */
+const apVal = (a: Airport | null) => (a ? { name: a.city || a.name || a.code, sub: a.code ? `${a.code}${a.name ? `, ${a.name}` : ''}` : a.name } : { name: '', sub: '' });
 
 /** "From" / "To": type a city or airport, pick from Nuitee's airport list */
-const AirportBox: React.FC<{ id: string; label: string; value: Airport | null; onPick: (a: Airport) => void; error?: string }> = ({ id, label, value, onPick, error }) => {
-  const [text, setText] = useState(value ? apLabel(value) : '');
-  const [list, setList] = useState<Airport[]>([]);
-  const [open, setOpen] = useState(false);
-  const last = useRef('');
-  useEffect(() => { if (value) setText(apLabel(value)); }, [value?.code]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => {
-    const q = text.trim();
-    if (!open || q.length < 2 || (value && q === apLabel(value))) { setList([]); return; }
-    const t = setTimeout(() => {
-      last.current = q;
-      stayApi<{ airports: Airport[] }>(`/flights/airports?q=${encodeURIComponent(q)}`)
-        .then((r) => { if (last.current === q) setList(r.airports); })
-        .catch(() => setList([]));
-    }, 220);
-    return () => clearTimeout(t);
-  }, [text, open]); // eslint-disable-line react-hooks/exhaustive-deps
-  return (
-    <div className="form-group fl-ap">
-      <label className="form-label" htmlFor={id}>{label}</label>
-      <input id={id} className="form-control" value={text} autoComplete="off" placeholder="City or airport" onFocus={(e) => { setOpen(true); e.target.select(); }}
-        onBlur={() => setTimeout(() => setOpen(false), 180)} onChange={(e) => setText(e.target.value)} />
-      {open && list.length > 0 && (
-        <ul className="fl-ap-list" role="listbox">
-          {list.map((a) => (
-            <li key={a.code}>
-              <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => { onPick(a); setText(apLabel(a)); setOpen(false); }}>
-                <b>{a.city || a.name} <span>{a.code}</span></b><small>{a.name}{a.country ? ` · ${countryName(a.country)}` : ''}</small>
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-      {error && <div className="cab-field-error">{error}</div>}
-    </div>
-  );
-};
-
 /** one direction of a flight, as a line: 06:00 BLR ——— 2h 50m, non-stop ——— 08:50 DEL */
 const LegLine: React.FC<{ l: Leg }> = ({ l }) => (
   <div className="fl-leg">
@@ -204,6 +170,8 @@ const emptyPax = (): Pax => ({ first_name: '', last_name: '', gender: '', birthd
 
 const FlightBooker: React.FC<{ opts: FlightOptions }> = ({ opts }) => {
   const q0 = new URLSearchParams(window.location.search);
+  // "Add a stay" ticked on the home search: kept from the first address
+  const [stayAdd] = useState(() => (q0.get('stay') === '1' ? (q0.get('stayCity') || q0.get('toName') || '').slice(0, 60) : ''));
   const code = (k: string, d: string) => (/^[A-Za-z]{3}$/.test(q0.get(k) || '') ? (q0.get(k) as string).toUpperCase() : d);
   const [from, setFrom] = useState<Airport | null>({ code: code('from', 'BLR'), name: '', city: q0.get('fromName') || '', country: '' });
   const [to, setTo] = useState<Airport | null>({ code: code('to', 'DEL'), name: '', city: q0.get('toName') || '', country: '' });
@@ -216,7 +184,9 @@ const FlightBooker: React.FC<{ opts: FlightOptions }> = ({ opts }) => {
   const [results, setResults] = useState<{ flights: Flight[]; trip: Trip } | null>(null);
   const [sort, setSort] = useState<SortBy>('best');
   const [filt, setFilt] = useState<Filt>(NO_FILT);
-  const [editing, setEditing] = useState(true);     // the full search form (folds into a summary once there are results)
+  // the search bar (the home page's): the travellers box, and "Add a stay" under it
+  const [paxOpen, setPaxOpen] = useState(false);
+  const [stayOn, setStayOn] = useState(() => q0.get('stay') === '1');
   const [showFilters, setShowFilters] = useState(false);
   const [detailsKey, setDetailsKey] = useState('');
   // the lowest fare on the days around the search (real searches on the server; null = no flight that day)
@@ -264,7 +234,6 @@ const FlightBooker: React.FC<{ opts: FlightOptions }> = ({ opts }) => {
       setFilt(NO_FILT);
       setSmart('');
       setSmartGot(null);
-      setEditing(false);
       setDays({});
       const no = ++searchNo.current;
       if (r.flights.length) {
@@ -391,6 +360,18 @@ const FlightBooker: React.FC<{ opts: FlightOptions }> = ({ opts }) => {
     const best = xs.sort((a, b) => a[1] - b[1])[0];
     return best && best[1] < today ? best[0] : '';
   }, [days, all]);
+  // the lowest fare of the days around the search, inside the calendar (no strip of dates outside it)
+  const dayPrices = useMemo<DayPrices | undefined>(() => {
+    if (!results || !results.flights.length) return undefined;
+    const m: DayPrices = {};
+    for (let n = -3; n <= 3; n++) {
+      const d = shiftDay(results.trip.date, n);
+      if (d < inDays(0)) continue;
+      if (n === 0 && all[0]?.fares[0]) m[d] = money(all[0].fares[0].total, cur);
+      else if (n !== 0) m[d] = d in days ? (days[d] != null ? money(days[d]!, cur) : 'None') : '…';
+    }
+    return m;
+  }, [results, days, all, cur]);
   const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
   const nFilt = filterCount(filt);
   const setP = (i: number, k: keyof Pax) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setPeople((ps) => ps.map((p, n) => (n === i ? { ...p, [k]: k === 'doc_number' ? e.target.value.toUpperCase() : e.target.value } : p)));
@@ -564,80 +545,39 @@ const FlightBooker: React.FC<{ opts: FlightOptions }> = ({ opts }) => {
   // ---- 1. search and 2. results
   return (
     <div ref={top}>
-      {results && !editing && busy !== 'search' && (
-        <>
-          <div className="fl-sum" data-testid="fl-summary">
-            <Plane size={18} />
-            <div>
-              <b>{results.trip.from} → {results.trip.to}{results.trip.ret ? ' and back' : ''}</b>
-              <small>{dayOf(results.trip.date)}{results.trip.ret ? ` – ${dayOf(results.trip.ret)}` : ''} · {paxText(results.trip)} · {cabinName(results.trip.cabin)}</small>
-            </div>
-            <button type="button" className="btn btn-outline btn-sm" onClick={() => setEditing(true)}><Pencil size={14} /> Modify search</button>
-          </div>
-          {/* other days: searched again when chosen (no guessed prices) */}
-          <div className="fl-days" role="group" aria-label="Other departure dates" data-testid="fl-days">
-            {[-3, -2, -1, 0, 1, 2, 3].map((n) => {
-              const d = shiftDay(results.trip.date, n);
-              const gap = results.trip.ret ? Math.round((Date.parse(results.trip.ret) - Date.parse(results.trip.date)) / 86400_000) : 0;
-              const past = d < inDays(0);
-              return (
-                <button key={n} type="button" className={n === 0 ? 'is-on' : ''} disabled={past || n === 0}
-                  onClick={() => { const back = results.trip.ret ? shiftDay(d, gap) : ''; setDate(d); if (back) setRet(back); void find(undefined, { date: d, ret: back }); }}>
-                  <b>{new Date(`${d}T12:00:00`).toLocaleDateString('en-IN', { weekday: 'short' })}</b>
-                  <span>{new Date(`${d}T12:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</span>
-                  {n === 0 && all[0] ? <small>{money(all[0].fares[0]!.total, cur)}</small>
-                    : n !== 0 && !past ? (d in days ? <small className={days[d] != null && lowDay === d ? 'is-low' : ''}>{days[d] != null ? money(days[d]!, cur) : 'No flights'}</small> : <small className="fl-days-wait">…</small>) : null}
-                </button>
-              );
-            })}
-          </div>
-        </>
+      <InnerSearch kind="flights" onSearch={() => void find()} busy={busy === 'search'} testId="fl-search"
+        addon={<InnerAddon on={stayOn} onChange={setStayOn} text="Add a stay to Smart Bundle & Save*" note={`*₹${PROMO.amount} off your first stay with code ${PROMO.code}`} testId="fl-add-stay" />}>
+        <PlaceField label="Leaving from" value={apVal(from)} options={airportOptions} onPick={(v) => setFrom({ code: v.code || '', name: v.code ? v.sub : '', city: v.name, country: '' })} placeholder="City or airport" icon={<MapPin size={20} />} testId="fl-from" />
+        <button type="button" className="ss-swap" aria-label="Swap From and To" onClick={() => { setFrom(to); setTo(from); }}><ArrowLeftRight size={16} /></button>
+        <PlaceField label="Going to" value={apVal(to)} options={airportOptions} onPick={(v) => setTo({ code: v.code || '', name: v.code ? v.sub : '', city: v.name, country: '' })} placeholder="City or airport" icon={<MapPin size={20} />} testId="fl-to" />
+        <RangeField start={date} end={round ? ret : ''} min={inDays(0)} oneWayOk testId="fl-dates" onChange={(a, b) => { setDate(a); setRet(b); setRound(!!b); }}
+          prices={dayPrices} low={lowDay ? [lowDay] : []} priceNote={dayPrices ? `Lowest fare for each day near ${shortDay(results!.trip.date)}${results!.trip.ret ? ', same trip length' : ''}.` : undefined} />
+        <Field label="Travellers" main={`${pax.adults + pax.children + pax.infants} traveller${pax.adults + pax.children + pax.infants === 1 ? '' : 's'}, ${cabinName(cabin)}`} open={paxOpen} onClick={() => setPaxOpen(!paxOpen)} onClose={() => setPaxOpen(false)} className="is-right" icon={<Users size={20} />} testId="fl-pax">
+          <Counter label="Adults" hint="12+ yrs" value={pax.adults} min={1} max={9} onChange={(n) => setPax((p) => ({ ...p, adults: n, infants: Math.min(p.infants, n) }))} />
+          <Counter label="Children" hint="2–11 yrs" value={pax.children} min={0} max={8} onChange={(n) => setPax((p) => ({ ...p, children: n }))} />
+          <Counter label="Infants" hint="Under 2" value={pax.infants} min={0} max={Math.min(4, pax.adults)} onChange={(n) => setPax((p) => ({ ...p, infants: n }))} />
+          <div className="ss-chips">{CABINS.map(([k, n]) => <button key={k} type="button" className={cabin === k ? 'is-on' : ''} onClick={() => setCabin(k)}>{n}</button>)}</div>
+          <button type="button" className="bz-btn is-primary ss-apply" onClick={() => setPaxOpen(false)}>Done</button>
+        </Field>
+      </InnerSearch>
+      {opts.sandbox && <div className="world-test-note">Test mode, shown only to testers: tickets booked here are tests and no real money is taken.</div>}
+      {opts.indicative && !opts.sandbox && <IndicativeNote what="flight" />}
+      {(['from', 'to', 'date', 'return_date', 'adults', 'children', 'infants'] as const).some((k) => fields[k]) && (
+        <div className="wh-bar-errs">{(['from', 'to', 'date', 'return_date', 'adults', 'children', 'infants'] as const).map((k) => <FieldError key={k} f={fields} k={k} />)}</div>
       )}
-      {(editing || !results || busy === 'search') && <form className="enquiry-card fl-search" onSubmit={find} noValidate data-testid="fl-search">
-        <div className="fl-trip" role="radiogroup" aria-label="Trip type">
-          <button type="button" role="radio" aria-checked={!round} className={!round ? 'is-on' : ''} onClick={() => setRound(false)}>One way</button>
-          <button type="button" role="radio" aria-checked={round} className={round ? 'is-on' : ''} onClick={() => { setRound(true); if (!ret) setRet(new Date(Date.parse(`${date}T12:00:00`) + 4 * 86400_000).toISOString().slice(0, 10)); }}>Round trip</button>
-        </div>
-        {opts.sandbox && <div className="world-test-note">Test mode, shown only to testers: tickets booked here are tests and no real money is taken.</div>}
-        {opts.indicative && !opts.sandbox && <IndicativeNote what="flight" />}
-        <div className="fl-row">
-          <AirportBox id="fl-from" label="From *" value={from} onPick={setFrom} error={fields.from} />
-          <button type="button" className="fl-swap" aria-label="Swap From and To" onClick={() => { setFrom(to); setTo(from); }}><ArrowLeftRight size={16} /></button>
-          <AirportBox id="fl-to" label="To *" value={to} onPick={setTo} error={fields.to} />
-          <div className="form-group">
-            <label className="form-label" htmlFor="fl-date">Depart *</label>
-            <input id="fl-date" type="date" min={inDays(0)} className="form-control" value={date} onChange={(e) => setDate(e.target.value)} />
-            <FieldError f={fields} k="date" />
+      {error && !results && busy !== 'search' && <div className="form-error" role="alert">{error}</div>}
+      {results && stayOn && busy !== 'search' && (() => {
+        const city = stayAdd || to?.city || results.trip.to;
+        const out = results.trip.ret || shiftDay(results.trip.date, 2);
+        const h = new URLSearchParams({ city, in: results.trip.date, out, rooms: '1', adults: String(Math.max(1, pax.adults)) });
+        return (
+          <div className="wh-bundle" data-testid="fl-bundle">
+            <span className="wh-bundle-ico" aria-hidden="true"><img src="/images/icons/tab-stays.webp" alt="" width={40} height={40} /></span>
+            <span className="wh-bundle-t"><b>Stay added to your trip <em className="wh-bundle-save">Save ₹{PROMO.amount} with {PROMO.code}</em></b><small>Hotels in {city} · {shortDay(results.trip.date)} – {shortDay(out)} · ₹{PROMO.amount} off your first stay booking</small></span>
+            <button type="button" className="wh-bundle-go" onClick={() => navigate(`/hotels?${h}`)} data-testid="fl-bundle-stays">See stays</button>
           </div>
-          {round && (
-            <div className="form-group">
-              <label className="form-label" htmlFor="fl-ret">Return *</label>
-              <input id="fl-ret" type="date" min={date || inDays(0)} className="form-control" value={ret} onChange={(e) => setRet(e.target.value)} />
-              <FieldError f={fields} k="return_date" />
-            </div>
-          )}
-        </div>
-        <div className="fl-row fl-row-2">
-          {(['adults', 'children', 'infants'] as const).map((k) => (
-            <div className="form-group" key={k}>
-              <label className="form-label" htmlFor={`fl-${k}`}>{k === 'adults' ? 'Adults (12+)' : k === 'children' ? 'Children (2–11)' : 'Infants (under 2)'}</label>
-              <select id={`fl-${k}`} className="form-control" value={pax[k]} onChange={(e) => setPax((p) => ({ ...p, [k]: Number(e.target.value) }))}>
-                {Array.from({ length: k === 'adults' ? 9 : k === 'children' ? 9 : 5 }, (_, n) => (k === 'adults' ? n + 1 : n)).map((n) => <option key={n} value={n}>{n}</option>)}
-              </select>
-              <FieldError f={fields} k={k} />
-            </div>
-          ))}
-          <div className="form-group">
-            <label className="form-label" htmlFor="fl-cabin">Class</label>
-            <select id="fl-cabin" className="form-control" value={cabin} onChange={(e) => setCabin(e.target.value)}>
-              {CABINS.map(([k, n]) => <option key={k} value={k}>{n}</option>)}
-            </select>
-          </div>
-          <button type="submit" className="btn btn-primary fl-go" disabled={!!busy}><Search size={16} /> {busy === 'search' ? 'Searching…' : 'Search flights'}</button>
-        </div>
-        {error && !results && <div className="form-error" role="alert">{error}</div>}
-        {results && <button type="button" className="fl-cancel-edit" onClick={() => setEditing(false)}>Back to the results</button>}
-      </form>}
+        );
+      })()}
 
       {busy === 'search' && <PageLoader path="/flights" inline text="Finding the best fares across airlines" />}
       {results && busy !== 'search' && (

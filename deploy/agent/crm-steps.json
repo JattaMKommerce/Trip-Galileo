@@ -21,6 +21,9 @@
     { "copy": "assets/tg-remember.php", "to": "site:crm/tg-remember.php" },
     { "copy": "assets/tg-mail-brand.php", "to": "site:crm/tg-mail-brand.php" },
     { "copy": "tg-crm-update-2026-12-08.php", "to": "deploy:tg-crm-update-2026-12-08.php" },
-    { "run": ["tg-crm-update-2026-12-08.php", "{target}/crm", "tg-deploy/crm-backups/2026-12-08"], "warn": ["skipped", "not as expected", "could not", "not found"] }
+    { "run": ["tg-crm-update-2026-12-08.php", "{target}/crm", "tg-deploy/crm-backups/2026-12-08"], "warn": ["skipped", "not as expected", "could not", "not found"] },
+
+    { "copy": "tg-testimonial-rating.php", "to": "deploy:tg-testimonial-rating.php" },
+    { "run": ["tg-testimonial-rating.php", "{target}/crm", "tg-deploy/crm-backups/2026-12-24"], "warn": ["nothing changed", "could not", "not found"] }
   ]
 }

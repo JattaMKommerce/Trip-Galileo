@@ -2,8 +2,8 @@
    instead of being covered, with a colour for each kind of trip. Everything is scoped to the home page. */
 :root { --ss-over: 112px; }
 @media (max-width: 760px) { :root { --ss-over: 40px; } }
-.th ~ .site-content-white .ss-wrap { padding-bottom: 24px; }
-.th ~ .site-content-white .ss-wrap .ss {
+:is(.th ~ .site-content-white, .ss-inner) .ss-wrap { padding-bottom: 24px; }
+:is(.th ~ .site-content-white, .ss-inner) .ss-wrap .ss {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.58), rgba(255, 255, 255, 0.86) 60%, rgba(255, 255, 255, 0.94));
   -webkit-backdrop-filter: blur(22px) saturate(170%);
   backdrop-filter: blur(22px) saturate(170%);
@@ -14,47 +14,47 @@
 }
 
 /* tabs (Expedia-style): illustrated icon above the name, a calm underline on the one in use */
-.th ~ .site-content-white .ss-tabs-art { justify-content: center; gap: 4px; padding: 14px 14px 0; border-bottom: 1px solid rgba(25, 30, 59, 0.07); }
-.th ~ .site-content-white .ss-tabs-art button { flex-direction: column; gap: 6px; min-width: 104px; padding: 4px 12px 12px; border-radius: 12px 12px 0 0; font-size: 0.84rem; font-weight: 600; color: var(--sm-text-2); transition: color 0.2s, background 0.2s; }
-.th ~ .site-content-white .ss-tabs-art button:hover { background: rgba(255, 255, 255, 0.55); color: var(--sm-navy); }
-.th ~ .site-content-white .ss-tabs-art button::after { left: 16%; right: 16%; height: 3px; background: var(--sm-blue); }
-.th ~ .site-content-white .ss-tabs-art button.is-on { color: var(--sm-navy); }
-.th ~ .site-content-white .ss-tabs-art .ss-art { width: 40px; height: 40px; }
+:is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art { justify-content: center; gap: 4px; padding: 14px 14px 0; border-bottom: 1px solid rgba(25, 30, 59, 0.07); }
+:is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art button { flex-direction: column; gap: 6px; min-width: 104px; padding: 4px 12px 12px; border-radius: 12px 12px 0 0; font-size: 0.84rem; font-weight: 600; color: var(--sm-text-2); transition: color 0.2s, background 0.2s; }
+:is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art button:hover { background: rgba(255, 255, 255, 0.55); color: var(--sm-navy); }
+:is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art button::after { left: 16%; right: 16%; height: 3px; background: var(--sm-blue); }
+:is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art button.is-on { color: var(--sm-navy); }
+:is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art .ss-art { width: 40px; height: 40px; }
 
 /* the fields: thinner, lighter text */
-.th ~ .site-content-white .ss-body { padding: 12px 22px 0; }
-.th ~ .site-content-white .ss-opts { margin-bottom: 8px; gap: 6px; }
-.th ~ .site-content-white .ss-opts label { padding: 4px 12px; font-size: 0.82rem; }
-.th ~ .site-content-white .ss-opts label.is-on { background: var(--sm-chip-on); color: var(--sm-navy); border-color: var(--sm-navy); box-shadow: none; }
-.th ~ .site-content-white .ss-opts label.is-on input { accent-color: var(--sm-blue); }
-.th ~ .site-content-white .ss-row { background: rgba(255, 255, 255, 0.82); border-color: rgba(25, 30, 59, 0.08); border-radius: 12px; }
-.th ~ .site-content-white .ss-field-btn { padding: 9px 16px; border-radius: 12px; }
-.th ~ .site-content-white .ss-label { font-size: 0.66rem; letter-spacing: 0.09em; color: var(--sm-text-3); }
-.th ~ .site-content-white .ss-main { margin-top: 2px; font-size: 1.3rem; line-height: 1.2; }
-.th ~ .site-content-white .ss-main small { font-size: 0.8rem; }
-.th ~ .site-content-white .ss-main em { font-size: 0.92rem; }
-.th ~ .site-content-white .ss-sub { font-size: 0.74rem; margin-top: 1px; }
-.th ~ .site-content-white .ss-select select { font-size: 1.15rem; margin-top: 2px; }
-.th ~ .site-content-white .ss-swap { width: 30px; height: 30px; margin: auto -15px; }
+:is(.th ~ .site-content-white, .ss-inner) .ss-body { padding: 12px 22px 0; }
+:is(.th ~ .site-content-white, .ss-inner) .ss-opts { margin-bottom: 8px; gap: 6px; }
+:is(.th ~ .site-content-white, .ss-inner) .ss-opts label { padding: 4px 12px; font-size: 0.82rem; }
+:is(.th ~ .site-content-white, .ss-inner) .ss-opts label.is-on { background: var(--sm-chip-on); color: var(--sm-navy); border-color: var(--sm-navy); box-shadow: none; }
+:is(.th ~ .site-content-white, .ss-inner) .ss-opts label.is-on input { accent-color: var(--sm-blue); }
+:is(.th ~ .site-content-white, .ss-inner) .ss-row { background: rgba(255, 255, 255, 0.82); border-color: rgba(25, 30, 59, 0.08); border-radius: 12px; }
+:is(.th ~ .site-content-white, .ss-inner) .ss-field-btn { padding: 9px 16px; border-radius: 12px; }
+:is(.th ~ .site-content-white, .ss-inner) .ss-label { font-size: 0.66rem; letter-spacing: 0.09em; color: var(--sm-text-3); }
+:is(.th ~ .site-content-white, .ss-inner) .ss-main { margin-top: 2px; font-size: 1.3rem; line-height: 1.2; }
+:is(.th ~ .site-content-white, .ss-inner) .ss-main small { font-size: 0.8rem; }
+:is(.th ~ .site-content-white, .ss-inner) .ss-main em { font-size: 0.92rem; }
+:is(.th ~ .site-content-white, .ss-inner) .ss-sub { font-size: 0.74rem; margin-top: 1px; }
+:is(.th ~ .site-content-white, .ss-inner) .ss-select select { font-size: 1.15rem; margin-top: 2px; }
+:is(.th ~ .site-content-white, .ss-inner) .ss-swap { width: 30px; height: 30px; margin: auto -15px; }
 
 /* the button: a soft brand coral */
-.th ~ .site-content-white .ss-go {
+:is(.th ~ .site-content-white, .ss-inner) .ss-go {
   height: 46px; padding: 0 28px; border-radius: 999px; font-size: 0.95rem; font-weight: 700;
   background: linear-gradient(135deg, var(--sm-blue), var(--sm-blue) 55%, var(--sm-blue)); color: #fff;
   box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.95), 0 12px 24px -14px rgba(22, 104, 227, 0.6);
 }
-.th ~ .site-content-white .ss-go svg { color: #fff; }
-.th ~ .site-content-white .ss-go:hover { background: linear-gradient(135deg, var(--sm-blue), var(--sm-blue)); box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.95), 0 14px 26px -14px rgba(22, 104, 227, 0.7); }
+:is(.th ~ .site-content-white, .ss-inner) .ss-go svg { color: #fff; }
+:is(.th ~ .site-content-white, .ss-inner) .ss-go:hover { background: linear-gradient(135deg, var(--sm-blue), var(--sm-blue)); box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.95), 0 14px 26px -14px rgba(22, 104, 227, 0.7); }
 
 @media (max-width: 900px) {
-  .th ~ .site-content-white .ss-tabs-art button { min-width: 88px; padding: 4px 8px 10px; }
-  .th ~ .site-content-white .ss-body { padding: 10px 14px 0; }
-  .th ~ .site-content-white .ss-main { font-size: 1.15rem; }
+  :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art button { min-width: 88px; padding: 4px 8px 10px; }
+  :is(.th ~ .site-content-white, .ss-inner) .ss-body { padding: 10px 14px 0; }
+  :is(.th ~ .site-content-white, .ss-inner) .ss-main { font-size: 1.15rem; }
 }
 @media (max-width: 640px) {
-  .th ~ .site-content-white .ss-wrap .ss { padding-bottom: 38px; }
-  .th ~ .site-content-white .ss-field-btn { padding: 8px 12px; }
-  .th ~ .site-content-white .ss-tabs-art { justify-content: space-between; padding: 10px 4px 0; gap: 0; }
-  .th ~ .site-content-white .ss-tabs-art button { min-width: 0; padding: 2px 4px 9px; gap: 4px; font-size: 0.68rem; }
-  .th ~ .site-content-white .ss-tabs-art .ss-art { width: 30px; height: 30px; }
+  :is(.th ~ .site-content-white, .ss-inner) .ss-wrap .ss { padding-bottom: 38px; }
+  :is(.th ~ .site-content-white, .ss-inner) .ss-field-btn { padding: 8px 12px; }
+  :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art { justify-content: space-between; padding: 10px 4px 0; gap: 0; }
+  :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art button { min-width: 0; padding: 2px 4px 9px; gap: 4px; font-size: 0.68rem; }
+  :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art .ss-art { width: 30px; height: 30px; }
 }

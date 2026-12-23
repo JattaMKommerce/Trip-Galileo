@@ -1,5 +1,7 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { MapPin, Navigation, CalendarDays, Users, Search, Minus, Plus } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { MapPin, Navigation, Users } from 'lucide-react';
+import { InnerSearch } from '../explore/InnerSearch';
+import { Counter, Field, PlaceField, RangeField } from '../explore/SuperSearch';
 import { navigate } from '../../router';
 import { ALL_PACKAGES } from '../../data/catalog';
 import { DOMESTIC_DESTINATIONS, INTERNATIONAL_DESTINATIONS } from '../../data/navDestinations';
@@ -18,17 +20,6 @@ interface Props {
   keep?: Record<string, string>;
 }
 
-const Step: React.FC<{ label: string; hint?: string; value: number; min: number; max: number; set: (n: number) => void }> = ({ label, hint, value, min, max, set }) => (
-  <div className="hs-step">
-    <span>{label}{hint && <small>{hint}</small>}</span>
-    <div>
-      <button type="button" aria-label={`Fewer ${label.toLowerCase()}`} disabled={value <= min} onClick={() => set(Math.max(min, value - 1))}><Minus size={14} /></button>
-      <b aria-live="polite">{value}</b>
-      <button type="button" aria-label={`More ${label.toLowerCase()}`} disabled={value >= max} onClick={() => set(Math.min(max, value + 1))}><Plus size={14} /></button>
-    </div>
-  </div>
-);
-
 /** Compact holiday search: from where, to where, when, and who. Destinations come from the CRM catalogue. */
 export const HolidaySearchBar: React.FC<Props> = ({ region, initial, keep = {} }) => {
   const [from, setFrom] = useState(initial.from);
@@ -36,18 +27,8 @@ export const HolidaySearchBar: React.FC<Props> = ({ region, initial, keep = {} }
   const [date, setDate] = useState(initial.date);
   const [g, setG] = useState<Guests>(initial.guests);
   const [open, setOpen] = useState(false);
-  const pop = useRef<HTMLDivElement>(null);
 
   useEffect(() => { setFrom(initial.from); setTo(initial.to); setDate(initial.date); setG(initial.guests); }, [initial.from, initial.to, initial.date, initial.guests.adults, initial.guests.children, initial.guests.rooms]);
-
-  useEffect(() => {
-    if (!open) return;
-    const close = (e: MouseEvent) => { if (pop.current && !pop.current.contains(e.target as Node)) setOpen(false); };
-    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
-    document.addEventListener('mousedown', close);
-    document.addEventListener('keydown', esc);
-    return () => { document.removeEventListener('mousedown', close); document.removeEventListener('keydown', esc); };
-  }, [open]);
 
   // destinations: states and countries, then every place a CRM package visits
   const places = useMemo(() => {
@@ -59,8 +40,8 @@ export const HolidaySearchBar: React.FC<Props> = ({ region, initial, keep = {} }
     return { list, cities: [...cities].filter((c) => !list.some((d) => d.name.toLowerCase() === c.toLowerCase())).sort() };
   }, [region]);
 
-  const go = (e: React.FormEvent) => {
-    e.preventDefault();
+  const go = (e?: React.FormEvent) => {
+    e?.preventDefault();
     const q = new URLSearchParams();
     if (from.trim()) q.set('from', from.trim());
     if (date) q.set('date', date);
@@ -77,38 +58,28 @@ export const HolidaySearchBar: React.FC<Props> = ({ region, initial, keep = {} }
   };
 
   const today = new Date().toISOString().slice(0, 10);
+  const match = (list: string[], q: string) => { const t = q.trim().toLowerCase(); return (t ? list.filter((x) => x.toLowerCase().includes(t)) : list).slice(0, 8); };
+  const fromOpts = (q: string) => match(FROM_CITIES, q).map((name) => ({ name, sub: 'Leaving from' }));
+  const toOpts = (q: string) => {
+    const t = q.trim().toLowerCase();
+    const big = places.list.filter((d) => !t || d.name.toLowerCase().includes(t)).slice(0, 6).map((d) => ({ name: d.name, sub: d.region === 'domestic' ? 'India' : 'International' }));
+    const small = places.cities.filter((c) => t && c.toLowerCase().includes(t)).slice(0, 4).map((c) => ({ name: c, sub: 'City' }));
+    return [...big, ...small];
+  };
+  // the home page's search bar: leaving from, going to, a date (calendar), travellers, Search
   return (
-    <form className="hs" onSubmit={go} role="search" aria-label="Search holidays">
-      <label className="hs-f">
-        <span><Navigation size={13} /> From</span>
-        <input list="hs-from-list" value={from} onChange={(e) => setFrom(e.target.value)} placeholder="Departure city" autoComplete="off" />
-        <datalist id="hs-from-list">{FROM_CITIES.map((c) => <option key={c} value={c} />)}</datalist>
-      </label>
-      <label className="hs-f is-wide">
-        <span><MapPin size={13} /> To</span>
-        <input list="hs-to-list" value={to} onChange={(e) => setTo(e.target.value)} placeholder={region === 'international' ? 'Country or city' : region === 'domestic' ? 'State or city in India' : 'Destination'} autoComplete="off" />
-        <datalist id="hs-to-list">
-          {places.list.map((d) => <option key={d.slug} value={d.name} />)}
-          {places.cities.map((c) => <option key={c} value={c} />)}
-        </datalist>
-      </label>
-      <label className="hs-f">
-        <span><CalendarDays size={13} /> Travel date</span>
-        <input type="date" min={today} value={date} onChange={(e) => setDate(e.target.value)} />
-      </label>
-      <div className="hs-f hs-guests" ref={pop}>
-        <span><Users size={13} /> Rooms & guests</span>
-        <button type="button" className="hs-gbtn" aria-expanded={open} onClick={() => setOpen(!open)}>{guestLabel(g)}</button>
-        {open && (
-          <div className="hs-pop" role="dialog" aria-label="Rooms and guests">
-            <Step label="Rooms" value={g.rooms} min={1} max={10} set={(rooms) => setG({ ...g, rooms, adults: Math.max(g.adults, rooms) })} />
-            <Step label="Adults" hint="12+ yrs" value={g.adults} min={Math.max(1, g.rooms)} max={20} set={(adults) => setG({ ...g, adults })} />
-            <Step label="Children" hint="2–11 yrs" value={g.children} min={0} max={10} set={(children) => setG({ ...g, children })} />
-            <button type="button" className="hs-done" onClick={() => setOpen(false)}>Done</button>
-          </div>
-        )}
-      </div>
-      <button type="submit" className="hs-go" data-guide="holiday-search"><Search size={16} /> Search</button>
+    <form className="hs-pill" onSubmit={go} role="search" aria-label="Search holidays">
+      <InnerSearch kind="trips" onSearch={() => go()} testId="holiday-search">
+        <PlaceField label="Leaving from" value={{ name: from, sub: '' }} options={fromOpts} onPick={(v) => setFrom(v.name)} placeholder="Leaving from" icon={<Navigation size={20} />} testId="hs-from" />
+        <PlaceField label="Going to" value={{ name: to, sub: '' }} options={toOpts} onPick={(v) => setTo(v.name)} placeholder={region === 'international' ? 'Country or city' : region === 'domestic' ? 'State or city in India' : 'Going to'} icon={<MapPin size={20} />} testId="hs-to" />
+        <RangeField single start={date} end="" min={today} label="Travel date" placeholder="Any date" testId="hs-date" onChange={(d) => setDate(d)} />
+        <Field label="Travellers" main={guestLabel(g)} open={open} onClick={() => setOpen(!open)} onClose={() => setOpen(false)} className="is-right" icon={<Users size={20} />} testId="hs-guests">
+          <Counter label="Rooms" value={g.rooms} min={1} max={10} onChange={(rooms) => setG({ ...g, rooms, adults: Math.max(g.adults, rooms) })} />
+          <Counter label="Adults" hint="12+ yrs" value={g.adults} min={Math.max(1, g.rooms)} max={20} onChange={(adults) => setG({ ...g, adults })} />
+          <Counter label="Children" hint="2–11 yrs" value={g.children} min={0} max={10} onChange={(children) => setG({ ...g, children })} />
+          <button type="button" className="bz-btn is-primary ss-apply" onClick={() => setOpen(false)}>Done</button>
+        </Field>
+      </InnerSearch>
     </form>
   );
 };

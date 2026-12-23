@@ -54,7 +54,7 @@ export const SightseeingPage: React.FC<{ query: URLSearchParams }> = ({ query })
                         <h3>{a.title}</h3>
                         <p>{a.blurb}</p>
                         <div className="sg-foot">
-                          <span><em>from {formatPrice(a.from)}</em><i>per person · sample price</i></span>
+                          <span><em>from {formatPrice(a.from)}</em><i>per person</i></span>
                           <button type="button" onClick={() => toggle(a.id)} aria-pressed={on}>{on ? <><Check size={15} /> Added</> : <><Plus size={15} /> Add</>}</button>
                         </div>
                       </div>

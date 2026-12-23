@@ -30,8 +30,8 @@
   --sm-focus: 0 0 0 3px rgba(22, 104, 227, 0.22);
 
   /* type */
-  --sm-font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --sm-h1: 32px; --sm-h2: 24px; --sm-h3: 18px; --sm-body: 14px; --sm-label: 13px; --sm-price: 24px;
+  --sm-font: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --sm-h1: clamp(24px, 2.2vw, 32px); --sm-h2: clamp(18px, 1.4vw, 20px); --sm-h3: 16px; --sm-body: 14px; --sm-label: 12px; --sm-price: 20px;
 
   /* shape */
   --sm-radius: 8px;            /* inputs */
@@ -63,7 +63,7 @@
 }
 .tp { --font-display: var(--sm-font); }
 
-/* ---------- type: Inter everywhere, one scale ---------- */
+/* ---------- type: Plus Jakarta Sans everywhere (owner 2026-12-23), one scale ---------- */
 html:not(.is-app) body {
   font-family: var(--sm-font);
   font-size: var(--sm-body);
@@ -76,11 +76,11 @@ html:not(.is-app) body {
 html:not(.is-app) .bz { font-size: 16px; letter-spacing: -0.012em; }
 :where(html:not(.is-app)) :where(h1, h2, h3, h4, h5, h6, button, input, select, textarea) { font-family: var(--sm-font); }
 html:not(.is-app) h1:not(.bz *) { font-size: var(--sm-h1) !important; font-weight: 700 !important; line-height: 1.25 !important; letter-spacing: -0.01em !important; font-style: normal !important; }
-html:not(.is-app) h2:not(.bz *) { font-size: var(--sm-h2) !important; font-weight: 650 !important; line-height: 1.3 !important; letter-spacing: -0.005em !important; font-style: normal !important; }
+html:not(.is-app) h2:not(.bz *) { font-size: var(--sm-h2) !important; font-weight: 700 !important; line-height: 1.3 !important; letter-spacing: -0.005em !important; font-style: normal !important; }
 html:not(.is-app) h3:not(.bz *) { font-size: var(--sm-h3) !important; font-weight: 600 !important; line-height: 1.35 !important; letter-spacing: 0 !important; font-style: normal !important; }
 :where(html:not(.is-app)) :where(label) { font-size: var(--sm-label); font-weight: 500; }
 @media (max-width: 640px) {
-  html:not(.is-app) { --sm-h1: 26px; --sm-h2: 20px; --sm-h3: 16px; --sm-price: 20px; }
+  html:not(.is-app) { --sm-h1: 22px; --sm-h2: 18px; --sm-h3: 15px; --sm-body: 13.5px; --sm-price: 18px; }
 }
 
 /* ---------- primary buttons: blue pill, white text ---------- */
@@ -153,3 +153,1114 @@ html:not(.is-app) :is(.mx-card, .mx-whyx, .mx-cta, .st, .enquiry-card):not(.bz *
 
 /* ratings and good news are green */
 html:not(.is-app) :is(.hc-score b, .wr-score b, .whd-score b, .world-rating b, .world-review-score > b):not(.bz *) { background: var(--sm-green); color: var(--sm-white); }
+
+/* ==========================================================================
+   Expedia, measured from the owner's screenshots (2026-12-23)
+   home: hero with round bottom corners + yellow headline, white search card (32px), navy
+   tab line and navy Search pill, warm grey cards (#F5F4F2, 24px), yellow promo cards
+   (#FFEEB0, 32px, centred); results: boxed fields, blue search, white 24px cards;
+   footer #EFF3F7 with blue links
+   ========================================================================== */
+:root { --ex-card: #F5F4F2; --ex-yellow: #FFEEB0; --ex-off: #BEECC6; --ex-field: #818494; }
+
+/* home hero */
+html:not(.is-app) .th-frame { border-radius: 0 0 48px 48px; }
+html:not(.is-app) .th h1 { color: var(--sm-yellow) !important; font-size: clamp(40px, 4.6vw, 64px) !important; font-weight: 700 !important; line-height: 1.08 !important; letter-spacing: -0.02em !important; }
+@media (max-width: 640px) { html:not(.is-app) .th-frame { border-radius: 0 0 28px 28px; } html:not(.is-app) .th h1 { font-size: 34px !important; } }
+
+/* home search card */
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-wrap .ss { border-radius: 32px !important; background: #fff !important; border: 0 !important; box-shadow: 0 8px 28px rgba(25, 30, 59, 0.16) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art { border-bottom: 1px solid var(--sm-border) !important; }
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art button,
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art button.is-on { color: var(--sm-navy) !important; font-weight: 600; }
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art button::after { background: var(--sm-navy) !important; height: 3px !important; left: 0 !important; right: 0 !important; border-radius: 0 !important; }
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-go { background: var(--sm-navy) !important; border-radius: 999px !important; box-shadow: none !important; color: #fff !important; }
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-go:hover { background: #2B3152 !important; }
+
+/* home: warm grey cards like Expedia's hotel cards; the photo sits inside with its own corners */
+html:not(.is-app) :is(.mx-pkg, .hmx-item, .mx-route, .st-card):not(.bz *) { background: var(--ex-card) !important; border: 0 !important; box-shadow: none !important; border-radius: 24px !important; }
+html:not(.is-app) :is(.mx-card, .mx-whyx, .st):not(.bz *) { border: 0 !important; border-radius: 0 !important; padding-left: 0 !important; padding-right: 0 !important; background: transparent !important; }
+
+/* home "Asked often": Expedia's "Travel better" cards — yellow, centred, big heading, picture, arrow bottom right */
+.hmx-card { border-radius: 32px; padding: 40px 32px 28px; align-items: center; text-align: center; }
+.hmx-card.is-bundle, .hmx-card.is-shop { background: var(--ex-yellow); }
+.hmx-card-txt { display: contents; }
+.hmx-eyebrow { order: 1; }
+.hmx-card h3 { order: 2; font-size: 32px !important; line-height: 1.15 !important; font-weight: 700 !important; letter-spacing: -0.02em !important; }
+.hmx-card p { order: 3; font-size: 16px; max-width: 46ch; color: var(--sm-navy); }
+.hmx-pic { order: 4; margin-top: 8px; }
+.hmx-go { order: 5; align-self: flex-end; margin-top: 4px; }
+.hmx-go i { width: 48px; height: 48px; }
+@media (max-width: 640px) { .hmx-card { padding: 28px 20px 20px; border-radius: 24px; } .hmx-card h3 { font-size: 22px !important; } .hmx-card p { font-size: 14px; } }
+
+/* hotel results: boxed fields with the label inside, blue round search */
+html:not(.is-app) .wh-bar :is(input, select, .wh-guests, button.wh-field) { border: 1px solid var(--ex-field) !important; border-radius: 12px !important; min-height: 56px; background: #fff !important; box-shadow: none !important; }
+html:not(.is-app) :is(.wh-form > button[type=submit], .wh-go) { border-radius: 999px !important; min-height: 56px; }
+/* result cards: white, hairline, 24px; deal badge pale green */
+html:not(.is-app) :is(.hc, .wr-card, .fl-card):not(.bz *) { border-radius: 24px !important; border: 1px solid var(--sm-border) !important; overflow: hidden; }
+html:not(.is-app) :is(.hc, .wr-card, .fl-card):not(.bz *):hover { box-shadow: 0 2px 12px rgba(25, 30, 59, 0.12); }
+
+/* hotel page: room select is the full blue pill (Expedia "Reserve") */
+html:not(.is-app) .whd-select { background: var(--sm-blue) !important; color: #fff !important; border: 0 !important; border-radius: 999px !important; min-height: 48px; width: 100%; font-weight: 600; font-size: 16px; }
+html:not(.is-app) .whd-select:hover:not(:disabled) { background: var(--sm-blue-hover) !important; }
+
+/* footer: Expedia grey-blue panel with round top corners and blue links */
+html:not(.is-app) .ft { background: var(--sm-bg) !important; border-top: 0 !important; border-radius: 40px 40px 0 0; }
+html:not(.is-app) .ft-cols a, html:not(.is-app) .ft-bottom a { color: var(--sm-blue) !important; }
+html:not(.is-app) .ft-cols h4, html:not(.is-app) .ft-cols h3 { color: var(--sm-navy) !important; }
+
+/* ── Hotel checkout, laid out like Expedia's (owner's screenshots) ── */
+.rb-grid { grid-template-columns: minmax(0, 1fr) 400px; gap: 24px; }
+.rb-side { position: static; display: grid; gap: 16px; }
+.rb .rb-card { border-radius: 24px; border: 1px solid var(--sm-border); padding: 24px; box-shadow: none; }
+.rb .rb-title { font-size: 28px; font-weight: 700; color: var(--sm-navy); }
+.rb .cab-step-title { font-size: 22px; font-weight: 700; color: var(--sm-navy); margin: 0 0 6px; }
+.rb .ck-h { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.rb .ck-req { font-size: 14px; font-weight: 400; color: var(--sm-text-2); }
+.rb .ck-why { font-size: 14px; margin: 0 0 16px; }
+/* boxed fields, small grey label inside the box */
+.rb .form-group { position: relative; }
+.rb .form-group > .form-label { position: absolute; top: 8px; left: 13px; z-index: 1; margin: 0; font-size: 12px; font-weight: 400; color: var(--ex-field); text-transform: none; letter-spacing: 0; pointer-events: none; }
+.rb .form-group > .form-control { min-height: 56px; padding: 24px 12px 6px; border: 1px solid var(--ex-field); border-radius: 12px; font-size: 16px; color: var(--sm-navy); background: #fff; }
+.rb .form-group > .form-control:focus { border-color: var(--sm-blue); box-shadow: inset 0 0 0 1px var(--sm-blue); outline: 0; }
+/* steps as a quiet tab row */
+.rb .ck-steps { gap: 0; border-bottom: 1px solid var(--sm-border); margin: 4px 0 24px; }
+.rb .ck-steps li button { border: 0; border-radius: 0; background: transparent; box-shadow: none !important; padding: 12px 8px; justify-content: center; color: var(--sm-text-2); font-weight: 600; border-bottom: 3px solid transparent; margin-bottom: -1px; }
+.rb .ck-steps li.on button { color: var(--sm-blue); border-bottom-color: var(--sm-blue); }
+.rb .ck-steps li.on button b { background: var(--sm-blue); }
+/* option cards (insurance, add-ons): radio on the right, picked card pale blue */
+.rb .rb-tx { flex-direction: row-reverse; justify-content: space-between; gap: 16px; padding: 16px; border-radius: 16px; border: 1px solid var(--sm-border); }
+.rb .rb-tx.on { background: var(--sm-pale); border-color: var(--sm-blue); box-shadow: inset 0 0 0 1px var(--sm-blue); }
+.rb .rb-tx b { font-size: 16px; }
+.rb .ck-ins { display: grid; gap: 12px; }
+/* payment details: rows split by lines, radio on the left */
+.rb .ck-pay { display: grid; gap: 0; border-top: 1px solid var(--sm-border); margin-top: 8px; }
+.rb .ck-pay .rb-tx { flex-direction: row; justify-content: flex-start; border: 0; border-bottom: 1px solid var(--sm-border); border-radius: 0; background: transparent; box-shadow: none; padding: 16px 0; }
+/* right column: the stay card, picture on top */
+.rb .rb-sum-stay { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+.rb .rb-sum-stay .rb-room { display: contents; }
+.rb .rb-sum-stay .rb-gallery { order: -1; }
+.rb .rb-sum-stay .rb-gallery > img, .rb .rb-sum-stay .rb-noimg { aspect-ratio: 16 / 9; border-radius: 0; }
+.rb .rb-sum-stay .rb-thumbs { padding: 8px 24px 0; }
+.rb .rb-sum-stay .rb-hotel { padding: 20px 24px 0; }
+.rb .rb-sum-stay .rb-hotel h3 { font-size: 20px; font-weight: 700; color: var(--sm-navy); margin: 0 0 4px; }
+.rb .rb-sum-stay .rb-dates { grid-template-columns: 1fr 1fr; margin: 16px 24px; padding: 16px; border-radius: 16px; background: var(--sm-pale); }
+.rb .rb-sum-stay .rb-dates span { text-transform: none; letter-spacing: 0; font-size: 12px; }
+.rb .rb-sum-stay .rb-nights { grid-column: 1 / -1; order: 9; font-size: 14px; color: var(--sm-text-2); }
+.rb .rb-sum-stay .rb-room-info { padding: 0 24px 20px; }
+.rb .rb-sum-stay .rb-room-info h4 { font-size: 16px; font-weight: 700; color: var(--sm-navy); }
+.rb .rb-sum-stay .rb-kicker { color: var(--sm-text-2); }
+.rb .rb-sum-stay .rb-map { padding: 0 24px 24px; }
+.rb .rb-sum h3 { font-size: 22px; font-weight: 700; color: var(--sm-navy); margin: 0 0 12px; }
+.rb .rb-sum .stay-price td { padding: 8px 0; font-size: 15px; }
+.rb .rb-sum .stay-price-total td { font-size: 20px; font-weight: 700; color: var(--sm-navy); border-top: 1px solid var(--sm-border); padding-top: 14px; }
+.rb .ck-coupon-link { background: none; border: 0; padding: 4px 0; color: var(--sm-blue); font: inherit; font-weight: 600; cursor: pointer; }
+.rb .ck-coupon-link:hover { text-decoration: underline; }
+.rb .ck-nav .btn { min-height: 48px; padding: 0 28px; border-radius: 999px; font-size: 16px; }
+@media (max-width: 900px) { .rb-grid { grid-template-columns: 1fr; } }
+
+/* ── Home, round 2 (owner 2026-12-23): one still hero, Expedia box, equal cards ── */
+/* hero: Expedia's rounded box inside the page width, one 4K photo, day → night once */
+html:not(.is-app) .th.th-one { padding: 16px clamp(16px, 2.2vw, 32px) 0; }
+html:not(.is-app) .th.th-one .th-frame { max-width: 1680px; margin: 0 auto; height: clamp(460px, 62svh, 600px); border-radius: 32px; }
+html:not(.is-app) main > .th.th-one:first-child .th-frame { height: clamp(460px, 62svh, 600px); }
+.th-one .th-photo { opacity: 1; transform: none; object-position: center 60%; animation: th-night 7s ease-out both; }
+.th-one .th-day { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(180deg, #9CC9F0 0%, #F7D9A6 70%, #F3B98A 100%); mix-blend-mode: soft-light; animation: th-day-out 7s ease-out both; }
+.th-one .th-shade { background: linear-gradient(90deg, rgba(10, 14, 32, .62) 0%, rgba(10, 14, 32, .25) 55%, rgba(10, 14, 32, 0) 100%); }
+@keyframes th-night { from { filter: brightness(1.9) saturate(.55) contrast(.85); } to { filter: none; } }
+@keyframes th-day-out { from { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .th-one .th-photo, .th-one .th-day { animation: none; } .th-one .th-day { opacity: 0; } }
+.th-one .th h1, html:not(.is-app) .th-one h1 { margin: 10px 0 12px; }
+@media (max-width: 640px) {
+  html:not(.is-app) .th.th-one { padding: 8px 8px 0; }
+  html:not(.is-app) .th.th-one .th-frame, html:not(.is-app) main > .th.th-one:first-child .th-frame { height: auto; min-height: 480px; border-radius: 24px; }
+}
+/* search tab icons: Expedia-size yellow icons */
+:is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art .ss-art, .ss-tabs-art .ss-art { width: 36px; height: 36px; }
+/* stories: the photo fills its box */
+.st-photo { background-size: cover !important; background-position: center !important; background-repeat: no-repeat; min-height: 360px; }
+.st-feature { border-radius: 24px; min-height: 360px; box-shadow: none; border: 1px solid var(--sm-border); }
+/* every home card the same size and shape (Expedia: one card size per page, 24px corners) */
+html:not(.is-app) :is(.mx-pkg, .mx-act, .mx-tile, .mx-dest, .mx-route) { width: 264px !important; flex: 0 0 264px !important; border-radius: 24px !important; }
+html:not(.is-app) :is(.mx-pkg, .mx-act, .mx-tile, .mx-dest) { height: 300px !important; display: flex; flex-direction: column; }
+html:not(.is-app) :is(.mx-pkg-img, .mx-act-img) { height: 160px !important; flex: none; }
+html:not(.is-app) :is(.mx-pkg, .mx-act) > :last-child { flex: 1; min-height: 0; overflow: hidden; }
+html:not(.is-app) .mx-route { height: 84px; }
+html:not(.is-app) .mx-rail { align-items: stretch; }
+html:not(.is-app) .st-card { width: 264px; flex: 0 0 264px; }
+@media (max-width: 760px) {
+  html:not(.is-app) :is(.mx-pkg, .mx-act, .mx-tile, .mx-dest, .mx-route) { width: 232px !important; flex-basis: 232px !important; }
+  html:not(.is-app) :is(.mx-pkg, .mx-act, .mx-tile, .mx-dest) { height: 280px !important; }
+  html:not(.is-app) :is(.mx-pkg-img, .mx-act-img) { height: 148px !important; }
+}
+/* owner's tab icons: white picture background melts into the card */
+img.ni-pic { object-fit: contain; mix-blend-mode: multiply; }
+:is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art .ss-art.ni-pic, .ss-tabs-art .ss-art.ni-pic { width: 44px; height: 44px; }
+:is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art .ss-art, .ss-tabs-art .ss-art { width: 44px !important; height: 44px !important; }
+
+/* ── Home, round 3 (owner 2026-12-23) ── */
+/* no explaining line under section headings on the home page: the heading is enough */
+:is(.th ~ .site-content-white, .ss-inner) :is(.mx-head > div > p, .st-head p, .mx-ai-copy > p) { display: none; }
+/* "Asked often" cards: slimmer, airier */
+.hmx-card { padding: 28px 28px 20px !important; gap: 8px; }
+.hmx-card h3 { font-size: 22px !important; line-height: 1.25; }
+.hmx-card p { font-size: 15px !important; line-height: 1.5; max-width: 52ch; }
+.hmx-pic { width: min(44%, 240px) !important; margin-top: 4px; }
+.hmx-go i { width: 40px !important; height: 40px !important; }
+@media (max-width: 640px) { .hmx-card { padding: 22px 18px 16px !important; } .hmx-card h3 { font-size: 19px !important; } .hmx-pic { width: min(58%, 220px) !important; } }
+/* "Make your own package": same yellow as the Asked often cards, navy text */
+:is(.th ~ .site-content-white, .ss-inner) .mx-ai { background: var(--ex-yellow) !important; color: var(--sm-navy) !important; box-shadow: none !important; border: 0 !important; border-radius: 32px !important; }
+:is(.th ~ .site-content-white, .ss-inner) .mx-ai::before, :is(.th ~ .site-content-white, .ss-inner) .mx-ai::after { display: none !important; }
+:is(.th ~ .site-content-white, .ss-inner) .mx-ai h2 { color: var(--sm-navy) !important; }
+:is(.th ~ .site-content-white, .ss-inner) .mx-ai .mx-eyebrow.is-light { background: #fff !important; color: var(--sm-navy) !important; border: 0 !important; }
+:is(.th ~ .site-content-white, .ss-inner) .mx-ai-steps li { background: #fff !important; border: 0 !important; color: var(--sm-navy) !important; }
+:is(.th ~ .site-content-white, .ss-inner) .mx-ai-steps li b { background: var(--sm-navy) !important; color: #fff !important; }
+/* tick marks in colour: green badge with a white tick (not a thin grey line) */
+html:not(.is-app) :is(.site-content-white, .th, .th-ribbon) :is(svg.lucide-check-circle2, svg.lucide-check-circle, svg.lucide-circle-check, svg.lucide-badge-check) { fill: #1FA463; stroke: #fff; color: #fff; }
+html:not(.is-app) :is(.site-content-white, .th, .th-ribbon) svg.lucide-check { color: #1FA463; stroke-width: 3; }
+.th-trust li svg:not(.lucide-badge-check) { color: var(--sm-yellow); }
+:is(.th ~ .site-content-white, .ss-inner) .mx-ai-steps li span { color: var(--sm-navy) !important; font-weight: 600; }
+/* card yellow = the yellow inside each picture, so no square shows round the art */
+.hmx-card.is-bundle { background: #FEF2BB !important; }
+.hmx-card.is-shop { background: #FEEDA4 !important; }
+:is(.th ~ .site-content-white, .ss-inner) .mx-ai { background: #FEF2BB !important; }
+/* Asked often: a little taller (owner, 2026-12-23) */
+.hmx-card { min-height: 460px; padding: 32px 32px 32px !important; justify-content: space-between; }
+.hmx-pic { width: min(52%, 300px) !important; margin-top: 12px; }
+@media (max-width: 640px) { .hmx-card { min-height: 0; padding: 24px 18px 22px !important; } .hmx-pic { width: min(64%, 240px) !important; } }
+/* Asked often: three cards, the luggage tag one in the middle; the round arrow button at the bottom */
+.hmx-ask.is-three { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+.hmx-card.is-tag { background: #FDE29C !important; }
+.hmx-card .hmx-go { order: 9; align-self: center !important; margin-top: auto !important; }
+.hmx-ask.is-three .hmx-card h3 { font-size: 20px !important; }
+.hmx-ask.is-three .hmx-card p { font-size: 14.5px !important; }
+.hmx-ask.is-three .hmx-pic { width: min(86%, 300px) !important; }
+@media (max-width: 1000px) { .hmx-ask.is-three { grid-template-columns: 1fr !important; } }
+.hmx-card.is-tag .hmx-pic { aspect-ratio: 1 / 1; width: min(62%, 240px) !important; -webkit-mask-image: radial-gradient(closest-side, #000 82%, transparent); mask-image: radial-gradient(closest-side, #000 82%, transparent); }
+.hmx-card.is-tag { background: radial-gradient(ellipse at 50% 62%, #FEE8AE 0%, #FDE09D 75%) !important; }
+/* luggage card: same yellow as the other two (its picture background was recoloured to match) */
+.hmx-card.is-tag { background: #FEF0B0 !important; }
+.hmx-card.is-tag .hmx-pic { -webkit-mask-image: none; mask-image: none; }
+
+/* ── Home hero, Expedia shape (owner 2026-12-23): full width, big round corners, Fuji photo, centred headline ── */
+html:not(.is-app) .th.th-ex { padding: 0 !important; }
+html:not(.is-app) .th.th-ex .th-frame, html:not(.is-app) main > .th.th-ex:first-child .th-frame { max-width: none; margin: 0; height: 420px; min-height: 0; border-radius: 64px; }
+.th-ex .th-photo { animation: none !important; filter: none !important; object-fit: cover; object-position: 50% 42%; }
+.th-ex .th-shade { background: linear-gradient(180deg, rgba(12, 24, 58, .38) 0%, rgba(12, 24, 58, .12) 42%, rgba(12, 24, 58, 0) 60%) !important; }
+.th-ex .th-in { max-width: none; padding: 0 24px calc(var(--ss-over) + 8px) !important; justify-content: center; align-items: center; text-align: center; }
+.th-ex .th-copy { max-width: 820px; margin: 0 auto; }
+html:not(.is-app) .th-ex h1 { margin: 0 !important; color: #fff !important; font-size: clamp(34px, 3.6vw, 52px) !important; font-weight: 800 !important; line-height: 1.1 !important; letter-spacing: -0.02em !important; text-shadow: 0 2px 18px rgba(8, 18, 48, .45); }
+.th-ex .th-lede { margin: 12px auto 0; max-width: none; color: #fff; font-size: clamp(16px, 1.4vw, 20px); font-weight: 500; text-shadow: 0 1px 12px rgba(8, 18, 48, .5); }
+@media (max-width: 760px) {
+  html:not(.is-app) .th.th-ex .th-frame, html:not(.is-app) main > .th.th-ex:first-child .th-frame { height: 300px; border-radius: 32px; }
+  .th-ex .th-photo { object-position: 38% 40%; }
+  .th-ex .th-in { padding: 0 18px calc(var(--ss-over) + 8px) !important; }
+  html:not(.is-app) .th-ex h1 { font-size: 28px !important; }
+  .th-ex .th-lede { font-size: 15px; }
+}
+
+/* ── Home search over the hero, Expedia style (owner 2026-12-23) ──
+   the tab row is see-through so the whole photo shows; one white pill with the Search button inside;
+   no trip-type, special-fare or quick-pick rows on the home page; 10% space left and right */
+:root { --ss-over: 190px; }
+html:not(.is-app) .th.th-ex .th-frame, html:not(.is-app) main > .th.th-ex:first-child .th-frame { height: 520px; }
+.th-ex .th-in { padding-bottom: calc(var(--ss-over) + 12px) !important; }
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-wrap { margin-top: calc(-1 * var(--ss-over)) !important; padding-bottom: 32px !important; background: transparent !important; }
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-wrap .ss { position: relative; width: 80% !important; max-width: none !important; margin: 0 auto !important; background: transparent !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; padding: 0 !important; backdrop-filter: none !important; overflow: visible !important; }
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art { background: transparent !important; border: 0 !important; margin: 0 0 18px !important; padding: 0 !important; justify-content: center; gap: 8px; }
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art button { color: #fff !important; text-shadow: 0 1px 8px rgba(8, 18, 48, .55); background: transparent !important; font-weight: 700 !important; }
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art button::after { background: #fff !important; height: 3px !important; border-radius: 3px; }
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art .ss-art { width: 58px !important; height: 58px !important; padding: 7px; border-radius: 50%; background: #fff; mix-blend-mode: normal !important; box-shadow: 0 4px 14px rgba(8, 18, 48, .25); }
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art button.is-on .ss-art, html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art button[aria-selected="true"] .ss-art { box-shadow: 0 0 0 3px #FCDB32, 0 4px 14px rgba(8, 18, 48, .25); }
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss .ss-opts, html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss .ss-fares { display: none !important; }
+@media (min-width: 900px) {
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-body { padding: 8px 150px 8px 12px !important; background: #fff; border: 1px solid #DFE0E4; border-radius: 999px; box-shadow: 0 8px 28px rgba(25, 30, 59, .18); }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row { border: 0 !important; background: transparent !important; box-shadow: none !important; margin: 0 !important; min-height: 64px; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row .ss-field { border: 0 !important; border-left: 1px solid #DFE0E4 !important; border-radius: 0 !important; background: transparent !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row .ss-field:first-child { border-left: 0 !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row .ss-sub { display: none !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss .ss-go { position: absolute !important; right: 10px; bottom: 10px; margin: 0 !important; height: 62px; min-height: 0 !important; padding: 0 30px !important; border-radius: 999px !important; background: var(--sm-navy) !important; color: #fff !important; font-size: 17px !important; font-weight: 700 !important; transform: none !important; }
+}
+@media (max-width: 899px) {
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-wrap .ss { width: calc(100% - 24px) !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-body { background: #fff; border-radius: 24px; padding: 8px !important; box-shadow: 0 8px 28px rgba(25, 30, 59, .18); }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss .ss-go { position: static !important; width: 100%; margin: 10px 0 0 !important; justify-content: center; border-radius: 999px !important; background: var(--sm-navy) !important; color: #fff !important; min-height: 52px; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art .ss-art { width: 46px !important; height: 46px !important; padding: 5px; }
+}
+:root { --ss-over: 232px; }
+@media (min-width: 900px) { html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss .ss-go { left: auto !important; width: auto !important; max-width: none !important; top: auto !important; } }
+.th-ex .th-shade { background: linear-gradient(180deg, rgba(12, 24, 58, .38) 0%, rgba(12, 24, 58, .1) 38%, rgba(12, 24, 58, 0) 52%, rgba(12, 24, 58, .5) 100%) !important; }
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art button span { padding: 2px 10px; border-radius: 999px; background: rgba(12, 20, 48, .55); text-shadow: none !important; }
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art button::after { display: none !important; }
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art button.is-on span, html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art button[aria-selected="true"] span { background: #fff; color: var(--sm-navy); }
+@media (max-width: 899px) { :root { --ss-over: 150px; } }
+@media (min-width: 900px) { :root { --ss-over: 268px; } }
+@media (max-width: 899px) {
+  :root { --ss-over: 196px; }
+  html:not(.is-app) .th.th-ex .th-frame, html:not(.is-app) main > .th.th-ex:first-child .th-frame { height: 480px; }
+  .th-ex .th-in { padding-bottom: calc(var(--ss-over) + 4px) !important; }
+}
+@media (max-width: 899px) { html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-wrap { margin-top: -132px !important; } html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art { margin-bottom: 26px !important; } }
+@media (min-width: 900px) { html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-wrap { margin-top: -186px !important; } }
+
+/* ── Hero + search, round 2 (owner 2026-12-23): Expedia exact. Light: no dark shade, smaller type,
+   white search box kept (tabs inside it), hero photo with 10% space left and right ── */
+@media (min-width: 900px) {
+  html:not(.is-app) .th.th-ex { padding: 0 10% !important; }
+  html:not(.is-app) .th.th-ex .th-frame, html:not(.is-app) main > .th.th-ex:first-child .th-frame { height: 420px; border-radius: 48px; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-wrap { margin-top: -150px !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-wrap .ss { width: 72% !important; }
+  .th-ex .th-in { padding-bottom: 170px !important; }
+}
+.th-ex .th-shade { background: none !important; }
+html:not(.is-app) .th-ex h1 { color: #FCDB32 !important; font-size: clamp(28px, 2.7vw, 40px) !important; font-weight: 700 !important; line-height: 1.15 !important; letter-spacing: -0.01em !important; text-shadow: 0 1px 3px rgba(0, 0, 0, .18); }
+.th-ex .th-lede { margin-top: 8px; color: #fff; font-size: 16px; font-weight: 500; text-shadow: 0 1px 3px rgba(0, 0, 0, .25); }
+/* the white search box is back, tabs inside it */
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-wrap .ss { background: #fff !important; border-radius: 32px !important; box-shadow: 0 6px 24px rgba(25, 30, 59, .14) !important; padding: 0 24px 24px !important; }
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art { margin: 0 -24px 20px !important; padding: 8px 0 0 !important; border-bottom: 1px solid #DFE0E4 !important; }
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art button { color: var(--sm-navy) !important; text-shadow: none !important; font-weight: 500 !important; }
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art button span, html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art button.is-on span, html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art button[aria-selected="true"] span { background: none !important; color: var(--sm-navy) !important; padding: 0 !important; }
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art button::after { display: block !important; background: var(--sm-navy) !important; height: 3px !important; }
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art .ss-art, html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art button.is-on .ss-art, html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art button[aria-selected="true"] .ss-art { width: 44px !important; height: 44px !important; padding: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; mix-blend-mode: multiply !important; }
+@media (min-width: 900px) {
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-body { box-shadow: none !important; border: 1px solid #DFE0E4 !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss .ss-go { right: 34px !important; bottom: 34px !important; height: 58px !important; font-size: 16px !important; }
+}
+@media (max-width: 899px) {
+  html:not(.is-app) .th.th-ex { padding: 0 12px !important; }
+  html:not(.is-app) .th.th-ex .th-frame, html:not(.is-app) main > .th.th-ex:first-child .th-frame { height: 300px; border-radius: 28px; }
+  .th-ex .th-in { padding-bottom: 60px !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-wrap { margin-top: -48px !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-wrap .ss { padding: 0 12px 14px !important; border-radius: 24px !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art { margin: 0 -12px 12px !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-body { box-shadow: none !important; border: 1px solid #DFE0E4; padding: 0 !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art .ss-art { width: 36px !important; height: 36px !important; }
+  html:not(.is-app) .th-ex h1 { font-size: 24px !important; }
+  .th-ex .th-lede { font-size: 14px; }
+}
+html:not(.is-app) .th-ex h1 { text-shadow: 0 1px 6px rgba(0, 0, 0, .28) !important; }
+@media (max-width: 899px) {
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss .ss-go { position: static !important; left: auto !important; right: auto !important; bottom: auto !important; transform: none !important; width: 100% !important; margin: 12px 0 0 !important; display: flex !important; justify-content: center; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-wrap { margin-top: -28px !important; }
+}
+/* tab names back to the live weight (owner noticed the font looked different) */
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art button { font-weight: 600 !important; }
+html:not(.is-app) .hmx-ask.is-three .hmx-card h3 { font-size: var(--sm-h3) !important; }
+
+/* Plus Jakarta Sans comes in 400–700: anything set heavier shows as bold 700; small text is 12px */
+html:not(.is-app) body :is(small, .ss-label, .ss-sub, .mx-eyebrow, .hmx-eyebrow, .pk-kicker):not(.bz *) { font-size: 12px; }
+html:not(.is-app) .ss-row .ss-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: .06em; }
+
+/* one step smaller everywhere (owner 2026-12-23) */
+html:not(.is-app) .th-ex h1 { font-size: clamp(22px, 2.2vw, 32px) !important; }
+html:not(.is-app) .th-ex .th-lede { font-size: 14px !important; }
+html:not(.is-app) .ss-row .ss-main { font-size: 17px !important; }
+html:not(.is-app) .ss-tabs-art button { font-size: 13px !important; }
+html:not(.is-app) :is(.mx-pkg, .mx-act) :is(h3, b, strong):first-of-type { font-size: 16px !important; }
+html:not(.is-app) .hmx-card p, html:not(.is-app) .hmx-ask.is-three .hmx-card p { font-size: 13.5px !important; }
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss .ss-go { font-size: 15px !important; height: 52px !important; }
+@media (max-width: 899px) { html:not(.is-app) .th-ex h1 { font-size: 21px !important; } html:not(.is-app) .ss-row .ss-main { font-size: 16px !important; } }
+
+/* slim search card like Expedia (owner 2026-12-23: "very big thick", "search button small") */
+@media (min-width: 900px) {
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-wrap .ss { padding: 0 16px 16px !important; border-radius: 24px !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art { margin: 0 -16px 14px !important; padding: 4px 0 0 !important; gap: 4px !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art button { padding: 6px 14px 10px !important; gap: 2px !important; min-height: 0 !important; font-size: 14px !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art .ss-art, html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art button.is-on .ss-art, html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art button[aria-selected="true"] .ss-art { width: 32px !important; height: 32px !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-body { padding: 4px 118px 4px 6px !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row { min-height: 52px !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row .ss-field { padding-top: 4px !important; padding-bottom: 4px !important; min-height: 0 !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row .ss-main { font-size: 15px !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss .ss-go { right: 24px !important; bottom: 22px !important; height: 44px !important; padding: 0 20px !important; font-size: 14px !important; gap: 6px !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss .ss-go svg { width: 16px !important; height: 16px !important; }
+}
+@media (max-width: 899px) {
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art button { font-size: 12.5px !important; padding: 4px 8px 8px !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art .ss-art { width: 30px !important; height: 30px !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss .ss-go { min-height: 46px !important; height: 46px !important; font-size: 14px !important; }
+}
+
+/* Plus Jakarta Sans on every page, strictly (owner 2026-12-23: "end to end site very strictly") — business page and pop-ups included; only code samples keep a fixed-width face */
+html:not(.is-app), html:not(.is-app) body, html:not(.is-app) body *:not(code):not(pre):not(kbd):not(samp), html:not(.is-app) body *::before, html:not(.is-app) body *::after, body > div[role="dialog"] * { font-family: var(--sm-font) !important; }
+html:not(.is-app) .bz, html:not(.is-app) .tp, html:not(.is-app) .dm-browser { --font-display: var(--sm-font); --tg-serif: var(--sm-font); }
+html:not(.is-app) input::placeholder, html:not(.is-app) textarea::placeholder { font-family: var(--sm-font) !important; }
+
+/* small good-news badges in green, like Expedia (owner 2026-12-23): guest-rating scores and any "% off" chip */
+html:not(.is-app) :is(.wr-score > b, .whd-score > b, .whd-rate > b, .rb-rate > b, .st-score > b, .cmp-score, .whd-sim-meta em, .sm-score) { background: #227950 !important; color: #fff !important; border-radius: 8px !important; padding: 2px 7px !important; font-weight: 700 !important; font-style: normal !important; display: inline-flex; align-items: center; justify-content: center; min-width: 34px; line-height: 1.4; }
+html:not(.is-app) .whd-mark.is-good { background: #227950 !important; color: #fff !important; }
+html:not(.is-app) :is(.sm-off, .hc-off, .mx-off, [data-badge="off"]) { background: #BEECC6 !important; color: #0D4F2E !important; border-radius: 6px !important; padding: 2px 8px !important; font-size: 12px !important; font-weight: 700 !important; }
+html:not(.is-app) .st-score > b { font-size: 22px !important; padding: 6px 10px !important; border-radius: 10px !important; }
+@media (max-width: 899px) {
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art .ss-art, html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art button.is-on .ss-art, html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art button[aria-selected="true"] .ss-art { width: 30px !important; height: 30px !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row .ss-field { padding-top: 8px !important; padding-bottom: 8px !important; }
+}
+
+/* ===== Expedia search, final (owner 2026-12-23): 4 parts (place · dates · travellers · Search), calm and roomy, only the type is small ===== */
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-wrap .ss { padding: 0 24px 20px !important; border-radius: 24px !important; }
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art { margin: 0 -24px 20px !important; padding: 8px 0 0 !important; gap: 8px !important; }
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art button { padding: 8px 16px 12px !important; gap: 6px !important; font-size: 14px !important; }
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art .ss-art, html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art button.is-on .ss-art, html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art button[aria-selected="true"] .ss-art { width: 40px !important; height: 40px !important; }
+/* the pill: fields in a row, Search inside on the right */
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss .ss-body { display: flex !important; align-items: center; gap: 8px; padding: 6px 6px 6px 8px !important; border: 1px solid #DFE0E4 !important; border-radius: 999px !important; background: #fff !important; box-shadow: none !important; }
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss .ss-body > .ss-row, html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss .ss-body > .ss-groups { flex: 1 1 auto; min-width: 0; }
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row.ss-row-ex { display: flex !important; align-items: stretch; min-height: 60px !important; border: 0 !important; }
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex > .ss-field { flex: 1 1 0; min-width: 0; border-left: 1px solid #DFE0E4 !important; }
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex > .ss-field:first-child { border-left: 0 !important; }
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex > .ss-dates { flex: 1.15 1 0; }
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex > .ss-swap + .ss-field { border-left: 0 !important; }
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex .ss-field-btn { display: grid !important; grid-template-columns: 22px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 12px; row-gap: 2px; align-items: center; align-content: center; height: 100%; padding: 8px 18px !important; border-radius: 999px !important; }
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex .ss-ico { grid-row: 1 / span 2; color: #191E3B; display: grid; place-items: center; }
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex .ss-label { grid-column: 2; font-size: 12px !important; font-weight: 500 !important; letter-spacing: 0 !important; text-transform: none !important; color: #5B6578 !important; }
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex .ss-main { grid-column: 2; font-size: 15px !important; font-weight: 500 !important; color: #191E3B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex .ss-sub { display: none !important; }
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex .ss-swap { position: relative !important; inset: auto !important; transform: none !important; align-self: center; flex: none; width: 36px; height: 36px; margin: 0 -18px; z-index: 2; border-radius: 50%; border: 1px solid #DFE0E4; background: #fff; color: #191E3B; display: grid; place-items: center; }
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss .ss-body > .ss-go { position: static !important; inset: auto !important; transform: none !important; flex: none; height: 48px !important; min-height: 0 !important; width: auto !important; padding: 0 28px !important; margin: 0 !important; border: 0 !important; border-radius: 999px !important; background: #1668E3 !important; color: #fff !important; font-size: 16px !important; font-weight: 500 !important; box-shadow: none !important; }
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss .ss-body > .ss-go:hover { background: #1257C2 !important; }
+/* "Add a flight" tick box under the pill */
+html:not(.is-app) .ss-addon { display: flex; gap: 24px; padding: 14px 8px 0; }
+html:not(.is-app) .ss-check { position: relative; display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font-size: 14px; font-weight: 500; color: #191E3B; }
+html:not(.is-app) .ss-check input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+html:not(.is-app) .ss-check .ss-box { flex: none; width: 20px; height: 20px; border: 1.5px solid #A9ADBC; border-radius: 5px; background: #fff; display: grid; place-items: center; transition: background .15s, border-color .15s; }
+html:not(.is-app) .ss-check.is-on .ss-box { background: #1668E3; border-color: #1668E3; }
+html:not(.is-app) .ss-check.is-on .ss-box::after { content: ''; width: 5px; height: 10px; border: solid #fff; border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
+html:not(.is-app) .ss-check input:focus-visible + .ss-box { box-shadow: 0 0 0 3px rgba(22, 104, 227, .25); }
+html:not(.is-app) .ss-check small { margin-left: 6px; font-size: 12px; font-weight: 400; color: #5B6578; }
+/* the calendar */
+html:not(.is-app) .ss-pop.is-cal { width: 700px !important; max-width: calc(100vw - 32px); max-height: none !important; left: 50% !important; right: auto !important; transform: translateX(-50%); padding: 20px 24px 16px !important; border-radius: 16px !important; background: #fff !important; box-shadow: 0 0 0 1px #DFE0E4, 0 12px 32px rgba(25, 30, 59, .18) !important; overflow: visible !important; }
+html:not(.is-app) .ss-cal-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+html:not(.is-app) .ss-cal-sel { display: inline-flex; gap: 10px; align-items: center; font-size: 14px; color: #191E3B; }
+html:not(.is-app) .ss-cal-sel b { font-weight: 600; padding: 6px 12px; border-radius: 8px; background: #EFF3F7; }
+html:not(.is-app) .ss-cal-sel b.is-empty { font-weight: 400; color: #5B6578; }
+html:not(.is-app) .ss-cal-sel i { font-style: normal; color: #7D8698; }
+html:not(.is-app) .ss-cal-nav { width: 36px; height: 36px; border-radius: 50%; border: 0; background: transparent; color: #191E3B; display: grid; place-items: center; cursor: pointer; }
+html:not(.is-app) .ss-cal-nav:hover:not(:disabled) { background: #EFF3F7; }
+html:not(.is-app) .ss-cal-nav:disabled { opacity: .3; cursor: default; }
+html:not(.is-app) .ss-cal-ms { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+html:not(.is-app) .ss-cal-m h4 { margin: 0 0 10px; text-align: center; font-size: 15px !important; font-weight: 600 !important; color: #191E3B; }
+html:not(.is-app) .ss-cal-g { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 2px; }
+html:not(.is-app) .ss-cal-w { text-align: center; font-size: 12px; font-weight: 500; color: #5B6578; padding: 4px 0 8px; }
+html:not(.is-app) .ss-cal-d { position: relative; height: 40px; border: 0; padding: 0; background: transparent; cursor: pointer; font-size: 14px; color: #191E3B; }
+html:not(.is-app) .ss-cal-d span { position: relative; z-index: 1; display: grid; place-items: center; width: 40px; height: 40px; margin: 0 auto; border-radius: 50%; }
+html:not(.is-app) .ss-cal-d:hover:not(:disabled) span { box-shadow: inset 0 0 0 1.5px #191E3B; }
+html:not(.is-app) .ss-cal-d:disabled { color: #C4C8D2; cursor: default; }
+html:not(.is-app) .ss-cal-d.is-in { background: #E8F0FC; }
+html:not(.is-app) .ss-cal-d.is-s.has-r { background: linear-gradient(90deg, transparent 50%, #E8F0FC 50%); }
+html:not(.is-app) .ss-cal-d.is-e { background: linear-gradient(90deg, #E8F0FC 50%, transparent 50%); }
+html:not(.is-app) .ss-cal-d.is-s span, html:not(.is-app) .ss-cal-d.is-e span { background: #1668E3; color: #fff; font-weight: 600; box-shadow: none !important; }
+html:not(.is-app) .ss-cal-foot { display: flex; align-items: center; justify-content: flex-end; gap: 16px; margin-top: 12px; padding-top: 12px; border-top: 1px solid #DFE0E4; }
+html:not(.is-app) .ss-cal-foot small { margin-right: auto; font-size: 13px; color: #5B6578; }
+html:not(.is-app) .ss-cal-done { height: 40px; padding: 0 24px; border: 0; border-radius: 999px; background: #1668E3; color: #fff; font-size: 14px; font-weight: 500; cursor: pointer; }
+html:not(.is-app) .ss-cal-clear { border: 0; background: none; color: #1668E3; font-size: 14px; font-weight: 500; cursor: pointer; }
+/* phone: fields stack in one rounded box, Search full width, a one-month calendar as a sheet */
+@media (max-width: 899px) {
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-wrap .ss { padding: 0 14px 16px !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art { margin: 0 -14px 14px !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art .ss-art, html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art button.is-on .ss-art, html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art button[aria-selected="true"] .ss-art { width: 36px !important; height: 36px !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss .ss-body { display: block !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row.ss-row-ex { flex-direction: column; gap: 10px; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex > .ss-field { border: 1px solid #A9ADBC !important; border-radius: 12px !important; min-height: 56px; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex > .ss-field:first-child { border-left: 1px solid #A9ADBC !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex > .ss-swap + .ss-field { border-left: 1px solid #A9ADBC !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex .ss-field-btn { border-radius: 12px !important; padding: 8px 14px !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex .ss-swap { position: absolute !important; right: 16px; top: 56px; margin: 0; transform: translateY(-50%) rotate(90deg) !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss .ss-body > .ss-go { width: 100% !important; margin-top: 12px !important; justify-content: center; display: flex !important; align-items: center; }
+  html:not(.is-app) .ss-pop.is-cal { position: fixed !important; left: 8px !important; right: 8px !important; top: auto !important; bottom: 8px; width: auto !important; max-width: none; transform: none; max-height: 82vh !important; overflow: auto !important; z-index: 6000 !important; }
+  html:not(.is-app) .ss-cal-ms { grid-template-columns: 1fr; }
+  html:not(.is-app) .ss-cal-ms > .ss-cal-m + .ss-cal-m { display: none; }
+  html:not(.is-app) .ss-addon { padding: 12px 2px 0; }
+}
+/* hotels page: the flight added with "Add a flight" */
+.wh-bundle { display: flex; align-items: center; gap: 14px; margin: 0 0 16px; padding: 12px 16px; border-radius: 16px; background: #EFF3F7; }
+.wh-bundle-ico img { display: block; width: 40px; height: 40px; object-fit: contain; mix-blend-mode: multiply; }
+.wh-bundle-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.wh-bundle-t b { font-size: 15px; font-weight: 600; color: #191E3B; }
+.wh-bundle-t small { font-size: 13px; color: #5B6578; }
+.wh-bundle-go { flex: none; height: 40px; padding: 0 20px; border-radius: 999px; border: 1px solid #1668E3; background: #fff; color: #1668E3; font-size: 14px; font-weight: 500; cursor: pointer; }
+.wh-bundle-go:hover { background: #E8F0FC; }
+/* no overlaps (owner 2026-12-23): the swap arrow has its own space, the card is wide enough for every field's text */
+@media (min-width: 900px) {
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-wrap .ss { width: min(1100px, 92%) !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex .ss-swap { margin: 0 2px !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex > .ss-swap + .ss-field { border-left: 0 !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex.is-flights > .ss-field:nth-of-type(1), html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex.is-flights > .ss-field:nth-of-type(2) { flex: 1 1 0; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex > .ss-field.is-right { flex: 1.3 1 0; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex .ss-field-btn { padding: 8px 14px !important; column-gap: 10px; }
+}
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex .ss-label { line-height: 16px !important; margin: 0 !important; }
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex .ss-main { line-height: 20px !important; margin: 0 !important; }
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex .ss-field-btn { row-gap: 2px !important; }
+@media (max-width: 899px) {
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex .ss-swap { position: absolute !important; inset: auto !important; top: 61px !important; right: 18px !important; margin: 0 !important; transform: translateY(-50%) rotate(90deg) !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex > .ss-field { min-height: 56px !important; }
+}
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex .ss-field-btn { grid-template-rows: 16px 20px !important; height: auto !important; min-height: 56px !important; }
+@media (max-width: 899px) {
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex > .ss-field { height: auto !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex .ss-field-btn { padding: 10px 14px !important; min-height: 58px !important; align-content: center !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex.is-flights > .ss-field:first-child .ss-main { padding-right: 44px; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex .ss-swap { top: 63px !important; }
+}
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex > .ss-field { padding: 0 !important; }
+@media (max-width: 899px) {
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex > .ss-field { min-height: 60px !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex .ss-field-btn { min-height: 60px !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex .ss-swap { top: 65px !important; }
+  /* all five tabs in one line, nothing hidden off the side */
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art { justify-content: space-between !important; overflow: visible !important; padding: 6px 4px 0 !important; gap: 0 !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art button { flex: 0 1 auto !important; min-width: 0 !important; padding: 4px 4px 10px !important; font-size: 12px !important; white-space: nowrap; }
+}
+
+/* calm, roomy cards like Expedia (owner 2026-12-23: "only the font small, not the cards"): a bit bigger, more air, readable lines */
+@media (min-width: 761px) {
+  html:not(.is-app) :is(.mx-pkg, .mx-act, .mx-tile, .mx-dest, .mx-route) { width: 288px !important; flex: 0 0 288px !important; border-radius: 16px !important; }
+  html:not(.is-app) :is(.mx-pkg, .mx-act, .mx-tile, .mx-dest) { height: 336px !important; }
+  html:not(.is-app) :is(.mx-pkg-img, .mx-act-img) { height: 184px !important; }
+  html:not(.is-app) .st-card { width: 288px; flex: 0 0 288px; }
+}
+html:not(.is-app) :is(.mx-tile, .mx-dest) span { left: 16px !important; right: 16px !important; bottom: 16px !important; }
+html:not(.is-app) :is(.mx-tile, .mx-dest) small { font-size: 13px !important; line-height: 1.4; opacity: .95; }
+html:not(.is-app) :is(.mx-pkg, .mx-act) :is(small, .mx-pkg-loc) { font-size: 12px !important; }
+html:not(.is-app) .mx-rail, html:not(.is-app) .mx-row { gap: 16px !important; }
+
+/* ===== every card the same way (owner 2026-12-23): picture on top · name · one detail line · space · price at the bottom ===== */
+html:not(.is-app) :is(.mx-pkg, .mx-act, .mx-tile, .mx-dest) { background: #fff !important; border: 1px solid #DFE0E4 !important; overflow: hidden; display: flex !important; flex-direction: column !important; isolation: isolate; box-shadow: none !important; }
+html:not(.is-app) :is(.mx-tile, .mx-dest)::after { display: none !important; }
+html:not(.is-app) :is(.mx-tile, .mx-dest) img { position: static !important; inset: auto !important; z-index: auto !important; flex: none; width: 100% !important; height: 184px !important; object-fit: cover; }
+html:not(.is-app) :is(.mx-tile, .mx-dest) > span { position: static !important; flex: 1 1 auto; display: flex !important; flex-direction: column; gap: 4px; padding: 14px 16px 16px !important; color: #191E3B !important; }
+html:not(.is-app) :is(.mx-tile, .mx-dest) b, html:not(.is-app) .mx-pkg-body b, html:not(.is-app) .mx-act-b b { font-size: 16px !important; font-weight: 600 !important; color: #191E3B !important; line-height: 1.3; }
+html:not(.is-app) :is(.mx-tile, .mx-dest) small, html:not(.is-app) .mx-pkg-body small, html:not(.is-app) .mx-act-b small { font-size: 13px !important; color: #5B6578 !important; opacity: 1 !important; line-height: 1.4; }
+html:not(.is-app) .mx-pkg-body, html:not(.is-app) .mx-act-b { flex: 1 1 auto; display: flex !important; flex-direction: column; gap: 4px; padding: 14px 16px 16px !important; }
+/* the price sits at the bottom of the card, with air above it */
+html:not(.is-app) :is(.mx-pkg-price, .mx-act-b > em, .mx-dest .mx-price) { margin-top: auto !important; padding-top: 12px; font-style: normal; font-size: 12px !important; color: #5B6578 !important; }
+html:not(.is-app) .mx-pkg-price em, html:not(.is-app) .mx-dest .mx-price strong { font-size: 18px !important; font-weight: 700 !important; color: #191E3B !important; font-style: normal; }
+html:not(.is-app) .mx-act-b > em { font-size: 18px !important; font-weight: 700 !important; color: #191E3B !important; }
+html:not(.is-app) .mx-act-b > em i, html:not(.is-app) .mx-dest .mx-price i, html:not(.is-app) .mx-pkg-price i { font-style: normal; font-size: 12px !important; font-weight: 400 !important; color: #5B6578 !important; }
+html:not(.is-app) :is(.mx-tile, .mx-dest):hover img { transform: none; }
+html:not(.is-app) :is(.mx-pkg, .mx-act, .mx-tile, .mx-dest):hover { box-shadow: 0 4px 12px rgba(25, 30, 59, .12) !important; }
+@media (min-width: 761px) { html:not(.is-app) :is(.mx-pkg, .mx-act, .mx-tile, .mx-dest) { height: 340px !important; } }
+@media (max-width: 760px) {
+  html:not(.is-app) :is(.mx-pkg, .mx-act, .mx-tile, .mx-dest) { height: 300px !important; }
+  html:not(.is-app) :is(.mx-tile, .mx-dest) img { height: 160px !important; }
+}
+/* the small black mood tag on holiday cards ("Peaceful beach", "Timeless heritage") */
+.tg-vibe { position: absolute; top: 10px; left: 10px; z-index: 2; padding: 4px 10px; border-radius: 999px; background: #191E3B; color: #fff; font-size: 12px; font-weight: 500; line-height: 1.3; white-space: nowrap; }
+.tg-vibe.is-inline { position: static; display: inline-block; margin-bottom: 8px; }
+
+/* ===== Top-rated stays (real hotels, real scores) ===== */
+.ts-rail { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; padding: 2px 2px 8px; }
+.ts-rail::-webkit-scrollbar { display: none; }
+.ts-card { flex: 0 0 288px; height: 360px; display: flex; flex-direction: column; border: 1px solid #DFE0E4; border-radius: 16px; overflow: hidden; background: #fff; cursor: pointer; scroll-snap-align: start; transition: box-shadow .15s; }
+.ts-card:hover { box-shadow: 0 4px 12px rgba(25, 30, 59, .12); }
+.ts-card.is-skel { background: linear-gradient(90deg, #EFF3F7, #F7F8FA, #EFF3F7); background-size: 200% 100%; animation: tsSk 1.2s infinite linear; border: 0; }
+@keyframes tsSk { to { background-position: -200% 0; } }
+.ts-card img { flex: none; width: 100%; height: 184px; object-fit: cover; display: block; }
+.ts-b { flex: 1; display: flex; flex-direction: column; gap: 4px; padding: 14px 16px 16px; min-height: 0; }
+.ts-b b { font-size: 16px; font-weight: 600; color: #191E3B; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ts-b small { font-size: 13px; color: #5B6578; }
+.ts-score { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 13px; color: #191E3B; }
+.ts-score > span { font-weight: 600; }
+.ts-score i { font-style: normal; color: #5B6578; }
+.ts-price { margin-top: auto; padding-top: 10px; display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: #5B6578; }
+.ts-price strong { font-size: 18px; font-weight: 700; color: #191E3B; }
+.ts-price i { font-style: normal; }
+.ts-free { align-self: flex-start; font-size: 12px; font-weight: 600; color: #227950; }
+.ts-see { color: #1668E3; font-weight: 500; font-size: 13px; }
+.ts-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.ts-chips button { height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid #A9ADBC; background: #fff; color: #191E3B; font-size: 14px; font-weight: 500; cursor: pointer; }
+.ts-chips button.is-on { background: #E8EEF5; border-color: #191E3B; box-shadow: inset 0 0 0 1px #191E3B; }
+@media (max-width: 760px) { .ts-card { flex-basis: 248px; height: 340px; } .ts-card img { height: 160px; } .ts-chips button { height: 32px; padding: 0 12px; font-size: 13px; } }
+
+/* ===== Asked-often cards: only the button on top and the picture, taller (owner 2026-12-23) ===== */
+html:not(.is-app) .hmx-ask.is-three .hmx-card { min-height: 520px !important; justify-content: flex-start; gap: 20px; padding: 28px 24px 24px !important; }
+html:not(.is-app) .hmx-ask.is-three .hmx-go { order: 0 !important; align-self: center !important; margin: 0 !important; height: 48px; padding: 0 8px 0 22px !important; border-radius: 999px !important; background: #fff !important; box-shadow: 0 1px 3px rgba(25, 30, 59, .12); font-size: 16px !important; font-weight: 600 !important; gap: 12px !important; }
+html:not(.is-app) .hmx-ask.is-three .hmx-go i { width: 36px !important; height: 36px !important; }
+html:not(.is-app) .hmx-ask.is-three .hmx-pic { order: 1 !important; flex: 1 1 auto; width: 92% !important; max-width: 440px; aspect-ratio: auto !important; margin: auto auto 0 !important; }
+html:not(.is-app) .hmx-ask.is-three .hmx-pic img { height: 100%; object-fit: contain !important; }
+@media (max-width: 960px) { html:not(.is-app) .hmx-ask.is-three .hmx-card { min-height: 420px !important; } }
+
+/* ===== search like Expedia's home page today: separate rounded boxes in one line, Search beside them ===== */
+@media (min-width: 900px) {
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss .ss-body { border: 0 !important; border-radius: 0 !important; padding: 0 !important; gap: 8px !important; align-items: stretch !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row.ss-row-ex { gap: 8px; min-height: 58px !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex > .ss-field, html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex > .ss-field:first-child, html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex > .ss-swap + .ss-field { border: 1px solid #A9ADBC !important; border-radius: 12px !important; background: #fff; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex > .ss-field:hover { border-color: #191E3B !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex > .ss-field.is-open { border-color: #1668E3 !important; box-shadow: 0 0 0 1px #1668E3; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex .ss-field-btn { border-radius: 12px !important; min-height: 56px !important; padding: 8px 14px !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex .ss-swap { margin: 0 -22px !important; z-index: 3; box-shadow: 0 1px 3px rgba(25, 30, 59, .15); }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss .ss-body > .ss-go { align-self: center; height: 48px !important; padding: 0 32px !important; }
+}
+.ts-card { height: 380px; }
+.ts-b > * { flex-shrink: 0; }
+.ts-b b { min-height: 0; }
+html:not(.is-app) :is(.mx-pkg, .mx-pkg-body) { background: #fff !important; }
+@media (max-width: 640px) {
+  html:not(.is-app) .hmx-ask.is-three .hmx-card { min-height: 330px !important; gap: 12px; padding: 20px 16px !important; }
+  html:not(.is-app) .hmx-ask.is-three .hmx-pic { width: 86% !important; flex: 0 0 auto; margin: auto !important; }
+}
+
+/* ===== 9.5% space on the left and right on every page (owner 2026-12-24; was 15%), exactly 4 cards in a row ===== */
+@media (min-width: 1200px) {
+  html:not(.is-app) .container { padding-left: 9.5% !important; padding-right: 9.5% !important; max-width: none !important; }
+  html:not(.is-app) .th.th-ex { padding: 0 9.5% !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-wrap .ss { width: 100% !important; }
+  html:not(.is-app) .mx-rail > :is(.mx-pkg, .mx-act, .mx-tile, .mx-dest, .mx-route, .st-card), html:not(.is-app) .ts-rail > .ts-card { width: auto !important; flex: 0 0 calc((100% - 48px) / 4) !important; }
+  html:not(.is-app) .mx-rail, html:not(.is-app) .ts-rail { gap: 16px !important; }
+  html:not(.is-app) .hmx-rail { grid-auto-columns: calc((100% - 36px) / 4) !important; }
+}
+
+/* Asked-often cards: the name on top, the arrow at the bottom (owner 2026-12-23) */
+html:not(.is-app) .hmx-ask.is-three .hmx-card { position: relative; padding-bottom: 92px !important; }
+html:not(.is-app) .hmx-ask.is-three .hmx-go { position: static !important; padding: 0 22px !important; height: 44px; }
+html:not(.is-app) .hmx-ask.is-three .hmx-go i { position: absolute !important; left: 50%; bottom: 24px; transform: translateX(-50%); width: 48px !important; height: 48px !important; }
+html:not(.is-app) .hmx-ask.is-three .hmx-go:hover i { transform: translateX(-50%) scale(1.06); }
+html:not(.is-app) .hmx-ask.is-three .hmx-go::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+html:not(.is-app) .hmx-ask.is-three .hmx-card { cursor: pointer; }
+
+/* search panel: clear, bigger tab icons; the boxes show just an icon and the value (no "Leaving from", "Dates" … words) */
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art .ss-art, html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art button.is-on .ss-art, html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art button[aria-selected="true"] .ss-art { width: 52px !important; height: 52px !important; }
+@media (max-width: 899px) { html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art .ss-art, html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art button.is-on .ss-art, html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art button[aria-selected="true"] .ss-art { width: 42px !important; height: 42px !important; } }
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex .ss-label { position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important; clip: rect(0 0 0 0) !important; white-space: nowrap !important; margin: -1px !important; padding: 0 !important; }
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex .ss-field-btn { grid-template-rows: 1fr !important; }
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex .ss-ico { grid-row: 1 !important; }
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex .ss-main { grid-row: 1 !important; font-size: 16px !important; }
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex .ss-main em { font-style: normal; color: #5B6578; }
+
+/* hero: starts below the fixed menu bar (it hid under it once the sign-up ribbon was removed), all four corners curved (owner 2026-12-24) */
+html:not(.is-app) main > .th.th-ex:first-child, html:not(.is-app) .th.th-ex { margin-top: 0 !important; padding-top: 88px !important; }
+html:not(.is-app) .th.th-ex .th-frame, html:not(.is-app) main > .th.th-ex:first-child .th-frame { border-radius: 40px !important; overflow: hidden; }
+@media (max-width: 899px) {
+  html:not(.is-app) main > .th.th-ex:first-child, html:not(.is-app) .th.th-ex { padding-top: 80px !important; }
+  html:not(.is-app) .th.th-ex .th-frame, html:not(.is-app) main > .th.th-ex:first-child .th-frame { border-radius: 28px !important; }
+}
+/* the search card sits inside the curved hero, so the hero's bottom curves show on both sides */
+@media (min-width: 1200px) {
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-wrap .ss { width: calc(100% - 112px) !important; }
+  html:not(.is-app) .th.th-ex .th-frame, html:not(.is-app) main > .th.th-ex:first-child .th-frame { height: 460px !important; }
+}
+
+/* ===== search bar = the owner's Expedia screenshot (2026-12-24): one soft white pill, thin dividers, icon + value, navy Search inside, light grey on hover ===== */
+@media (min-width: 900px) {
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss .ss-body { display: flex !important; align-items: center !important; gap: 0 !important; padding: 6px 6px 6px 10px !important; border: 1px solid #E4E5E9 !important; border-radius: 999px !important; background: #fff !important; box-shadow: 0 2px 14px rgba(25, 30, 59, .10) !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row.ss-row-ex { gap: 0 !important; min-height: 60px !important; align-items: center !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex > .ss-field, html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex > .ss-field:first-child, html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex > .ss-swap + .ss-field { position: relative; border: 0 !important; border-radius: 999px !important; background: transparent !important; box-shadow: none !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex > .ss-field.is-open { box-shadow: none !important; }
+  /* thin divider between parts, hidden next to the part under the cursor */
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex > .ss-field + .ss-field::before { content: ''; position: absolute; left: 0; top: 24%; bottom: 24%; width: 1px; background: #DFE0E4; transition: opacity .15s; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex > .ss-field:hover::before, html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex > .ss-field:hover + .ss-field::before, html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex > .ss-swap + .ss-field::before { opacity: 0; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex .ss-field-btn { min-height: 56px !important; padding: 0 20px !important; border-radius: 999px !important; column-gap: 14px !important; background: transparent !important; transition: background .15s; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex .ss-field-btn:hover, html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex .ss-field.is-open .ss-field-btn { background: #F1F2F4 !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex .ss-field-btn { grid-template-columns: 24px minmax(0, 1fr) !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex .ss-ico svg { width: 24px; height: 24px; stroke-width: 1.8; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex .ss-main { font-size: 16px !important; font-weight: 400 !important; color: #191E3B !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex .ss-swap { margin: 0 4px !important; width: 32px; height: 32px; box-shadow: none !important; border: 1px solid #DFE0E4; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex .ss-swap:hover { background: #F1F2F4; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss .ss-body > .ss-go { align-self: center !important; margin-left: 6px !important; height: 48px !important; padding: 0 30px !important; border-radius: 999px !important; background: #191E3B !important; color: #fff !important; font-size: 16px !important; font-weight: 600 !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss .ss-body > .ss-go:hover { background: #2B3157 !important; }
+}
+/* the tick box under the bar, as in the screenshot */
+html:not(.is-app) .ss-addon { padding: 16px 12px 0 !important; }
+html:not(.is-app) .ss-check { font-size: 16px !important; font-weight: 400 !important; gap: 12px !important; }
+html:not(.is-app) .ss-check .ss-box { width: 22px !important; height: 22px !important; border: 1.5px solid #8A8FA3 !important; border-radius: 5px !important; }
+html:not(.is-app) .ss-check.is-on .ss-box { background: #191E3B !important; border-color: #191E3B !important; }
+@media (max-width: 899px) {
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss .ss-body > .ss-go { background: #191E3B !important; font-weight: 600 !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex .ss-field-btn:hover { background: #F1F2F4 !important; }
+}
+/* hero edge to edge, corners curved more (owner 2026-12-24) */
+html:not(.is-app) .th.th-ex, html:not(.is-app) main > .th.th-ex:first-child { padding-left: 0 !important; padding-right: 0 !important; }
+html:not(.is-app) .th.th-ex .th-frame, html:not(.is-app) main > .th.th-ex:first-child .th-frame { border-radius: 64px !important; }
+@media (min-width: 1200px) { html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-wrap .ss { width: 100% !important; } }
+@media (max-width: 899px) { html:not(.is-app) .th.th-ex .th-frame, html:not(.is-app) main > .th.th-ex:first-child .th-frame { border-radius: 36px !important; } }
+/* the bar: 3 parts + Search (flights: "from ⇄ to" is one part), smaller text and a smaller Search (owner 2026-12-24) */
+@media (min-width: 900px) {
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss .ss-body { padding: 5px 5px 5px 8px !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row.ss-row-ex { min-height: 50px !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex .ss-field-btn { min-height: 46px !important; padding: 0 16px !important; column-gap: 10px !important; grid-template-columns: 20px minmax(0, 1fr) !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex .ss-ico svg { width: 20px; height: 20px; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex .ss-main { font-size: 14px !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss .ss-body > .ss-go { height: 40px !important; padding: 0 22px !important; font-size: 14px !important; }
+  /* flights: the "to" side has no icon of its own, so "Bengaluru ⇄ New Delhi" reads as one part */
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex.is-flights > .ss-swap + .ss-field .ss-ico { display: none !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex.is-flights > .ss-swap + .ss-field .ss-field-btn { grid-template-columns: minmax(0, 1fr) !important; padding-left: 10px !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex.is-flights > .ss-swap + .ss-field .ss-main { grid-column: 1 !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex.is-flights > .ss-field:first-child .ss-field-btn { padding-right: 8px !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex.is-flights > .ss-field:nth-of-type(1), html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex.is-flights > .ss-field:nth-of-type(2) { flex: 0.75 1 0 !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex .ss-swap { width: 28px !important; height: 28px !important; margin: 0 2px !important; }
+}
+/* the real saving behind "Bundle & Save*" (HELLO500), and on the bundle strips */
+html:not(.is-app) .ss-check .ss-save { display: inline; margin-left: 8px; font-size: 12px; font-weight: 400; color: #5B6578; }
+.wh-bundle-save { margin-left: 8px; padding: 2px 8px; border-radius: 6px; background: #FCDB32; color: #191E3B; font-style: normal; font-size: 12px; font-weight: 700; white-space: nowrap; }
+@media (max-width: 640px) { html:not(.is-app) .ss-check .ss-save { display: block; margin: 2px 0 0; } .wh-bundle-save { display: inline-block; margin: 4px 0 0; } }
+
+/* ===== Packages tab = the owner's Expedia screenshot (2026-12-24): Stay / Flight / Car chips, a flight bar, a stay bar, travellers + Search ===== */
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss .ss-body.is-holidays { display: block !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: transparent !important; }
+.pk-build { display: flex; flex-direction: column; gap: 10px; }
+.pk-adds { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 2px; }
+.pk-add { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 16px; border-radius: 999px; border: 1px solid #DFE0E4; background: #fff; color: #191E3B; font-size: 14px; font-weight: 500; cursor: pointer; }
+.pk-add:hover { background: #F1F2F4; }
+.pk-add.is-on { border: 2px solid #191E3B; background: #EFF3F7; padding: 0 15px; }
+.pk-head { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+.pk-head > b { font-size: 15px; font-weight: 600; color: #191E3B; margin-right: 4px; }
+.pk-pill { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 999px; background: #EFF3F7; color: #191E3B; font-size: 14px; font-weight: 600; cursor: pointer; }
+.pk-pill:hover { background: #E4E8EE; }
+.pk-pill select { appearance: none; -webkit-appearance: none; border: 0; background: transparent; font: inherit; color: inherit; padding: 0 2px; cursor: pointer; outline: none; }
+.pk-pill:focus-within { box-shadow: 0 0 0 2px rgba(22, 104, 227, .3); }
+/* each bar is its own soft pill */
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex.pk-row { display: flex !important; align-items: center !important; gap: 0 !important; min-height: 50px !important; padding: 4px 6px !important; border: 1px solid #E4E5E9 !important; border-radius: 999px !important; background: #fff !important; box-shadow: 0 2px 12px rgba(25, 30, 59, .08) !important; }
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex.pk-row > .ss-field { flex: 1 1 0 !important; position: relative; border: 0 !important; background: transparent !important; }
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex.pk-row > .ss-dates { flex: 0.9 1 0 !important; }
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex.pk-row.is-hotels > .ss-field:first-child { flex: 2.05 1 0 !important; }
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex.pk-row > .ss-field + .ss-field::before { content: ''; position: absolute; left: 0; top: 24%; bottom: 24%; width: 1px; background: #DFE0E4; }
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex.pk-row > .ss-swap + .ss-field::before { display: none; }
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex.pk-row.is-flights > .ss-swap + .ss-field .ss-ico { display: grid !important; }
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex.pk-row.is-flights > .ss-swap + .ss-field .ss-field-btn { grid-template-columns: 20px minmax(0, 1fr) !important; padding-left: 12px !important; }
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex.pk-row.is-flights > .ss-swap + .ss-field .ss-main { grid-column: 2 !important; }
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex.pk-row .ss-main em, html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex.pk-row .ss-main:has(em) { color: #5B6578; }
+.pk-last { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex.pk-row.is-pax { flex: 0 1 300px; }
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss .pk-go { position: static !important; transform: none !important; inset: auto !important; flex: none; height: 44px !important; min-height: 0 !important; width: auto !important; padding: 0 28px !important; margin: 0 !important; border: 0 !important; border-radius: 999px !important; background: #191E3B !important; color: #fff !important; font-size: 15px !important; font-weight: 600 !important; box-shadow: none !important; display: inline-flex !important; align-items: center; justify-content: center; }
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss .pk-go:hover { background: #2B3157 !important; }
+.pk-car { display: flex; align-items: center; gap: 8px; margin: 2px 0 0; padding: 10px 14px; border-radius: 12px; background: #EFF3F7; font-size: 13px; color: #191E3B; }
+.pk-browse { align-self: flex-start; border: 0; background: none; padding: 2px 0; color: #1668E3; font-size: 13px; font-weight: 500; cursor: pointer; }
+.pk-browse:hover { text-decoration: underline; }
+@media (max-width: 899px) {
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex.pk-row { flex-direction: column !important; align-items: stretch !important; border-radius: 16px !important; padding: 4px !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex.pk-row > .ss-field { border: 0 !important; min-height: 50px !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex.pk-row > .ss-field + .ss-field::before { left: 12px; right: 12px; top: 0; bottom: auto; width: auto; height: 1px; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex.pk-row .ss-swap { top: 52px !important; }
+  .pk-last { flex-direction: column; align-items: stretch; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex.pk-row.is-pax { flex: 1 1 auto; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss .pk-go { width: 100% !important; }
+}
+
+/* the bundle tick box: smaller, quiet, like Expedia's */
+html:not(.is-app) .ss-addon { padding: 12px 10px 0 !important; }
+html:not(.is-app) .ss-check { font-size: 14px !important; gap: 10px !important; }
+html:not(.is-app) .ss-check .ss-box { width: 18px !important; height: 18px !important; border-radius: 4px !important; }
+html:not(.is-app) .ss-check.is-on .ss-box::after { width: 4px !important; height: 8px !important; }
+html:not(.is-app) .ss-check .ss-save { font-size: 12px !important; color: #7D8698 !important; margin-left: 6px; }
+/* cards without a price (hotel cities, rides, groups): the place sits at the bottom of the card (owner 2026-12-24) */
+html:not(.is-app) .mx-tile > span { justify-content: flex-end !important; }
+html:not(.is-app) .pk-build > * { margin-top: 0 !important; margin-bottom: 0 !important; }
+html:not(.is-app) .pk-build { gap: 12px !important; }
+html:not(.is-app) .pk-head { justify-content: flex-start !important; margin-top: 6px !important; min-height: 0 !important; }
+html:not(.is-app) .pk-head .pk-pill { flex: none !important; width: auto !important; margin: 0 !important; }
+html:not(.is-app) .pk-head .pk-pill select { width: auto !important; min-width: 0 !important; height: auto !important; border: 0 !important; box-shadow: none !important; padding: 0 2px !important; font-size: 14px !important; font-weight: 600 !important; background: transparent !important; }
+html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-row-ex.pk-row { margin: 0 !important; }
+
+/* ---- Pet-friendly card under "Loved by guests" (2026-12-24) ---- */
+.pp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 0; margin: 40px 0; background: #FFF8E6; border-radius: 16px; overflow: hidden; }
+.pp-pic { position: relative; min-height: 360px; }
+.pp-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 50%; display: block; }
+.pp-txt { padding: 44px 48px; display: flex; flex-direction: column; justify-content: center; gap: 14px; color: #191E3B; }
+.pp-eyebrow { display: inline-flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #5B6170; }
+.pp-soon { font-style: normal; text-transform: none; letter-spacing: 0; background: #FFC94C; color: #191E3B; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+.pp-txt h2 { margin: 0; font-size: 32px; line-height: 1.15; font-weight: 800; color: #191E3B; }
+.pp-sub { margin: 0; font-size: 15px; line-height: 1.55; color: #3B4254; max-width: 46ch; }
+.pp-list { list-style: none; margin: 4px 0 6px; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; }
+.pp-list li { display: flex; align-items: center; gap: 8px; font-size: 14px; color: #191E3B; }
+.pp-list svg { color: #227950; flex: none; }
+.pp-go { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 20px; border: 0; border-radius: 999px; background: #191E3B; color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; }
+.pp-go:hover { background: #2C3352; }
+@media (max-width: 760px) {
+  .pp { grid-template-columns: 1fr; margin: 28px 0; }
+  .pp-pic { min-height: 0; aspect-ratio: 1 / 1; }
+  .pp-txt { padding: 24px 20px 28px; }
+  .pp-txt h2 { font-size: 26px; }
+  .pp-list { grid-template-columns: 1fr; }
+}
+@media (min-width: 761px) {
+  .pp { grid-template-columns: minmax(320px, 440px) minmax(0, 1fr); }
+  .pp-pic { min-height: 0; aspect-ratio: 1 / 1; }
+  .pp-pic img { object-position: 50% 50%; }
+}
+
+/* ===== inner pages use the home page's search panel: same size, same design (owner 2026-12-24) ===== */
+html:not(.is-app) .ss-inner { position: relative; z-index: 30; margin: 8px 0 20px; }
+html:not(.is-app) .ss-inner .ss.is-inner { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; width: 100% !important; margin: 0 !important; }
+html:not(.is-app) .ss-inner .ss-body.is-inner { animation: none !important; }
+@media (min-width: 900px) {
+  html:not(.is-app) .ss-inner.ss-inner .ss .ss-body.is-inner { box-shadow: 0 2px 14px rgba(25, 30, 59, .10) !important; }
+}
+/* a page's own control inside a pill part (hotel "Where to" with its suggestions, the guests picker) */
+html:not(.is-app) .ss-inner .ss-slot-in { display: grid; grid-template-columns: 20px minmax(0, 1fr); column-gap: 10px; align-items: center; min-height: 46px; padding: 0 16px; border-radius: 999px; transition: background .15s; }
+html:not(.is-app) .ss-inner .ss-slot:hover .ss-slot-in, html:not(.is-app) .ss-inner .ss-slot:focus-within .ss-slot-in { background: #F1F2F4; }
+html:not(.is-app) .ss-inner .ss-slot .ss-ico { grid-row: 1 !important; color: #191E3B; display: grid; place-items: center; }
+html:not(.is-app) .ss-inner .ss-slot .ss-ico svg { width: 20px; height: 20px; stroke-width: 1.8; }
+html:not(.is-app) .ss-inner.ss-inner .ss-slot .form-control { height: 46px !important; min-height: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; font-size: 14px !important; font-weight: 400 !important; color: #191E3B !important; width: 100%; text-align: left; outline: none !important; cursor: pointer; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+html:not(.is-app) .ss-inner.ss-inner .ss-slot .form-control::placeholder { color: #5B6578; }
+html:not(.is-app) .ss-inner .wh-where, html:not(.is-app) .ss-inner .wh-guests { position: static; min-width: 0; }
+html:not(.is-app) .ss-inner.ss-inner .wh-f-where .form-control { padding-right: 42% !important; cursor: text; }
+html:not(.is-app) .ss-inner .wh-where-country { right: 12px !important; max-width: 40% !important; }
+html:not(.is-app) .ss-inner .wh-where-list, html:not(.is-app) .ss-inner .wh-guests-pop { top: calc(100% + 8px) !important; left: 0; z-index: 70; border-radius: 16px !important; }
+html:not(.is-app) .ss-inner .wh-guests-pop { left: auto; right: 0; }
+/* the hotels bar stays on top while scrolling, as before, now as the pill */
+.wh-bar.is-pill { margin: 0 !important; padding: 10px 0 2px !important; border-bottom: 0 !important; box-shadow: none !important; background: #fff !important; }
+.wh-bar.is-pill .ss-inner { margin: 0 0 8px !important; }
+.wh-bar-errs { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: -4px 8px 10px; color: #B42318; font-size: 13px; }
+.wh-bar-errs:empty { display: none; }
+/* the packages search bar */
+.hs-pill { margin: 0; }
+.hs-pill .ss-inner { margin: 12px 0 8px; }
+@media (min-width: 900px) {
+  html:not(.is-app) .ss-inner .ss-row-ex.is-trips > .ss-field { flex: 1 1 0 !important; }
+  html:not(.is-app) .ss-inner .ss-row-ex.is-trips > .ss-field:nth-child(2) { flex: 1.3 1 0 !important; }
+}
+
+/* one date field in the home page's style (package travel date, group departure, a hotel's dates) */
+html:not(.is-app) .ss-inner.pd-solo, html:not(.is-app) .ss-inner.pd-cal { margin: 0; }
+html:not(.is-app) .ss-inner.pd-cal { max-width: 460px; margin: 16px 0; }
+html:not(.is-app) .ss-inner.pd-solo .ss .ss-body.is-solo, html:not(.is-app) .ss-inner.pd-cal .ss .ss-body.is-solo { display: block !important; padding: 2px !important; border: 1px solid #DFE0E4 !important; border-radius: 12px !important; box-shadow: none !important; background: #fff !important; }
+html:not(.is-app) .ss-inner.pd-solo .ss-row.ss-row-ex, html:not(.is-app) .ss-inner.pd-cal .ss-row.ss-row-ex { min-height: 0 !important; display: block !important; border: 0 !important; }
+html:not(.is-app) .ss-inner.pd-solo .ss-row-ex > .ss-field, html:not(.is-app) .ss-inner.pd-cal .ss-row-ex > .ss-field { border: 0 !important; }
+html:not(.is-app) .ss-inner.pd-solo .ss-row-ex .ss-field-btn, html:not(.is-app) .ss-inner.pd-cal .ss-row-ex .ss-field-btn { width: 100%; min-height: 46px !important; border-radius: 10px !important; padding: 0 14px !important; text-align: left; }
+html:not(.is-app) .ss-inner.pd-solo .ss-row-ex .ss-field-btn:hover, html:not(.is-app) .ss-inner.pd-cal .ss-row-ex .ss-field-btn:hover { background: #F1F2F4 !important; }
+
+/* prices inside the calendar, under each day (owner 2026-12-24: no strip of dates and prices outside it) */
+html:not(.is-app) .ss-cal.has-p .ss-cal-g { row-gap: 4px; }
+html:not(.is-app) .ss-cal.has-p .ss-cal-d { height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 2px; }
+html:not(.is-app) .ss-cal.has-p .ss-cal-d span { width: 34px; height: 34px; margin: 0; }
+html:not(.is-app) .ss-cal-p { position: relative; z-index: 1; display: block; margin-top: 1px; font-size: 10.5px; line-height: 14px; font-weight: 500; color: #5B6578; white-space: nowrap; letter-spacing: -.01em; }
+html:not(.is-app) .ss-cal-p.is-wait { color: #C4C8D2; }
+html:not(.is-app) .ss-cal-d.is-low .ss-cal-p { color: #227950; font-weight: 700; }
+html:not(.is-app) .ss-cal-d.is-s .ss-cal-p, html:not(.is-app) .ss-cal-d.is-e .ss-cal-p { color: #191E3B; font-weight: 700; }
+html:not(.is-app) .ss-cal-d:disabled .ss-cal-p { display: none; }
+html:not(.is-app) .ss-cal-lowkey { font-style: normal; color: #227950; font-weight: 600; }
+/* one month (narrow places such as the booking box) */
+html:not(.is-app) .ss-pop.is-cal.is-one { width: 340px !important; left: 0 !important; right: auto !important; transform: none !important; padding: 16px 16px 12px !important; }
+html:not(.is-app) .ss-field.is-right .ss-pop.is-cal.is-one { left: auto !important; right: 0 !important; }
+html:not(.is-app) .ss-cal-ms.is-one { grid-template-columns: 1fr !important; }
+@media (max-width: 899px) {
+  html:not(.is-app) .ss-pop.is-cal.is-one { position: fixed !important; left: 8px !important; right: 8px !important; bottom: 8px; top: auto !important; width: auto !important; z-index: 6000 !important; }
+}
+
+/* package page: the mood tag on its own line, above "Starting from" (it overlapped) */
+.booking-card > .tg-vibe.is-inline { display: table; margin: 0 0 10px; }
+.booking-card > .booking-from { display: block; }
+/* holiday list cards: "Lock price, pay later" on one line */
+.hc-book { white-space: nowrap; font-size: 13px !important; gap: 6px; }
+
+/* ---- pet card v2 (owner 2026-12-24): yellow like the Asked-often cards, husky left, beagle right, slogan + button between ---- */
+.pp2 { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(180px, 1fr) minmax(0, 1.7fr) minmax(180px, 1fr); align-items: end; min-height: 340px; margin: 48px 0; padding: 0 28px; border-radius: 24px; overflow: hidden; background: radial-gradient(90% 120% at 50% 0%, #FFF8D6 0%, #FEEDA4 50%, #FCE07A 100%); box-shadow: inset 0 0 0 1px rgba(25, 30, 59, .05); }
+.pp2-paws { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.pp2-paws svg { position: absolute; color: #191E3B; opacity: .07; }
+.pp2-dog { position: relative; display: flex; align-items: flex-end; height: 100%; }
+/* a soft glow behind each dog */
+.pp2-dog::before { content: ''; position: absolute; bottom: -40px; width: 280px; height: 280px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 255, 255, .85) 0%, rgba(255, 255, 255, 0) 68%); z-index: -1; }
+.pp2-dog.is-husky::before { left: -30px; } .pp2-dog.is-beagle::before { right: -40px; }
+.pp2-dog img { display: block; width: auto; object-fit: contain; filter: drop-shadow(0 14px 18px rgba(25, 30, 59, .18)); transition: transform .35s cubic-bezier(.2, .8, .2, 1); transform-origin: bottom center; }
+.pp2:hover .pp2-dog img { transform: translateY(-4px) rotate(-1.5deg); }
+.pp2:hover .pp2-dog.is-beagle img { transform: translateY(-4px) rotate(1.5deg); }
+.pp2-dog.is-husky { justify-content: flex-start; }
+.pp2-dog.is-husky img { height: 322px; }
+.pp2-dog.is-beagle { justify-content: flex-end; }
+.pp2-dog.is-beagle img { height: 252px; }
+.pp2-txt { align-self: center; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; padding: 36px 8px; color: #191E3B; }
+.pp2-eyebrow { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: #fff; box-shadow: 0 2px 8px rgba(25, 30, 59, .08); font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+html:not(.is-app) .pp2 .pp2-txt h2 { margin: 2px 0 0; max-width: 17ch; font-size: 38px !important; line-height: 1.12 !important; font-weight: 800 !important; letter-spacing: -.02em !important; color: #191E3B !important; }
+.pp2-txt h2 mark { position: relative; z-index: 0; background: none; color: inherit; white-space: nowrap; }
+.pp2-txt h2 mark::after { content: ''; position: absolute; left: -4px; right: -4px; bottom: .06em; height: .38em; border-radius: 6px; background: #fff; z-index: -1; transform: rotate(-1.2deg); }
+.pp2-txt p { margin: 0; max-width: 42ch; font-size: 15px; line-height: 1.5; color: #3B4254; }
+.pp2-chips { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 2px 0 0; padding: 0; }
+.pp2-chips li { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 999px; background: rgba(255, 255, 255, .75); font-size: 13px; font-weight: 600; color: #191E3B; }
+.pp2-chips svg { color: #227950; }
+.pp2-go { margin-top: 6px; display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 26px; border: 0; border-radius: 999px; background: #191E3B; color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; box-shadow: 0 8px 18px rgba(25, 30, 59, .22); transition: background .15s, transform .15s; }
+.pp2-go:hover { background: #2C3352; transform: translateY(-1px); }
+.pp2-go svg { transition: transform .15s; } .pp2-go:hover svg { transform: translateX(3px); }
+.pp2-only { font-size: 12px; color: #5B6170; letter-spacing: .02em; }
+.pp2-only b { color: #191E3B; font-weight: 800; }
+@media (max-width: 1199px) and (min-width: 900px) {
+  .pp2 { grid-template-columns: minmax(150px, 1fr) minmax(0, 2fr) minmax(150px, 1fr); }
+  .pp2-dog.is-husky img { height: 270px; } .pp2-dog.is-beagle img { height: 212px; }
+  html:not(.is-app) .pp2 .pp2-txt h2 { font-size: 32px !important; }
+}
+@media (max-width: 899px) {
+  .pp2 { grid-template-columns: 1fr 1fr; grid-template-areas: 'txt txt' 'h b'; min-height: 0; margin: 32px 0; padding: 0 14px; border-radius: 20px; }
+  .pp2-txt { grid-area: txt; padding: 30px 6px 6px; gap: 10px; }
+  html:not(.is-app) .pp2 .pp2-txt h2 { font-size: 27px !important; }
+  .pp2-dog.is-husky { grid-area: h; } .pp2-dog.is-beagle { grid-area: b; }
+  .pp2-dog.is-husky img { height: 200px; } .pp2-dog.is-beagle img { height: 158px; }
+  .pp2-dog::before { width: 200px; height: 200px; }
+}
+/* pet card: the earlier size, only the husky 5% taller (owner 2026-12-24) */
+.pp2-dog.is-husky img { height: 338px; }
+@media (max-width: 1199px) and (min-width: 900px) { .pp2-dog.is-husky img { height: 284px; } }
+@media (max-width: 899px) { .pp2-dog.is-husky img { height: 210px; } }
+@media (min-width: 1200px) { .pp2 { grid-template-columns: minmax(200px, 1fr) minmax(0, 2.1fr) minmax(200px, 1fr); } .pp2-chips { flex-wrap: nowrap; } }
+/* hotels bar: the guests picker sits inside the pill part (no box of its own) */
+html:not(.is-app) .ss-inner.ss-inner .wh-guests { min-height: 0 !important; border: 0 !important; box-shadow: none !important; background: transparent !important; padding: 0 !important; height: auto !important; display: flex; align-items: center; }
+html:not(.is-app) .ss-inner.ss-inner .wh-where { border: 0 !important; box-shadow: none !important; background: transparent !important; }
+/* pet card: calmer middle, fewer lines and more air (owner 2026-12-24) */
+.pp2-txt { gap: 18px !important; padding: 44px 16px !important; }
+.pp2-txt p { max-width: 34ch !important; font-size: 15px; line-height: 1.6; }
+.pp2-go { margin-top: 4px !important; }
+@media (max-width: 899px) { .pp2-txt { gap: 14px !important; padding: 32px 10px 8px !important; } }
+/* pet card: the slogan on one line, on top (owner 2026-12-24) */
+@media (min-width: 1200px) {
+  .pp2 { grid-template-columns: 236px minmax(0, 1fr) 210px !important; }
+  html:not(.is-app) .pp2 .pp2-txt h2 { max-width: none !important; white-space: nowrap; font-size: 29px !important; }
+}
+@media (min-width: 900px) and (max-width: 1199px) { html:not(.is-app) .pp2 .pp2-txt h2 { max-width: 20ch !important; } }
+.pp2-txt p { max-width: 46ch !important; }
+.pp2-paw { display: inline-block; vertical-align: -2px; margin-right: 4px; color: #191E3B; }
+/* pet card: the box 4% taller, contents unchanged (owner 2026-12-24) */
+@media (min-width: 900px) { .pp2 { min-height: 368px !important; } }
+/* stories wall: never wider than the page (it pushed 1024px screens sideways) */
+.st { min-width: 0; } .st-wall { min-width: 0; max-width: 100%; } .st-wall > * { min-width: 0; overflow-wrap: anywhere; }
+.st-wall > .st-card { width: auto !important; max-width: none !important; }
+/* sightseeing cards: every photo the same shape, so the cards line up (one tall photo stretched its row) */
+html:not(.is-app) .sg-card .sg-img { aspect-ratio: 16 / 10 !important; height: auto !important; min-height: 0 !important; flex: none !important; overflow: hidden; }
+html:not(.is-app) .sg-card .sg-img img { position: absolute; inset: 0; width: 100% !important; height: 100% !important; object-fit: cover; }
+html:not(.is-app) .sg-card .sg-img span { z-index: 1; }
+@media (max-width: 899px) {
+  html:not(.is-app) .ss-inner .ss-slot-in { min-height: 58px; padding: 0 14px; border-radius: 12px; column-gap: 12px; }
+  html:not(.is-app) .ss-inner.ss-inner .ss-slot .form-control { font-size: 16px !important; height: 58px !important; line-height: 58px !important; }
+}
+/* Asked-often cards: the whole card opens its page (holidays, tag & vouchers, stays), not only the button (owner 2026-12-24) */
+html:not(.is-app) .hmx-card { cursor: pointer; transition: transform .2s, box-shadow .2s; }
+html:not(.is-app) .hmx-card .hmx-go::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+html:not(.is-app) .hmx-card:hover { transform: translateY(-2px); box-shadow: 0 12px 28px -14px rgba(25, 30, 59, .35); }
+
+/* ── "Get a personal plan": the same yellow as the pet card (owner 2026-12-24) ── */
+.mx-fy-plan { background: radial-gradient(90% 140% at 30% 0%, #FFF8D6 0%, #FEEDA4 55%, #FCE07A 100%); border-color: rgba(25, 30, 59, .06); }
+.mx-fy-pitch { background: transparent; border-right-color: rgba(25, 30, 59, .08); }
+.mx-fy-pitch .mx-eyebrow { background: rgba(255, 255, 255, .7); color: var(--sm-navy); }
+.mx-fy-sum { background: rgba(255, 255, 255, .75) !important; border-color: rgba(25, 30, 59, .14) !important; }
+.mx-fy-form .enquiry-card { background: transparent; }
+.mx-fy-form .enquiry-card .form-control { background: #fff; border-color: rgba(25, 30, 59, .12); }
+.mx-fy-form .enquiry-card .form-label { color: var(--sm-navy); }
+.mx-fy-form .enquiry-card .tg-promo-line { background: rgba(255, 255, 255, .7); }
+.mx-fy-form .enquiry-success { background: transparent; }
+@media (max-width: 1100px) { .mx-fy-pitch { border-bottom-color: rgba(25, 30, 59, .08); } }
+
+/* ── Hotels results, Expedia layout (2026-12-24): map card, compare, name search, every filter, deal banner, stay tabs ── */
+.wrl.hl-layout { grid-template-columns: 272px minmax(0, 1fr); gap: 28px; }
+@media (min-width: 921px) {
+  .wrl .hl-filters { position: static; max-height: none; overflow: visible; background: transparent; border: 0; padding: 0; border-radius: 0; }
+  .wrl .hl-fhead { display: none; }
+}
+.wr-mapcard { position: relative; display: block; width: 100%; height: 132px; padding: 0; border: 1px solid var(--sm-border); border-radius: 14px; overflow: hidden; cursor: pointer; background: #E8EEF5; font: inherit; }
+.wr-minimap { position: absolute; inset: 0; overflow: hidden; }
+.wr-minimap img { position: absolute; width: 256px; height: 256px; max-width: none; }
+.wr-minimap-pin { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -70%); color: var(--sm-navy); filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .3)); }
+.wr-minimap-pin circle { fill: #fff; }
+.wr-minimap-c { position: absolute; right: 4px; top: 3px; font-size: 9px; color: var(--sm-text-2); background: rgba(255, 255, 255, .7); padding: 0 3px; border-radius: 3px; }
+.wr-mapcard-go { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; padding: 8px 16px; border-radius: 999px; background: var(--sm-blue, #1668E3); color: #fff; font-size: 13px; font-weight: 700; box-shadow: 0 4px 12px -4px rgba(25, 30, 59, .4); }
+.wr-mapcard:hover .wr-mapcard-go { filter: brightness(1.08); }
+.wr-cmpcard { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 14px 16px; border: 1px solid var(--sm-border); border-radius: 14px; background: #fff; }
+.wr-cmpcard > div { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.wr-cmpcard b { font-size: 14px; color: var(--sm-navy); }
+.wr-cmpcard span { font-size: 12px; color: var(--sm-text-2); line-height: 1.4; }
+.wr-switch { flex: none; position: relative; width: 40px; height: 24px; border: 0; border-radius: 999px; background: #C7CAD3; cursor: pointer; padding: 0; transition: background .15s; }
+.wr-switch i { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: left .15s; }
+.wr-switch.on { background: var(--sm-blue, #1668E3); }
+.wr-switch.on i { left: 19px; }
+.wr-namebox { padding: 18px 0 4px; }
+.wr-namebox h4, .wrl .hl-fblock h4 { margin: 0 0 8px; font-size: 14px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--sm-navy); }
+.wrl .hl-fblock h4 small { display: block; margin-top: 2px; font-size: 12px; font-weight: 500; }
+.wr-namebox .wr-name { height: 44px; border-radius: 10px; border-color: rgba(25, 30, 59, .3); }
+.wr-namebox .wr-name svg { color: var(--sm-navy); flex: none; }
+.wr-namebox .wr-name button { border: 0; background: none; padding: 2px; cursor: pointer; color: var(--sm-text-2); display: grid; }
+.wr-filterby { margin: 18px 0 0; padding-top: 16px; border-top: 1px solid var(--sm-border); font-size: 16px; font-weight: 700; color: var(--sm-navy); }
+.wrl .hl-fblock { padding: 16px 0 12px; }
+.wrl .hl-chk { font-size: 13.5px; padding: 6px 0; }
+.wrl .hl-chk span small, .wrl .hl-chk em small { font-size: 11.5px; color: var(--sm-text-3, #6B6F7E); font-weight: 500; }
+.wrl .hl-chk em { font-size: 12.5px; color: var(--sm-text-2); white-space: nowrap; }
+.wr-more { display: inline-block; margin-top: 4px; font-size: 13px; font-weight: 600; }
+.wr-gnote { margin: 6px 0 0; font-size: 12px; color: var(--sm-text-3, #6B6F7E); line-height: 1.45; }
+/* total price: histogram, two handles, min and max */
+.wr-hist { display: flex; align-items: flex-end; gap: 2px; height: 56px; margin: 6px 8px 0; }
+.wr-hist i { flex: 1; min-height: 0; background: #D5D8E0; border-radius: 2px 2px 0 0; }
+.wr-hist i.on { background: var(--sm-navy); }
+.wr-range { position: relative; height: 22px; margin: -2px 0 6px; }
+.wr-range::before { content: ''; position: absolute; left: 8px; right: 8px; top: 10px; height: 3px; border-radius: 3px; background: #D5D8E0; }
+.wr-range input { position: absolute; inset: 0; width: 100%; margin: 0; background: none; pointer-events: none; -webkit-appearance: none; appearance: none; height: 22px; }
+.wr-range input::-webkit-slider-thumb { -webkit-appearance: none; pointer-events: auto; width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 2px solid var(--sm-navy); box-shadow: 0 1px 4px rgba(0, 0, 0, .2); cursor: pointer; }
+.wr-range input::-moz-range-thumb { pointer-events: auto; width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 2px solid var(--sm-navy); cursor: pointer; }
+.wr-range input::-webkit-slider-runnable-track { background: none; }
+.wr-pboxes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.wr-pboxes span { display: grid; gap: 1px; padding: 6px 10px; border: 1px solid rgba(25, 30, 59, .3); border-radius: 10px; }
+.wr-pboxes small { font-size: 11px; color: var(--sm-text-2); }
+.wr-pboxes b { font-size: 14px; font-weight: 600; color: var(--sm-navy); }
+/* star rating: five buttons, each with its lowest price */
+.wr-stars-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.wr-stars-grid button { display: grid; justify-items: center; gap: 2px; padding: 8px 2px; border: 1px solid rgba(25, 30, 59, .25); border-radius: 10px; background: #fff; cursor: pointer; font: inherit; color: var(--sm-navy); }
+.wr-stars-grid button span { display: inline-flex; align-items: center; gap: 2px; font-size: 13px; font-weight: 700; }
+.wr-stars-grid button small { font-size: 10.5px; color: var(--sm-text-2); white-space: nowrap; }
+.wr-stars-grid button.on { background: var(--sm-chip-on, #E7F0FD); border-color: var(--sm-navy); box-shadow: inset 0 0 0 1px var(--sm-navy); }
+.wr-stars-grid button:disabled { opacity: .4; cursor: default; }
+/* the HELLO500 banner and its terms */
+.wr-deal { display: flex; align-items: center; gap: 14px; padding: 14px 18px; margin-bottom: 14px; border-radius: 14px; background: var(--sm-yellow-soft, #FFF6C2); border: 1px solid rgba(25, 30, 59, .06); }
+.wr-deal-ico { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--sm-yellow, #FCDB32); color: var(--sm-navy); }
+.wr-deal > div { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.wr-deal b { font-size: 15px; color: var(--sm-navy); }
+.wr-deal span { font-size: 13px; color: var(--sm-text-2); }
+.wr-deal .hl-link { flex: none; font-size: 13px; font-weight: 700; color: var(--sm-blue, #1668E3); text-decoration: underline; }
+.wr-terms-bg { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; padding: 16px; background: rgba(15, 18, 38, .45); }
+.wr-terms { position: relative; width: min(480px, 100%); max-height: 85vh; overflow: auto; padding: 26px 26px 20px; border-radius: 16px; background: #fff; box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .4); }
+.wr-terms h3 { margin: 0 30px 12px 0; font-size: 18px; color: var(--sm-navy); }
+.wr-terms p { margin: 0 0 12px; font-size: 14px; line-height: 1.55; color: var(--sm-text-2); }
+.wr-terms a { color: var(--sm-blue, #1668E3); font-weight: 600; text-decoration: underline; }
+.wr-terms-x { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--sm-bg, #F1F2F4); cursor: pointer; color: var(--sm-navy); }
+/* All stays / Hotels / Homes */
+.wr-kinds { display: grid; grid-template-columns: repeat(3, 1fr); padding: 4px; margin-bottom: 14px; border-radius: 999px; background: #F1F2F4; }
+.wr-kinds button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 40px; border: 0; border-radius: 999px; background: none; cursor: pointer; font: inherit; font-size: 14px; font-weight: 600; color: var(--sm-navy); }
+.wr-kinds button small { font-size: 12px; font-weight: 500; color: var(--sm-text-2); }
+.wr-kinds button.on { background: #fff; box-shadow: 0 1px 4px rgba(25, 30, 59, .18); }
+.wr-bar .hl-count { display: grid; gap: 1px; font-size: 14px; }
+.wr-bar .hl-count small { font-size: 12px; color: var(--sm-text-2); }
+.wr-sort { position: relative; display: grid; padding: 5px 12px; border: 1px solid rgba(25, 30, 59, .3); border-radius: 10px; min-width: 210px; background: #fff; }
+.wr-sort span { font-size: 11px; color: var(--sm-text-2); }
+.wr-sort select { border: 0; padding: 0; background: none; font: inherit; font-size: 14px; font-weight: 600; color: var(--sm-navy); outline: none; cursor: pointer; }
+/* the row above: this city or every hotel, and "Stays near me" */
+.wh-near { flex: none; display: inline-flex; align-items: center; gap: 6px; margin-left: 8px; padding: 6px 12px !important; border: 1px solid var(--sm-border) !important; border-radius: 999px; background: #fff !important; color: var(--sm-navy) !important; font-size: 13px !important; }
+.wh-nearnote { display: flex; align-items: center; gap: 6px; margin: 10px 0 0; font-size: 13px; color: var(--sm-navy); }
+.wh-nearnote.is-off { color: var(--sm-text-2); }
+@media (max-width: 920px) {
+  .wrl.hl-layout { grid-template-columns: 1fr; }
+  .wr-deal { padding: 12px 14px; gap: 10px; align-items: flex-start; flex-wrap: wrap; }
+  .wr-deal > div { flex-basis: calc(100% - 52px); }
+  .wr-deal .hl-link { margin-left: 48px; }
+  .wr-sort { min-width: 0; flex: 1 1 100%; }
+  .wr-kinds button { font-size: 13px; height: 36px; }
+}
+/* the personal plan card, made to sell: badge, highlighted title, round icons, a ₹500 ticket, black buttons */
+.mx-fy-plan { box-shadow: 0 24px 60px -34px rgba(120, 90, 0, .45); border-radius: 22px; }
+.mx-fy-pitch { padding: 30px 28px; }
+.mx-fy-badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; background: #111; color: #fff; font-size: 11.5px; font-weight: 700; letter-spacing: .02em; }
+.mx-fy-badge svg { color: var(--sm-yellow, #FCDB32); }
+.mx-fy-pitch h3 { margin: 12px 0 8px; font-size: 28px; line-height: 1.15; font-weight: 800; color: #111; }
+.mx-fy-pitch h3 mark { background: linear-gradient(transparent 58%, rgba(255, 255, 255, .85) 58%); color: inherit; padding: 0 2px; }
+.mx-fy-pitch > p { color: #3a3d4a; }
+.mx-fy-pitch li { font-size: 14px; color: #111; }
+.mx-fy-pitch li > span { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px -2px rgba(25, 30, 59, .25); }
+.mx-fy-pitch li > span svg { color: #111; }
+.mx-fy-ticket { position: relative; display: flex; align-items: center; gap: 12px; margin-top: 20px; padding: 12px 14px; border-radius: 14px; background: #fff; border: 1.5px dashed rgba(17, 17, 17, .35); }
+.mx-fy-ticket::before, .mx-fy-ticket::after { content: ''; position: absolute; top: 50%; width: 14px; height: 14px; margin-top: -7px; border-radius: 50%; background: #FEEDA4; }
+.mx-fy-ticket::before { left: -8px; } .mx-fy-ticket::after { right: -8px; }
+.mx-fy-ticket b { display: grid; line-height: 1; font-size: 24px; font-weight: 800; color: #111; padding-right: 12px; border-right: 1.5px dashed rgba(17, 17, 17, .25); }
+.mx-fy-ticket b small { font-size: 11px; letter-spacing: .14em; margin-top: 3px; }
+.mx-fy-ticket span { flex: 1; display: grid; gap: 2px; font-size: 13px; font-weight: 600; color: #111; }
+.mx-fy-ticket em { font-style: normal; font-size: 12px; font-weight: 700; color: #6b5a00; letter-spacing: .03em; }
+.mx-fy-ticket a { align-self: flex-end; font-size: 11px; color: #3a3d4a; text-decoration: underline; white-space: nowrap; }
+.mx-fy-form .enquiry-card > button[type='submit'] { background: #111 !important; border-color: #111 !important; color: #fff !important; box-shadow: 0 10px 24px -12px rgba(0, 0, 0, .6); }
+.mx-fy-form .enquiry-card > button[type='submit']:hover { background: #000 !important; }
+.mx-fy-form .enquiry-card .enquiry-wa-link { color: #111 !important; font-weight: 700; }
+.mx-fy-form .enquiry-card .form-control:focus { border-color: #111; box-shadow: 0 0 0 3px rgba(17, 17, 17, .12); }
+.tg-promo-line .tg-tc { margin-left: 4px; font-size: .92em; color: inherit; opacity: .8; text-decoration: underline; white-space: nowrap; }
+
+/* ── Traveller stories as a review site (2026-12-24): summary left, reviews right, photos shown whole ── */
+.st.st-ta { padding: 34px 0 10px; background: none; border: 0; }
+.st-ta-grid { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 28px; align-items: start; }
+.st-sum { position: sticky; top: 90px; display: grid; gap: 18px; padding: 22px; border-radius: 20px; background: #fff; border: 1px solid var(--sm-border); }
+.st-ta .st-score { padding: 0; box-shadow: none; background: none; }
+.st-ta .st-score b { font-size: 44px; font-weight: 800; color: #111; }
+.st-ta .st-score.is-plain { gap: 12px; }
+.st-ta .st-score.is-plain svg { color: var(--sm-yellow, #FCDB32); fill: var(--sm-yellow, #FCDB32); flex: none; }
+.st-ta .st-score.is-plain b { display: block; font-size: 20px; }
+.st-ta .st-stars svg { color: #D5D8E0; fill: #D5D8E0; }
+.st-ta .st-stars svg.on { color: #F5B400; fill: #F5B400; }
+.st-bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.st-bars li { display: grid; grid-template-columns: 74px 1fr 20px; align-items: center; gap: 10px; font-size: 13px; color: var(--sm-navy); }
+.st-bars i { height: 8px; border-radius: 8px; background: #EDEEF2; overflow: hidden; }
+.st-bars em { display: block; height: 100%; border-radius: 8px; background: #227950; }
+.st-bars small { text-align: right; color: var(--sm-text-2); }
+.st-trips h4 { margin: 0 0 8px; font-size: 13px; font-weight: 700; color: var(--sm-navy); }
+.st-trips > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.st-trips button { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--sm-border); background: #fff; font: inherit; font-size: 12.5px; font-weight: 600; color: var(--sm-navy); cursor: pointer; }
+.st-trips button.on { background: #111; border-color: #111; color: #fff; }
+.st-plan { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 44px; border: 0; border-radius: 999px; background: #111; color: #fff; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.st-plan:hover { background: #000; }
+.st-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.st-rev { display: flex; flex-direction: column; gap: 10px; padding: 18px; border-radius: 20px; background: #fff; border: 1px solid var(--sm-border); transition: box-shadow .2s, transform .2s; }
+.st-rev:hover { transform: translateY(-2px); box-shadow: 0 16px 34px -22px rgba(25, 30, 59, .45); }
+.st-rev > header { display: flex; align-items: center; gap: 10px; }
+.st-rev > header b { display: block; font-size: 14px; color: #111; }
+.st-rev > header small { font-size: 12px; color: var(--sm-text-2); }
+.st-rev > p { margin: 0; font-size: 14px; line-height: 1.55; color: #22252f; }
+.st-ph { position: relative; margin: 4px 0 0; aspect-ratio: 16 / 10; border-radius: 14px; overflow: hidden; background: #E9ECF1; }
+.st-ph-bg { position: absolute; inset: -12%; width: 124%; height: 124%; object-fit: cover; filter: blur(18px) saturate(1.1); opacity: .7; }
+.st-ph-img { position: relative; width: 100%; height: 100%; object-fit: contain; }
+.st-ph figcaption { position: absolute; left: 10px; bottom: 10px; display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; background: rgba(255, 255, 255, .92); font-size: 12px; font-weight: 700; color: #111; }
+.st-rev .st-cta { margin-top: auto; background: #F1F2F4; color: #111; font-size: 13px; }
+.st-rev .st-cta:hover { background: #E6E8EC; }
+.st-all { grid-column: 1 / -1; justify-self: center; height: 42px; padding: 0 22px; border-radius: 999px; border: 1.5px solid #111; background: #fff; font: inherit; font-size: 14px; font-weight: 700; color: #111; cursor: pointer; }
+@media (max-width: 900px) {
+  .st-ta-grid { grid-template-columns: 1fr; }
+  .st-sum { position: static; }
+  .st-list { grid-template-columns: 1fr; }
+}
+
+/* duration chips on the cards (3N/4D): green like the rating badges (owner 2026-12-24) */
+html:not(.is-app) :is(.mx-pkg-dur, .tc-dur, .hc-dur) { background: #227950 !important; color: #fff !important; box-shadow: 0 4px 12px -6px rgba(0, 0, 0, .35) !important; }
+html:not(.is-app) :is(.mx-pkg-dur, .tc-dur, .hc-dur) svg { color: #fff !important; }
+/* a saved (wishlisted) heart is red, not black */
+svg.lucide-heart[fill='currentColor'] { color: #E11D48 !important; fill: #E11D48 !important; }
+html:not(.is-app) .mx-fy-plan .mx-fy-form .enquiry-card button.btn[type='submit'] { background: #111 !important; border-color: #111 !important; color: #fff !important; }
+html:not(.is-app) .mx-fy-plan .mx-fy-form .enquiry-card button.btn[type='submit']:hover { background: #000 !important; }
+@media (min-width: 1101px) { .mx-fy-plan { grid-template-columns: 340px minmax(0, 1fr); } }
+html:not(.is-app) .mx-fy-pitch h3 { font-size: 28px !important; font-weight: 800 !important; line-height: 1.15 !important; color: #111 !important; }
+.mx-fy-ticket { flex-wrap: wrap; row-gap: 6px; }
+.mx-fy-ticket span { white-space: nowrap; font-size: 14px; }
+.mx-fy-ticket a { flex-basis: 100%; text-align: right; margin-top: -2px; }
+/* the slogan sits a little left, clear of the pagoda on the right of the hero photo (owner 2026-12-24) */
+@media (min-width: 900px) { .th-ex .th-copy { transform: translateX(-9vw); } }
+.wh-occ .wh-all:not(.on) { color: var(--sm-text-2) !important; }
+.wh-occ .wh-all.on { color: var(--sm-navy) !important; }
+.wr-mapcard-go { background: #111; }
+.wr-switch.on { background: #111; }
+/* one small line under the stay tabs: "300+ properties" left, "Sort by Recommended" right (owner 2026-12-24) */
+.wr-bar { display: flex; align-items: center; gap: 10px; margin: -4px 2px 12px; }
+.wr-count { margin-right: auto; font-size: 13px; font-weight: 600; color: var(--sm-text-2); }
+.wr-bar .wr-sort { display: inline-flex; align-items: center; gap: 4px; min-width: 0; padding: 0; border: 0; background: none; }
+.wr-bar .wr-sort span { font-size: 13px; color: var(--sm-text-2); }
+.wr-bar .wr-sort select { font-size: 13px; font-weight: 700; color: #111; padding: 2px 2px 2px 0; }
+.wr-tolist { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 12px; border: 1px solid var(--sm-border); border-radius: 999px; background: #fff; font: inherit; font-size: 13px; font-weight: 600; color: #111; cursor: pointer; }
+.wr-bar .hl-ftoggle { height: 32px; font-size: 13px; }
+@media (max-width: 920px) { .wr-bar .wr-sort { flex: none; } }
+.wr-count { white-space: nowrap; }
+/* the owner's tag logo on the deal banner: same 38px spot, banner size unchanged */
+.wr-deal .wr-deal-ico { background: none; border-radius: 0; width: 38px; height: 38px; }
+.wr-deal .wr-deal-ico img { width: 38px; height: 38px; object-fit: contain; display: block; }
+/* star rating buttons: the number and a gold star, no prices (owner 2026-12-24) */
+.wr-stars-grid button { padding: 10px 2px; }
+.wr-stars-grid button span { font-size: 14px; }
+.wr-stars-grid button svg { color: #F5B400; fill: #F5B400; }
+.wrl .wr-stars svg { color: #F5B400 !important; fill: #F5B400 !important; }
+
+/* ── hero slogan: a wave runs through the letters, then a small dog pops in where the full stop was (owner 2026-12-24) ── */
+.th-wave-w { display: inline-block; white-space: nowrap; }
+.th-wave-c { display: inline-block; animation: th-wave .75s cubic-bezier(.3, .7, .4, 1) both; will-change: transform; }
+.th-wave-dog { display: inline-block; width: .66em; height: .66em; margin-left: .1em; vertical-align: -0.02em; transform-origin: 50% 90%; animation: th-dog .7s cubic-bezier(.3, 1.6, .5, 1) both; }
+.th-wave-dog svg { width: 100%; height: 100%; color: var(--sm-yellow, #FCDB32); filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .35)); }
+@keyframes th-wave {
+  0% { transform: translateY(0); }
+  35% { transform: translateY(-.32em) rotate(-3deg); }
+  70% { transform: translateY(.05em); }
+  100% { transform: translateY(0); }
+}
+@keyframes th-dog {
+  0% { transform: scale(0) rotate(-25deg); opacity: 0; }
+  60% { transform: scale(1.25) rotate(8deg); opacity: 1; }
+  80% { transform: scale(.92) rotate(-4deg); }
+  100% { transform: scale(1) rotate(0); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .th-wave-c, .th-wave-dog { animation: none; } }
+/* the owner's dog logo as the full stop: its own lines and colours, about the size of the discount logo */
+.th-wave-dog { width: auto; height: 1.15em; margin-left: .14em; vertical-align: -0.12em; }
+.th-wave-dog picture, .th-wave-dog img { display: block; height: 100%; width: auto; }
+.th-wave-dog img { filter: drop-shadow(0 0 1px rgba(255, 255, 255, .9)) drop-shadow(0 1px 3px rgba(255, 255, 255, .6)); }
+@media (max-width: 640px) {
+  html:not(.is-app) .th h1.th-wave { font-size: 19.5px !important; letter-spacing: -0.025em !important; }
+  .th-wave-dog { height: 1.1em; margin-left: .1em; }
+}
+/* black buttons, not blue (owner 2026-12-24): Make your own package box, hotel results */
+html:not(.is-app) :is(.mx-ai, .mx-empty, .mx-sect) .bz-btn.is-primary,
+html:not(.is-app) .bz-btn.is-primary:not(.bz *) { background: #111 !important; border-color: #111 !important; color: #fff !important; box-shadow: 0 10px 24px -14px rgba(0, 0, 0, .6) !important; }
+html:not(.is-app) .bz-btn.is-primary:not(.bz *):hover { background: #000 !important; }
+html:not(.is-app) .wrl .hc-book { color: #111 !important; border-color: #111 !important; background: #fff !important; }
+html:not(.is-app) .wrl .hc-book:hover { background: #111 !important; color: #fff !important; }
+html:not(.is-app) .wrl .hc-book svg { color: currentColor !important; }
+html:not(.is-app) :is(.wr-deal .hl-link, .wrl .wr-more, .wrl .wr-map) { color: #111 !important; }
+html:not(.is-app) .wrl .hc-book.hc-book:not(.bz *) { color: #111 !important; border-color: #111 !important; background: #fff !important; }
+html:not(.is-app) .wrl .hc-book.hc-book:not(.bz *):hover { background: #111 !important; color: #fff !important; }

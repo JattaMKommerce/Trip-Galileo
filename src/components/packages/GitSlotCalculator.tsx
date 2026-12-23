@@ -2,6 +2,31 @@ import React, { useState, useMemo } from 'react';
 import { Calendar, Users, Plus, Minus, ArrowRight } from 'lucide-react';
 import { GITSlot } from '../../types/travel';
 import { formatPrice } from '../../utils/currency';
+import { RangeField, type DayPrices } from '../explore/SuperSearch';
+import '../../styles/search-glass.css';
+
+/** the group departures' prices on their dates, for a calendar (the lowest price of each departure) */
+export function slotPrices(slots: GITSlot[]): { prices: DayPrices; low: string[] } {
+  const prices: DayPrices = {};
+  const lows: Array<[string, number]> = [];
+  slots.forEach((s) => {
+    const a = s.prices.map((p) => p.amount).filter((x) => x > 0);
+    if (!a.length) return;
+    const m = Math.min(...a);
+    prices[s.startDate] = formatPrice(m, s.currency);
+    lows.push([s.startDate, m]);
+  });
+  const lo = lows.length ? Math.min(...lows.map((x) => x[1])) : 0;
+  const hi = lows.length ? Math.max(...lows.map((x) => x[1])) : 0;
+  return { prices, low: hi > lo ? lows.filter((x) => x[1] === lo).map((x) => x[0]) : [] };
+}
+
+/** one date field in the home page's style (a calendar opens from it) */
+export const SoloDate: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className = '' }) => (
+  <div className={`ss-inner pd-solo ${className}`}>
+    <div className="ss is-inner"><div className="ss-body is-solo is-inner"><div className="ss-row ss-row-ex is-solo">{children}</div></div></div>
+  </div>
+);
 
 interface GitSlotCalculatorProps {
   slots: GITSlot[];
@@ -94,27 +119,15 @@ export const GitSlotCalculator: React.FC<GitSlotCalculatorProps> = ({ slots, onB
         )}
       </div>
 
-      {/* Date Slot Selector */}
+      {/* Departure date: a calendar with each departure's price on its day (owner 2026-12-24: prices inside the calendar) */}
       <div className="form-group" style={{ marginBottom: '20px' }}>
-        <label className="form-label" htmlFor="git-slot-selector">
-          <span>Choose Departure Batch</span>
-        </label>
-        <select
-          id="git-slot-selector"
-          value={selectedSlotId}
-          onChange={(e) => {
-            setSelectedSlotId(e.target.value);
-            setQuantities({});
-          }}
-          className="form-control"
-          style={{ background: '#FFFFFF' }}
-        >
-          {slots.map((slot) => (
-            <option key={slot.id} value={slot.id}>
-              {slot.startLabel} - {slot.endLabel} ({slot.remainingSeats} seats remaining)
-            </option>
-          ))}
-        </select>
+        <span className="form-label">Departure date</span>
+        <SoloDate>
+          <RangeField single oneMonth start={activeSlot?.startDate || ''} end="" min={slots[0]?.startDate || ''} only={slots.map((s) => s.startDate)} label="Departure date"
+            display={activeSlot ? `${activeSlot.startLabel} – ${activeSlot.endLabel} · ${activeSlot.remainingSeats} seats left` : 'Choose a departure'} testId="git-date"
+            prices={slotPrices(slots).prices} low={slotPrices(slots).low} priceNote="Only the departure days can be chosen: price a person."
+            onChange={(d) => { const s = slots.find((x) => x.startDate === d); if (s) { setSelectedSlotId(s.id); setQuantities({}); } }} />
+        </SoloDate>
       </div>
 
       {/* Pricing Rows Table */}

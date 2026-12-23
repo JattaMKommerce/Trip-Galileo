@@ -412,7 +412,7 @@ export const HotelsPage: React.FC = () => {
                             <StayPhotos name={p.name} photos={p.photos ?? []} onOpen={(n) => setViewer({ name: p.name, photos: p.photos ?? [], start: n })} />
                             <header className="stay-card-head">
                               <div>
-                                <h3>{p.name.replace(/\s*\(Sample\)\s*$/i, '')}{(p.sample || /\(Sample\)\s*$/i.test(p.name)) && <span className="tg-sample-tag is-inline" style={{ marginLeft: 8, verticalAlign: 'middle' }}>Sample</span>}</h3>
+                                <h3>{p.name.replace(/\s*\(Sample\)\s*$/i, '')}</h3>
                                 <div className="stay-card-meta"><span className="stay-type">{p.type}</span> <MapPin size={13} /> {[p.locality, p.city].filter(Boolean).join(', ')}</div>
                               </div>
                               <div className="stay-from"><span>from</span><b>{p.fromTotal}</b><small>total, GST incl.</small></div>
