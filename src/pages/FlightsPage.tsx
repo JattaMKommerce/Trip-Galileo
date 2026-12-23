@@ -9,6 +9,7 @@ import { stayApi, CabApiError as ApiError, type Fields } from '../services/cabAp
 import { loadPayScript, money } from './WorldHotels';
 import { flightOptions, type FlightOptions } from '../services/flights';
 import '../styles/flights.css';
+import { recordRecent, shortDay } from '../services/recent';
 import { usePets } from '../services/tester';
 
 /**
@@ -272,6 +273,10 @@ const FlightBooker: React.FC<{ opts: FlightOptions }> = ({ opts }) => {
           .catch(() => undefined);
       }
       const u = new URLSearchParams({ from: r.trip.from, to: r.trip.to, date: r.trip.date, ...(r.trip.ret ? { ret: r.trip.ret } : {}), a: String(pax.adults), c: String(pax.children), i: String(pax.infants), cabin });
+      if (from?.city) u.set('fromName', from.city);
+      if (to?.city) u.set('toName', to.city);
+      const people = pax.adults + pax.children + pax.infants;
+      recordRecent({ key: `flights:${r.trip.from}:${r.trip.to}:${r.trip.date}:${r.trip.ret || ''}`, kind: 'flight-search', title: `${from?.city || r.trip.from} → ${to?.city || r.trip.to}`, sub: `${shortDay(r.trip.date)}${r.trip.ret ? ` – ${shortDay(r.trip.ret)}` : ' · one way'} · ${people} traveller${people === 1 ? '' : 's'}`, to: `/flights?${u}` });
       window.history.replaceState(null, '', `/flights?${u}`);
     } catch (err) {
       fail(err);

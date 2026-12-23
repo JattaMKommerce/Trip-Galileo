@@ -1,0 +1,56 @@
+/* Home, under the search: Your recent activity + Good to know cards (components/explore/HomeExtras.tsx) */
+.hmx { background: #FFFFFF; padding: 4px 0 8px; }
+.hmx-stack { display: flex; flex-direction: column; gap: 26px; }
+
+/* ---- Your recent activity ---- */
+.hmx-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.hmx-head h2 { margin: 0; font-family: var(--font-display); font-size: 1.3rem; font-weight: 700; letter-spacing: -0.015em; color: #1E2130; }
+.hmx-clear { border: 0; background: none; padding: 4px 2px; font: inherit; font-size: 0.85rem; font-weight: 600; color: #6B4E7A; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.hmx-clear:hover { color: #3B2A4A; }
+.hmx-rail { list-style: none; margin: 0; padding: 2px 2px 10px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(270px, 300px); gap: 12px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: thin; }
+.hmx-item { position: relative; scroll-snap-align: start; }
+.hmx-open { width: 100%; height: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 34px 10px 10px; border: 1px solid #ECE6DE; border-radius: 14px; background: #FFFFFF; text-align: left; font: inherit; color: inherit; cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s; }
+.hmx-open:hover { border-color: #D9CFC5; box-shadow: 0 6px 18px -12px rgba(59, 42, 74, 0.35); }
+.hmx-open:focus-visible { outline: 2px solid #6B4E7A; outline-offset: 2px; }
+.hmx-thumb { flex: none; width: 60px; height: 60px; border-radius: 10px; overflow: hidden; display: grid; place-items: center; background: #FBF1EC; color: #D9705F; }
+.hmx-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hmx-thumb.is-flight-search { background: #EAF2FB; color: #5C8FC7; }
+.hmx-thumb.is-stay-search { background: #F3EEF6; color: #6B4E7A; }
+.hmx-thumb.is-package { background: #EAF5F2; color: #4F9488; }
+.hmx-txt { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.hmx-txt b { font-size: 0.92rem; font-weight: 650; color: #1E2130; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hmx-txt small { font-size: 0.8rem; color: #5E5D68; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hmx-txt em { font-style: normal; font-size: 0.74rem; color: #8A8794; display: inline-flex; align-items: center; gap: 4px; margin-top: 2px; }
+.hmx-x { position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; border: 0; border-radius: 50%; background: transparent; color: #8A8794; display: grid; place-items: center; cursor: pointer; }
+.hmx-x:hover { background: #F4EFEA; color: #3B2A4A; }
+.hmx-note { margin: 2px 0 0; font-size: 0.75rem; color: #8A8794; }
+
+/* ---- Good to know cards ---- */
+.hmx-ask { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.hmx-card { position: relative; display: flex; align-items: stretch; gap: 8px; min-height: 210px; padding: 24px 18px 22px 26px; border-radius: 20px; overflow: hidden; }
+.hmx-card.is-bundle { background: #FBF3E6; }
+.hmx-card.is-shop { background: #EEF4FA; }
+.hmx-card-txt { flex: 1 1 56%; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.hmx-eyebrow { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #8A6C99; }
+.hmx-card h3 { margin: 0; font-family: var(--font-display); font-size: 1.25rem; line-height: 1.25; font-weight: 700; letter-spacing: -0.015em; color: #1E2130; }
+.hmx-card p { margin: 0; font-size: 0.88rem; line-height: 1.5; color: #4E4C58; }
+.hmx-go { margin-top: auto; align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; padding: 0; border: 0; background: none; font: inherit; font-size: 0.9rem; font-weight: 650; color: #3B2A4A; cursor: pointer; }
+.hmx-go i { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: #3B2A4A; color: #FFFFFF; transition: transform 0.15s; }
+.hmx-go:hover i { transform: translateX(3px); }
+.hmx-go:focus-visible { outline: 2px solid #6B4E7A; outline-offset: 3px; border-radius: 24px; }
+.hmx-art { flex: 0 0 42%; align-self: center; width: 42%; max-width: 230px; height: auto; }
+
+@media (max-width: 960px) {
+  .hmx-ask { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .hmx-stack { gap: 20px; }
+  .hmx-head h2 { font-size: 1.12rem; }
+  .hmx-rail { grid-auto-columns: 82%; }
+  .hmx-thumb { width: 52px; height: 52px; }
+  .hmx-card { min-height: 0; padding: 18px 12px 18px 18px; gap: 4px; }
+  .hmx-card h3 { font-size: 1.05rem; }
+  .hmx-card p { font-size: 0.82rem; }
+  .hmx-art { flex-basis: 36%; width: 36%; }
+  .hmx-go i { width: 36px; height: 36px; }
+}

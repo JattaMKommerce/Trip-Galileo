@@ -1,6 +1,7 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { SuperSearch, Tab } from '../components/explore/SuperSearch';
 import { ExploreBelow } from '../components/explore/ExploreBelow';
+import { HomeExtras } from '../components/explore/HomeExtras';
 import { useSite } from '../context/SiteContext';
 import { usePageTitle } from '../router';
 import { featuredPackages } from '../data/catalog';
@@ -36,6 +37,8 @@ export const HomePage: React.FC = () => {
       <div className="site-content-white" ref={search}>
         {/* Section 2 — search: flights, hotels, holidays, visa, group tours */}
         <SuperSearch tab={tab} onTabChange={setTab} />
+        {/* Your recent activity (only when there is some) + Good to know about TripGalileo */}
+        <HomeExtras />
         {/* Everything below follows the selected tab, travel-portal style */}
         <ExploreBelow tab={tab} packages={featured} onOpen={setPreview} picks={content.destinations} testimonials={content.testimonials} faqs={content.faqs} />
       </div>

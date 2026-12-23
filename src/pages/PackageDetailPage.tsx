@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { rememberViewed } from '../data/history';
+import { recordRecent } from '../services/recent';
 import { PROMO } from '../data/promo';
 import {
   CalendarDays, MapPin, Hotel, Utensils, Check, X, MessageCircle, PhoneCall,
@@ -98,7 +99,11 @@ export const PackageDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
   const [activeSection, setActiveSection] = useState('overview');
   const [changes, setChanges] = useState<TripChanges>({ lines: [], addOns: 0, count: 0 });
 
-  useEffect(() => { if (pkg?.slug) rememberViewed(pkg.slug); }, [pkg?.slug]);
+  useEffect(() => {
+    if (!pkg?.slug) return;
+    rememberViewed(pkg.slug);
+    recordRecent({ key: `package:${pkg.slug}`, kind: 'package', title: pkg.title.replace(/\s*\(Sample\)\s*$/i, ''), sub: `${pkg.durationNights}N/${pkg.durationDays}D${pkg.destinationName ? ` · ${pkg.destinationName}` : ''}`, to: `/package/${pkg.slug}`, image: pkg.imageUrl || undefined });
+  }, [pkg?.slug]); // eslint-disable-line react-hooks/exhaustive-deps
   usePageTitle(pkg ? `${pkg.title} – ${pkg.durationNights}N/${pkg.durationDays}D${pkg.startingPrice > 0 ? ` from ${formatPrice(pkg.startingPrice)}` : ''} | ${tenant.agencyName}` : 'Package not found', pkg?.overview);
 
   useEffect(() => {

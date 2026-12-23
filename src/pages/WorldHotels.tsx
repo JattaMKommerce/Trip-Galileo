@@ -13,6 +13,7 @@ import { TransferPick, defaultTransfer, transferName } from '../components/ride/
 import { usePets, useTester } from '../services/tester';
 import { BookedReceipt } from '../components/hotels/BookedReceipt';
 import { WorldHotelDetail, type DetailOffer, type DetailView } from '../components/hotels/WorldHotelDetail';
+import { recordRecent, shortDay } from '../services/recent';
 import { BookingProgress, IndicativeNote, PayLaterNote, StatusChips } from '../components/booking/PayPending';
 
 /**
@@ -304,7 +305,12 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
   });
 
   // hotels show as soon as the page opens: the search in the address, the last search, or Goa
-  useEffect(() => { if (!all) void find(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!all) void find();
+    // ?hotel=<id> (e.g. from Your recent activity): open that hotel again for the dates in the address
+    const id = q.get('hotel');
+    if (id && /^[A-Za-z0-9_-]{1,40}$/.test(id)) void openHotel(id);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     stayApi<{ countries: { code: string; name: string }[] }>('/world/countries').then((r) => setCountries(r.countries)).catch(() => setCountries([]));
   }, []);
@@ -363,11 +369,13 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
       // the search stays in the address (refresh or share it) and is offered again next visit
       const done: Ask = { ...cur, country, city, place };
       try { localStorage.setItem(LAST, JSON.stringify(done)); } catch { /* private mode */ }
-      // the visitor moved on to All hotels while this search ran: that list keeps the address
-      if (allRef.current) return;
       const u = new URLSearchParams({ city, country, in: done.check_in, out: done.check_out, rooms: done.rooms, adults: done.adults });
       if (place) u.set('pid', place);
       if (done.ages.length) u.set('ages', done.ages.join(','));
+      const guests = Number(done.adults) + done.ages.length;
+      recordRecent({ key: `stays:${city}:${done.check_in}:${done.check_out}`, kind: 'stay-search', title: `Stays in ${city}`, sub: `${shortDay(done.check_in)} – ${shortDay(done.check_out)} · ${guests} guest${guests === 1 ? '' : 's'}`, to: `/hotels?${u}` });
+      // the visitor moved on to All hotels while this search ran: that list keeps the address
+      if (allRef.current) return;
       window.history.replaceState(window.history.state, '', `${window.location.pathname}?${u}`);
     } catch (err) {
       setResults(null);
@@ -424,8 +432,12 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
     setBusy(true);
     setError('');
     try {
-      setHotel(await stayApi<HotelView>('/world/hotel', { hotel_id: id, ...stayBody(x) }));
+      const v = await stayApi<HotelView>('/world/hotel', { hotel_id: id, ...stayBody(x) });
+      setHotel(v);
       scrollUp();
+      const st = v.stay, guests = st.adults + st.children;
+      const u = new URLSearchParams({ city: v.hotel.city || (x ?? s).city, country: v.hotel.country || (x ?? s).country, in: st.checkIn, out: st.checkOut, rooms: String(st.rooms), adults: String(st.adults), hotel: id });
+      recordRecent({ key: `hotel:${id}`, kind: 'hotel', title: v.hotel.name, sub: `${v.hotel.city || ''}${v.hotel.city ? ' · ' : ''}${shortDay(st.checkIn)} – ${shortDay(st.checkOut)} · ${guests} guest${guests === 1 ? '' : 's'}`, to: `/hotels?${u}`, image: v.hotel.images[0] });
     } catch (err) {
       fail(err);
     } finally {
