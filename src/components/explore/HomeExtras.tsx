@@ -96,7 +96,7 @@ export const AskCards: React.FC = () => (
           <span>See holidays</span><i><ArrowRight size={18} /></i>
         </button>
       </div>
-      <Pic name="bundle-trip" alt="A TripGalileo plane carrying a hotel and a van, strapped together" />
+      <Pic name="bundle-trip-yellow" alt="A TripGalileo plane carrying a hotel and a van, strapped together" />
     </article>
     <article className="hmx-card is-shop">
       <div className="hmx-card-txt">
@@ -107,7 +107,7 @@ export const AskCards: React.FC = () => (
           <span>Shop travel</span><i><ArrowRight size={18} /></i>
         </button>
       </div>
-      <Pic name="travel-basket" alt="A basket with a TripGalileo tote, a suitcase and travel things" />
+      <Pic name="travel-basket-yellow" alt="A basket with a TripGalileo tote, a suitcase and travel things" />
     </article>
   </section>
 );
