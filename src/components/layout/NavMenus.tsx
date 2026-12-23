@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight, ChevronDown, ChevronRight, Compass, Dog, Globe2, MapPin, Stamp, Users } from 'lucide-react';
+import { ArrowRight, ChevronDown, ChevronRight, Compass, Dog, Globe2, LayoutGrid, MapPin, Stamp, Users } from 'lucide-react';
+import { CarsIcon, FlightsIcon, PackagesIcon, PlanAiIcon, StaysIcon, ThingsIcon } from './NavIcons';
 import { DOMESTIC_DESTINATIONS, INTERNATIONAL_DESTINATIONS } from '../../data/navDestinations';
 import { THEMES } from '../../data/catalog';
 import { PROMO } from '../../data/promo';
@@ -7,28 +8,36 @@ import { navigate } from '../../router';
 import { usePets } from '../../services/tester';
 
 /**
- * The traveller site's "Shop travel" menu. Each thing is in one place only:
- *  - the category row under the bar (Navbar.tsx) has Stays, Flights, Cars, Holiday Packages, Things to Do and Plan with AI;
- *  - Shop travel has the rest: holiday ideas (every holiday type), group tours, visa, pet-friendly travel,
- *    and every state (India) and country (International) we have holidays for.
+ * The traveller site's "Shop travel" menu, the only menu in the bar. Each thing is in one place only:
+ *  - All services: Stays, Flights, Cars, Holiday Packages, Things to Do, Plan with AI, Visa, Group tours
+ *    (and pet-friendly travel for testers), with the illustrated icons (NavIcons.tsx);
+ *  - Holiday ideas: every holiday type; India / International: every state and country we have holidays for.
  * The desktop menu opens on hover or click (Esc or a click elsewhere closes it); the phone drawer shows the
  * same sections as accordions (MobileMenuSections). The voice guide can open a section ('tg:guide-menu').
  */
 export type MenuKey = 'holidays' | 'india' | 'intl' | 'book';
-type Tab = 'holidays' | 'india' | 'intl';
+type Tab = 'services' | 'holidays' | 'india' | 'intl';
 
-interface MoreItem { label: string; sub: string; to: string; icon: React.ElementType; pets?: boolean }
-const MORE: MoreItem[] = [
-  { label: 'Group tours', sub: 'Fixed dates, travel with like-minded people', to: '/group-tours', icon: Users },
+interface Service { label: string; sub: string; to: string; icon: React.ElementType; art?: boolean; pets?: boolean }
+/** every service, once (art: an illustrated icon from NavIcons.tsx, otherwise a line icon) */
+export const SERVICES: Service[] = [
+  { label: 'Stays', sub: 'Hotels worldwide and homestays', to: '/hotels', icon: StaysIcon, art: true },
+  { label: 'Flights', sub: 'Fares from every airline', to: '/flights', icon: FlightsIcon, art: true },
+  { label: 'Cars', sub: 'Airport transfers, day trips, outstation', to: '/cabs', icon: CarsIcon, art: true },
+  { label: 'Holiday Packages', sub: 'Ready holidays you can change', to: '/packages', icon: PackagesIcon, art: true },
+  { label: 'Things to Do', sub: 'Tours, tickets and experiences', to: '/sightseeing', icon: ThingsIcon, art: true },
+  { label: 'Plan with AI', sub: 'Your trip in your own words', to: '/make-your-own-package', icon: PlanAiIcon, art: true },
   { label: 'Visa', sub: 'Visa help for 100+ countries', to: '/visa', icon: Stamp },
+  { label: 'Group tours', sub: 'Fixed dates, like-minded people', to: '/group-tours', icon: Users },
   // testers only until the owner turns pet-friendly travel on (services/tester.ts)
   { label: 'Pet-friendly travel', sub: 'Stays, food, rides and flights with your pet', to: '/pet-friendly', icon: Dog, pets: true }
 ];
-const useMore = () => { const pets = usePets(); return MORE.filter((m) => !m.pets || pets); };
+const useServices = () => { const pets = usePets(); return SERVICES.filter((m) => !m.pets || pets); };
 const HOLIDAY_TYPES = [{ key: '', label: 'All holidays', blurb: 'Every package, cheapest first' }, ...THEMES.map((t) => ({ key: t.key, label: t.label, blurb: t.blurb }))];
 const holidayLink = (key: string) => (key ? `/packages?theme=${key}` : '/packages');
 const TABS: Array<{ key: Tab; label: string; sub: string; icon: React.ElementType }> = [
-  { key: 'holidays', label: 'Holiday ideas', sub: 'Types, group tours, visa', icon: Compass },
+  { key: 'services', label: 'All services', sub: 'Stays, flights, cars and more', icon: LayoutGrid },
+  { key: 'holidays', label: 'Holiday ideas', sub: 'Honeymoon, family, beaches…', icon: Compass },
   { key: 'india', label: 'India', sub: `${DOMESTIC_DESTINATIONS.length} states and territories`, icon: MapPin },
   { key: 'intl', label: 'International', sub: `${INTERNATIONAL_DESTINATIONS.length} countries`, icon: Globe2 }
 ];
@@ -41,8 +50,8 @@ interface Props {
 
 export const DesktopMenus: React.FC<Props> = ({ white, setActiveFilter, activeFilter }) => {
   const [open, setOpen] = useState(false);
-  const [tab, setTab] = useState<Tab>(activeFilter === 'international' ? 'intl' : activeFilter === 'domestic' ? 'india' : 'holidays');
-  const more = useMore();
+  const [tab, setTab] = useState<Tab>(activeFilter === 'international' ? 'intl' : activeFilter === 'domestic' ? 'india' : 'services');
+  const services = useServices();
   const timer = useRef<number | null>(null);
   const bar = useRef<HTMLDivElement>(null);
   const clear = () => { if (timer.current) window.clearTimeout(timer.current); timer.current = null; };
@@ -64,17 +73,12 @@ export const DesktopMenus: React.FC<Props> = ({ white, setActiveFilter, activeFi
       window.removeEventListener('tg:guide-menu-close', onRoute);
     };
   }, [open]);
-  // the voice guide opens a section to show where something is; "book" points at the category row
+  // the voice guide opens a section to show where something is ("book": all services)
   useEffect(() => {
     const onOpen = (e: Event) => {
       const k = (e as CustomEvent).detail as MenuKey;
-      if (k === 'book') {
-        setOpen(false);
-        const row = document.querySelector<HTMLElement>('.nav-cats');
-        if (row) { row.classList.remove('tg-guide-spot'); void row.offsetWidth; row.classList.add('tg-guide-spot'); window.setTimeout(() => row.classList.remove('tg-guide-spot'), 4200); }
-        return;
-      }
-      if (k === 'holidays' || k === 'india' || k === 'intl') { setTab(k); setOpen(true); }
+      if (k === 'book') { setTab('services'); setOpen(true); }
+      else if (k === 'holidays' || k === 'india' || k === 'intl') { setTab(k); setOpen(true); }
     };
     window.addEventListener('tg:guide-menu', onOpen);
     return () => window.removeEventListener('tg:guide-menu', onOpen);
@@ -125,6 +129,16 @@ export const DesktopMenus: React.FC<Props> = ({ white, setActiveFilter, activeFi
             ))}
           </div>
           <div className="nm-tab-body">
+            {tab === 'services' && (
+              <div className="nm-services" data-testid="shop-services">
+                {services.map(({ label, sub, to, icon: Icon, art }) => (
+                  <button key={to} type="button" role="menuitem" onClick={() => go(to)} data-guide={to === '/make-your-own-package' ? 'nav-ai' : undefined}>
+                    {art ? <Icon className="nm-svc-art" /> : <span className="nm-svc-ic"><Icon size={20} /></span>}
+                    <span><b>{label}</b><small>{sub}</small></span>
+                  </button>
+                ))}
+              </div>
+            )}
             {tab === 'holidays' && (
               <div className="nm-holidays">
                 <div className="nm-col">
@@ -138,13 +152,6 @@ export const DesktopMenus: React.FC<Props> = ({ white, setActiveFilter, activeFi
                   </div>
                 </div>
                 <div className="nm-col nm-side">
-                  {more.map(({ label, sub, to, icon: Icon }) => (
-                    <button key={to} type="button" role="menuitem" className="nm-feature" onClick={() => go(to)}>
-                      <Icon size={20} />
-                      <span><b>{label}</b><small>{sub}</small></span>
-                      <ArrowRight size={16} />
-                    </button>
-                  ))}
                   <div className="nm-promo">
                     <span>New to TripGalileo?</span>
                     <b>{PROMO.short}</b>
@@ -181,7 +188,7 @@ export const DesktopMenus: React.FC<Props> = ({ white, setActiveFilter, activeFi
 /** the phone menu: the same Shop travel sections, as accordions */
 export const MobileMenuSections: React.FC<{ onDone: () => void; setActiveFilter: Props['setActiveFilter'] }> = ({ onDone, setActiveFilter }) => {
   const [open, setOpen] = useState<Tab | null>(null);
-  const more = useMore();
+  const services = useServices();
   const go = (to: string, filter?: 'domestic' | 'international') => {
     if (filter) setActiveFilter(filter);
     onDone();
@@ -195,11 +202,18 @@ export const MobileMenuSections: React.FC<{ onDone: () => void; setActiveFilter:
   return (
     <div className="nm-m">
       <p className="nm-m-title">Shop travel</p>
+      <div className="nm-m-services">
+        {services.map(({ label, to, icon: Icon, art }) => (
+          <button key={to} type="button" onClick={() => go(to)}>
+            {art ? <Icon className="nm-svc-art" /> : <span className="nm-svc-ic"><Icon size={18} /></span>}
+            <span>{label}</span>
+          </button>
+        ))}
+      </div>
       {head('holidays', 'Holiday ideas')}
       {open === 'holidays' && (
         <div className="nm-m-list">
           {HOLIDAY_TYPES.map((t) => <button key={t.key || 'all'} type="button" onClick={() => go(holidayLink(t.key))}>{t.label}</button>)}
-          {more.map(({ label, to, icon: Icon }) => <button key={to} type="button" onClick={() => go(to)}><Icon size={16} /> {label}</button>)}
         </div>
       )}
       {head('india', 'India')}

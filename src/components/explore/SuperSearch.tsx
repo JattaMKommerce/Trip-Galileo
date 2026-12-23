@@ -15,6 +15,8 @@ import { formatPrice } from '../../utils/currency';
 import { clientDisplayName } from '../../services/clientAuth';
 import { MARKETPLACE_LIVE } from '../../services/marketplace';
 import { flightOptions } from '../../services/flights';
+import { IS_APP } from '../../services/apiBase';
+import { CarsIcon, FlightsIcon, PackagesIcon, PlanAiIcon, StaysIcon, ThingsIcon } from '../layout/NavIcons';
 import { locate, locateIfAllowed, onNearMe, nearestAirport, awayLabel, Spot } from '../../services/nearMe';
 
 /**
@@ -43,6 +45,19 @@ const TABS: Array<{ k: Tab; l: string; icon: React.ElementType }> = [
   { k: 'holidays', l: 'Holidays', icon: Palmtree },
   { k: 'visa', l: 'Visa', icon: Stamp },
   { k: 'groups', l: 'Group Tours', icon: Users }
+];
+/**
+ * The website's tabs (Expedia-style, illustrated icons): three switch the search below, three open their page.
+ * Visa and group tours stay reachable (Shop travel, the footer and Lexi still open their search here).
+ * The app keeps TABS (its screens pick the tab).
+ */
+const SITE_TABS: Array<{ k: string; l: string; short?: string; icon: React.FC<{ className?: string }>; tab?: Tab; to?: string; guide: string }> = [
+  { k: 'stays', l: 'Stays', icon: StaysIcon, tab: 'hotels', guide: 'search-hotels' },
+  { k: 'flights', l: 'Flights', icon: FlightsIcon, tab: 'flights', guide: 'search-flights' },
+  { k: 'cars', l: 'Cars', icon: CarsIcon, to: '/cabs', guide: 'search-cars' },
+  { k: 'packages', l: 'Holiday Packages', short: 'Packages', icon: PackagesIcon, tab: 'holidays', guide: 'search-holidays' },
+  { k: 'things', l: 'Things to Do', icon: ThingsIcon, to: '/sightseeing', guide: 'search-things' },
+  { k: 'ai', l: 'Plan with AI', icon: PlanAiIcon, to: '/make-your-own-package', guide: 'nav-ai' }
 ];
 
 const iso = (d: Date) => d.toISOString().slice(0, 10);
@@ -378,13 +393,24 @@ export const SuperSearch: React.FC<{ tab?: Tab; onTabChange?: (t: Tab) => void }
     <section className="ss-wrap" id="live-transit-engine">
       <div className="container">
         <div className="ss">
-          <nav className="ss-tabs" role="tablist" aria-label="What would you like to book?">
-            {TABS.map(({ k, l, icon: I }) => (
-              <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'is-on' : ''} onClick={() => setTab(k)} data-guide={`search-${k}`}>
-                <I size={22} strokeWidth={1.7} /><span>{l}</span>
-              </button>
-            ))}
-          </nav>
+          {IS_APP ? (
+            <nav className="ss-tabs" role="tablist" aria-label="What would you like to book?">
+              {TABS.map(({ k, l, icon: I }) => (
+                <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'is-on' : ''} onClick={() => setTab(k)} data-guide={`search-${k}`}>
+                  <I size={22} strokeWidth={1.7} /><span>{l}</span>
+                </button>
+              ))}
+            </nav>
+          ) : (
+            <nav className="ss-tabs ss-tabs-art" role="tablist" aria-label="What would you like to book?" data-testid="ss-tabs">
+              {SITE_TABS.map(({ k, l, short, icon: I, tab: t, to, guide }) => (
+                <button key={k} type="button" role={t ? 'tab' : 'link'} aria-selected={t ? tab === t : undefined} className={t && tab === t ? 'is-on' : ''}
+                  onClick={() => (t ? setTab(t) : navigate(to!))} data-guide={guide} data-testid={`ss-tab-${k}`}>
+                  <I className="ss-art" />{short ? <><span className="ss-l-long">{l}</span><span className="ss-l-short" aria-hidden="true">{short}</span></> : <span>{l}</span>}
+                </button>
+              ))}
+            </nav>
+          )}
 
           <div className="ss-body" key={tab}>
             {tab === 'flights' && (

@@ -5,7 +5,7 @@ import '../../styles/first-tour.css';
 
 /**
  * First visit to the home page: a short guided tour, like the first minutes of a game.
- * It starts with signing up, then shows flights, hotels, holidays, Plan with AI, the wishlist and Lexi.
+ * It starts with signing up, then shows flights, hotels, holidays, Plan with AI, Trips (saved trips and bookings) and Lexi.
  * Shown once per browser (Skip or Done ends it); `window.dispatchEvent(new Event('tg:tour'))` shows it again.
  * Steps whose button is not on the screen (a phone's menu, a signed-in visitor's sign-up) are left out.
  */
@@ -19,7 +19,7 @@ const STEPS: Step[] = [
   { target: '[data-guide="search-hotels"]', title: 'Hotels in 234 countries', text: 'Over 29 lakh hotels with photos, rooms, maps and prices for each date. Compare up to 4 and book.' },
   { target: '[data-guide="search-holidays"]', title: 'Holiday packages', text: 'Ready-made holidays you can change day by day: hotel, cab, meals and activities. Lock the price now and pay later.' },
   { target: '[data-guide="nav-ai"]', title: 'Plan with AI', text: 'Type or say your trip in your own words, in any language. You get a day-by-day plan with a budget.' },
-  { target: 'button.nav-wish[title="Wishlist"], button.nav-wish-m', title: 'Your wishlist', text: 'Tap the heart on any trip or hotel to save it. Your saved trips are here.' },
+  { target: '[data-testid="nav-trips"]', title: 'Your trips', text: 'Tap the heart on any trip or hotel to save it. Your saved trips and your bookings are under Trips.' },
   { target: '.cdock-btn.is-ai', title: 'Lexi, your travel guide', text: 'Ask anything, by voice or text, in your language. Lexi can also take you to the right page.' }
 ];
 

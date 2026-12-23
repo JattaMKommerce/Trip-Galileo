@@ -109,7 +109,7 @@
 .fl-cancel-edit { margin-top: 4px; border: 0; background: none; color: #5B5868; font: 600 .88rem inherit; text-decoration: underline; cursor: pointer; }
 .fl-results { margin-top: 14px; }
 .fl-layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 18px; align-items: start; }
-.fl-filters { position: sticky; top: calc(88px + var(--cats-h, 0px)); max-height: calc(100vh - 100px); overflow-y: auto; scrollbar-width: thin; background: #fff; border: 1px solid rgba(30, 33, 48, .1); border-radius: 16px; padding: 12px 14px; }
+.fl-filters { position: sticky; top: 88px; max-height: calc(100vh - 100px); overflow-y: auto; scrollbar-width: thin; background: #fff; border: 1px solid rgba(30, 33, 48, .1); border-radius: 16px; padding: 12px 14px; }
 .fl-f-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 6px; }
 .fl-f-head b { font-size: 1rem; }
 .fl-f-head button { border: 0; background: none; color: #D7262E; font: 600 .85rem inherit; cursor: pointer; }
@@ -149,7 +149,7 @@
 .fl-round { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 26px; font-size: .92rem; }
 @media (max-width: 999px) {
   .fl-layout { grid-template-columns: minmax(0, 1fr); }
-  .fl-filters { display: none; position: fixed; inset: 0; top: calc(72px + var(--cats-h, 0px)); z-index: 5000; max-height: none; border-radius: 0; padding: 16px 18px 90px; }
+  .fl-filters { display: none; position: fixed; inset: 0; top: 72px; z-index: 5000; max-height: none; border-radius: 0; padding: 16px 18px 90px; }
   .fl-filters.is-open { display: block; }
   .fl-f-done { display: block !important; position: fixed; left: 16px; right: 16px; bottom: 16px; }
   .fl-f-open { display: inline-flex !important; align-items: center; gap: 6px; }

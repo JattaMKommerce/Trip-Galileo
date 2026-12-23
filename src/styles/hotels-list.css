@@ -59,7 +59,7 @@
 
 /* ── hotels, like the big hotel sites: a search bar on top, occasions, then hotels with the filters beside them ── */
 .wh { display: grid; gap: 12px; }
-.wh-bar { position: sticky; top: calc(72px + var(--cats-h, 0px)); z-index: 40; margin: 0 calc(-1 * clamp(16px, 2.2vw, 36px)); padding: 10px clamp(16px, 2.2vw, 36px); background: #26233A; box-shadow: 0 8px 24px -18px rgba(38, 35, 58, .7); }
+.wh-bar { position: sticky; top: 72px; z-index: 40; margin: 0 calc(-1 * clamp(16px, 2.2vw, 36px)); padding: 10px clamp(16px, 2.2vw, 36px); background: #26233A; box-shadow: 0 8px 24px -18px rgba(38, 35, 58, .7); }
 .wh-bar-in { display: grid; grid-template-columns: minmax(260px, 2.4fr) 1fr 1fr 1.3fr auto; gap: 8px; align-items: end; }
 .wh-bar .form-group { margin: 0; min-width: 0; }
 .wh-bar .form-label { display: block; margin: 0 0 4px; color: #CFC9DA; font-size: .68rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
@@ -267,7 +267,7 @@ html:has(.cmp-bar) .site-footer { padding-bottom: 90px; }
 .rb-grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; align-items: start; }
 .rb-main { display: grid; gap: 14px; min-width: 0; }
 .rb-card { background: #fff; border: 1px solid #e3dfea; border-radius: 16px; padding: 16px 18px; }
-.rb-side { position: sticky; top: calc(90px + var(--cats-h, 0px)); }
+.rb-side { position: sticky; top: 90px; }
 .rb-hotel h3 { margin: 0 0 4px; }
 .rb-muted { color: #6b6780; font-size: 13px; }
 .rb-rate b { background: #0f8a4f; color: #fff; border-radius: 6px; padding: 1px 7px; margin-right: 6px; }

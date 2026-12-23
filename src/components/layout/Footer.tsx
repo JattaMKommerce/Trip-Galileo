@@ -9,6 +9,7 @@ import { generateWhatsAppLink } from '../../utils/whatsapp';
 import { ShiningLogo } from './ShiningLogo';
 import { IS_APP } from '../../services/apiBase';
 import { ANDROID_APP } from '../../data/appRelease';
+import { useTester } from '../auth/TesterAccess';
 export { ShiningLogo };
 
 /** business queries, then support: shown on every page */
@@ -30,6 +31,7 @@ const HUBS: Array<[string, string]> = [
 /** Footer: brand, every way to book, top destinations, company, help & contact, legal. */
 export const Footer: React.FC<FooterProps> = ({ tenant }) => {
   const { openAgencyPortal } = useSite();
+  const tester = useTester();
   const social = [
     { href: tenant.socialLinks?.instagram, icon: <Instagram size={16} />, label: 'Instagram' },
     { href: tenant.socialLinks?.facebook, icon: <Facebook size={16} />, label: 'Facebook' },
@@ -97,6 +99,8 @@ export const Footer: React.FC<FooterProps> = ({ tenant }) => {
             <button type="button" onClick={() => openAgencyPortal()}>Partner sign in</button>
             <a href="/driver/login">Driver sign in</a>
             <Link to="/app">Get the app</Link>
+            {/* testers only for now: the TripGalileo Cab app for drivers (rides, history, earnings) */}
+            {tester && <a href="/download/TripGalileo-Driver.apk" download data-testid="footer-cabapp">Cab app (Android)</a>}
           </nav>
           <div className="ft-help">
             <h4>Help & contact</h4>

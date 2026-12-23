@@ -19,17 +19,11 @@
 .nm-types b, .nm-places b { font-weight: 600; font-size: 0.93rem; color: #27243B; }
 .nm-types small, .nm-places small { font-size: 0.8rem; color: #7A7590; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nm-side { display: grid; gap: 14px; align-content: start; }
-.nm-feature { display: grid !important; grid-template-columns: 40px 1fr 18px; align-items: center; gap: 12px; padding: 14px !important; border: 1px solid #EEEAF2 !important; border-radius: 14px; transition: border-color 0.15s, background 0.15s; }
-.nm-feature:hover { border-color: #F2B8B5 !important; background: #FFF8F7 !important; }
-.nm-feature > svg:first-child { width: 40px; height: 40px; padding: 10px; border-radius: 12px; background: #FFF1F0; color: #D7262E; }
-.nm-feature b { display: block; font-size: 0.95rem; }
-.nm-feature small { display: block; font-size: 0.8rem; color: #7A7590; margin-top: 2px; }
-.nm-feature > svg:last-child { color: #B5121B; }
-.nm-promo { padding: 16px; border-radius: 14px; background: linear-gradient(135deg, #B5121B, #D7262E); color: #fff; display: grid; gap: 2px; }
-.nm-promo span { font-size: 0.8rem; opacity: 0.9; }
-.nm-promo b { font-size: 1.15rem; }
-.nm-promo small { font-size: 0.82rem; opacity: 0.92; }
-.nm-promo em { font-style: normal; font-weight: 750; letter-spacing: 0.06em; border: 1px dashed rgba(255, 255, 255, 0.7); border-radius: 6px; padding: 1px 6px; }
+.nm-promo { padding: 16px; border-radius: 14px; background: #FBF1EC; border: 1px solid #F1DFD7; color: #3B2A4A; display: grid; gap: 2px; }
+.nm-promo span { font-size: 0.8rem; color: #8A6F68; }
+.nm-promo b { font-size: 1.08rem; color: #3B2A4A; }
+.nm-promo small { font-size: 0.82rem; color: #6E6A7A; }
+.nm-promo em { font-style: normal; font-weight: 700; letter-spacing: 0.06em; border: 1px dashed #C9A79E; border-radius: 6px; padding: 1px 6px; color: #9A4B40; }
 .nm-top { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 8px; }
 .nm-top .nm-head { margin: 0; }
 .nm-all { display: inline-flex !important; align-items: center; gap: 6px; font-weight: 650 !important; color: #B5121B !important; font-size: 0.9rem; }
@@ -67,70 +61,35 @@
 @media (max-width: 1279px) { .nm-places { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 .nm-places button { padding: 7px 10px; }
 
-/* ---------- category row (Stays, Flights, Cars, Holiday Packages, Things to Do, Plan with AI) under the menu bar ----------
-   Illustrated icons above each name; once the page scrolls the row folds to a slim one (html.tg-cats-sm).
-   The fixed header gets taller by the row: pages move down by --cats-pad (always the full row), sticky bars
-   by --cats-h (the row's height right now). */
-html.tg-cats { --cats-pad: 84px; --cats-h: 84px; }
-html.tg-cats.tg-cats-sm { --cats-h: 52px; }
-html.tg-cats main.page-root { padding-top: var(--cats-pad); }
-html.tg-cats .vita-header { height: auto; flex-direction: column; }
-html.tg-cats .vita-header-container { height: 72px; flex: none; }
-.nav-cats { height: var(--cats-h, 84px); border-top: 1px solid rgba(30, 33, 48, 0.08); border-bottom: 1px solid rgba(30, 33, 48, 0.08); background: #fff; transition: height 0.22s cubic-bezier(0.16, 1, 0.3, 1); }
-.nav-cats-in { height: 100%; max-width: 1180px; margin: 0 auto; padding: 0 24px; display: flex; align-items: stretch; justify-content: center; gap: 10px; overflow-x: auto; scrollbar-width: none; }
-.nav-cats-in::-webkit-scrollbar { display: none; }
-.nav-cat { position: relative; flex: none; min-width: 112px; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 0 16px; color: #26233A; font-size: 0.93rem; font-weight: 600; letter-spacing: -0.005em; text-decoration: none; white-space: nowrap; transition: color 0.15s, gap 0.22s; }
-.nav-cat-ic { width: 44px; height: 44px; flex: none; transition: width 0.22s cubic-bezier(0.16, 1, 0.3, 1), height 0.22s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s; }
-.nav-cat:hover .nav-cat-ic { transform: translateY(-2px) scale(1.04); }
-.nav-cat:hover { color: #C7372D; }
-.nav-cat::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: transparent; transition: background 0.15s; }
-.nav-cat.is-active { color: #C7372D; }
-.nav-cat.is-active::after { background: #F15B50; }
-.nav-cat:focus-visible { outline: 2px solid #F15B50; outline-offset: -3px; border-radius: 10px; }
-html.tg-cats-sm .nav-cat { flex-direction: row; gap: 8px; }
-html.tg-cats-sm .nav-cat-ic { width: 28px; height: 28px; }
-html.tg-cats-sm .nav-cat:hover .nav-cat-ic { transform: none; }
-@media (prefers-reduced-motion: reduce) { .nav-cats, .nav-cat, .nav-cat-ic { transition: none; } }
-@media (max-width: 900px) {
-  html.tg-cats { --cats-pad: 70px; --cats-h: 70px; }
-  html.tg-cats.tg-cats-sm { --cats-h: 54px; }
-  .nav-cats-in { justify-content: flex-start; padding: 0 6px; gap: 0; }
-  .nav-cat { min-width: 0; gap: 3px; padding: 0 10px; font-size: 0.72rem; }
-  .nav-cat-ic { width: 34px; height: 34px; }
-  html.tg-cats-sm .nav-cat { flex-direction: column; gap: 2px; }
-  html.tg-cats-sm .nav-cat-ic { width: 24px; height: 24px; }
-  .nav-cat::after { left: 8px; right: 8px; }
-}
-.nav-cat-short { display: none; }
-@media (max-width: 600px) {
-  .nav-cats-in { justify-content: space-around; padding: 0 2px; }
-  .nav-cat { padding: 0 5px; font-size: 0.69rem; }
-  .nav-cat-long { display: none; }
-  .nav-cat-short { display: inline; }
-}
-.nav-cats.tg-guide-spot { box-shadow: inset 0 0 0 3px rgba(241, 91, 80, 0.55); }
-
-/* ---------- top bar: logo · Shop travel ········ INR • flag · List your property · Support · Trips · chat ---------- */
+/* ---------- top bar: logo · Shop travel ········ INR • flag · List your property · Support · Trips · account ---------- */
 .vita-header .vita-explore-box { margin-left: auto; gap: 4px; }
 .nm-shop { position: relative; display: flex; align-items: center; }
-.vita-nav-link.nm-shop-btn { height: 44px; align-self: center; padding: 0 14px; border-radius: 999px; font-weight: 600; font-size: 1rem !important; }
+.vita-nav-link.nm-shop-btn { height: 40px; align-self: center; padding: 0 12px; border-radius: 999px; font-weight: 550; font-size: 0.9rem !important; }
 .nm-shop-btn::after { display: none; }
 .vita-nav-link.nm-shop-btn.is-white:hover, .nm-shop.is-open .nm-shop-btn.is-white { background: #F6F2EF; }
 .nm-shop.is-open .nm-chev { transform: rotate(180deg); opacity: 1; }
-.nav-text { height: 44px; padding: 0 14px; border: 0; border-radius: 999px; background: none; color: #fff; font: 600 0.97rem/1 var(--font-ios, inherit); letter-spacing: -0.01em; white-space: nowrap; cursor: pointer; transition: background 0.15s, color 0.15s; }
+.nav-text { position: relative; height: 40px; padding: 0 12px; border: 0; border-radius: 999px; background: none; color: #fff; font: 550 0.88rem/1 var(--font-ios, inherit); letter-spacing: -0.01em; white-space: nowrap; cursor: pointer; transition: background 0.15s, color 0.15s; }
 .nav-text.is-white { color: #26233A; }
 .nav-text:hover { background: rgba(255, 255, 255, 0.14); }
 .nav-text.is-white:hover { background: #F6F2EF; }
 .nav-text:focus-visible, .tg-locale-btn:focus-visible { outline: 2px solid #F15B50; outline-offset: 2px; }
 .vita-explore-box .nav-wish { margin-right: 4px; }
-.vita-explore-box .nav-chat { border-color: transparent; background: none; }
-.vita-explore-box .nav-chat.is-white { background: none; }
-.vita-explore-box .nav-chat:hover { background: #F6F2EF; }
+.vita-explore-box .vita-explore-btn { font-size: 0.88rem; padding: 8px 18px; }
+.vita-explore-box .nav-text.is-white, .vita-explore-box .tg-locale-btn.is-white, .vita-nav-link.nm-shop-btn.is-white { color: #3D3A4E; }
+/* Trips: saved trips + bookings */
+.nav-trips { position: relative; }
+.nav-trips-n { display: inline-grid; place-items: center; min-width: 18px; height: 18px; margin-left: 6px; padding: 0 5px; border-radius: 999px; background: #F3E3DF; color: #9A4B40; font-size: 0.7rem; font-weight: 700; vertical-align: 1px; }
+.nav-trips-menu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 1200; width: 290px; padding: 8px; display: grid; gap: 2px; background: #fff; border: 1px solid #EEEAF2; border-radius: 16px; box-shadow: 0 24px 60px -18px rgba(30, 24, 60, 0.28), 0 4px 14px rgba(30, 24, 60, 0.06); animation: nm-in 0.18s cubic-bezier(0.16, 1, 0.3, 1); }
+.nav-trips-menu button { display: grid; grid-template-columns: 34px 1fr; align-items: center; gap: 10px; padding: 10px; border: 0; border-radius: 12px; background: none; text-align: left; cursor: pointer; color: #3D3A4E; font: inherit; }
+.nav-trips-menu button:hover { background: #F8F4F1; }
+.nav-trips-menu button > svg { width: 34px; height: 34px; padding: 9px; border-radius: 10px; background: #F5EEEA; color: #9A6A62; }
+.nav-trips-menu b { display: block; font-size: 0.9rem; font-weight: 600; color: #2E2B40; }
+.nav-trips-menu small { display: block; font-size: 0.78rem; color: #8A8499; margin-top: 2px; }
 .vita-explore-box .nav-signin-btn, .vita-explore-box .nav-account { margin-left: 6px; }
 
 /* Region, language and currency */
 .tg-locale { position: relative; }
-.tg-locale-btn { display: inline-flex; align-items: center; gap: 7px; height: 44px; padding: 0 14px; border: 0; border-radius: 999px; background: none; color: #fff; font: 600 0.97rem/1 var(--font-ios, inherit); cursor: pointer; transition: background 0.15s; }
+.tg-locale-btn { display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 12px; border: 0; border-radius: 999px; background: none; color: #fff; font: 550 0.88rem/1 var(--font-ios, inherit); cursor: pointer; transition: background 0.15s; }
 .tg-locale-btn.is-white { color: #26233A; }
 .tg-locale-btn:hover, .tg-locale-btn[aria-expanded="true"] { background: #F6F2EF; color: #26233A; }
 .tg-locale-btn i { font-style: normal; color: #A39DB0; font-size: 0.8rem; }
@@ -158,19 +117,22 @@ html.tg-cats-sm .nav-cat:hover .nav-cat-ic { transform: none; }
 .nm-tabs button b { display: block; font-size: 0.95rem; font-weight: 650; }
 .nm-tabs button small { display: block; font-size: 0.78rem; color: #8A8499; margin-top: 2px; }
 .nm-tabs button .nm-tab-go { opacity: 0; transition: opacity 0.15s; }
-.nm-tabs button.is-on { background: #fff; box-shadow: 0 6px 18px -10px rgba(30, 24, 60, 0.35); color: #C7372D; }
-.nm-tabs button.is-on svg { color: #F15B50; opacity: 1; }
+.nm-tabs button.is-on { background: #fff; box-shadow: 0 6px 18px -10px rgba(30, 24, 60, 0.35); color: #2E2B40; }
+.nm-tabs button.is-on svg { color: #C9776B; opacity: 1; }
 .nm-tab-body { padding: 22px 24px; max-height: min(560px, calc(100vh - 180px)); overflow-y: auto; scrollbar-width: thin; }
 .nm-holidays { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 24px; }
+.nm-services { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.nm-services button { display: grid; grid-template-columns: 46px 1fr; align-items: center; gap: 12px; padding: 12px; border-radius: 14px; transition: background 0.15s; }
+.nm-services button:hover { background: #F8F4F1; }
+.nm-services b { display: block; font-size: 0.92rem; font-weight: 600; color: #2E2B40; }
+.nm-services small { display: block; font-size: 0.78rem; color: #8A8499; margin-top: 2px; }
+.nm-svc-art { width: 46px; height: 46px; }
+.nm-svc-ic { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 14px; background: #F5EEEA; color: #9A6A62; }
 .nm-shop-panel .nm-places { grid-template-columns: repeat(5, minmax(0, 1fr)); max-height: none; overflow: visible; }
-.nm-side .nm-feature + .nm-feature { margin-top: -4px; }
-@media (max-width: 1279px) { .nm-shop-panel .nm-places { grid-template-columns: repeat(4, minmax(0, 1fr)); } .nm-holidays { grid-template-columns: minmax(0, 1fr) 240px; } }
+@media (max-width: 1279px) { .nm-shop-panel .nm-places { grid-template-columns: repeat(4, minmax(0, 1fr)); } .nm-holidays { grid-template-columns: minmax(0, 1fr) 240px; } .nm-services { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 1279px) and (min-width: 1100px) {
-  .vita-header-container { padding: 0 22px; }
-  .nav-text, .tg-locale-btn { padding: 0 9px; font-size: 0.92rem; }
-  .vita-nav-link.nm-shop-btn { padding: 0 10px; }
-  .vita-explore-box .nav-wish { margin-right: 2px; }
-  .vita-explore-box .nav-cabapp-btn { padding: 0 10px; }
+  .vita-header-container { padding: 0 24px; }
+  .nav-text, .tg-locale-btn { padding: 0 10px; }
 }
 @media (max-width: 1099px) { .nm-shop { display: none; } }
 
@@ -179,4 +141,9 @@ html.tg-cats-sm .nav-cat:hover .nav-cat-ic { transform: none; }
 .nm-m-link { display: flex; align-items: center; gap: 10px; padding: 8px 0; border: 0; background: none; text-align: left; font: inherit; font-size: 1.05rem; font-weight: 500; color: #27243B; cursor: pointer; }
 .nm-m-link svg { color: #8A8499; }
 .nm-m-locale { display: grid; gap: 10px; padding-top: 10px; border-top: 1px solid #F0EDF3; }
-.vita-explore-box .nav-cabapp-btn { white-space: nowrap; }
+
+/* phone drawer: every service with its icon, two columns */
+.nm-m-services { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 6px 0 10px; border-bottom: 1px solid #F0EDF3; }
+.nm-m-services button { display: flex; align-items: center; gap: 10px; padding: 8px 6px; border: 0; border-radius: 12px; background: none; text-align: left; font: inherit; font-size: 0.92rem; font-weight: 550; color: #2E2B40; cursor: pointer; }
+.nm-m-services .nm-svc-art, .nm-m-services .nm-svc-ic { width: 34px; height: 34px; flex: none; border-radius: 10px; }
+.nm-m-link .nav-trips-n { margin-left: 4px; }

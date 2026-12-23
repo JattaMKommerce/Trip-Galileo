@@ -16,7 +16,7 @@
 
 .whd-top { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 28px; align-items: start; margin-bottom: 20px; }
 .whd-overview { min-width: 0; display: flex; flex-direction: column; gap: 18px; }
-.whd-rail { display: flex; flex-direction: column; gap: 14px; position: sticky; top: calc(84px + var(--cats-h, 0px)); }
+.whd-rail { display: flex; flex-direction: column; gap: 14px; position: sticky; top: 84px; }
 /* the gallery, full width: one large photo and four smaller ones (Expedia-style) */
 .whd-mosaic { position: relative; display: grid; grid-template-columns: 2fr 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 6px; height: clamp(300px, 30vw, 420px); border-radius: 18px; overflow: hidden; margin: 6px 0 22px; }
 .whd-mosaic.is-three { grid-template-columns: 2fr 1fr; }
@@ -42,7 +42,7 @@
 .whd-cancel.ok { color: #1f8a5b; }
 .whd-cancel.no { color: #b4464b; }
 
-.whd-card { background: #fff; border: 1px solid var(--hd-line); border-radius: 16px; padding: 18px 20px; margin-bottom: 16px; scroll-margin-top: calc(140px + var(--cats-h, 0px)); }
+.whd-card { background: #fff; border: 1px solid var(--hd-line); border-radius: 16px; padding: 18px 20px; margin-bottom: 16px; scroll-margin-top: 140px; }
 .whd-card h3 { margin: 0 0 12px; font-size: 1.15rem; color: var(--hd-plum); }
 .whd-card h4 { margin: 0 0 8px; font-size: .95rem; color: var(--hd-plum); }
 .whd-about .whd-why { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 6px; }
@@ -51,7 +51,7 @@
 .whd-desc summary { cursor: pointer; color: var(--hd-coral); font-weight: 600; font-size: 14px; }
 .whd-desc p { white-space: pre-line; font-size: 14px; line-height: 1.6; margin: 8px 0 0; }
 
-.whd-tabs { position: sticky; top: calc(72px + var(--cats-h, 0px)); z-index: 5; display: flex; gap: 4px; overflow-x: auto; background: rgba(255, 255, 255, .96); backdrop-filter: blur(6px); border: 1px solid var(--hd-line); border-radius: 14px; padding: 6px; margin-bottom: 16px; scrollbar-width: none; }
+.whd-tabs { position: sticky; top: 72px; z-index: 5; display: flex; gap: 4px; overflow-x: auto; background: rgba(255, 255, 255, .96); backdrop-filter: blur(6px); border: 1px solid var(--hd-line); border-radius: 14px; padding: 6px; margin-bottom: 16px; scrollbar-width: none; }
 .whd-tabs::-webkit-scrollbar { display: none; }
 .whd-tabs button { flex: none; border: 0; background: none; padding: 9px 14px; border-radius: 10px; font-weight: 600; font-size: 14px; color: var(--hd-muted); cursor: pointer; }
 .whd-tabs button.is-on { background: var(--hd-ivory); color: var(--hd-coral); }
@@ -184,7 +184,7 @@ html.whd-locked { overflow: hidden; }
   .whd-mosaic { height: 240px; grid-template-columns: 1fr; grid-template-rows: 1fr; }
   .whd-mosaic .whd-tile:not(.whd-tile-main) { display: none; }
   .whd-tile-main { grid-row: auto; }
-  .whd-tabs { top: calc(60px + var(--cats-h, 0px)); }
+  .whd-tabs { top: 60px; }
   .whd-room { grid-template-columns: 1fr; }
   .whd-room-info { border-right: 0; border-bottom: 1px solid var(--hd-line); }
   .whd-plan { grid-template-columns: 1fr; }
@@ -241,4 +241,4 @@ html.whd-locked { overflow: hidden; }
 }
 
 /* opening a hotel or the checkout scrolls to its top: keep it clear of the fixed header */
-.world-hotel, .world-top-anchor { scroll-margin-top: calc(84px + var(--cats-h, 0px)); }
+.world-hotel, .world-top-anchor { scroll-margin-top: 84px; }
