@@ -7,20 +7,26 @@
    ========================================================================== */
 :root {
   /* palette */
-  --sm-blue: #1668E3;          /* actions, links, selected states, icons */
+  /* Expedia use (2026-12-23 pass): navy text on white does most of the work; blue only for the
+     main action of a screen, links, the selected tab, focus and form ticks; green for good news
+     (free cancellation, ratings, included); yellow only for offers and the member stripe */
+  --sm-blue: #1668E3;          /* main actions, links, selected tab, focus */
   --sm-blue-hover: #1257C7;    /* hover / pressed */
-  --sm-blue-line: #B9D1F5;     /* light blue outlines */
+  --sm-blue-line: #DFE0E4;     /* outlines (neutral hairline; was light blue) */
+  --sm-green: #227950;         /* free cancellation, ratings, included, success */
+  --sm-green-soft: #E7F6ED;
+  --sm-chip-on: #E8EEF5;       /* selected chip / segment: light fill + navy ring */
   --sm-yellow: #FCDB32;        /* offers, discount labels, small highlights only */
   --sm-yellow-soft: #FFF6C2;
   --sm-white: #FFFFFF;
-  --sm-bg: #F3F7FC;            /* page sections */
-  --sm-pale: #E9F1FC;          /* supporting sections, selected rows, tints */
-  --sm-surface: #F8FAFD;
+  --sm-bg: #EFF3F7;            /* page sections, quiet panels (Expedia surface) */
+  --sm-pale: #EFF3F7;          /* supporting panels, info notes */
+  --sm-surface: #F7F8FA;
   --sm-navy: #191E3B;          /* headings and text */
   --sm-text-2: #5B6578;        /* secondary text */
   --sm-text-3: #7D8698;        /* hints, placeholders */
-  --sm-border: #DFE4EC;        /* subtle borders */
-  --sm-line-strong: #C3CBD8;
+  --sm-border: #DFE0E4;        /* card hairline */
+  --sm-line-strong: #A9ADBC;   /* field and secondary-button outline */
   --sm-focus: 0 0 0 3px rgba(22, 104, 227, 0.22);
 
   /* type */
@@ -28,10 +34,11 @@
   --sm-h1: 32px; --sm-h2: 24px; --sm-h3: 18px; --sm-body: 14px; --sm-label: 13px; --sm-price: 24px;
 
   /* shape */
-  --sm-radius: 8px;            /* buttons, inputs */
+  --sm-radius: 8px;            /* inputs */
+  --sm-radius-btn: 999px;      /* buttons are pills */
   --sm-radius-card: 12px;      /* cards */
   --sm-shadow: 0 1px 3px rgba(25, 30, 59, 0.08), 0 1px 2px rgba(25, 30, 59, 0.04);
-  --sm-shadow-hover: 0 4px 14px rgba(25, 30, 59, 0.12);
+  --sm-shadow-hover: 0 4px 12px rgba(25, 30, 59, 0.12);
 
   /* the older layers' names */
   --font-display: var(--sm-font);
@@ -45,13 +52,13 @@
   --radius-md: 8px;
   --radius-lg: 12px;
   --radius-xl: 16px;
-  --shadow-subtle: var(--sm-shadow);
-  --shadow-card: var(--sm-shadow);
+  --shadow-subtle: none;
+  --shadow-card: none;
   --shadow-hover: var(--sm-shadow-hover);
-  --tg-shadow: 0 0 0 1px var(--sm-border), 0 1px 3px rgba(25, 30, 59, 0.06);
+  --tg-shadow: 0 0 0 1px var(--sm-border);
   --tg-shadow-hover: 0 0 0 1px var(--sm-line-strong), var(--sm-shadow-hover);
   --vy-radius: 12px;
-  --vy-grad: linear-gradient(90deg, var(--sm-blue), var(--sm-blue));
+  --vy-grad: var(--sm-navy);
   --tg-band: var(--sm-bg);
 }
 .tp { --font-display: var(--sm-font); }
@@ -76,21 +83,21 @@ html:not(.is-app) h3:not(.bz *) { font-size: var(--sm-h3) !important; font-weigh
   html:not(.is-app) { --sm-h1: 26px; --sm-h2: 20px; --sm-h3: 16px; --sm-price: 20px; }
 }
 
-/* ---------- primary buttons: blue, white text, 8px corners ---------- */
-html:not(.is-app) :is(.hs-btn:not(.is-wa):not(.is-light):not(.is-ghost), .vy-btn.is-ink, .tc-enquire, .bd-submit, .btn-primary,
-  .lux-btn-ink, .pcard-enquire, .lux-footer .lux-btn-gold, .btn-vita-pill):not(.bz *) {
+/* ---------- primary buttons: blue pill, white text ---------- */
+html:not(.is-app) :is(.hs-btn:not(.is-wa):not(.is-light):not(.is-ghost), .vy-btn.is-ink, .bd-submit, .btn-primary,
+  .lux-btn-ink, .lux-footer .lux-btn-gold, .btn-vita-pill):not(.bz *) {
   background: var(--sm-blue) !important;
   color: var(--sm-white) !important;
   border: 1px solid var(--sm-blue) !important;
   box-shadow: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  border-radius: var(--sm-radius) !important;
+  border-radius: var(--sm-radius-btn) !important;
   font-size: 14px;
   font-weight: 600;
 }
-html:not(.is-app) :is(.hs-btn:not(.is-wa):not(.is-light):not(.is-ghost), .vy-btn.is-ink, .tc-enquire, .bd-submit, .btn-primary,
-  .lux-btn-ink, .pcard-enquire, .lux-footer .lux-btn-gold, .btn-vita-pill):not(.bz *):hover {
+html:not(.is-app) :is(.hs-btn:not(.is-wa):not(.is-light):not(.is-ghost), .vy-btn.is-ink, .bd-submit, .btn-primary,
+  .lux-btn-ink, .lux-footer .lux-btn-gold, .btn-vita-pill):not(.bz *):hover {
   background: var(--sm-blue-hover) !important;
   border-color: var(--sm-blue-hover) !important;
   color: var(--sm-white) !important;
@@ -112,3 +119,37 @@ html:not(.is-app) :is(.hs-btn, .vy-btn.is-ink, .tc-enquire, .bd-submit, .btn-pri
 html:not(.is-app) :is(.booking-price, .cab-offer-price, .rfq-quote-price):not(.bz *) {
   font-family: var(--sm-font); font-size: var(--sm-price) !important; font-weight: 700 !important; letter-spacing: -0.01em; color: var(--sm-navy);
 }
+
+/* ---------- Expedia pass (2026-12-23): cards, secondary buttons, colour roles ---------- */
+/* buttons repeated on every card (See rooms, Lock price, Enquire…): white pill, blue text, grey hairline;
+   the one main action of a screen stays the blue pill above */
+html:not(.is-app) :is(.hc-book, .tc-enquire, .pcard-enquire, .cab-offer-pick, .whd-dir-btn.is-main, .ft-biz-go, .ft-app-btn, .drive-with-us, .th-btn.is-light, .fl-card .btn-primary):not(.bz *) {
+  background: var(--sm-white) !important;
+  color: var(--sm-blue) !important;
+  border: 1px solid var(--sm-line-strong) !important;
+  border-radius: var(--sm-radius-btn) !important;
+  box-shadow: none !important;
+  font-weight: 600;
+}
+html:not(.is-app) :is(.hc-book, .tc-enquire, .pcard-enquire, .cab-offer-pick, .whd-dir-btn.is-main, .ft-biz-go, .ft-app-btn, .drive-with-us, .th-btn.is-light, .fl-card .btn-primary):not(.bz *):hover {
+  background: var(--sm-surface) !important;
+  border-color: var(--sm-navy) !important;
+}
+html:not(.is-app) :is(.hc-book, .tc-enquire, .pcard-enquire, .cab-offer-pick, .ft-biz-go, .ft-app-btn, .drive-with-us, .th-btn.is-light):not(.bz *) svg { color: currentColor; }
+/* the chosen cab's pick button reads as chosen */
+html:not(.is-app) .cab-offer.is-on .cab-offer-pick { background: var(--sm-navy) !important; color: var(--sm-white) !important; border-color: var(--sm-navy) !important; }
+
+/* cards: white, 1px hairline, 12px corners, flat; a soft lift on hover only where the card opens something */
+html:not(.is-app) :is(.hc, .wr-card, .fl-card, .mx-pkg, .tc, .tc-card, .pcard, .ttd-card, .st-card, .hmx-card, .sg-card, .cab-offer, .rfq-quote, .trip-card, .ib-card, .xp-card):not(.bz *) {
+  border-radius: var(--sm-radius-card);
+  box-shadow: none;
+}
+html:not(.is-app) :is(.hc, .wr-card, .fl-card, .mx-pkg, .ttd-card, .sg-card, .trip-card):not(.bz *) { border: 1px solid var(--sm-border); }
+html:not(.is-app) :is(.hc, .wr-card, .fl-card, .mx-pkg, .sg-card, .trip-card):not(.bz *):hover { box-shadow: var(--sm-shadow-hover); }
+/* big home and page panels: hairline instead of shadows */
+html:not(.is-app) :is(.mx-card, .mx-whyx, .mx-cta, .st, .enquiry-card):not(.bz *) { box-shadow: none; border: 1px solid var(--sm-border); border-radius: 16px; }
+/* inputs: 8px corners and a visible grey outline, as on Expedia */
+:where(html:not(.is-app)) :where(input:not([type='checkbox']):not([type='radio']):not([type='range']), select, textarea) { border-color: var(--sm-line-strong); }
+
+/* ratings and good news are green */
+html:not(.is-app) :is(.hc-score b, .wr-score b, .whd-score b, .world-rating b, .world-review-score > b):not(.bz *) { background: var(--sm-green); color: var(--sm-white); }

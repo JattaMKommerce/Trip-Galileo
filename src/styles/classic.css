@@ -104,16 +104,16 @@
   border: 0;
   box-shadow: var(--tg-shadow);
 }
-.white-card, .enquiry-card, .booking-card, .account-main-card, .eq-form, .eq-summary, .mx-card { border-radius: 20px; }
+.white-card, .enquiry-card, .booking-card, .account-main-card, .eq-form, .eq-summary, .mx-card { border-radius: 12px; }
 .white-card:hover, .departure-row:not(.is-static):hover { border-color: transparent; box-shadow: var(--tg-shadow-hover); transform: translateY(-3px); }
 .account-promo { background: var(--tg-ivory); box-shadow: inset 0 0 0 1px var(--tg-line-2); }
 .article-cta { background: var(--tg-ivory); box-shadow: inset 0 0 0 1px var(--tg-line-2); }
-.empty-state { background: var(--tg-ivory-2); border: 1px dashed var(--tg-line); border-radius: 20px; }
+.empty-state { background: var(--tg-ivory-2); border: 1px dashed var(--tg-line); border-radius: 12px; }
 .itinerary-day.is-open { box-shadow: var(--tg-shadow-hover); }
-.day-badge, .departure-date, .step-list li > span { background: var(--sm-blue); }
+.day-badge, .departure-date, .step-list li > span { background: var(--sm-navy); }
 .departure-date span { color: var(--tg-gold-soft); opacity: 1; }
 .account-card-icon, .service-icon, .booking-history-icon { background: var(--tg-hover); color: var(--tg-gold); }
-.account-avatar { background: var(--sm-blue); }
+.account-avatar { background: var(--sm-navy); }
 .contact-item svg, .fact-grid svg, .usp-row svg, .tc-meta svg, .eq-summary dl > div.is-set dt svg { color: var(--tg-gold); }
 .status-pill-unsaved, .status-badge.is-pending { background: var(--sm-bg); color: var(--sm-navy); }
 .chip, .tc-tags span { background: transparent; border: 1px solid var(--tg-line); color: var(--tg-soft); }
@@ -147,9 +147,9 @@
 
 /* selected options: ink, like the globe's pins and pills */
 .pill-tabs, .vy-seg, .mx-chips { background: transparent; box-shadow: inset 0 0 0 1px var(--tg-line); padding: 3px; }
-.pill-tab.is-active, .vy-seg button.is-on, .mx-chips button.is-on { background: var(--sm-blue); color: #fff; border-color: transparent; box-shadow: none; }
+.pill-tab.is-active, .vy-seg button.is-on, .mx-chips button.is-on { background: var(--sm-chip-on); color: var(--sm-navy); border-color: transparent; box-shadow: none; }
 .xp-chip.is-on, .eq-months button.is-on, .ss-chips button.is-on, .ss-fares button.is-on, .ss-opts label.is-on {
-  background: var(--sm-blue) !important; color: #fff !important; border-color: var(--sm-blue) !important; box-shadow: none !important;
+  background: var(--sm-chip-on) !important; color: var(--sm-navy) !important; border-color: var(--sm-navy) !important; box-shadow: none !important;
 }
 .xp-chip.is-on svg, .xp-chip.is-on em, .eq-months button.is-on b, .eq-months button.is-on small { color: #fff !important; }
 .ss-opts label.is-on input { accent-color: var(--tg-gold-soft); }
@@ -163,19 +163,19 @@
 }
 
 /* ---------- trip cards ---------- */
-.tc { border: 0; border-radius: 20px; box-shadow: var(--tg-shadow); }
+.tc { border: 0; border-radius: 12px; box-shadow: var(--tg-shadow); }
 .tc:hover { transform: translateY(-4px); box-shadow: var(--tg-shadow-hover); }
 .tc-dur, .mx-pkg-dur { background: rgba(255, 255, 255, 0.94); color: var(--tg-ink); font-weight: 600; box-shadow: 0 6px 18px -8px rgba(25, 30, 59, 0.4); }
 .tc-dur svg, .mx-pkg-dur svg { color: var(--tg-gold); }
-.tc-tag { background: var(--sm-blue); color: #fff; }
+.tc-tag { background: var(--sm-navy); color: #fff; }
 .tc-tag::first-letter { color: var(--tg-gold-soft); }
-.tc-heart.is-on, .mx-pkg-heart.is-on { background: #fff; color: var(--sm-blue-hover); }
+.tc-heart.is-on, .mx-pkg-heart.is-on { background: #fff; color: var(--sm-navy); }
 .tc-meta { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--tg-mute); }
 .tc-title { font-family: var(--sm-font); font-weight: 500; font-size: 1.65rem; line-height: 1.08; letter-spacing: -0.005em; color: var(--tg-ink); }
 .tc-title:hover { color: var(--tg-gold); }
 .tc-foot { border-top: 1px solid var(--tg-line-2); }
 .tc-price b { font-weight: 600; font-size: 1.05rem; color: var(--tg-ink); }
-.tc-enquire { background: var(--sm-blue) !important; color: #fff !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none; }
+.tc-enquire { background: var(--sm-white) !important; color: var(--sm-blue) !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none; }
 .tc-enquire:hover { background: var(--tg-ink-2) !important; color: #fff !important; box-shadow: 0 10px 22px -12px rgba(25, 30, 59, 0.6) !important; }
 .tc-enquire svg { color: var(--tg-gold-soft) !important; }
 @container (max-width: 330px) { .tc-title { font-size: 1.45rem; } }
@@ -205,7 +205,7 @@
 .mx-head p { color: var(--tg-soft); }
 .mx-eyebrow { display: block; margin: 0 0 8px; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.24em; text-transform: uppercase; color: var(--tg-gold); }
 .mx-chips button { color: var(--tg-soft); font-weight: 600; }
-.mx-pkg, .mx-route, .mx-dep, .mx-quote { border: 0; box-shadow: 0 0 0 1px var(--tg-line-2); border-radius: 16px; }
+.mx-pkg, .mx-route, .mx-dep, .mx-quote { border: 0; box-shadow: 0 0 0 1px var(--tg-line-2); border-radius: 12px; }
 .mx-pkg:hover, .mx-route:hover { transform: translateY(-3px); box-shadow: var(--tg-shadow-hover); border-color: transparent; }
 .mx-pkg-body b { font-family: var(--sm-font); font-weight: 600; font-size: 1.3rem; line-height: 1.15; }
 .mx-pkg-body small, .mx-route small { font-size: 0.66rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--tg-mute); }
@@ -234,7 +234,7 @@
 .mx-faq li > button svg { color: var(--tg-mute); }
 .mx-faq-a p { color: var(--tg-soft); }
 /* the last call: ivory, a serif line, an ink button */
-.mx-cta { padding: 34px 36px; border-radius: 20px; background: var(--tg-band); box-shadow: inset 0 0 0 1px var(--tg-line-2); }
+.mx-cta { padding: 34px 36px; border-radius: 12px; background: var(--tg-band); box-shadow: inset 0 0 0 1px var(--tg-line-2); }
 .mx-cta b { font-family: var(--sm-font); font-weight: 500; font-size: 2rem; line-height: 1.1; margin-bottom: 6px; }
 .mx-cta small { color: var(--tg-soft); }
 
@@ -251,17 +251,17 @@
 .booking-price { font-family: var(--sm-font); font-weight: 600; font-size: 2.5rem; letter-spacing: -0.01em; line-height: 1.05; }
 .booking-price small { font-family: var(--font-body); }
 .booking-total strong { font-family: var(--sm-font); font-weight: 600; font-size: 1.6rem; }
-.incl-box { border-radius: 18px; }
+.incl-box { border-radius: 12px; }
 .incl-box.is-yes { background: var(--sm-bg); border-color: #D9E7D6; }
-.incl-box.is-yes svg { color: #2F6B4C; }
+.incl-box.is-yes svg { color: var(--sm-green); }
 .incl-box.is-no { background: var(--sm-bg); border-color: var(--sm-border); }
 .incl-box.is-no svg { color: #9B4A3A; }
-.eq-progress li.is-on::before, .eq-progress li.is-done::before { background: var(--sm-blue); }
-.eq-progress li.is-done button, .eq-progress li.is-done button span { color: #2F6B4C; }
-.eq-progress li.is-done button span { background: #E7F1EA; }
+.eq-progress li.is-on::before, .eq-progress li.is-done::before { background: var(--sm-navy); }
+.eq-progress li.is-done button, .eq-progress li.is-done button span { color: var(--sm-green); }
+.eq-progress li.is-done button span { background: var(--sm-green-soft); }
 .eq-summary-img span { font-family: var(--sm-font); font-weight: 500; font-size: 1.7rem; }
 .tb-head h3 { font-weight: 500; font-size: 2rem; }
-.tb-pill { background: var(--sm-blue); }
+.tb-pill { background: var(--sm-navy); }
 .tb-pill svg { color: var(--tg-gold-soft); }
 
 @media (max-width: 640px) {

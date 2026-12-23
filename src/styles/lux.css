@@ -58,7 +58,7 @@
 .btn { border-radius: 999px; }
 .btn-primary { background: var(--ink); }
 .btn-primary:hover { background: var(--ink-2); }
-.white-card { border-radius: 22px; }
+.white-card { border-radius: 12px; }
 .lux-btn {
   display: inline-flex;
   align-items: center;
@@ -119,7 +119,7 @@
 .board {
   background: linear-gradient(180deg, var(--sm-navy), var(--sm-navy));
   border: 1px solid rgba(252, 219, 50, 0.22);
-  border-radius: 28px;
+  border-radius: 16px;
   padding: 30px 30px 18px;
   box-shadow: 0 40px 80px -40px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
@@ -157,7 +157,7 @@
 .qv-close { position: absolute; top: 18px; right: 18px; z-index: 3; }
 .qv-body { padding: 28px 30px 120px; }
 .qv-meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 28px; }
-.qv-meta div { padding: 14px; border: 1px solid var(--hairline); border-radius: 16px; }
+.qv-meta div { padding: 14px; border: 1px solid var(--hairline); border-radius: 12px; }
 .qv-meta span { display: block; font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--sm-text-3); }
 .qv-meta strong { font-family: var(--font-display); font-size: 1.35rem; color: var(--ink); }
 .qv h3 { font-family: var(--font-display); font-size: 1.55rem; color: var(--ink); margin: 26px 0 14px; }
@@ -182,7 +182,7 @@
 .qv-bar > div:first-child { flex: 1; }
 .icon-btn { width: 44px; height: 44px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--hairline); color: var(--ink); background: #FFFFFF; transition: all 0.3s; }
 .icon-btn:hover { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
-.icon-btn.is-wa { color: #128C4A; }
+.icon-btn.is-wa { color: var(--sm-green); }
 .icon-btn.is-wa:hover { background: #25D366; color: #FFFFFF; border-color: #25D366; }
 
 /* ==========================================================================
@@ -193,4 +193,4 @@
 
 @media (max-width: 900px) {  .explorer { grid-template-columns: 1fr; }  .months { grid-template-columns: repeat(12, minmax(64px, 1fr)); overflow-x: auto; scrollbar-width: none; }  .planner, .promise, .voices, .faq-split { grid-template-columns: 1fr; gap: 48px; }}
 
-@media (max-width: 640px) {  .board { padding: 20px 16px 10px; border-radius: 22px; }  .qv-meta { grid-template-columns: 1fr 1fr 1fr; }}
+@media (max-width: 640px) {  .board { padding: 20px 16px 10px; border-radius: 12px; }  .qv-meta { grid-template-columns: 1fr 1fr 1fr; }}
