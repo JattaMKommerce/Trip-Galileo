@@ -884,7 +884,7 @@ def deploy_once(cfg, log, net, trigger, hint, force):
     except Exception as e:
         warnings.append('deploy agent not updated: %s' % e)
         log('deploy agent not updated: %s' % e, 'warn')
-    st.set_status(state='live', finished=now(), problems=[], warnings=warnings,
+    st.set_status(state='live', finished=now(), problems=[], warnings=warnings, last_error=None, last_error_at=None,
                   message='%s is live and passed every check; %s' % (sha[:7], note))
     try:
         cleanup(cfg, st)

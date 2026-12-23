@@ -63,12 +63,12 @@ export const RecentActivity: React.FC = () => {
   );
 };
 
-/* ---------- the two pictures (TripGalileo's own, square) ---------- */
+/* ---------- the two pictures (TripGalileo's own, 16:9, under the text) ---------- */
 
 const Pic: React.FC<{ name: string; alt: string }> = ({ name, alt }) => (
   <picture className="hmx-pic">
-    <source srcSet={`/images/home/${name}.webp`} type="image/webp" />
-    <img src={`/images/home/${name}.jpg`} alt={alt} width={800} height={800} loading="lazy" decoding="async" />
+    <source srcSet={`/images/home/${name}-wide.webp`} type="image/webp" />
+    <img src={`/images/home/${name}-wide.jpg`} alt={alt} width={1200} height={675} loading="lazy" decoding="async" />
   </picture>
 );
 
