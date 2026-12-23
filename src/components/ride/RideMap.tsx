@@ -72,8 +72,8 @@ export const RideMap: React.FC<Props> = ({ pickup, stops, drop, path, cars, driv
     if (!m || !g) return;
     g.clearLayers();
     if (path && path.length > 1) {
-      L.polyline(path.map((p) => [p.lat, p.lng] as [number, number]), { color: '#1E2130', weight: 9, opacity: 0.16 }).addTo(g);
-      L.polyline(path.map((p) => [p.lat, p.lng] as [number, number]), { color: '#1E2130', weight: 4.5, opacity: 0.9 }).addTo(g);
+      L.polyline(path.map((p) => [p.lat, p.lng] as [number, number]), { color: '#1668E3', weight: 9, opacity: 0.16 }).addTo(g);
+      L.polyline(path.map((p) => [p.lat, p.lng] as [number, number]), { color: '#1668E3', weight: 4.5, opacity: 0.9 }).addTo(g);
     }
     if (pickup) {
       L.marker([pickup.lat, pickup.lng], { icon: pin('is-pickup'), keyboard: false }).addTo(g);

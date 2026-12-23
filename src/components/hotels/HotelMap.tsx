@@ -55,7 +55,7 @@ export const HotelMap: React.FC<Props> = ({ pins, onOpen, counts, height = 520, 
       if (counts) {
         const n = counts[p.id] || 1;
         const r = 7 + Math.sqrt(n / most) * 26;
-        mark = L.circleMarker([p.lat, p.lng], { radius: r, color: '#F15B50', weight: 1.5, fillColor: '#F15B50', fillOpacity: 0.32 })
+        mark = L.circleMarker([p.lat, p.lng], { radius: r, color: '#1668E3', weight: 1.5, fillColor: '#1668E3', fillOpacity: 0.32 })
           .bindTooltip(`${p.title} · ${p.label}`, { direction: 'top' });
       } else {
         mark = L.marker([p.lat, p.lng], { icon: L.divIcon({ className: `hm-pin${p.on ? ' is-on' : ''}`, html: `<span>${esc(p.label)}</span>`, iconSize: undefined as unknown as L.PointExpression, iconAnchor: [0, 0] }) });

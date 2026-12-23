@@ -130,7 +130,7 @@ const HostedCrmRedirect: React.FC<{ path: string }> = ({ path }) => {
 
   return (
     <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', background: '#211F34', color: '#FFFFFF', padding: '24px', textAlign: 'center' }}>
-      <div style={{ maxWidth: '420px', background: '#FFFFFF', color: '#27243B', borderRadius: '14px', padding: '28px', boxShadow: '0 20px 45px rgba(0,0,0,0.3)' }}>
+      <div style={{ maxWidth: '420px', background: '#FFFFFF', color: 'var(--sm-navy)', borderRadius: '14px', padding: '28px', boxShadow: '0 20px 45px rgba(0,0,0,0.3)' }}>
         <h1 style={{ fontSize: '1.2rem', fontWeight: 800, margin: '0 0 8px' }}>Redirecting to TripGalileo CRM…</h1>
         <p style={{ fontSize: '0.88rem', color: '#6F6C83', margin: '0 0 18px' }}>
           Opening the hosted TripGalileo CRM portal.

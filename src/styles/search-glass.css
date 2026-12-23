@@ -9,27 +9,27 @@
   backdrop-filter: blur(22px) saturate(170%);
   border: 1px solid rgba(255, 255, 255, 0.7);
   border-radius: 22px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 1px 2px rgba(16, 18, 30, 0.06), 0 24px 60px -30px rgba(16, 18, 30, 0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 1px 2px rgba(25, 30, 59, 0.06), 0 24px 60px -30px rgba(25, 30, 59, 0.45);
   padding: 0 0 30px;
 }
 
 /* tabs (Expedia-style): illustrated icon above the name, a calm underline on the one in use */
-.th ~ .site-content-white .ss-tabs-art { justify-content: center; gap: 4px; padding: 14px 14px 0; border-bottom: 1px solid rgba(30, 33, 48, 0.07); }
-.th ~ .site-content-white .ss-tabs-art button { flex-direction: column; gap: 6px; min-width: 104px; padding: 4px 12px 12px; border-radius: 12px 12px 0 0; font-size: 0.84rem; font-weight: 600; color: #4A4858; transition: color 0.2s, background 0.2s; }
-.th ~ .site-content-white .ss-tabs-art button:hover { background: rgba(255, 255, 255, 0.55); color: #26233A; }
-.th ~ .site-content-white .ss-tabs-art button::after { left: 16%; right: 16%; height: 3px; background: #3B2A4A; }
-.th ~ .site-content-white .ss-tabs-art button.is-on { color: #26233A; }
+.th ~ .site-content-white .ss-tabs-art { justify-content: center; gap: 4px; padding: 14px 14px 0; border-bottom: 1px solid rgba(25, 30, 59, 0.07); }
+.th ~ .site-content-white .ss-tabs-art button { flex-direction: column; gap: 6px; min-width: 104px; padding: 4px 12px 12px; border-radius: 12px 12px 0 0; font-size: 0.84rem; font-weight: 600; color: var(--sm-text-2); transition: color 0.2s, background 0.2s; }
+.th ~ .site-content-white .ss-tabs-art button:hover { background: rgba(255, 255, 255, 0.55); color: var(--sm-navy); }
+.th ~ .site-content-white .ss-tabs-art button::after { left: 16%; right: 16%; height: 3px; background: var(--sm-blue); }
+.th ~ .site-content-white .ss-tabs-art button.is-on { color: var(--sm-navy); }
 .th ~ .site-content-white .ss-tabs-art .ss-art { width: 40px; height: 40px; }
 
 /* the fields: thinner, lighter text */
 .th ~ .site-content-white .ss-body { padding: 12px 22px 0; }
 .th ~ .site-content-white .ss-opts { margin-bottom: 8px; gap: 6px; }
 .th ~ .site-content-white .ss-opts label { padding: 4px 12px; font-size: 0.82rem; }
-.th ~ .site-content-white .ss-opts label.is-on { background: #1E2130; color: #fff; border-color: #1E2130; box-shadow: none; }
-.th ~ .site-content-white .ss-opts label.is-on input { accent-color: #F15B50; }
-.th ~ .site-content-white .ss-row { background: rgba(255, 255, 255, 0.82); border-color: rgba(30, 33, 48, 0.08); border-radius: 14px; }
+.th ~ .site-content-white .ss-opts label.is-on { background: var(--sm-blue); color: #fff; border-color: var(--sm-blue); box-shadow: none; }
+.th ~ .site-content-white .ss-opts label.is-on input { accent-color: var(--sm-blue); }
+.th ~ .site-content-white .ss-row { background: rgba(255, 255, 255, 0.82); border-color: rgba(25, 30, 59, 0.08); border-radius: 14px; }
 .th ~ .site-content-white .ss-field-btn { padding: 9px 16px; border-radius: 14px; }
-.th ~ .site-content-white .ss-label { font-size: 0.66rem; letter-spacing: 0.09em; color: #8A8893; }
+.th ~ .site-content-white .ss-label { font-size: 0.66rem; letter-spacing: 0.09em; color: var(--sm-text-3); }
 .th ~ .site-content-white .ss-main { margin-top: 2px; font-size: 1.3rem; line-height: 1.2; }
 .th ~ .site-content-white .ss-main small { font-size: 0.8rem; }
 .th ~ .site-content-white .ss-main em { font-size: 0.92rem; }
@@ -40,11 +40,11 @@
 /* the button: a soft brand coral */
 .th ~ .site-content-white .ss-go {
   height: 46px; padding: 0 28px; border-radius: 999px; font-size: 0.95rem; font-weight: 700;
-  background: linear-gradient(135deg, #EE8B7C, #E5786A 55%, #D96C5E); color: #fff;
-  box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.95), 0 12px 24px -14px rgba(201, 98, 84, 0.6);
+  background: linear-gradient(135deg, var(--sm-blue), var(--sm-blue) 55%, var(--sm-blue)); color: #fff;
+  box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.95), 0 12px 24px -14px rgba(22, 104, 227, 0.6);
 }
 .th ~ .site-content-white .ss-go svg { color: #fff; }
-.th ~ .site-content-white .ss-go:hover { background: linear-gradient(135deg, #E5786A, #D3685A); box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.95), 0 14px 26px -14px rgba(201, 98, 84, 0.7); }
+.th ~ .site-content-white .ss-go:hover { background: linear-gradient(135deg, var(--sm-blue), var(--sm-blue)); box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.95), 0 14px 26px -14px rgba(22, 104, 227, 0.7); }
 
 @media (max-width: 900px) {
   .th ~ .site-content-white .ss-tabs-art button { min-width: 88px; padding: 4px 8px 10px; }

@@ -119,7 +119,7 @@ export const LeadEnquiryModal: React.FC<LeadEnquiryModalProps> = ({
             <div className="lead-split-right">
               <div style={{ marginBottom: '18px' }}>
                 <div className="lead-enquire-script">Enquire Now</div>
-                <h2 style={{ fontSize: '1.55rem', fontWeight: 900, letterSpacing: '-0.02em', color: '#27243B', marginBottom: '4px' }}>
+                <h2 style={{ fontSize: '1.55rem', fontWeight: 900, letterSpacing: '-0.02em', color: 'var(--sm-navy)', marginBottom: '4px' }}>
                   {initialPackage ? `PLAN TRIP: ${initialPackage.title.toUpperCase()}` : 'PLAN YOUR DREAM TRIP'}
                 </h2>
                 <p style={{ fontSize: '0.86rem', color: 'var(--text-muted)', margin: 0 }}>
@@ -330,7 +330,7 @@ export const LeadEnquiryModal: React.FC<LeadEnquiryModalProps> = ({
 
             <p style={{ fontSize: '0.95rem', color: 'var(--text-sub)', lineHeight: '1.6', maxWidth: '460px', margin: '0 auto 28px auto' }}>
               Thank you, <strong style={{ color: 'var(--text-dark)' }}>{name}</strong>! Your inquiry for{' '}
-              <strong style={{ color: '#5D5699' }}>{destination || initialPackage?.title || 'your holiday'}</strong> has been assigned to our senior travel consultant.
+              <strong style={{ color: 'var(--sm-blue)' }}>{destination || initialPackage?.title || 'your holiday'}</strong> has been assigned to our senior travel consultant.
             </p>
 
             <div style={{
@@ -345,9 +345,9 @@ export const LeadEnquiryModal: React.FC<LeadEnquiryModalProps> = ({
                 Next Steps:
               </div>
               <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '0.88rem', color: 'var(--text-sub)' }}>
-                <li><Check size={14} color="#5D5699" /> We will verify hotel room availability and updated flight rates.</li>
-                <li><Check size={14} color="#5D5699" /> A customized PDF proposal will be shared via Email and WhatsApp.</li>
-                <li><Check size={14} color="#5D5699" /> Dedicated concierge will call on <strong style={{ color: 'var(--text-dark)' }}>{mobile}</strong>.</li>
+                <li><Check size={14} color="var(--sm-blue)" /> We will verify hotel room availability and updated flight rates.</li>
+                <li><Check size={14} color="var(--sm-blue)" /> A customized PDF proposal will be shared via Email and WhatsApp.</li>
+                <li><Check size={14} color="var(--sm-blue)" /> Dedicated concierge will call on <strong style={{ color: 'var(--text-dark)' }}>{mobile}</strong>.</li>
               </ul>
             </div>
 

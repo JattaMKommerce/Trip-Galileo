@@ -1,0 +1,114 @@
+/* ==========================================================================
+   TripGalileo summer look (2026-12-23): bright, warm travel-platform style.
+   ONE set of design tokens (--sm-*). The colours of the older layers (site, lux,
+   voyage, classic, explore, page styles…) point at these tokens, so a colour is
+   changed here and nowhere else. Loaded after every other global stylesheet.
+   The business page (.bz), the CRM demo scenes and the phone app keep their own look.
+   ========================================================================== */
+:root {
+  /* palette */
+  --sm-blue: #1668E3;          /* actions, links, selected states, icons */
+  --sm-blue-hover: #1257C7;    /* hover / pressed */
+  --sm-blue-line: #B9D1F5;     /* light blue outlines */
+  --sm-yellow: #FCDB32;        /* offers, discount labels, small highlights only */
+  --sm-yellow-soft: #FFF6C2;
+  --sm-white: #FFFFFF;
+  --sm-bg: #F3F7FC;            /* page sections */
+  --sm-pale: #E9F1FC;          /* supporting sections, selected rows, tints */
+  --sm-surface: #F8FAFD;
+  --sm-navy: #191E3B;          /* headings and text */
+  --sm-text-2: #5B6578;        /* secondary text */
+  --sm-text-3: #7D8698;        /* hints, placeholders */
+  --sm-border: #DFE4EC;        /* subtle borders */
+  --sm-line-strong: #C3CBD8;
+  --sm-focus: 0 0 0 3px rgba(22, 104, 227, 0.22);
+
+  /* type */
+  --sm-font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --sm-h1: 32px; --sm-h2: 24px; --sm-h3: 18px; --sm-body: 14px; --sm-label: 13px; --sm-price: 24px;
+
+  /* shape */
+  --sm-radius: 8px;            /* buttons, inputs */
+  --sm-radius-card: 12px;      /* cards */
+  --sm-shadow: 0 1px 3px rgba(25, 30, 59, 0.08), 0 1px 2px rgba(25, 30, 59, 0.04);
+  --sm-shadow-hover: 0 4px 14px rgba(25, 30, 59, 0.12);
+
+  /* the older layers' names */
+  --font-display: var(--sm-font);
+  --tg-serif: var(--sm-font);
+  --font-heading: var(--sm-font);
+  --font-body: var(--sm-font);
+  --font-inter: var(--sm-font);
+  --font-ios: var(--sm-font);
+  --font-serif: var(--sm-font);
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --shadow-subtle: var(--sm-shadow);
+  --shadow-card: var(--sm-shadow);
+  --shadow-hover: var(--sm-shadow-hover);
+  --tg-shadow: 0 0 0 1px var(--sm-border), 0 1px 3px rgba(25, 30, 59, 0.06);
+  --tg-shadow-hover: 0 0 0 1px var(--sm-line-strong), var(--sm-shadow-hover);
+  --vy-radius: 12px;
+  --vy-grad: linear-gradient(90deg, var(--sm-blue), var(--sm-blue));
+  --tg-band: var(--sm-bg);
+}
+.tp { --font-display: var(--sm-font); }
+
+/* ---------- type: Inter everywhere, one scale ---------- */
+html:not(.is-app) body {
+  font-family: var(--sm-font);
+  font-size: var(--sm-body);
+  line-height: 1.5;
+  color: var(--sm-navy);
+  background: var(--sm-white);
+  letter-spacing: normal;
+}
+/* the business page keeps its own type */
+html:not(.is-app) .bz { font-size: 16px; letter-spacing: -0.012em; }
+:where(html:not(.is-app)) :where(h1, h2, h3, h4, h5, h6, button, input, select, textarea) { font-family: var(--sm-font); }
+html:not(.is-app) h1:not(.bz *) { font-size: var(--sm-h1) !important; font-weight: 700 !important; line-height: 1.25 !important; letter-spacing: -0.01em !important; font-style: normal !important; }
+html:not(.is-app) h2:not(.bz *) { font-size: var(--sm-h2) !important; font-weight: 650 !important; line-height: 1.3 !important; letter-spacing: -0.005em !important; font-style: normal !important; }
+html:not(.is-app) h3:not(.bz *) { font-size: var(--sm-h3) !important; font-weight: 600 !important; line-height: 1.35 !important; letter-spacing: 0 !important; font-style: normal !important; }
+:where(html:not(.is-app)) :where(label) { font-size: var(--sm-label); font-weight: 500; }
+@media (max-width: 640px) {
+  html:not(.is-app) { --sm-h1: 26px; --sm-h2: 20px; --sm-h3: 16px; --sm-price: 20px; }
+}
+
+/* ---------- primary buttons: blue, white text, 8px corners ---------- */
+html:not(.is-app) :is(.hs-btn:not(.is-wa):not(.is-light):not(.is-ghost), .vy-btn.is-ink, .tc-enquire, .bd-submit, .btn-primary,
+  .lux-btn-ink, .pcard-enquire, .lux-footer .lux-btn-gold, .btn-vita-pill):not(.bz *) {
+  background: var(--sm-blue) !important;
+  color: var(--sm-white) !important;
+  border: 1px solid var(--sm-blue) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-radius: var(--sm-radius) !important;
+  font-size: 14px;
+  font-weight: 600;
+}
+html:not(.is-app) :is(.hs-btn:not(.is-wa):not(.is-light):not(.is-ghost), .vy-btn.is-ink, .tc-enquire, .bd-submit, .btn-primary,
+  .lux-btn-ink, .pcard-enquire, .lux-footer .lux-btn-gold, .btn-vita-pill):not(.bz *):hover {
+  background: var(--sm-blue-hover) !important;
+  border-color: var(--sm-blue-hover) !important;
+  color: var(--sm-white) !important;
+}
+html:not(.is-app) :is(.hs-btn, .vy-btn.is-ink, .tc-enquire, .bd-submit, .btn-primary):not(.bz *) svg { color: currentColor; }
+
+/* ---------- forms: white fields, light borders, blue focus ---------- */
+:where(html:not(.is-app)) :where(input:not([type='checkbox']):not([type='radio']):not([type='range']), select, textarea) {
+  background-color: var(--sm-white);
+  border-color: var(--sm-border);
+  color: var(--sm-navy);
+}
+:where(html:not(.is-app)) :where(input, select, textarea)::placeholder { color: var(--sm-text-3); }
+:where(html:not(.is-app)) :where(input, select, textarea):focus-visible { outline: none; border-color: var(--sm-blue); box-shadow: var(--sm-focus); }
+:where(html:not(.is-app)) :where(input[type='checkbox'], input[type='radio'], input[type='range']) { accent-color: var(--sm-blue); }
+:where(html:not(.is-app)) :where(a, button, [role='button'], [tabindex]):focus-visible { outline: 2px solid var(--sm-blue); outline-offset: 2px; }
+
+/* ---------- prices ---------- */
+html:not(.is-app) :is(.booking-price, .cab-offer-price, .rfq-quote-price):not(.bz *) {
+  font-family: var(--sm-font); font-size: var(--sm-price) !important; font-weight: 700 !important; letter-spacing: -0.01em; color: var(--sm-navy);
+}

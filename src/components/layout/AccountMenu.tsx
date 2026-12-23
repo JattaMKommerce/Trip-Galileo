@@ -22,8 +22,8 @@ export const TierRing: React.FC<{ r: Rewards; size?: number }> = ({ r, size = 34
   const C = 2 * Math.PI * R;
   return (
     <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="am-ring" aria-hidden="true">
-      <circle cx={size / 2} cy={size / 2} r={R} fill="none" stroke="#ECE7EF" strokeWidth="3" />
-      <circle cx={size / 2} cy={size / 2} r={R} fill="none" stroke="#3B2A4A" strokeWidth="3" strokeLinecap="round"
+      <circle cx={size / 2} cy={size / 2} r={R} fill="none" stroke="var(--sm-border)" strokeWidth="3" />
+      <circle cx={size / 2} cy={size / 2} r={R} fill="none" stroke="var(--sm-blue)" strokeWidth="3" strokeLinecap="round"
         strokeDasharray={`${Math.max(0.001, p) * C} ${C}`} transform={`rotate(-90 ${size / 2} ${size / 2})`} />
     </svg>
   );

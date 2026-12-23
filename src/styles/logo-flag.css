@@ -9,7 +9,7 @@
 .tg-logo img {
   user-select: none;
   /* a soft gold glow that breathes */
-  filter: drop-shadow(0 1px 1px rgba(16, 13, 40, 0.18)) drop-shadow(0 0 0 rgba(226, 185, 90, 0));
+  filter: drop-shadow(0 1px 1px rgba(25, 30, 59, 0.18)) drop-shadow(0 0 0 rgba(252, 219, 50, 0));
   animation: tgLogoGlow 3.6s ease-in-out infinite;
 }
 .tg-logo-shine {
@@ -27,8 +27,8 @@
   55%, 100% { background-position: -20% 0; }
 }
 @keyframes tgLogoGlow {
-  0%, 100% { filter: drop-shadow(0 1px 1px rgba(16, 13, 40, 0.18)) drop-shadow(0 0 0 rgba(226, 185, 90, 0)); }
-  30% { filter: drop-shadow(0 1px 1px rgba(16, 13, 40, 0.18)) drop-shadow(0 0 6px rgba(226, 185, 90, 0.55)); }
+  0%, 100% { filter: drop-shadow(0 1px 1px rgba(25, 30, 59, 0.18)) drop-shadow(0 0 0 rgba(252, 219, 50, 0)); }
+  30% { filter: drop-shadow(0 1px 1px rgba(25, 30, 59, 0.18)) drop-shadow(0 0 6px rgba(252, 219, 50, 0.55)); }
 }
 @media (prefers-reduced-motion: reduce) {
   .tg-logo img { animation: none; }

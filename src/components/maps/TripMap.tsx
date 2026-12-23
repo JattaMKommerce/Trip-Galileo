@@ -49,10 +49,10 @@ export const TripMap: React.FC<{ pickup?: Point | null; drop?: Point | null; dri
     put('d', driver, {
       title: 'Your driver',
       zIndex: 10,
-      icon: { path: g.SymbolPath.CIRCLE, scale: 9, fillColor: '#5D5699', fillOpacity: 1, strokeColor: '#fff', strokeWeight: 3 }
+      icon: { path: g.SymbolPath.CIRCLE, scale: 9, fillColor: '#1668E3', fillOpacity: 1, strokeColor: '#fff', strokeWeight: 3 }
     });
     marks.current.line?.setMap(null);
-    marks.current.line = path && path.length > 1 ? new g.Polyline({ map: m, path, strokeColor: '#5D5699', strokeOpacity: 0.85, strokeWeight: 5 }) : undefined;
+    marks.current.line = path && path.length > 1 ? new g.Polyline({ map: m, path, strokeColor: '#1668E3', strokeOpacity: 0.85, strokeWeight: 5 }) : undefined;
 
     // fit the map when the places change (not every time the driver moves)
     const key = JSON.stringify([pickup, drop, !!driver, path?.length || 0]);

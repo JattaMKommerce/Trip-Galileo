@@ -222,7 +222,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               if (client) navigate('/account/profile');
               else openSignIn();
             }}
-            style={{ textAlign: 'left', color: '#27243B', fontSize: '1.05rem', fontWeight: 500, padding: '8px 0' }}
+            style={{ textAlign: 'left', color: 'var(--sm-navy)', fontSize: '1.05rem', fontWeight: 500, padding: '8px 0' }}
           >
             {client ? `Profile (${firstName})` : 'Sign in'}
           </button>
@@ -242,7 +242,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               onOpenAgencyPortal();
               setMobileMenuOpen(false);
             }}
-            style={{ textAlign: 'left', color: '#57508F', fontSize: '1.05rem', fontWeight: 800, padding: '8px 0' }}
+            style={{ textAlign: 'left', color: 'var(--sm-blue)', fontSize: '1.05rem', fontWeight: 800, padding: '8px 0' }}
           >
             Partner sign in
           </button>
