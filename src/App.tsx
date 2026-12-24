@@ -47,6 +47,7 @@ const RewardsPage = lazy(() => import('./pages/RewardsPage').then((m) => ({ defa
 const HomePage = lazy(() => import('./pages/HomePage').then((m) => ({ default: m.HomePage })));
 const EnquiryPage = lazy(() => import('./pages/EnquiryPage').then((m) => ({ default: m.EnquiryPage })));
 const SightseeingPage = lazy(() => import('./pages/SightseeingPage').then((m) => ({ default: m.SightseeingPage })));
+const CruisesPage = lazy(() => import('./pages/CruisesPage').then((m) => ({ default: m.CruisesPage })));
 const TripPlannerPage = lazy(() => import('./pages/TripPlannerPage').then((m) => ({ default: m.TripPlannerPage })));
 const InteractiveDemoPage = lazy(() => import('./pages/InteractiveDemoPage').then((m) => ({ default: m.InteractiveDemoPage })));
 const HannahDemoPage = lazy(() => import('./pages/HannahDemoPage').then((m) => ({ default: m.HannahDemoPage })));
@@ -514,6 +515,7 @@ export const App: React.FC = () => {
     if (p === '/enquiry') return <EnquiryPage />;
     if (p === '/plan-my-trip' || p === '/make-your-own-package') return <TripPlannerPage />;
     if (p === '/sightseeing') return <SightseeingPage query={route.query} />;
+    if (p === '/cruises') return <CruisesPage query={route.query} />;
     if (p === '/blog') return <BlogListPage />;
     if ((m = matchPath('/blog/:slug', p))) return <BlogPostPage slug={m.slug} />;
     if (p === '/terms' || p === '/privacy' || p === '/refund') return <LegalPage kind={p.slice(1) as 'terms' | 'privacy' | 'refund'} />;

@@ -8,7 +8,7 @@ import '../../styles/search-glass.css';
 import { RangeField } from './SuperSearch';
 
 export const InnerSearch: React.FC<{
-  kind: 'flights' | 'hotels' | 'trips';
+  kind: 'flights' | 'hotels' | 'trips' | 'cruises';
   onSearch: () => void;
   busy?: boolean;
   addon?: React.ReactNode;

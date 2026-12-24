@@ -17,7 +17,10 @@ import { clientDisplayName } from '../../services/clientAuth';
 import { MARKETPLACE_LIVE } from '../../services/marketplace';
 import { flightOptions } from '../../services/flights';
 import { IS_APP } from '../../services/apiBase';
-import { CarsIcon, FlightsIcon, PackagesIcon, StaysIcon, ThingsIcon } from '../layout/NavIcons';
+import { CarsIcon, CruisesIcon, FlightsIcon, PackagesIcon, StaysIcon, ThingsIcon } from '../layout/NavIcons';
+import { CruiseFields } from '../cruises/CruiseFields';
+import { CruiseQuery, cruiseUrl, emptyCruise } from '../../services/cruises';
+import { useCruises } from '../../services/tester';
 import { locate, locateIfAllowed, onNearMe, nearestAirport, awayLabel, Spot } from '../../services/nearMe';
 import { PROMO } from '../../data/promo';
 
@@ -30,7 +33,7 @@ import { PROMO } from '../../data/promo';
  *  - Flights and Hotels send a fare request to the CRM (a lead) and
  *    tell the customer honestly that the team will share options — no invented prices or tickets.
  */
-export type Tab = 'flights' | 'hotels' | 'holidays' | 'visa' | 'groups';
+export type Tab = 'flights' | 'hotels' | 'holidays' | 'visa' | 'groups' | 'cruises';
 
 /** Other parts of the page can fill the search box: window.dispatchEvent(new CustomEvent('tg:search-set', { detail })) */
 export interface SearchPrefill { tab: Tab; from?: string; to?: string; city?: string; toName?: string; toSub?: string }
@@ -58,7 +61,9 @@ const SITE_TABS: Array<{ k: string; l: string; short?: string; icon: React.FC<{ 
   { k: 'flights', l: 'Flights', icon: FlightsIcon, tab: 'flights', guide: 'search-flights' },
   { k: 'cars', l: 'Cars', icon: CarsIcon, to: '/cabs', guide: 'search-cars' },
   { k: 'packages', l: 'Packages', icon: PackagesIcon, tab: 'holidays', guide: 'search-holidays' },
-  { k: 'things', l: 'Things to Do', icon: ThingsIcon, to: '/sightseeing', guide: 'search-things' }
+  { k: 'things', l: 'Things to Do', icon: ThingsIcon, to: '/sightseeing', guide: 'search-things' },
+  // cruises: the owner's cruise partner API is being connected; until then a search is a request to the team (testers only for now)
+  { k: 'cruises', l: 'Cruises', icon: CruisesIcon, tab: 'cruises', guide: 'search-cruises' }
   // Plan with AI has its own card under Your recent activity (owner 2026-12-23)
 ];
 
@@ -452,6 +457,10 @@ export const SuperSearch: React.FC<{ tab?: Tab; onTabChange?: (t: Tab) => void }
   };
 
 
+  /* cruises */
+  const cruisesOn = useCruises();
+  const [cruise, setCruise] = useState<CruiseQuery>(emptyCruise);
+
   /* visa */
   const [visa, setVisa] = useState(VISA_COUNTRIES[0]);
   const [visaOpen, setVisaOpen] = useState(false);
@@ -545,10 +554,12 @@ export const SuperSearch: React.FC<{ tab?: Tab; onTabChange?: (t: Tab) => void }
       navigate(`/visa?country=${encodeURIComponent(visa.country)}`);
     } else if (tab === 'groups') {
       navigate('/group-tours');
+    } else if (tab === 'cruises') {
+      navigate(cruiseUrl(cruise));
     }
   };
 
-  const cta = { flights: 'Search flights', hotels: 'Search hotels', holidays: 'Search holidays', visa: 'Get visa help', groups: 'See all departures' }[tab];
+  const cta = { flights: 'Search flights', hotels: 'Search hotels', holidays: 'Search holidays', visa: 'Get visa help', groups: 'See all departures', cruises: 'Search cruises' }[tab];
   const placeOpts = (list: typeof PLACES) => (q: string) => findPlaces(list, q);
 
   return (
@@ -565,9 +576,9 @@ export const SuperSearch: React.FC<{ tab?: Tab; onTabChange?: (t: Tab) => void }
             </nav>
           ) : (
             <nav className="ss-tabs ss-tabs-art" role="tablist" aria-label="What would you like to book?" data-testid="ss-tabs">
-              {SITE_TABS.map(({ k, l, short, icon: I, tab: t, to, guide }) => (
+              {SITE_TABS.filter((x) => x.k !== 'cruises' || cruisesOn).map(({ k, l, short, icon: I, tab: t, to, guide }) => (
                 <button key={k} type="button" role={t ? 'tab' : 'link'} aria-selected={t ? tab === t : undefined} className={t && tab === t ? 'is-on' : ''}
-                  onClick={() => (t ? setTab(t) : navigate(to!))} data-guide={guide} data-testid={`ss-tab-${k}`}>
+                  onClick={(e) => { e.currentTarget.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' }); if (t) setTab(t); else navigate(to!); }} data-guide={guide} data-testid={`ss-tab-${k}`}>
                   <I className="ss-art" />{short ? <><span className="ss-l-long">{l}</span><span className="ss-l-short" aria-hidden="true">{short}</span></> : <span>{l}</span>}
                 </button>
               ))}
@@ -725,6 +736,12 @@ export const SuperSearch: React.FC<{ tab?: Tab; onTabChange?: (t: Tab) => void }
                   <button type="button" className="ss-link" onClick={() => navigate(`/enquiry${hol.name ? `?destination=${encodeURIComponent(hol.name)}` : ''}`)}>Need a custom plan? →</button>
                 </div>
               </>
+            )}
+
+            {!IS_APP && tab === 'cruises' && (
+              <div className="ss-row ss-row-ex is-cruises" data-testid="ss-row-cruises">
+                <CruiseFields value={cruise} onChange={setCruise} idPrefix="ss-cr" />
+              </div>
             )}
 
             {tab === 'visa' && (

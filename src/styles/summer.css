@@ -1264,3 +1264,46 @@ html:not(.is-app) .wrl .hc-book svg { color: currentColor !important; }
 html:not(.is-app) :is(.wr-deal .hl-link, .wrl .wr-more, .wrl .wr-map) { color: #111 !important; }
 html:not(.is-app) .wrl .hc-book.hc-book:not(.bz *) { color: #111 !important; border-color: #111 !important; background: #fff !important; }
 html:not(.is-app) .wrl .hc-book.hc-book:not(.bz *):hover { background: #111 !important; color: #fff !important; }
+
+/* ── Cruises (testers only for now): the search tab's "When" picker and the /cruises request page ── */
+.cr-when-pop { width: min(440px, 92vw); }
+.cr-pop-h { margin: 6px 4px 0; font-size: 12px; font-weight: 700; color: var(--sm-navy); }
+.cr-months { max-height: 168px; overflow-y: auto; }
+.cr-when-pop .ss-chips button.is-on, .cr-cabins button.is-on { background: #111; border-color: #111; color: #fff; }
+.cr-page { padding-bottom: 48px; }
+.cr-main { margin-top: 18px; }
+.cr-wrap .ss-inner { margin-top: 0; }
+.cr-req { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+.cr-req-l { background: #fff; border: 1px solid var(--sm-border, #DFE0E4); border-radius: 18px; padding: 22px 24px; }
+.cr-req-h { display: flex; gap: 14px; align-items: center; }
+.cr-req-h img { flex: none; width: 72px; height: 72px; object-fit: contain; }
+.cr-req-h h1 { margin: 0 0 4px; font-size: 20px; font-weight: 700; color: var(--sm-navy); }
+.cr-req-h p { margin: 0; font-size: 13px; color: var(--sm-text-2, #5B6578); line-height: 1.45; }
+.cr-sum { list-style: none; margin: 16px 0 10px; padding: 0; display: grid; gap: 8px; }
+.cr-sum li { display: grid; grid-template-columns: 20px 150px 1fr; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; background: var(--sm-bg, #EFF3F7); font-size: 13px; color: var(--sm-text-2, #5B6578); }
+.cr-sum li svg { color: var(--sm-navy); }
+.cr-sum li b { color: var(--sm-navy); font-weight: 600; }
+.cr-cabins { padding-top: 8px; }
+.cr-steps { list-style: none; margin: 18px 0 0; padding: 16px 0 0; border-top: 1px solid var(--sm-border, #DFE0E4); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+.cr-steps li { display: flex; gap: 10px; align-items: flex-start; font-size: 12.5px; color: var(--sm-text-2, #5B6578); line-height: 1.4; }
+.cr-steps li svg { flex: none; margin-top: 2px; color: #F5B400; }
+.cr-steps li > div { display: block; min-width: 0; }
+.cr-steps li b { display: block; margin-bottom: 2px; color: var(--sm-navy); font-size: 13px; }
+html:not(.is-app) .cr-req-r .enquiry-card button.btn[type='submit'], html:not(.is-app) .cr-req-r .enquiry-card button.btn[type='submit']:hover { background: #111 !important; border-color: #111 !important; color: #fff !important; }
+.cr-wa { display: flex; align-items: center; gap: 6px; margin: 10px 4px 0; font-size: 12.5px; color: var(--sm-text-2, #5B6578); }
+@media (max-width: 900px) {
+  .cr-req { grid-template-columns: 1fr; }
+  .cr-sum li { grid-template-columns: 20px 1fr; }
+  .cr-sum li b { grid-column: 2; }
+  .cr-steps { grid-template-columns: 1fr; }
+}
+/* phones: six search tabs scroll sideways (Expedia app style), every icon the same size, labels never touching */
+@media (max-width: 600px) {
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art { flex-wrap: nowrap !important; justify-content: flex-start !important; overflow-x: auto !important; overflow-y: hidden !important; max-width: calc(100% + 24px); overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art::-webkit-scrollbar { display: none; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art button { flex: 0 0 auto !important; min-width: 74px; padding-left: 8px !important; padding-right: 8px !important; white-space: nowrap; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art .ss-art, html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art button.is-on .ss-art, html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art button[aria-selected="true"] .ss-art { flex: none; width: 40px !important; height: 40px !important; }
+}
+/* the cruise request button is black like the other marketing cards (beats the site-wide blue .btn-primary) */
+html:not(.is-app) body .cr-page .cr-req .cr-req-r form.enquiry-card button.btn.btn-primary.btn-primary[type='submit'] { background: #111 !important; border-color: #111 !important; color: #fff !important; }
+html:not(.is-app) body .cr-page .cr-req .cr-req-r form.enquiry-card button.btn.btn-primary.btn-primary[type='submit']:hover { background: #000 !important; }

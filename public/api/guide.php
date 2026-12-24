@@ -128,6 +128,7 @@ const PAGES = [
     '/hotels' => 'Hotels: partner hotels with rooms, photos and online booking',
     '/cabs' => 'Cabs: airport transfers, outstation and local cabs with fixed prices',
     '/sightseeing' => 'Sightseeing and activities',
+    '/cruises' => 'Cruises: send a cruise request (port or sea region, month, trip length, cabins, guests, cabin type); the cruise team calls back with sailings and prices. Online cruise booking and payment are not open yet',
     '/visa' => 'Visa help by country; the visa team calls back',
     '/trip' => 'Holiday cart: the holiday, hotels and cabs the traveller added, then checkout',
     '/account' => 'My bookings: every booking, voucher, payment and cancellation (needs sign-in)',

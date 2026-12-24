@@ -31,7 +31,7 @@ type Msg = { role: 'user' | 'assistant'; content: string; offer?: boolean; at?: 
 /** names of the pages the guide may open, for Ask Lexi's buttons ("Open Visa help") */
 const PAGE_NAME: Record<string, string> = {
   '/': 'Home', '/packages': 'Holiday packages', '/domestic': 'India holidays', '/international': 'International holidays', '/group-tours': 'Group tours',
-  '/make-your-own-package': 'the AI trip planner', '/flights': 'Flights', '/hotels': 'Hotels', '/cabs': 'Cabs', '/sightseeing': 'Things to do', '/visa': 'Visa help',
+  '/make-your-own-package': 'the AI trip planner', '/flights': 'Flights', '/hotels': 'Hotels', '/cabs': 'Cabs', '/sightseeing': 'Things to do', '/cruises': 'Cruises', '/visa': 'Visa help',
   '/trip': 'your holiday cart', '/account': 'My bookings', '/account/profile': 'your profile', '/saved': 'your wishlist', '/enquiry': 'Plan my trip',
   '/contact': 'Contact us', '/about': 'About us', '/blog': 'the travel blog', '/refund': 'Cancellation & refunds', '/terms': 'Terms', '/privacy': 'Privacy policy', '/business': 'TripGalileo for Business'
 };
