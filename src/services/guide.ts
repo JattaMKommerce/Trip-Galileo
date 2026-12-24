@@ -108,14 +108,17 @@ export async function runActions(actions: GuideAction[], openSignIn: (start: 'si
 }
 
 /** ask the guide; null when it is unavailable (the chat then uses Lexi's trained bot) */
-export async function askGuide(message: string, history: Array<{ role: string; content: string }>, page: GuidePage, language: string): Promise<GuideAnswer | null> {
+/** Ask Lexi: what the visitor selected on the page and the text around it (optional; the guide then explains it in context) */
+export interface GuideAsk { selection: string; context: string; heading: string }
+
+export async function askGuide(message: string, history: Array<{ role: string; content: string }>, page: GuidePage, language: string, ask?: GuideAsk | null): Promise<GuideAnswer | null> {
   try {
     const ctrl = new AbortController();
     const timer = window.setTimeout(() => ctrl.abort(), 28000);
     const r = await fetch(apiUrl('/api/guide.php'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message: message.slice(0, 600), history, page: { ...page, targets: screenTargets() }, language }),
+      body: JSON.stringify({ message: message.slice(0, 600), history, page: { ...page, targets: screenTargets() }, language, ...(ask ? { ask } : {}) }),
       signal: ctrl.signal
     });
     window.clearTimeout(timer);

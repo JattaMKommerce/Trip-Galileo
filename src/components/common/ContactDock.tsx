@@ -12,7 +12,8 @@ import { useHolidayCart } from '../../services/holidayCart';
 import { MARKETPLACE_LIVE } from '../../services/marketplace';
 import { flightOptions } from '../../services/flights';
 import { chosenLanguage, languageName } from '../../utils/language';
-import { askGuide, runActions, speak, stopSpeaking, canSpeak, langCode, record, Recording, GuideAction } from '../../services/guide';
+import { askGuide, runActions, speak, stopSpeaking, canSpeak, langCode, record, Recording, GuideAction, GuideAsk } from '../../services/guide';
+import { ASK_LEXI_EVENT, type AskLexiDetail } from './AskLexi';
 /**
  * Bottom-right contact stack: Lexi, TripGalileo's AI chat assistant (plus WhatsApp, call and Gmail when SHOW_CONTACT is on).
  * Lexi's answers come from TripGalileo's trained bot on iamkratu.ai, through /api/lexi.php (which keeps
@@ -25,7 +26,30 @@ import { askGuide, runActions, speak, stopSpeaking, canSpeak, langCode, record, 
  * about TripGalileo itself are handed to Lexi's trained bot as before. The mic records the visitor (any language,
  * /api/voice.php) and the speaker reads replies aloud (the browser's own voices).
  */
-type Msg = { role: 'user' | 'assistant'; content: string; offer?: boolean; at?: string; logged?: boolean; steps?: string[] };
+type Msg = { role: 'user' | 'assistant'; content: string; offer?: boolean; at?: string; logged?: boolean; steps?: string[]; actions?: GuideAction[]; about?: string };
+
+/** names of the pages the guide may open, for Ask Lexi's buttons ("Open Visa help") */
+const PAGE_NAME: Record<string, string> = {
+  '/': 'Home', '/packages': 'Holiday packages', '/domestic': 'India holidays', '/international': 'International holidays', '/group-tours': 'Group tours',
+  '/make-your-own-package': 'the AI trip planner', '/flights': 'Flights', '/hotels': 'Hotels', '/cabs': 'Cabs', '/sightseeing': 'Things to do', '/visa': 'Visa help',
+  '/trip': 'your holiday cart', '/account': 'My bookings', '/account/profile': 'your profile', '/saved': 'your wishlist', '/enquiry': 'Plan my trip',
+  '/contact': 'Contact us', '/about': 'About us', '/blog': 'the travel blog', '/refund': 'Cancellation & refunds', '/terms': 'Terms', '/privacy': 'Privacy policy', '/business': 'TripGalileo for Business'
+};
+const words = (slug: string) => slug.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+/** the button text for one of the guide's actions */
+const actionLabel = (a: GuideAction): string => {
+  if (a.type === 'navigate') {
+    const path = a.to.split('?')[0];
+    const deep = path.match(/^\/(domestic|international|package|visa)\/([a-z0-9-]+)$/);
+    if (deep) return `Open ${words(deep[2])}${deep[1] === 'visa' ? ' visa' : ''}`;
+    return `Open ${PAGE_NAME[path] || 'this page'}`;
+  }
+  if (a.type === 'signup') return 'Sign up free';
+  if (a.type === 'signin') return 'Sign in';
+  if (a.type === 'menu') return 'Show the menu';
+  if (a.type === 'highlight') return 'Show me on the page';
+  return '';
+};
 const VOICE = 'tg.lexi.voice';
 const STORE = 'tg.lexi.v1';
 const SID = 'tg.lexi.sid';
@@ -161,6 +185,10 @@ export const ContactDock: React.FC<{ tenant: TenantConfig; launcher?: boolean }>
   const [micErr, setMicErr] = useState('');
   const rec = useRef<Recording | null>(null);
   const spokeIn = useRef('');   // the language the visitor last spoke in
+  /** Ask Lexi: the selected text and its page context, kept for follow-up questions until cleared or the page changes */
+  const [about, setAbout] = useState<(GuideAsk & { path: string }) | null>(null);
+  const aboutRef = useRef(about);
+  aboutRef.current = about;
 
   // drag to move: a press that travels more than a few pixels moves Lexi instead of opening her
   const [pos, setPos] = useState<DockPos | null>(() => {
@@ -296,11 +324,13 @@ export const ContactDock: React.FC<{ tenant: TenantConfig; launcher?: boolean }>
     if (voiceRef.current && canSpeak()) speak(text, spokeIn.current || chosenLanguage());
   }, []);
 
-  const ask = useCallback(async (q: string, spoken?: { language: string }) => {
+  const ask = useCallback(async (q: string, spoken?: { language: string }, selected?: GuideAsk & { path: string }) => {
     const text = q.trim();
     if (!text || busy) return;
     const history = msgs.slice(-8).map(({ role, content }) => ({ role, content }));
-    setMsgs((m) => [...m, { role: 'user', content: text, at: new Date().toISOString() }]);
+    // Ask Lexi: the selection goes with this question and the follow-ups asked on the same page
+    const sel = selected || (aboutRef.current && aboutRef.current.path === window.location.pathname + window.location.search ? aboutRef.current : null);
+    setMsgs((m) => [...m, { role: 'user', content: text, at: new Date().toISOString(), about: selected ? selected.selection : undefined }]);
     setInput('');
     setBusy(true);
     stopSpeaking();
@@ -310,13 +340,15 @@ export const ContactDock: React.FC<{ tenant: TenantConfig; launcher?: boolean }>
       if (flightsLive.current === null) flightsLive.current = MARKETPLACE_LIVE ? await flightOptions().then((o) => !!o.on).catch(() => false) : false;
       const g = await askGuide(text, history, {
         path: window.location.pathname + window.location.search, title: document.title, signed_in: !!client, cart: cart.length, flights_live: !!flightsLive.current
-      }, spoken?.language || languageName());
+      }, spoken?.language || languageName(), sel ? { selection: sel.selection, context: sel.context, heading: sel.heading } : null);
       if (!g) guideDown.current = true;
       else if (!g.handoff && g.reply) {
-        setMsgs((m) => [...m, { role: 'assistant', content: g.reply, steps: g.steps.length ? g.steps : undefined, at: new Date().toISOString() }]);
+        // Ask Lexi never moves the visitor by itself: its suggested pages become buttons they tap
+        const offered = sel ? g.actions.filter((a: GuideAction) => actionLabel(a) !== '' && !(a.type === 'navigate' && a.to.split('?')[0] === window.location.pathname)) : [];
+        setMsgs((m) => [...m, { role: 'assistant', content: g.reply, steps: g.steps.length ? g.steps : undefined, actions: offered.length ? offered : undefined, at: new Date().toISOString() }]);
         setBusy(false);
         say(g.reply);
-        if (g.actions.length) {
+        if (g.actions.length && !sel) {
           // on a phone the chat covers the page: get out of the way while Lexi shows the step
           const covers = window.innerWidth < 700 && g.actions.some((a: GuideAction) => a.type !== 'signup' && a.type !== 'signin');
           if (covers) setOpen(false);
@@ -335,7 +367,7 @@ export const ContactDock: React.FC<{ tenant: TenantConfig; launcher?: boolean }>
       const r = await fetch(LEXI, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: text.slice(0, 1000), session: sid() }),
+        body: JSON.stringify({ message: (sel ? `${text} (about “${sel.selection.slice(0, 200)}” on the page ${sel.heading || sel.path})` : text).slice(0, 1000), session: sid() }),
         signal: ctrl.signal
       });
       window.clearTimeout(timer);
@@ -402,6 +434,23 @@ export const ContactDock: React.FC<{ tenant: TenantConfig; launcher?: boolean }>
     return () => window.removeEventListener('tg:talk', on);
   });
 
+  // Ask Lexi: text selected on the page (AskLexi.tsx) opens the chat about it
+  useEffect(() => {
+    const on = (e: Event) => {
+      const d = (e as CustomEvent<AskLexiDetail>).detail;
+      if (!d || !d.selection) return;
+      const ctx = { selection: d.selection, context: d.context, heading: d.heading, path: d.path };
+      setAbout(ctx);
+      setOpen(true);
+      const short = d.selection.length > 120 ? `${d.selection.slice(0, 117)}…` : d.selection;
+      window.setTimeout(() => ask(`What does “${short}” mean here?`, undefined, ctx), 120);
+    };
+    window.addEventListener(ASK_LEXI_EVENT, on);
+    return () => window.removeEventListener(ASK_LEXI_EVENT, on);
+  }, [ask]);
+  // a new page: the selection was about the old one
+  useEffect(() => { if (aboutRef.current && aboutRef.current.path.split('?')[0] !== path) setAbout(null); }, [path]);
+
   // Hannah hands a question over
   useEffect(() => {
     const on = (e: Event) => {
@@ -422,7 +471,7 @@ export const ContactDock: React.FC<{ tenant: TenantConfig; launcher?: boolean }>
             <span className="cdock-ic"><Sparkles size={18} /></span>
             <div><b>Lexi</b><small><i /> TripGalileo · {guideOn ? 'AI voice guide' : 'AI assistant'}</small></div>
             {guideOn && canSpeak() && <button type="button" className={voice ? 'is-on' : ''} onClick={() => setVoiceOn(!voice)} aria-pressed={voice} aria-label={voice ? 'Stop reading replies aloud' : 'Read replies aloud'} title={voice ? 'Voice on' : 'Voice off'} data-testid="lexi-voice">{voice ? <Volume2 size={16} /> : <VolumeX size={16} />}</button>}
-            {msgs.length > 0 && <button type="button" onClick={() => { flushLog(); setMsgs([]); try { sessionStorage.setItem(SID, newSid()); } catch { /* ignore */ } }} aria-label="New chat" title="New chat"><RotateCcw size={16} /></button>}
+            {msgs.length > 0 && <button type="button" onClick={() => { flushLog(); setMsgs([]); setAbout(null); try { sessionStorage.setItem(SID, newSid()); } catch { /* ignore */ } }} aria-label="New chat" title="New chat"><RotateCcw size={16} /></button>}
             <button type="button" onClick={() => { flushLog(); setOpen(false); }} aria-label="Close chat"><X size={18} /></button>
           </header>
           <div className="cdock-log" ref={log}>
@@ -430,7 +479,18 @@ export const ContactDock: React.FC<{ tenant: TenantConfig; launcher?: boolean }>
             {msgs.map((m, i) => (
               <div key={i} className={`cdock-msg ${m.role === 'user' ? 'is-u' : 'is-a'}`}>
                 <Rich text={m.content} />
+                {m.about && <span className="cdock-about-q"><Sparkles size={11} /> Asked about the selected text</span>}
                 {m.steps && <ol className="cdock-steps">{m.steps.map((x, k) => <li key={k}>{x}</li>)}</ol>}
+                {m.actions && (
+                  <span className="cdock-acts">
+                    {m.actions.map((a, k) => (
+                      <button key={k} type="button" data-testid="lexi-action" onClick={() => {
+                        if (window.innerWidth < 700 && a.type !== 'signup' && a.type !== 'signin') setOpen(false);
+                        void runActions([a], (start) => openSignIn(undefined, start));
+                      }}>{actionLabel(a)} <ArrowUpRight size={13} /></button>
+                    ))}
+                  </span>
+                )}
                 {m.offer && (
                   <span className="cdock-offer">
                     {SHOW_CONTACT ? (
@@ -454,6 +514,12 @@ export const ContactDock: React.FC<{ tenant: TenantConfig; launcher?: boolean }>
               </div>
             )}
           </div>
+          {about && (
+            <div className="cdock-about" data-testid="lexi-about">
+              <Sparkles size={12} /><span>About: “{about.selection.length > 70 ? `${about.selection.slice(0, 67)}…` : about.selection}”</span>
+              <button type="button" onClick={() => setAbout(null)} aria-label="Stop asking about the selected text"><X size={13} /></button>
+            </div>
+          )}
           <form className="cdock-in" onSubmit={(e) => { e.preventDefault(); ask(input); }}>
             <textarea
               ref={field}
@@ -462,7 +528,7 @@ export const ContactDock: React.FC<{ tenant: TenantConfig; launcher?: boolean }>
               maxLength={500}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(input); } }}
-              placeholder={mic === 'on' ? 'Listening… tap ■ when you finish' : guideOn ? 'Ask or tell Lexi what you need…' : 'Ask Lexi about TripGalileo…'}
+              placeholder={mic === 'on' ? 'Listening… tap ■ when you finish' : about ? 'Ask a follow-up about it…' : guideOn ? 'Ask or tell Lexi what you need…' : 'Ask Lexi about TripGalileo…'}
               aria-label="Your message"
             />
             {guideOn && !input.trim() ? (

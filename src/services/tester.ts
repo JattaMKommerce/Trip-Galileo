@@ -64,3 +64,6 @@ export function usePets(): boolean {
   const t = useTester();
   return PETS_FOR_EVERYONE || t === true;
 }
+
+/** Ask Lexi (select text anywhere, ask Lexi about it): testers only until the owner turns it on */
+export const ASK_LEXI_FOR_EVERYONE = false;

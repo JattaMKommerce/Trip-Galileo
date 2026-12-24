@@ -126,3 +126,29 @@ html:has([aria-modal="true"]:not(.cdock-panel), .modal-backdrop, .tb-backdrop) .
 .tg-guide-spot { position: relative; z-index: 5; border-radius: 12px; animation: tg-guide-spot 1.4s ease-out 3; outline: 3px solid rgba(22, 104, 227, 0.85) !important; outline-offset: 4px; }
 @keyframes tg-guide-spot { 0% { box-shadow: 0 0 0 0 rgba(22, 104, 227, 0.45); } 100% { box-shadow: 0 0 0 16px rgba(22, 104, 227, 0); } }
 @media (prefers-reduced-motion: reduce) { .tg-guide-spot, .cdock-in button.cdock-mic.is-on { animation: none; } }
+
+/* Ask Lexi: the small button beside selected text, and the "About: …" chip in the chat */
+.ask-lexi { position: fixed; z-index: 4500; transform: translate(-50%, 0); display: inline-flex; align-items: center; gap: 9px; padding: 6px 18px 6px 6px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.45); border-radius: 999px;
+  background: linear-gradient(115deg, #4B1FD6 0%, #9B22D8 38%, #E0388F 70%, #FF8A3D 100%); background-size: 220% 100%; color: #fff; font: 700 15px/1 'Plus Jakarta Sans', system-ui, sans-serif; letter-spacing: 0.01em;
+  box-shadow: 0 12px 30px rgba(110, 34, 220, 0.36), 0 2px 6px rgba(25, 30, 59, 0.18), 0 0 0 5px rgba(155, 34, 216, 0.12); cursor: pointer; white-space: nowrap;
+  animation: ask-lexi-in 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.2), ask-lexi-flow 5s ease-in-out infinite alternate; -webkit-user-select: none; user-select: none; transition: box-shadow 0.15s, filter 0.15s; }
+.ask-lexi::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.38) 48%, transparent 62%); transform: translateX(-120%); animation: ask-lexi-shine 2.8s ease-in-out 0.3s infinite; pointer-events: none; }
+.ask-lexi-ic { position: relative; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #fff; color: #9B22D8; box-shadow: 0 2px 6px rgba(75, 31, 214, 0.3); }
+.ask-lexi-ic svg { fill: #FCDB32; stroke: #9B22D8; }
+.ask-lexi-t { position: relative; }
+.ask-lexi:hover { filter: brightness(1.06) saturate(1.08); box-shadow: 0 16px 36px rgba(110, 34, 220, 0.45), 0 2px 6px rgba(25, 30, 59, 0.2), 0 0 0 6px rgba(155, 34, 216, 0.16); }
+.ask-lexi:focus-visible { outline: 3px solid #FCDB32; outline-offset: 3px; }
+@keyframes ask-lexi-in { from { opacity: 0; transform: translate(-50%, 6px) scale(0.9); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+@keyframes ask-lexi-flow { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
+@keyframes ask-lexi-shine { 0% { transform: translateX(-120%); } 55%, 100% { transform: translateX(120%); } }
+@media (pointer: coarse) { .ask-lexi { padding: 7px 20px 7px 7px; font-size: 16px; } .ask-lexi-ic { width: 34px; height: 34px; } }
+@media (prefers-reduced-motion: reduce) { .ask-lexi, .ask-lexi::after { animation: none; } }
+.cdock-about { flex: none; display: flex; align-items: center; gap: 6px; margin: 0 10px; padding: 6px 8px 6px 10px; border-radius: 10px; background: #FFF6DC; color: var(--sm-navy); font-size: 12px; }
+.cdock-about span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cdock-about svg { flex: none; color: #B07D00; }
+.cdock-about button { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border: 0; border-radius: 50%; background: transparent; color: var(--sm-navy); cursor: pointer; }
+.cdock-about button:hover { background: rgba(17, 17, 17, 0.08); }
+.cdock-about-q { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 11px; opacity: 0.75; }
+.cdock-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.cdock-acts button { display: inline-flex; align-items: center; gap: 4px; padding: 6px 11px; border: 0; border-radius: 999px; background: #111; color: #fff; font: 600 12.5px/1.2 'Plus Jakarta Sans', system-ui, sans-serif; cursor: pointer; }
+.cdock-acts button:hover { background: #000; }

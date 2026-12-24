@@ -8,6 +8,7 @@ import { LeadEnquiryModal } from './components/forms/LeadEnquiryModal';
 import { AppEnquirySheet } from './app/AppEnquiry';
 import { Footer } from './components/layout/Footer';
 import { ContactDock } from './components/common/ContactDock';
+import { AskLexi } from './components/common/AskLexi';
 import { LanguageSuggest } from './components/layout/LocalePicker';
 import { TripBoardDock } from './components/voyage/TripBoardDock';
 import { CrmPopup } from './components/voyage/CrmPopup';
@@ -564,6 +565,8 @@ export const App: React.FC = () => {
         {/* Hannah's product tour is a page of its own: no other floating helpers there */}
         {/* in the app, Lexi opens from the top bar instead of a floating button */}
         <ContactDock tenant={siteTenant} launcher={!IS_APP && route.path !== '/hannah'} />
+        {/* Ask Lexi: select text on any customer page to ask Lexi about it (one listener for the whole site) */}
+        {!/^\/(business|crm|interactive-demo|hannah|dev-portal|driver)(\/|$)/.test(route.path) && <AskLexi />}
         {!IS_APP && route.path !== '/hannah' && <TripBoardDock />}
         {!IS_APP && route.path !== '/hannah' && <SignupNudge />}
         {!IS_APP && <FirstTour active={route.path === '/'} />}
