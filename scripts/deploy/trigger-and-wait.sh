@@ -1,8 +1,11 @@
 #!/bin/bash
 # GitHub Actions: ask tripgalileo.com to deploy the build just published (public/api/deploy-hook.php),
 # wait until the server reports it live (deploy-status.json), then check the site from outside.
-# Writes unreachable=true to $GITHUB_OUTPUT when the site could not be reached from this runner at all,
-# so the workflow can start again on another runner (GitHub gives each run a different machine).
+# Hostinger's firewall refuses some GitHub runner addresses (SSH and, since 2026-12-24, HTTPS too). The
+# server does not need GitHub to reach it: its own 5-minute check (hPanel cron) installs every published
+# build, checks it and rolls back by itself. So when this runner cannot reach the site at all, the run ends
+# with a warning (watched=false in $GITHUB_OUTPUT), not a failure: no failure email, no new run that would
+# cancel the next push's run. A real problem the server reports (refused, rolled back) still fails the run.
 set -u
 SITE=${SITE:-https://tripgalileo.com}
 SHA=$GITHUB_SHA
@@ -10,9 +13,23 @@ BUILD="$GITHUB_RUN_ID.$GITHUB_RUN_ATTEMPT"
 MANIFEST=$(ls deploy-out/manifest-*.json)
 ENTRY=$(jq -r '.entry[0]' "$MANIFEST")
 WAIT_SECONDS=${WAIT_SECONDS:-900}
+# with no answer at all from the site for this long, this runner is blocked: stop watching
+BLOCKED_SECONDS=${BLOCKED_SECONDS:-240}
 TMP=$(mktemp -d)
 
 say_output() { if [ -n "${GITHUB_OUTPUT:-}" ]; then echo "$1" >> "$GITHUB_OUTPUT"; fi; }
+summary() { if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then echo "$1" >> "$GITHUB_STEP_SUMMARY"; fi; }
+
+# the runner is blocked: the build is published and the server installs it by itself
+not_watched() {
+  diagnose
+  say_output watched=false
+  echo "::warning::$SITE does not answer this GitHub runner (Hostinger's firewall). The build ${SHA:0:7} is published: the server installs it at its own 5-minute check, checks it and rolls back by itself on any problem. Live status: $SITE/deploy-status.json"
+  summary "### Published, installed by the server"
+  summary "tripgalileo.com does not answer this GitHub runner (Hostinger blocks some GitHub addresses), so this run could not watch the install."
+  summary "The server installs build \`${SHA:0:7}\` at its own 5-minute check and rolls back by itself if anything fails. Live status: $SITE/deploy-status.json"
+  exit 0
+}
 
 diagnose() {
   echo "::group::Network check: this GitHub runner -> ${SITE#https://}"
@@ -74,8 +91,10 @@ if hook; then hooked=1; else
 fi
 
 seen=''; last=''; retriggered=0
-deadline=$(( $(date +%s) + WAIT_SECONDS ))
+started=$(date +%s)
+deadline=$(( started + WAIT_SECONDS ))
 while [ "$(date +%s)" -lt "$deadline" ]; do
+  if [ -z "$seen" ] && [ -z "$hooked" ] && [ $(( $(date +%s) - started )) -ge "$BLOCKED_SECONDS" ]; then not_watched; fi
   if curl -fsS --connect-timeout 15 --max-time 30 -o "$TMP/status.json" "$SITE/deploy-status.json?run=$GITHUB_RUN_ID-$(date +%s)" \
      && jq -e . "$TMP/status.json" > /dev/null 2>&1; then
     seen=1
@@ -113,12 +132,6 @@ while [ "$(date +%s)" -lt "$deadline" ]; do
   sleep 10
 done
 
-if [ -z "$seen" ]; then
-  diagnose
-  say_output unreachable=true
-  echo "::error::$SITE could not be reached from this GitHub runner. The build is published: the server installs it at its next 5-minute check (if the hPanel cron job is set), and this workflow starts again on another runner."
-  exit 1
-fi
+if [ -z "$seen" ]; then not_watched; fi
 echo "::error::The server did not report build $BUILD as live within $((WAIT_SECONDS / 60)) minutes (last: $last). Its log: ~/tg-deploy/logs on the server."
-[ -n "$hooked" ] || say_output unreachable=true
 exit 1

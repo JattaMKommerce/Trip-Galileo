@@ -37,7 +37,7 @@ server to github.com is not affected.
 |---|---|---|
 | `scripts/deploy/package.py` | GitHub | `app-<sha>-<build>.tar.gz` (index.html, assets, CRM scripts, this agent), `public-<hash>.tar.gz` (files copied from `public/`, uploaded only when they change), `manifest-*.json` (sha256 + size of every file), `pointer.json` |
 | `scripts/deploy/publish.py` | GitHub | uploads them to the `deploy-store` release, pointer last; never publishes a commit older than the one already published; keeps 15 builds and 3 public archives |
-| `scripts/deploy/trigger-and-wait.sh` | GitHub | calls the hook, waits up to 15 min for `deploy-status.json`, checks the site from outside, prints network checks when the site cannot be reached (then the workflow starts again on another runner, at most 3 attempts) |
+| `scripts/deploy/trigger-and-wait.sh` | GitHub | calls the hook, waits up to 15 min for `deploy-status.json`, checks the site from outside, prints network checks when the site cannot be reached; if this runner gets no answer at all for 4 min (Hostinger blocks some GitHub addresses) the run ends with a warning, not a failure, because the server installs the published build at its own 5-minute check and rolls back by itself |
 | `public/api/deploy-hook.php` | server (web) | POST only, no secret needed (all it can do is make the server look for a new build), at most once per 10 s; starts the agent in the background |
 | `deploy/agent/agent.py` + `deploy.sh` | server | the deploy itself (below) |
 | `deploy/agent/config.json` | server | site address, paths, the pages and endpoints checked before and after every deploy |
