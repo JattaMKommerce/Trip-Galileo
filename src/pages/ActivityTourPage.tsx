@@ -5,7 +5,7 @@ import { PageHero } from '../components/site/PageHero';
 import { TourCheckout } from '../components/activities/TourCheckout';
 import { Counter, RangeField } from '../components/explore/SuperSearch';
 import { formatInr, formatPrice } from '../utils/currency';
-import { BAND_NAMES, Tour, TourCheck, TourSlot, TourStop, checkTour, loadTour } from '../services/activities';
+import { BAND_NAMES, CRUISE_GUIDE_NOTE, Tour, TourCheck, TourSlot, TourStop, checkTour, loadTour } from '../services/activities';
 import '../styles/activities.css';
 
 const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -100,15 +100,15 @@ export const ActivityTourPage: React.FC<{ query: URLSearchParams; sandbox: boole
 
   if (error) return (
     <>
-      <PageHero title="Things to do" />
+      <PageHero title={cruise ? 'Cruises' : 'Things to do'} />
       <div className="site-content-white act-page"><section className="section-wrapper"><div className="container stay-wrap act-wrap">
-        <div className="act-empty" role="alert"><b>{error}</b><button type="button" onClick={() => navigate('/sightseeing')}>See other things to do</button></div>
+        <div className="act-empty" role="alert"><b>{error}</b><button type="button" onClick={() => navigate(cruise ? '/cruises' : '/sightseeing')}>{cruise ? 'See other cruises' : 'See other things to do'}</button></div>
       </div></section></div>
     </>
   );
   if (!tour) return (
     <>
-      <PageHero title="Things to do" />
+      <PageHero title={cruise ? 'Cruises' : 'Things to do'} />
       <div className="site-content-white act-page"><section className="section-wrapper"><div className="container stay-wrap act-wrap"><div className="act-tour is-ghost"><div className="act-gal" /><p>Loading the tour…</p></div></div></section></div>
     </>
   );
@@ -132,7 +132,7 @@ export const ActivityTourPage: React.FC<{ query: URLSearchParams; sandbox: boole
       <div className="site-content-white act-page">
         <section className="section-wrapper">
           <div className="container stay-wrap act-wrap">
-            {sandbox && <p className="act-test">Test connection: Viator's test system. Customers do not see this yet.</p>}
+            {sandbox && <p className="act-test">{cruise ? CRUISE_GUIDE_NOTE : "Test connection: Viator's test system. Customers do not see this yet."}</p>}
             <TourCheckout tour={tour} check={check} slot={slot} pax={pax} paxText={paxText} kind={cruise ? 'Cruise' : 'Activity'} notes={notes}
               when={`${dayName(check.date)}${slot.time ? `, ${time12(slot.time)}` : ''}`} onBack={() => setStep('tour')} />
           </div>
@@ -148,7 +148,7 @@ export const ActivityTourPage: React.FC<{ query: URLSearchParams; sandbox: boole
         <section className="section-wrapper">
           <div className="container stay-wrap act-wrap act-tour" data-testid="act-tour">
             <button type="button" className="act-back" onClick={() => (window.history.length > 1 ? window.history.back() : navigate(cruise ? '/cruises' : '/sightseeing'))}><ArrowLeft size={16} /> {cruise ? 'All cruises' : 'All things to do'}</button>
-            {sandbox && <p className="act-test">Test connection: this tour's times and prices come from Viator's test system. Customers do not see this yet.</p>}
+            {sandbox && <p className="act-test">{cruise ? CRUISE_GUIDE_NOTE : "Test connection: this tour's times and prices come from Viator's test system. Customers do not see this yet."}</p>}
 
             <div className="act-gal" data-testid="act-gallery">
               {imgs[0] && <button type="button" className="act-gal-main" onClick={() => setPhoto(0)}><img src={imgs[photo]?.big || imgs[photo]?.src} alt={imgs[photo]?.caption || tour.title} onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }} onLoad={(e) => { e.currentTarget.style.visibility = ''; }} /></button>}

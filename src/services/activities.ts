@@ -4,18 +4,22 @@ import { stayApi } from './cabApi';
  * Tours and activities from Viator, through our own server (/stay-api/activities). The Viator key is only
  * on the server. It is an affiliate key: real tours, reviews and live prices, but no booking, so the
  * customer's choice becomes a request that our team books (nothing is charged here).
- * Testers only until the owner switches ACTIVITIES_PUBLIC on.
+ * Things to Do: testers only until the owner switches ACTIVITIES_PUBLIC on. Cruises have their own switch, CRUISES_PUBLIC.
  */
 
-export interface ActivityOptions { on: boolean; sandbox: boolean; currency: string; canBook: boolean }
+export interface ActivityOptions { on: boolean; cruises?: boolean; sandbox: boolean; currency: string; canBook: boolean }
 let once: Promise<ActivityOptions> | null = null;
 export const activityOptions = (): Promise<ActivityOptions> => {
   once ??= stayApi<ActivityOptions>('/activities/options').catch(() => ({ on: false, sandbox: false, currency: 'INR', canBook: false }));
   return once;
 };
+/** cruises open to this visitor (their own switch; an older server only answers `on`) */
+export const cruisesOpen = (o: ActivityOptions) => o.cruises ?? o.on;
+/** said wherever cruise prices are not final yet */
+export const CRUISE_GUIDE_NOTE = 'Prices and times are a guide. Our team confirms the real price and availability with you before anything is booked or charged.';
 
 export interface ActivityPlace { id: string; name: string; parent: string }
-export interface ActivityCard { code: string; title: string; blurb: string; image: string; rating: number; reviews: number; duration: string; minutes?: number; from: number; was: number; currency: string; flags: string[] }
+export interface ActivityCard { place?: string; code: string; title: string; blurb: string; image: string; rating: number; reviews: number; duration: string; minutes?: number; from: number; was: number; currency: string; flags: string[] }
 export interface ActivityResults { total: number; page: number; per: number; products: ActivityCard[]; cruises?: { count: number; place: string } | null }
 export interface TourStop { place: string; text: string; duration: string; passBy: boolean; admission: string }
 export interface Tour {
@@ -76,9 +80,9 @@ export const tourUrl = (code: string, date = '', pax?: { a: number; c: number },
 export interface CruiseTours { place: ActivityPlace | null; total: number; page: number; per: number; products: ActivityCard[]; types: { key: string; label: string; count: number }[]; partial: boolean }
 export interface CruiseFilters { type: string; sort: string; length: string; rating: number; flags: string[] }
 export const noCruiseFilters = (): CruiseFilters => ({ type: '', sort: 'rating', length: '', rating: 0, flags: [] });
-export const searchCruiseTours = (q: { port: string; where: string; country: string; month: string; page: number } & CruiseFilters) =>
+export const searchCruiseTours = (q: { all?: boolean; port: string; where: string; country: string; month: string; page: number } & CruiseFilters) =>
   stayApi<CruiseTours>('/activities/cruises', {
-    port: q.port || undefined, where: q.where, country: q.country || undefined, month: q.month || undefined, type: q.type || undefined, page: q.page,
+    all: q.all || undefined, port: q.port || undefined, where: q.where, country: q.country || undefined, month: q.month || undefined, type: q.type || undefined, page: q.page,
     sort: q.sort !== 'rating' ? q.sort : undefined, length: q.length || undefined, rating: q.rating || undefined, flags: q.flags.length ? q.flags : undefined
   });
 /** "Port · Kerala, India" → "India" */

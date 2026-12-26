@@ -6,7 +6,7 @@ import { navigate, usePageTitle } from '../router';
 import { img } from '../data/images';
 import { formatPrice, formatInr } from '../utils/currency';
 import { SIGHTSEEING, ACTIVITY_KINDS, Activity } from '../data/sightseeing';
-import { ActivityOptions, activityOptions } from '../services/activities';
+import { ActivityOptions, activityOptions, cruisesOpen } from '../services/activities';
 import { ActivitiesPage } from './ActivitiesPage';
 import { ActivityTourPage } from './ActivityTourPage';
 import '../styles/trip-planner.css';
@@ -20,6 +20,8 @@ export const SightseeingPage: React.FC<{ query: URLSearchParams; tour?: boolean 
   useEffect(() => { activityOptions().then(setOpts); }, []);
   if (!opts) return <div className="site-content-white act-page" style={{ minHeight: '70vh' }} />;
   if (opts.on) return tour ? <ActivityTourPage query={query} sandbox={opts.sandbox} /> : <ActivitiesPage query={query} sandbox={opts.sandbox} />;
+  // cruises can be open while Things to Do is not: the server only opens tours from the cruise list
+  if (tour && cruisesOpen(opts) && query.get('from') === 'cruises') return <ActivityTourPage query={query} sandbox={opts.sandbox} />;
   if (tour) return <SightseeingRequestPage query={new URLSearchParams()} />;
   return <SightseeingRequestPage query={query} />;
 };
