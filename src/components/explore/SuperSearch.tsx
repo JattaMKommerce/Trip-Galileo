@@ -19,6 +19,8 @@ import { flightOptions } from '../../services/flights';
 import { IS_APP } from '../../services/apiBase';
 import { CarsIcon, CruisesIcon, FlightsIcon, PackagesIcon, StaysIcon, ThingsIcon } from '../layout/NavIcons';
 import { CruiseFields } from '../cruises/CruiseFields';
+import { CruisePortFields } from '../cruises/CruisePortFields';
+import { activityOptions } from '../../services/activities';
 import { CruiseQuery, cruiseUrl, emptyCruise } from '../../services/cruises';
 import { useCruises } from '../../services/tester';
 import { locate, locateIfAllowed, onNearMe, nearestAirport, awayLabel, Spot } from '../../services/nearMe';
@@ -460,6 +462,9 @@ export const SuperSearch: React.FC<{ tab?: Tab; onTabChange?: (t: Tab) => void }
   /* cruises */
   const cruisesOn = useCruises();
   const [cruise, setCruise] = useState<CruiseQuery>(emptyCruise);
+  // with Viator cruises open to this visitor, the Cruises tab is a port list (only ports that have cruises)
+  const [cruiseTours, setCruiseTours] = useState(false);
+  useEffect(() => { let live = true; if (cruisesOn) activityOptions().then((o) => { if (live) setCruiseTours(o.on); }); return () => { live = false; }; }, [cruisesOn]);
 
   /* visa */
   const [visa, setVisa] = useState(VISA_COUNTRIES[0]);
@@ -740,7 +745,7 @@ export const SuperSearch: React.FC<{ tab?: Tab; onTabChange?: (t: Tab) => void }
 
             {!IS_APP && tab === 'cruises' && (
               <div className="ss-row ss-row-ex is-cruises" data-testid="ss-row-cruises">
-                <CruiseFields value={cruise} onChange={setCruise} idPrefix="ss-cr" />
+                {cruiseTours ? <CruisePortFields value={cruise} onChange={setCruise} idPrefix="ss-cr" /> : <CruiseFields value={cruise} onChange={setCruise} idPrefix="ss-cr" />}
               </div>
             )}
 

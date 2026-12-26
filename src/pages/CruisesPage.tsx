@@ -4,7 +4,10 @@ import { navigate, usePageTitle } from '../router';
 import { PageHero } from '../components/site/PageHero';
 import { InnerSearch } from '../components/explore/InnerSearch';
 import { CruiseFields } from '../components/cruises/CruiseFields';
+import { CruisePortFields } from '../components/cruises/CruisePortFields';
 import { EnquiryForm } from '../components/site/EnquiryForm';
+import { CruiseTours } from '../components/cruises/CruiseTours';
+import { activityOptions } from '../services/activities';
 import { CABIN_TYPES, CruiseQuery, cruiseNotes, cruiseUrl, guestsName, lengthName, monthName, readCruise } from '../services/cruises';
 
 /**
@@ -16,6 +19,9 @@ export const CruisesPage: React.FC<{ query: URLSearchParams }> = ({ query }) => 
   const [q, setQ] = useState<CruiseQuery>(() => readCruise(query.toString()));
   const [sent, setSent] = useState<CruiseQuery>(q);
   const [cabin, setCabin] = useState('');
+  // Viator day, river and dinner cruises: only when tours are open to this visitor (testers for now)
+  const [tours, setTours] = useState<{ on: boolean; sandbox: boolean }>({ on: false, sandbox: false });
+  useEffect(() => { let live = true; activityOptions().then((o) => { if (live) setTours({ on: o.on, sandbox: o.sandbox }); }); return () => { live = false; }; }, []);
   useEffect(() => { const c = readCruise(query.toString()); setQ(c); setSent(c); }, [query]);
   usePageTitle('Cruises | TripGalileo');
   const search = () => { navigate(cruiseUrl(q)); setSent(q); };
@@ -23,14 +29,16 @@ export const CruisesPage: React.FC<{ query: URLSearchParams }> = ({ query }) => 
   return (
     <>
     <PageHero title="Cruises" subtitle="Ocean and river cruises from India and around the world." crumbs={[{ label: 'Home', to: '/' }, { label: 'Cruises' }]} />
-    <div className="site-content-white cr-page">
+    <div className={`site-content-white cr-page${tours.on ? ' has-tours' : ''}`}>
      <section className="section-wrapper">
       <div className="container stay-wrap cr-wrap">
       <InnerSearch kind="cruises" onSearch={search} testId="cr-search">
-        <CruiseFields value={q} onChange={setQ} idPrefix="crp" />
+        {tours.on ? <CruisePortFields value={q} onChange={setQ} idPrefix="crp" /> : <CruiseFields value={q} onChange={setQ} idPrefix="crp" />}
       </InnerSearch>
 
       <div className="cr-main">
+        {/* testers: real cruises like Stays and Flights; everyone else: the cruise request (live today) */}
+        {tours.on ? <CruiseTours sent={sent} sandbox={tours.sandbox} /> : (
         <section className="cr-req" data-testid="cr-request">
           <div className="cr-req-l">
             <div className="cr-req-h">
@@ -72,6 +80,7 @@ export const CruisesPage: React.FC<{ query: URLSearchParams }> = ({ query }) => 
             />
           </div>
         </section>
+        )}
       </div>
       </div>
      </section>

@@ -86,9 +86,10 @@
 }
 
 /* Sightseeing page */
-.sg-page { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 32px; align-items: start; }
+.sg-page { display: block; scroll-margin-top: 88px; }
+.sg-kinds { margin-bottom: 20px; }
 .sg-tools { display: grid; grid-template-columns: 1fr 240px; gap: 12px; margin-bottom: 14px; }
-.sg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 18px; }
+.sg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
 .sg-card { display: flex; flex-direction: column; border-radius: 12px; overflow: hidden; background: #fff; border: 1.5px solid var(--sm-border); transition: border-color .15s, box-shadow .15s, transform .15s; scroll-margin-top: 110px; }
 .sg-card:hover { transform: translateY(-2px); box-shadow: 0 16px 36px -24px rgba(25, 30, 59, .45); }
 .sg-card.is-on { border-color: var(--sm-navy); box-shadow: inset 0 0 0 1px var(--sm-navy); }
@@ -106,13 +107,50 @@
 .sg-foot i { font-style: normal; font-size: .72rem; color: var(--sm-text-3); }
 .sg-foot button { display: inline-flex; align-items: center; gap: 4px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--sm-line-strong); background: #fff; color: var(--sm-blue); font-weight: 600; cursor: pointer; font-size: .86rem; }
 .sg-card.is-on .sg-foot button { background: var(--sm-navy); border-color: var(--sm-navy); color: #fff; }
-.sg-side { position: sticky; top: 96px; display: grid; gap: 14px; }
-.sg-picked { padding: 16px 18px; border-radius: 12px; background: var(--sm-pale); border: 1px solid var(--sm-blue-line); }
-.sg-picked b { color: var(--sm-navy); }
-.sg-picked p { margin: 6px 0 0; color: var(--sm-text-2); font-size: .88rem; line-height: 1.5; }
-.sg-picked ul { margin: 8px 0 0; padding-left: 18px; color: var(--sm-navy); font-size: .9rem; display: grid; gap: 4px; }
-.sg-picked small { color: var(--sm-text-3); }
-@media (max-width: 1024px) { .sg-page { grid-template-columns: 1fr; } .sg-side { position: static; } }
+/* Your list: appears at the top once something is added, stays in view while scrolling; Book now opens the booking there */
+.sg-cart { position: sticky; top: 76px; z-index: 30; margin: 0 0 18px; background: #fff; border: 1px solid var(--sm-border); border-radius: 14px; box-shadow: 0 10px 30px -18px rgba(25, 30, 59, .45); animation: sg-in .2s ease-out; }
+.sg-cart.is-open { position: relative; top: auto; }
+@keyframes sg-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.sg-cart-bar { display: flex; align-items: center; gap: 16px; padding: 12px 16px; }
+.sg-cart-l { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; }
+.sg-cart-l > b { flex: none; display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--sm-navy); }
+.sg-cart-l > b span { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: #111; color: #fff; font-size: 11px; display: inline-grid; place-items: center; }
+.sg-cart-chips { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.sg-cart-chips::-webkit-scrollbar { display: none; }
+.sg-cart-chips li { flex: none; display: inline-flex; align-items: center; gap: 4px; max-width: 220px; padding: 4px 4px 4px 10px; border-radius: 999px; background: var(--sm-bg); font-size: 12px; color: var(--sm-navy); }
+.sg-cart-chips li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sg-cart-chips li button, .sg-book-list li button { flex: none; display: inline-grid; place-items: center; width: 22px; height: 22px; border: 0; border-radius: 999px; background: transparent; color: var(--sm-text-2); cursor: pointer; }
+.sg-cart-chips li button:hover, .sg-book-list li button:hover { background: #fff; color: var(--sm-navy); }
+.sg-cart-r { flex: none; display: flex; align-items: center; gap: 10px; }
+.sg-cart-sum { font-size: 12px; color: var(--sm-text-2); white-space: nowrap; }
+.sg-cart-sum b { font-size: 16px; color: var(--sm-navy); }
+.sg-cart-clear { border: 0; background: none; font: inherit; font-size: 12.5px; font-weight: 600; color: var(--sm-text-2); text-decoration: underline; cursor: pointer; padding: 6px 4px; }
+.sg-cart-go { display: inline-flex; align-items: center; gap: 6px; padding: 10px 18px; border-radius: 999px; border: 1px solid #111; background: #111; color: #fff; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.sg-cart-go:hover { background: #000; }
+.sg-cart-go.is-ghost { background: #fff; color: #111; }
+.sg-book { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: 24px; padding: 18px 16px 18px; border-top: 1px solid var(--sm-border); }
+.sg-book-l h2 { margin: 0 0 4px; font-size: 18px; font-weight: 700; color: var(--sm-navy); }
+.sg-book-l > p { margin: 0 0 14px; font-size: 13px; color: var(--sm-text-2); line-height: 1.5; }
+.sg-book-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.sg-book-list li { display: flex; align-items: center; gap: 12px; padding: 8px; border: 1px solid var(--sm-border); border-radius: 12px; }
+.sg-book-list img { flex: none; width: 64px; height: 48px; border-radius: 8px; object-fit: cover; background: var(--sm-bg); }
+.sg-book-list li > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.sg-book-list b { font-size: 13.5px; color: var(--sm-navy); }
+.sg-book-list small { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; color: var(--sm-text-3); }
+.sg-book-list em { flex: none; font-style: normal; font-size: 13px; font-weight: 700; color: var(--sm-navy); }
+.sg-book-r .enquiry-card { margin: 0; box-shadow: none; }
+.sg-book-r .enquiry-card .btn-primary { background: #111 !important; border-color: #111 !important; color: #fff !important; box-shadow: none !important; }
+.sg-book-r .enquiry-card .btn-primary:hover { background: #000 !important; }
+.sg-link { border: 0; background: none; padding: 0; font: inherit; color: var(--sm-blue); text-decoration: underline; cursor: pointer; }
+@media (max-width: 900px) { .sg-book { grid-template-columns: 1fr; } }
+@media (max-width: 760px) {
+  .sg-cart { top: 72px; }
+  .sg-page { scroll-margin-top: 76px; }
+  .sg-cart-bar { flex-wrap: wrap; gap: 10px; padding: 10px 12px; }
+  .sg-cart-l { flex-basis: 100%; }
+  .sg-cart-r { flex: 1; justify-content: space-between; }
+  .sg-cart-sum small:last-child { display: none; }
+}
 @media (max-width: 760px) { .sg-tools { grid-template-columns: 1fr; } }
 
 /* travel without typing + budget optimiser */

@@ -20,6 +20,8 @@ interface EnquiryFormProps {
   idPrefix?: string;
   /** text added to the notes when sent (e.g. the activities picked or the AI plan), not shown in the box */
   appendNotes?: string;
+  /** told when the request has been sent */
+  onSent?: () => void;
 }
 
 /** Inline enquiry card used on destination, visa, MICE, contact and package pages. */
@@ -33,7 +35,8 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
   notesPlaceholder = 'Hotel category, budget, departure city, special requests…',
   destinationOptions,
   idPrefix = 'enq',
-  appendNotes = ''
+  appendNotes = '',
+  onSent
 }) => {
   const { tenant, client } = useSite();
   const [form, setForm] = useState({
@@ -81,6 +84,7 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
     try {
       await submitLead(lead, tenant.subdomain);
       setStatus('done');
+      onSent?.();
     } catch (err) {
       setError((err as Error).message);
       setStatus('idle');

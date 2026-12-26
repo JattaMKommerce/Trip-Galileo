@@ -1307,3 +1307,33 @@ html:not(.is-app) .cr-req-r .enquiry-card button.btn[type='submit'], html:not(.i
 /* the cruise request button is black like the other marketing cards (beats the site-wide blue .btn-primary) */
 html:not(.is-app) body .cr-page .cr-req .cr-req-r form.enquiry-card button.btn.btn-primary.btn-primary[type='submit'] { background: #111 !important; border-color: #111 !important; color: #fff !important; }
 html:not(.is-app) body .cr-page .cr-req .cr-req-r form.enquiry-card button.btn.btn-primary.btn-primary[type='submit']:hover { background: #000 !important; }
+
+/* ── Cruises port list (Viator cruises open): only ports that have cruises, popular first, then every country ── */
+.crp-pop { width: min(420px, 92vw); padding-bottom: 6px; }
+.crp-list { max-height: min(420px, 60vh); overflow-y: auto; margin: 0 -4px; padding: 0 4px; overscroll-behavior: contain; }
+.crp-sum { margin: 4px 4px 8px; font-size: 12px; color: var(--sm-text-2); }
+.crp-h { margin: 10px 4px 4px; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--sm-text-3); }
+.crp-note { margin: 10px 4px; font-size: 13px; color: var(--sm-text-2); line-height: 1.45; }
+.crp-list ul { list-style: none; margin: 0; padding: 0; }
+.crp-list li > button { width: 100%; display: flex; align-items: center; gap: 10px; padding: 9px 8px; border: 0; border-radius: 10px; background: none; text-align: left; font: inherit; color: var(--sm-navy); cursor: pointer; }
+.crp-list li > button:hover, .crp-list li > button:focus-visible { background: var(--sm-bg); outline: none; }
+.crp-list li > button.is-on { background: var(--sm-chip-on); box-shadow: inset 0 0 0 1px var(--sm-navy); }
+.crp-list li > button svg { flex: none; color: var(--sm-text-3); }
+.crp-list li > button span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.crp-list li > button b { font-size: 13.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.crp-list li > button small { font-size: 11.5px; color: var(--sm-text-2); }
+.crp-list li > button em { flex: none; font-style: normal; font-size: 11.5px; font-weight: 600; color: var(--sm-text-2); background: var(--sm-bg); border-radius: 999px; padding: 2px 8px; }
+.crp-land { border-top: 1px solid var(--sm-border) !important; border-radius: 0 !important; }
+.crp-lands > li:first-child .crp-land { border-top: 0 !important; }
+.crp-sub { margin: 0 0 6px 18px !important; border-left: 2px solid var(--sm-border); padding-left: 4px !important; }
+
+/* Things to Do → Cruises: boat trips live under Cruises */
+.act-cruises { display: flex; align-items: center; gap: 12px; margin: 4px 0 14px; padding: 12px 16px; border: 1px solid var(--sm-border); border-radius: var(--sm-radius-card); background: #fff; color: var(--sm-navy); text-decoration: none; box-shadow: var(--sm-shadow); transition: box-shadow .15s; }
+.act-cruises:hover { box-shadow: var(--sm-shadow-hover); }
+.act-cruises-i { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 10px; background: var(--sm-bg); }
+.act-cruises-i svg { width: 30px; height: 30px; }
+.act-cruises-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.act-cruises-t b { font-size: 14px; font-weight: 700; }
+.act-cruises-t small { font-size: 12px; color: var(--sm-text-2); }
+.act-cruises-go { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; background: #111; color: #fff; font-size: 12.5px; font-weight: 600; }
+@media (max-width: 560px) { .act-cruises-go { padding: 8px 10px; } .act-cruises-go { font-size: 0; gap: 0; } .act-cruises-go svg { width: 16px; height: 16px; } }

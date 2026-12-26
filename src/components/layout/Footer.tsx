@@ -44,7 +44,7 @@ export const Footer: React.FC<FooterProps> = ({ tenant }) => {
         <div className="ft-top">
           <div className="ft-brand">
             <ShiningLogo />
-            <p>Holidays, hotels, cabs, flights, sightseeing and visas across India and the world, planned by real travel experts.</p>
+            <p>Holidays, hotels, cabs, flights, things to do, cruises and visas across India and the world, planned by real travel experts.</p>
             <p className="ft-promo"><Tag size={14} /> New here? <b>{PROMO.code}</b>: {PROMO.short}</p>
           </div>
           {/* B2B: travel agencies and companies (the business site lives at /business) */}
@@ -82,7 +82,8 @@ export const Footer: React.FC<FooterProps> = ({ tenant }) => {
             <Link to="/hotels">Hotels & stays</Link>
             <Link to="/cabs">Cabs & airport transfers</Link>
             <button type="button" onClick={() => { navigate('/'); setTimeout(() => prefillSearch({ tab: 'flights' }), 300); }}>Flights</button>
-            <Link to="/sightseeing">Sightseeing & activities</Link>
+            <Link to="/sightseeing">Things to Do</Link>
+            <Link to="/cruises">Cruises</Link>
             <Link to="/visa">Visa help</Link>
             <Link to="/corporate-mice">Corporate & MICE</Link>
           </nav>

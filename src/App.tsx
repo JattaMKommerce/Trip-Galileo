@@ -97,7 +97,7 @@ async function canAskLocation() {
 const APP_BOOK_TABS = ['flights', 'hotels'];
 // Pages showing packages are rebuilt when the live CRM catalogue arrives. These pages don't use it and
 // hold what the visitor is typing (or a notice), so they must never be rebuilt under them.
-const HOLDS_INPUT = /^\/(visa|enquiry|plan-my-trip|contact|account|hannah|cabs|quotes|hotels|trip|booking|flights|make-your-own-package|holiday-lock)(\/|$)/;
+const HOLDS_INPUT = /^\/(visa|enquiry|sightseeing|cruises|plan-my-trip|contact|account|hannah|cabs|quotes|hotels|trip|booking|flights|make-your-own-package|holiday-lock)(\/|$)/;
 // a page's code arrives in a moment (and is usually fetched in the background already): keep the space, no flash
 const PageLoading = () => <PageWait />;
 /** After the first page is up, fetch the other pages' code while the browser is idle. */
@@ -515,6 +515,7 @@ export const App: React.FC = () => {
     if (p === '/enquiry') return <EnquiryPage />;
     if (p === '/plan-my-trip' || p === '/make-your-own-package') return <TripPlannerPage />;
     if (p === '/sightseeing') return <SightseeingPage query={route.query} />;
+    if (p === '/sightseeing/tour') return <SightseeingPage query={route.query} tour />;
     if (p === '/cruises') return <CruisesPage query={route.query} />;
     if (p === '/blog') return <BlogListPage />;
     if ((m = matchPath('/blog/:slug', p))) return <BlogPostPage slug={m.slug} />;
