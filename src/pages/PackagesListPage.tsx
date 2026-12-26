@@ -52,6 +52,8 @@ export const PackagesListPage: React.FC<Props> = ({ region: routeRegion, destina
   const multi = query.get('multi') === '1';
   const sort = SORTS.some((s) => s.key === query.get('sort')) ? (query.get('sort') as string) : 'popular';
   const guests = readGuests(query);
+  // opened by Lexi: just the packages asked for, no request form
+  const viaLexi = query.get('via') === 'lexi';
 
   const setParams = (changes: Record<string, string | null>) => {
     const q = new URLSearchParams(query);
@@ -118,6 +120,15 @@ export const PackagesListPage: React.FC<Props> = ({ region: routeRegion, destina
     return out.sort(by[sort]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [base, facts, views, qs]);
+
+  // Lexi may open this page before the catalogue is in: a place always shows its packages, so filters that leave
+  // nothing are dropped, and a place with no package at all goes to its stays
+  useEffect(() => {
+    if (!viaLexi || !ready || results.length) return;
+    if (destination && !base.length) navigate(`/hotels?city=${encodeURIComponent(destination.name)}`, { replace: true });
+    else if (sel.dur.length || sel.bud.length || cat !== 'all' || theme) setParams({ dur: null, bud: null, cat: null, theme: null });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [viaLexi, ready, results.length, base.length, qs]);
 
   const count = (skip: Group, test: (p: HolidayPackage) => boolean) => base.filter((p) => pass(p, skip) && test(p)).length;
 
@@ -275,10 +286,10 @@ export const PackagesListPage: React.FC<Props> = ({ region: routeRegion, destina
           <div className="hl-none">
             <div>
               <h2><Sparkles size={18} /> No ready {destination!.name} package yet</h2>
-              <p>Tell us your dates and budget: our team builds a {destination!.name} itinerary with prices, usually the same day.</p>
+              {!viaLexi && <p>Tell us your dates and budget: our team builds a {destination!.name} itinerary with prices, usually the same day.</p>}
               <Link to={`/${destination!.region}${tripQ()}`} className="btn btn-outline">See all {destination!.region === 'domestic' ? 'India' : 'international'} holidays</Link>
             </div>
-            <EnquiryForm source="destination" idPrefix="dest" title={`Plan my ${destination!.name} trip`} defaults={{ destination: destination!.name }} fields={['email', 'date', 'travellers', 'budget', 'notes']} />
+            {viaLexi ? <Link to={`/hotels?city=${encodeURIComponent(destination!.name)}`} className="btn btn-primary">See stays in {destination!.name}</Link> : <EnquiryForm source="destination" idPrefix="dest" title={`Plan my ${destination!.name} trip`} defaults={{ destination: destination!.name }} fields={['email', 'date', 'travellers', 'budget', 'notes']} />}
           </div>
         ) : (
           <div className="hl-layout">
@@ -328,7 +339,7 @@ export const PackagesListPage: React.FC<Props> = ({ region: routeRegion, destina
         )}
       </div>
 
-      {!noneForPlace && (
+      {!noneForPlace && !viaLexi && (
         <section className="hl-custom">
           <div className="container hl-none">
             <div>

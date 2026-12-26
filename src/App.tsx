@@ -281,6 +281,9 @@ export const App: React.FC = () => {
   }, [route.path]);
 
   // Packages: live from the CRM when VITE_CRM_ENABLED=1, otherwise the built-in catalogue.
+  // Lexi searched again from the Hotels or Flights page: open it afresh with the new search
+  const [again, setAgain] = useState(0);
+  useEffect(() => { const on = () => setAgain((n) => n + 1); window.addEventListener('tg:search-again', on); return () => window.removeEventListener('tg:search-again', on); }, []);
   const [catalogStatus, setCatalogStatus] = useState<'local' | 'loading' | 'crm' | 'error'>(CRM_ENABLED ? 'loading' : 'local');
   const [catalogVersion, setCatalogVersion] = useState(0);
   useEffect(() => {
@@ -493,9 +496,9 @@ export const App: React.FC = () => {
     if (p === '/pet-friendly') return <PetFriendlyPage />;
     if (MARKETPLACE_LIVE) {
       if (p === '/cabs') return <CabsPage />;
-      if (p === '/hotels') return <HotelsPage />;
+      if (p === '/hotels') return <HotelsPage key={again} />;
       if (p === '/hotels/world/booking') return <WorldBookingPage />;
-      if (p === '/flights') return <FlightsPage />;
+      if (p === '/flights') return <FlightsPage key={again} />;
       if (p === '/flights/booking') return <FlightBookingPage />;
       if (p === '/quotes/new') return <QuotesPage />;
       if ((m = matchPath('/quotes/:token', p))) return <QuotesPage token={m.token} />;

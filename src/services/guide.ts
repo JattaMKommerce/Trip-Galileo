@@ -10,16 +10,18 @@ import { apiUrl } from './apiBase';
 import { navigate } from '../router';
 import type { Tab, SearchPrefill } from '../components/explore/SuperSearch';
 import { LANGUAGES } from '../data/languages';
+import type { OpenAction } from './lexiTrips';
 
 export type GuideAction =
   | { type: 'navigate'; to: string }
+  | OpenAction
   | { type: 'signup' } | { type: 'signin' }
   | { type: 'menu'; menu: 'holidays' | 'india' | 'intl' | 'book' }
   | { type: 'search'; tab: Tab; from?: string; to?: string; toName?: string; city?: string; run?: boolean }
   | { type: 'plan'; request: string }
   | { type: 'highlight'; target: string } | { type: 'click'; target: string };
 export interface GuideAnswer { reply: string; actions: GuideAction[]; steps: string[]; handoff: boolean }
-export interface GuidePage { path: string; title: string; signed_in: boolean; cart: number; flights_live: boolean }
+export interface GuidePage { path: string; title: string; signed_in: boolean; cart: number; flights_live: boolean; holidays?: string[] }
 
 /** same as setSearch() in SuperSearch, without loading the search code into every page */
 const setSearch = (detail: SearchPrefill) => { window.dispatchEvent(new CustomEvent('tg:search-set', { detail })); };
@@ -72,11 +74,22 @@ export function spotlight(el: HTMLElement) {
 const wait = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
 const onHome = () => window.location.pathname === '/' || window.location.pathname === '/explore';
 
+/** open a page; Hotels and Flights read their search only when they open, so on the same page they open afresh */
+async function goTo(to: string) {
+  if (window.location.pathname + window.location.search === to) return;
+  const again = window.location.pathname === to.split('?')[0] && /^\/(hotels|flights)$/.test(window.location.pathname);
+  navigate(to);
+  if (again) window.dispatchEvent(new Event('tg:search-again'));
+  await wait(700);
+}
+
 /** carry out the guide's actions, one after another */
 export async function runActions(actions: GuideAction[], openSignIn: (start: 'signup' | 'otp') => void) {
   for (const a of actions) {
     if (a.type === 'navigate') {
-      if (window.location.pathname + window.location.search !== a.to) { navigate(a.to); await wait(700); }
+      await goTo(a.to);
+    } else if (a.type === 'open') {
+      await goTo(await (await import('./lexiTrips')).openUrl(a));
     } else if (a.type === 'signup' || a.type === 'signin') {
       openSignIn(a.type === 'signup' ? 'signup' : 'otp');
       await wait(400);

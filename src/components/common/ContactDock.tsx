@@ -13,6 +13,7 @@ import { MARKETPLACE_LIVE } from '../../services/marketplace';
 import { flightOptions } from '../../services/flights';
 import { chosenLanguage, languageName } from '../../utils/language';
 import { askGuide, runActions, speak, stopSpeaking, canSpeak, langCode, record, Recording, GuideAction, GuideAsk } from '../../services/guide';
+import { holidaySummary, localTrip, openLabel } from '../../services/lexiTrips';
 import { ASK_LEXI_EVENT, type AskLexiDetail } from './AskLexi';
 /**
  * Bottom-right contact stack: Lexi, TripGalileo's AI chat assistant (plus WhatsApp, call and Gmail when SHOW_CONTACT is on).
@@ -44,6 +45,7 @@ const actionLabel = (a: GuideAction): string => {
     if (deep) return `Open ${words(deep[2])}${deep[1] === 'visa' ? ' visa' : ''}`;
     return `Open ${PAGE_NAME[path] || 'this page'}`;
   }
+  if (a.type === 'open') return openLabel(a);
   if (a.type === 'signup') return 'Sign up free';
   if (a.type === 'signin') return 'Sign in';
   if (a.type === 'menu') return 'Show the menu';
@@ -58,8 +60,9 @@ const LEXI = apiUrl('/api/lexi.php');
 const CHAT_LOG = apiUrl('/api/chat-log.php');
 const PART = 'tg.lexi.part';
 const LEAD = 'tg.lexi.lead';
-// the visitor wants a price, a booking or a person: Lexi offers to take their number right in the chat
-const WANTS_TEAM = /\b(price|prices|pricing|cost|costs|how much|rate|rates|quote|quotation|book|booking|reserve|availab\w*|call me|call back|callback|contact|talk to|speak to|agent|human|person|someone|enquir\w*|inquir\w*|plan my|package for|budget|visa|visas)\b/i;
+// the visitor asks for a person: Lexi offers to take their number right in the chat. Never for a trip, a price or
+// a booking (owner, 2026-12-26): those open the holidays, hotels or flights page, already searched
+const WANTS_TEAM = /\b(call me|call back|callback|contact|talk to|speak to|human|real person|enquir\w*|inquir\w*)\b/i;
 type ChatLead = { name: string; phone: string };
 const savedLead = (): ChatLead | null => {
   try { return JSON.parse(sessionStorage.getItem(LEAD) || 'null') as ChatLead | null; } catch { return null; }
@@ -173,7 +176,7 @@ export const ContactDock: React.FC<{ tenant: TenantConfig; launcher?: boolean }>
   const aiDown = useRef(false);
   const guideOn = page !== 'business';
   const guideDown = useRef(false);
-  const { client, openSignIn } = useSite();
+  const { client, openSignIn, catalogStatus } = useSite();
   const cart = useHolidayCart();
   const flightsLive = useRef<boolean | null>(null);
   // speak replies aloud: on by default once the visitor talks with the mic; the speaker button turns it off
@@ -335,16 +338,32 @@ export const ContactDock: React.FC<{ tenant: TenantConfig; launcher?: boolean }>
     setBusy(true);
     stopSpeaking();
     spokeIn.current = spoken?.language ? langCode(spoken.language) : '';
+    // a trip or stay request always opens its page, also when the guide is busy or named no page
+    const openOwn = async (reply: string): Promise<boolean> => {
+      const own = guideOn ? localTrip(text) : null;
+      if (!own) return false;
+      const words = reply || (own.kind === 'stays' ? `Here are stays in ${own.place}.` : `Here is what we have for ${own.place}.`);
+      setMsgs((m) => [...m, { role: 'assistant', content: words, actions: [own], at: new Date().toISOString() }]);
+      setBusy(false);
+      say(words);
+      if (window.innerWidth < 700) setOpen(false);
+      await runActions([own], (start) => openSignIn(undefined, start));
+      return true;
+    };
     // 0. the voice guide: explains the platform and takes the next step with the visitor
     if (guideOn && !guideDown.current) {
       if (flightsLive.current === null) flightsLive.current = MARKETPLACE_LIVE ? await flightOptions().then((o) => !!o.on).catch(() => false) : false;
       const g = await askGuide(text, history, {
-        path: window.location.pathname + window.location.search, title: document.title, signed_in: !!client, cart: cart.length, flights_live: !!flightsLive.current
+        path: window.location.pathname + window.location.search, title: document.title, signed_in: !!client, cart: cart.length, flights_live: !!flightsLive.current,
+        holidays: catalogStatus === 'crm' ? holidaySummary() : []
       }, spoken?.language || languageName(), sel ? { selection: sel.selection, context: sel.context, heading: sel.heading } : null);
-      if (!g) guideDown.current = true;
+      const moves = (g?.actions || []).some((a: GuideAction) => ['open', 'navigate', 'search'].includes(a.type));
+      if (!sel && !moves && await openOwn(g && !g.handoff ? g.reply : '')) return;
+      // busy (or away): the backup answers for a minute, then the guide is asked again
+      if (!g) { guideDown.current = true; window.setTimeout(() => { guideDown.current = false; }, 60000); }
       else if (!g.handoff && g.reply) {
         // Ask Lexi never moves the visitor by itself: its suggested pages become buttons they tap
-        const offered = sel ? g.actions.filter((a: GuideAction) => actionLabel(a) !== '' && !(a.type === 'navigate' && a.to.split('?')[0] === window.location.pathname)) : [];
+        const offered = sel ? g.actions.filter((a: GuideAction) => actionLabel(a) !== '' && !(a.type === 'navigate' && a.to.split('?')[0] === window.location.pathname)) : g.actions.filter((a: GuideAction) => a.type === 'open');
         setMsgs((m) => [...m, { role: 'assistant', content: g.reply, steps: g.steps.length ? g.steps : undefined, actions: offered.length ? offered : undefined, at: new Date().toISOString() }]);
         setBusy(false);
         say(g.reply);
@@ -357,6 +376,7 @@ export const ContactDock: React.FC<{ tenant: TenantConfig; launcher?: boolean }>
         return;
       }
     }
+    if (guideDown.current && !sel && await openOwn('')) return;
     let answer = '';
     let offer = false;
     let lexiOff = false;   // Lexi said it's not something she can answer
@@ -410,7 +430,7 @@ export const ContactDock: React.FC<{ tenant: TenantConfig; launcher?: boolean }>
     setBusy(false);
     say(answer);
     if (!savedLead() && (offer || WANTS_TEAM.test(text))) setEnquiry(true);
-  }, [busy, msgs, page, guideOn, client, cart.length, openSignIn, say]);
+  }, [busy, msgs, page, guideOn, client, cart.length, openSignIn, say, catalogStatus]);
 
   // the mic: tap to talk, tap again to send (stops by itself after 30 seconds)
   const toggleMic = async () => {
