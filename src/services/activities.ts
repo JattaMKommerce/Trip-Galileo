@@ -77,12 +77,12 @@ export const tourUrl = (code: string, date = '', pax?: { a: number; c: number },
   `/sightseeing/tour?code=${encodeURIComponent(code)}${date ? `&date=${date}` : ''}${pax ? `&a=${pax.a}&c=${pax.c}` : ''}${from ? `&from=${from}` : ''}`;
 
 /** day, river and dinner cruises for a port or region (Viator has no ocean cruises with cabins) */
-export interface CruiseTours { place: ActivityPlace | null; total: number; page: number; per: number; products: ActivityCard[]; types: { key: string; label: string; count: number }[]; partial: boolean }
+export interface CruiseTours { place: ActivityPlace | null; total: number; page: number; per: number; products: ActivityCard[]; types: { key: string; label: string; count: number }[]; partial: boolean; to?: string; fromPorts?: CruisePortItem[] }
 export interface CruiseFilters { type: string; sort: string; length: string; rating: number; flags: string[] }
 export const noCruiseFilters = (): CruiseFilters => ({ type: '', sort: 'rating', length: '', rating: 0, flags: [] });
-export const searchCruiseTours = (q: { all?: boolean; port: string; where: string; country: string; month: string; page: number } & CruiseFilters) =>
+export const searchCruiseTours = (q: { all?: boolean; to?: string; port: string; where: string; country: string; month: string; page: number } & CruiseFilters) =>
   stayApi<CruiseTours>('/activities/cruises', {
-    all: q.all || undefined, port: q.port || undefined, where: q.where, country: q.country || undefined, month: q.month || undefined, type: q.type || undefined, page: q.page,
+    all: q.all || undefined, to: q.to || undefined, port: q.port || undefined, where: q.where, country: q.country || undefined, month: q.month || undefined, type: q.type || undefined, page: q.page,
     sort: q.sort !== 'rating' ? q.sort : undefined, length: q.length || undefined, rating: q.rating || undefined, flags: q.flags.length ? q.flags : undefined
   });
 /** "Port · Kerala, India" → "India" */
@@ -95,6 +95,18 @@ let portsOnce: Promise<CruisePorts> | null = null;
 export const cruisePorts = (): Promise<CruisePorts> => {
   portsOnce ??= stayApi<CruisePorts>('/activities/cruise-ports').catch((e) => { portsOnce = null; throw e; });
   return portsOnce;
+};
+
+export interface CruiseDest { name: string; count: number }
+const destsOnce = new Map<string, Promise<CruiseDest[]>>();
+/** the places cruises go to, from one port or from every port */
+export const cruiseDests = (port: string): Promise<CruiseDest[]> => {
+  let p = destsOnce.get(port);
+  if (!p) {
+    p = stayApi<{ list: CruiseDest[] }>(`/activities/cruise-destinations${port ? `?port=${port}` : ''}`).then((r) => r.list).catch((e) => { destsOnce.delete(port); throw e; });
+    destsOnce.set(port, p);
+  }
+  return p;
 };
 
 export const searchActivities = (a: ActivityQuery) =>

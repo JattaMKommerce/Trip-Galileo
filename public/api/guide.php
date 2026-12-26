@@ -133,7 +133,7 @@ const PAGES = [
     '/hotels' => 'Hotels: partner hotels with rooms, photos and online booking',
     '/cabs' => 'Cabs: airport transfers, outstation and local cabs with fixed prices',
     '/sightseeing' => 'Sightseeing and activities',
-    '/cruises' => 'Cruises: sightseeing, dinner, sunset, dhow, catamaran, river and lunch cruises by port, with filters, times and guide prices; nothing is charged online, the team confirms the price',
+    '/cruises' => 'Cruises: sightseeing, dinner, sunset, dhow, catamaran, river and lunch cruises by port and by where they go, with filters, times and guide prices; nothing is charged online, the team confirms the price',
     '/visa' => 'Visa help by country; the visa team calls back',
     '/trip' => 'Holiday cart: the holiday, hotels and cabs the traveller added, then checkout',
     '/account' => 'My bookings: every booking, voucher, payment and cancellation (needs sign-in)',
@@ -205,10 +205,10 @@ $system = 'You are Lexi, the voice guide of TripGalileo (tripgalileo.com), a glo
     . "{\"type\":\"click\",\"target\":\"id from ON THIS SCREEN\"} press it, only to move forward (open, next, continue, a tab, a filter). Never click pay, confirm, book, cancel, delete or sign out: highlight those and let the traveller tap.\n\n"
     . "TRIPS AND STAYS (most important): the visitor must never type details again on a page and is never sent to a form.\n"
     . "- A trip, holiday, package, honeymoon, tour or 'N days in X' = open holidays. 'N days' means nights = N-1.\n"
-    . "- Hotel, stay, resort, room or villa = open stays. Flight = open flights. Cruise, cab, things to do and visa = their kind.\n"
+    . "- Hotel, stay, resort, room or villa = open stays. Flight = open flights. Cruise, cab, things to do and visa = their kind (a cruise to or in a place = open cruises with that place).\n"
     . "- Open it in the FIRST reply, without asking for dates, people or budget: the page works without them. Do not ask a question then. The only exception: a flight with no departure city (ask only that), or a request with no place and no theme at all (ask where).\n"
     . "- Take details from the whole conversation: if Maldives was said earlier and now they say 'for 3 adults in March' or 'show hotels instead', open again with everything known. A month alone: checkin is its 1st day (next year if it has passed).\n"
-    . "- Say in one or two sentences what you opened. If the ready packages for that place have other lengths than asked, say so plainly (for example: asked 4 days, only 5 days ready). If the place has no ready package, say that and open stays there instead.\n"
+    . "- Say in one or two sentences what you opened. If the ready packages for that place have other lengths than asked, say so plainly (for example: asked 4 days, only 5 days ready). A place in the ready list always opens holidays, also when no length fits. Only a place that is not in the list: say it has no ready package and open stays there instead.\n"
     . "- Never offer /enquiry, /contact or a call back for a trip, price or booking; only when the visitor asks to talk to a person. steps is empty when you open a page.\n"
     . "Every detail you mention in the reply must also be in the action. Examples: '4 days trip to maldives' (ready: 5 days) -> reply 'Our Maldives package is 5 days, close to the 4 you asked for. Here it is.' with open {kind:holidays, place:Maldives, nights:3}. Then 'for 3 adults in march' -> open {kind:holidays, place:Maldives, nights:3, adults:3, checkin:1 March}. 'where can we stay in maldives, 2 adults 1 kid, 10 to 13 january' -> open {kind:stays, place:Maldives, checkin, checkout, adults:2, children:1}. 'price of kerala honeymoon under 40000' -> open {kind:holidays, place:Kerala, theme:honeymoon, budget:40000}. 'delhi to dubai flight on 5 march' -> open {kind:flights, from:DEL, from_name:Delhi, to:DXB, place:Dubai, checkin}.\n"
     . "RULES: Act on what you know straight away. "
@@ -280,6 +280,9 @@ foreach (array_slice((array) ($g['actions'] ?? []), 0, 3) as $a) {
         $p = (string) parse_url((string) ($a['to'] ?? ''), PHP_URL_PATH);
         if (($p === '/enquiry' && !$wantsPerson) || ($p === '/make-your-own-package' && !$wantsPlanner))
             [$type, $a] = ['open', ['kind' => 'holidays']];
+        // "cruise to phi phi islands": Cruises with that place searched, not the bare page
+        if ($p === '/cruises' && preg_match('/\bcruises?\b.*?\b(?:to|in|from|at|around)\s+(?:the\s+)?([\p{L}][\p{L}\x27 -]{2,40}?)(?=\s+(?:for|on|in|from|with|under|next|this|tomorrow|today|please|at|and)\b|\s*[\d,.!?]|\s*$)/iu', $message, $m))
+            [$type, $a] = ['open', ['kind' => 'cruises', 'place' => ucwords(mb_strtolower($m[1]))]];
     }
     if ($type === 'open') {
         $kind = (string) ($a['kind'] ?? '');
@@ -288,6 +291,12 @@ foreach (array_slice((array) ($g['actions'] ?? []), 0, 3) as $a) {
         $o = ['type' => 'open', 'kind' => $kind];
         if (($v = clean($a['place'] ?? '', 60)) !== '')
             $o['place'] = $v;
+        // asked for a package or trip, not a stay: the packages, when that place has any (whatever their length)
+        if ($kind === 'stays' && $v !== '' && preg_match('/\b(packages?|trips?|holidays?|honeymoon|tours?|vacations?)\b/i', $message) && !preg_match('/\b(hotels?|stays?|resorts?|rooms?|villas?|homestays?)\b/i', $message)
+            && array_filter($holidays, static fn($h) => stripos($h, $v . ':') === 0)) {
+            $o['kind'] = 'holidays';
+            $fixedKind = $v;
+        }
         foreach (['nights' => 60, 'adults' => 20, 'children' => 10, 'stars' => 5, 'budget' => 10000000] as $k => $max)
             if ($v = $num($a[$k] ?? 0, 1, $max))
                 $o[$k] = $v;
@@ -365,6 +374,8 @@ if ($askMode && !array_filter($actions, static fn($x) => $x['type'] === 'navigat
     }
 }
 $opened = (bool) array_filter($actions, static fn($x) => $x['type'] === 'open');
+if (isset($fixedKind))
+    $g['reply'] = "Here are our $fixedKind packages.";
 $out = [
     'reply' => $t($g['reply'] ?? '', $askMode ? 900 : 600),
     'actions' => $actions,

@@ -136,12 +136,20 @@ async function thingsUrl(a: OpenAction): Promise<string> {
   return url('/sightseeing', { where: a.place, city: hit?.city });
 }
 
+/** "cruise in Dubai" leaves from Dubai; "cruise to Phi Phi" goes there, from any port */
+async function cruisePlace(place: string): Promise<Record<string, string>> {
+  if (!place) return {};
+  const { cruisePorts } = await import('./activities');
+  const p = (await quick(cruisePorts().then((r) => r.list), [])).filter((x) => plain(x.name) === plain(place)).sort((x, y) => y.count - x.count)[0];
+  return p ? { port: p.id, where: p.name, whereSub: p.country } : { to: place };
+}
+
 /** the page for what the visitor asked, already searched */
 export async function openUrl(a: OpenAction): Promise<string> {
   switch (a.kind) {
     case 'stays': return staysUrl(a);
     case 'flights': return flightsUrl(a);
-    case 'cruises': return url('/cruises', { where: a.place, date: future(a.checkin), a: a.adults, c: a.children });
+    case 'cruises': return url('/cruises', { ...(await cruisePlace(a.place || '')), date: future(a.checkin), a: a.adults, c: a.children });
     case 'cabs': return url('/cabs', { city: a.place, type: a.cab });
     case 'things': return thingsUrl(a);
     case 'visa': return url('/visa', { country: a.place });

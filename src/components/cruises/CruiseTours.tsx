@@ -3,7 +3,7 @@ import { Check, ChevronRight, Clock, SlidersHorizontal } from 'lucide-react';
 import { navigate } from '../../router';
 import { formatPrice } from '../../utils/currency';
 import { ActivityCard, CRUISE_GUIDE_NOTE, CruiseFilters, CruiseTours as Res, countryOfSub, noCruiseFilters, searchCruiseTours, tourUrl } from '../../services/activities';
-import { CruiseQuery, monthName } from '../../services/cruises';
+import { CruiseQuery, cruiseUrl, monthName } from '../../services/cruises';
 import '../../styles/activities.css';
 
 /**
@@ -72,6 +72,7 @@ export const CruiseTours: React.FC<{ sent: CruiseQuery; sandbox: boolean }> = ({
   const [f, setF] = useState<CruiseFilters>(readFilters);
   const [page, setPage] = useState(() => Math.max(1, Math.min(500, Number(new URLSearchParams(window.location.search).get('pg')) || 1)));
   const [res, setRes] = useState<Res | null>(null);
+  const [resFor, setResFor] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [tries, setTries] = useState(0);
@@ -79,28 +80,33 @@ export const CruiseTours: React.FC<{ sent: CruiseQuery; sandbox: boolean }> = ({
   const top = useRef<HTMLDivElement>(null);
   const where = sent.where.trim();
   const port = sent.port;
-  const seen = useRef(`${port}|${where}|${sent.month}`);
+  const to = sent.to;
+  const search = `${port}|${where}|${to}|${sent.month}`;
+  const seen = useRef(search);
 
   // a new port or month starts again from the top, with no filters
-  useEffect(() => { const k = `${port}|${where}|${sent.month}`; if (seen.current === k) return; seen.current = k; setF(noCruiseFilters()); setPage(1); }, [port, where, sent.month]);
+  useEffect(() => { if (seen.current === search) return; seen.current = search; setF(noCruiseFilters()); setPage(1); }, [search]);
   useEffect(() => { writeFilters(f, page); }, [f, page]);
   useEffect(() => {
     let live = true;
     setBusy(true); setErr('');
-    searchCruiseTours({ all: !port && !where, port, where, country: port ? sent.whereSub : countryOfSub(sent.whereSub), month: sent.month, page, ...f })
-      .then((r) => { if (live) setRes(r); })
+    searchCruiseTours({ all: !port && !where, to, port, where, country: port ? sent.whereSub : countryOfSub(sent.whereSub), month: sent.month, page, ...f })
+      .then((r) => { if (live) { setRes(r); setResFor(search); } })
       .catch((e: Error) => { if (live) { setRes(null); setErr(e.message || 'Cruises could not load.'); } })
       .finally(() => { if (live) setBusy(false); });
     return () => { live = false; };
-  }, [port, where, sent.whereSub, sent.month, f, page, tries]);
+  }, [port, where, to, sent.whereSub, sent.month, f, page, tries]);
 
   const change = (p: Partial<CruiseFilters>) => { setF((x) => ({ ...x, ...p })); setPage(1); };
   const reset = () => { setF(noCruiseFilters()); setPage(1); };
   const go = (p: number) => { setPage(p); top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   const pax = { a: sent.a, c: sent.c };
+  const pickPort = (p: { id: string; name: string; country: string }) => navigate(cruiseUrl({ ...sent, port: p.id, where: p.name, whereSub: p.country }));
   const pages = res ? Math.ceil(res.total / res.per) : 0;
   const everywhere = !where && !port;
-  const placeName = res?.place?.name || where || 'All ports';
+  const placeName = (resFor === search && res?.place?.name) || where || 'All ports';
+  const route = to ? `to ${to}${everywhere ? '' : ` from ${placeName}`}` : everywhere ? 'around the world' : `in ${placeName}`;
+  const others = to ? (res?.fromPorts || []).filter((p) => p.id !== port) : [];
   const active = (f.type ? 1 : 0) + (f.length ? 1 : 0) + (f.rating ? 1 : 0) + f.flags.length;
   const typesAll = res?.types || [];
 
@@ -132,12 +138,19 @@ export const CruiseTours: React.FC<{ sent: CruiseQuery; sandbox: boolean }> = ({
       <div className="crx-main">
         {sandbox && <p className="act-test" data-testid="crt-test">{CRUISE_GUIDE_NOTE}</p>}
         <div className="crx-head">
-          <h2 data-testid="crt-title">{res ? `${res.total.toLocaleString('en-IN')} ${res.total === 1 ? 'cruise' : 'cruises'} ${everywhere ? 'around the world' : `in ${placeName}`}` : everywhere ? 'Cruises around the world' : `Cruises in ${placeName}`}{sent.month && !port ? ` · ${monthName(sent.month)}` : ''}</h2>
+          <h2 data-testid="crt-title">{res && resFor === search ? `${res.total.toLocaleString('en-IN')} ${res.total === 1 ? 'cruise' : 'cruises'} ${route}` : `Cruises ${route}`}{sent.month && !port ? ` · ${monthName(sent.month)}` : ''}</h2>
           <button type="button" className="crx-filter-btn" onClick={() => setOpen(true)} data-testid="crx-filter-btn"><SlidersHorizontal size={15} /> Filters{active ? ` (${active})` : ''}</button>
           <label className="crx-sort">Sort by
             <select value={f.sort} onChange={(e) => change({ sort: e.target.value })} data-testid="crx-sort">{SORTS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
           </label>
         </div>
+        {to && res && !busy && others.length > 0 && (everywhere || res.total === 0) && (
+          <div className="crx-from" data-testid="crx-from">
+            <b>{everywhere ? `Ports with cruises to ${to}` : `No cruise from ${placeName} names ${to}. These ports go there:`}</b>
+            <span>{others.map((p) => <button key={p.id} type="button" onClick={() => pickPort(p)}>{p.name}<small>{p.count.toLocaleString('en-IN')}</small></button>)}</span>
+          </div>
+        )}
+        {to && res && !busy && res.total > 0 && <p className="crx-note">These cruises name {to} in their title or description. Most return to the port they leave from; open a cruise to see its full route.</p>}
         {typesAll.length > 1 && (
           <div className="crx-tabs" role="tablist" data-testid="crt-types">
             <button type="button" role="tab" aria-selected={!f.type} className={!f.type ? 'is-on' : ''} onClick={() => change({ type: '' })}>All</button>
@@ -154,7 +167,7 @@ export const CruiseTours: React.FC<{ sent: CruiseQuery; sandbox: boolean }> = ({
           <div className="act-empty" data-testid="crt-error"><b>Cruises could not load right now.</b><span>{err}</span><button type="button" onClick={() => setTries((n) => n + 1)}>Try again</button></div>
         )}
         {res && !busy && res.products.length === 0 && (
-          <div className="act-empty" data-testid="crt-none"><b>No cruises match{active ? ' these filters' : ''} in {placeName}{sent.month ? ` in ${monthName(sent.month)}` : ''}.</b><span>{active ? 'Remove a filter to see more.' : 'Try another month or a nearby port.'}</span>{active > 0 && <button type="button" onClick={reset}>Reset filters</button>}</div>
+          <div className="act-empty" data-testid="crt-none"><b>No cruises{active ? ' match these filters' : ''}{to ? ` to ${to}` : ''}{everywhere ? '' : ` from ${placeName}`}{sent.month ? ` in ${monthName(sent.month)}` : ''}.</b><span>{active ? 'Remove a filter to see more.' : to ? (others.length ? 'Pick one of the ports above to see its cruises.' : 'Try a bigger place nearby, like an island, bay or city.') : 'Try another month or a nearby port.'}</span>{active > 0 && <button type="button" onClick={reset}>Reset filters</button>}</div>
         )}
         <div className={`crx-list${busy && res ? ' is-busy' : ''}`} data-testid="crt-grid">
           {res?.products.map((a) => <Row key={a.code} a={a} place={(everywhere && a.place) || placeName} pax={pax} date={sent.date} />)}
