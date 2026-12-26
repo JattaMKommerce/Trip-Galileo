@@ -152,3 +152,13 @@ html:has([aria-modal="true"]:not(.cdock-panel), .modal-backdrop, .tb-backdrop) .
 .cdock-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .cdock-acts button { display: inline-flex; align-items: center; gap: 4px; padding: 6px 11px; border: 0; border-radius: 999px; background: #111; color: #fff; font: 600 12.5px/1.2 'Plus Jakarta Sans', system-ui, sans-serif; cursor: pointer; }
 .cdock-acts button:hover { background: #000; }
+
+/* WhatsApp comes out above Lexi (below her when she is at the top) while the cursor is on her */
+.cdock-stack { position: relative; }
+.cdock-wa { position: absolute; left: 50%; bottom: 100%; padding-bottom: 10px; transform: translate(-50%, 12px); opacity: 0; visibility: hidden; transition: opacity 0.18s ease, transform 0.18s ease, visibility 0s 0.3s; }
+.cdock-stack:hover .cdock-wa, .cdock-stack:focus-within .cdock-wa { transform: translate(-50%, 0); opacity: 1; visibility: visible; transition: opacity 0.18s ease, transform 0.18s ease; }
+.cdock.is-top .cdock-wa { bottom: auto; top: 100%; padding: 10px 0 0; }
+@media (hover: none) { .cdock-stack .cdock-wa { display: none; } }
+@media (prefers-reduced-motion: reduce) { .cdock-stack .cdock-wa { transition: none; } }
+.cdock-foot a.is-wa { padding: 5px 0; color: #0B7A3E; }
+.cdock-foot small { display: block; }
