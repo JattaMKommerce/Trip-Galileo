@@ -32,6 +32,7 @@ import { NotFoundPage } from './pages/NotFoundPage';
 
 import { IS_APP } from './services/apiBase';
 import { MARKETPLACE_LIVE } from './services/marketplace';
+import { b2bOptions } from './services/b2b';
 import { claimTester, testerOff } from './services/tester';
 import { AppTopBar, AppTabBar, appHidesTabs } from './app/AppChrome';
 import { AppOffline, preloadOfflineDog } from './app/AppOffline';
@@ -221,7 +222,11 @@ export const App: React.FC = () => {
   const [agencyMode, setAgencyMode] = useState<'login' | 'signup'>('login');
   const openAgencyPortal = useCallback((mode?: 'login' | 'signup') => {
     setAgencyMode(mode === 'signup' ? 'signup' : 'login');
-    void partnerPortalAvailable().then((yes) => (yes ? setIsAgencyPortalOpen(true) : setPartnerForm(true)));
+    void (async () => {
+      // TripGalileo for Business is open: its own sign-up and sign-in pages, never the request form
+      if (!IS_APP && MARKETPLACE_LIVE && (await b2bOptions().then((o) => o.on, () => true))) return navigate(mode === 'signup' ? '/b2b/join' : '/b2b/login');
+      if (await partnerPortalAvailable()) setIsAgencyPortalOpen(true); else setPartnerForm(true);
+    })();
   }, []);
 
   // Dynamic theme tokens per tenant
@@ -545,7 +550,7 @@ export const App: React.FC = () => {
           onSelectDestination={goToDestination}
           onOpenVisaModal={() => navigate('/visa')}
           onOpenLeadModal={() => navigate('/enquiry')}
-          onOpenAgencyPortal={() => setIsAgencyPortalOpen(true)}
+          onOpenAgencyPortal={() => openAgencyPortal()}
           activeFilter={activeFilter}
           setActiveFilter={() => undefined}
         />}
