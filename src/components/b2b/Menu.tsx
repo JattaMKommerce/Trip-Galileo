@@ -37,7 +37,8 @@ export const BusinessMenu: React.FC<{ a: B2bAccount; signOut: () => void }> = ({
           </button>
         </div>}
         <div className="am-links">
-          {a.order && <><button type="button" role="menuitem" onClick={() => go('/b2b?tab=account')} data-testid="b2b-tab-account">Account</button>
+          <button type="button" role="menuitem" onClick={() => go('/b2b?tab=account')} data-testid="b2b-tab-account">Account</button>
+          {!a.order ? <button type="button" role="menuitem" onClick={() => go('/b2b/join?step=review')}>Finish my sign-up</button> : <>
             <button type="button" role="menuitem" onClick={() => go('/b2b?tab=website')}>My website</button>
             <button type="button" role="menuitem" onClick={() => go('/b2b?tab=crm')}>My CRM</button></>}
           <button type="button" role="menuitem" onClick={() => go('/contact')}>Support</button>

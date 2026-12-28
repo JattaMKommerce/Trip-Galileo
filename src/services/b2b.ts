@@ -13,7 +13,7 @@ export type B2bOptions = { on: false } | { on: true; payments: boolean; trialDay
 export interface SitePreview { url: string; host: string; found: boolean; title: string; text: string; image: string; icon: string }
 export interface B2bAccount {
   code: string; type: string; typeName: string; businessName: string; name: string; email: string; mobile: string; city: string;
-  status: 'new' | 'active' | 'paused' | 'declined'; emailOk: boolean; trial: { days: number; left: number | null; ends: string | null };
+  status: 'new' | 'active' | 'paused' | 'declined'; emailOk: boolean; mobileOk: boolean; trial: { days: number; left: number | null; ends: string | null };
   order: { ref: string; created_at: string; trial_days: number; bill: [string, string][]; emailed: boolean; pay: string; lines: { name: string }[]; amounts: { items: { price: number }[]; subtotal: number; gst: number; total: number; sample: boolean } | null } | null; draft: { type: string; answers: Record<string, string | string[]>; tools: string[] } | null;
   answers: { label: string; value: string }[]; tools: (Tool & { included: boolean; status: 'setup' | 'requested' | 'on' | 'declined'; note: string })[]; more: Tool[];
 }
@@ -30,6 +30,8 @@ export const b2bNow = () => stayApi<{ account: B2bAccount | null; website: SiteS
 export interface ActivityItem { id: number; kind: string; text: string; created_at: string }
 export interface SetupStep { key: string; name: string; at: string | null; wait: string; go: string }
 export const b2bActivity = (before = 0) => stayApi<{ list: ActivityItem[]; more: boolean; setup: SetupStep[] }>(`/b2b/activity${before ? `?before=${before}` : ''}`);
+/** +91 83109 79654 */
+export const showMobile = (m: string) => (/^\d{10}$/.test(m) ? `+91 ${m.slice(0, 5)} ${m.slice(5)}` : m);
 export const b2bPost = (path: string, body: object = {}) => stayApi<Got>(`/b2b${path}`, body).then((r) => r.account);
 export const b2bSend = <T,>(path: string, body: object = {}) => stayApi<T>(`/b2b${path}`, body);
 
