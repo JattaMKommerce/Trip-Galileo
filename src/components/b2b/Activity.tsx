@@ -23,7 +23,7 @@ export const SetupAndActivity: React.FC = () => {
   return <div className="b2b-two">
     <section className="b2b-card" data-testid="b2b-setup"><div className="b2b-head"><h2>Your setup</h2><span>{done} of {setup.length} done</span></div>
       <ol className="b2b-setup">{setup.map((s) => <li key={s.key} className={s.at ? 'is-done' : ''} data-testid={`b2b-setup-${s.key}`}><i>{s.at && <Check size={15} aria-label="Done" />}</i><span><b>{s.name}</b><small>{s.at ? `${day(s.at)}, ${time(s.at)}` : s.wait}</small></span>
-        {s.go === 'website' ? <Link className="b2b-btn is-line is-sm" to="/b2b?tab=website">Start</Link> : s.go === 'whatsapp' ? <OpenCrm to="whatsapp" line small>Settings</OpenCrm> : null}</li>)}</ol></section>
+        {s.go === 'website' ? <Link className="b2b-btn is-line is-sm" to="/b2b?tab=website">Start</Link> : s.go === 'crm' ? <Link className="b2b-btn is-line is-sm" to="/b2b?tab=crm">Create</Link> : s.go === 'whatsapp' ? <OpenCrm to="whatsapp" line small>Settings</OpenCrm> : null}</li>)}</ol></section>
     <section className="b2b-card" data-testid="b2b-activity"><h2>Recent activity</h2>
       {!list.length ? <p>Nothing yet.</p> : days.map((d) => <div key={d} className="b2b-day"><h3>{d}</h3><ul>{list.filter((x) => day(x.created_at) === d).map((x) => <li key={x.id}><time>{time(x.created_at)}</time><span>{x.text}</span></li>)}</ul></div>)}
       {err && <p role="alert">This could not load. Please try again.</p>}

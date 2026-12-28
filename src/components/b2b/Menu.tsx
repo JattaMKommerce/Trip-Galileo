@@ -22,14 +22,15 @@ export const BusinessMenu: React.FC<{ a: B2bAccount; signOut: () => void }> = ({
   }, [open]);
   const first = a.name.split(' ')[0] || a.businessName;
   const go = (to: string) => { setOpen(false); navigate(to); };
-  const left = a.trial.left;
+  const left = a.access.left, late = a.access.phase === 'over' || a.access.phase === 'locked';
+  const state = a.access.phase === 'paid' ? 'Active' : late ? (a.access.phase === 'locked' ? 'Locked' : 'Activate now') : PLAN[a.status];
   return (
     <div className="nav-account b2b-me" ref={box}>
-      <button type="button" className="nav-account-btn" onClick={() => setOpen(!open)} aria-expanded={open} aria-haspopup="menu" data-testid="b2b-me"><span className="nav-avatar">{first.charAt(0).toUpperCase()}</span><span className="nav-account-who"><b>{first}</b><small>{a.order ? PLAN[a.status] : 'My account'}</small></span></button>
+      <button type="button" className="nav-account-btn" onClick={() => setOpen(!open)} aria-expanded={open} aria-haspopup="menu" data-testid="b2b-me"><span className="nav-avatar">{first.charAt(0).toUpperCase()}</span><span className="nav-account-who"><b>{first}</b><small className={late ? 'is-late' : ''}>{a.order ? state : 'My account'}</small></span></button>
       {open && <div className="am" role="menu" data-testid="b2b-menu">
-        <div className="am-who"><div><b>Hi, {first}</b><span>{a.email}</span></div>{a.order && <span className="am-tier" data-testid="b2b-plan">{PLAN[a.status]}</span>}</div>
+        <div className="am-who"><div><b>Hi, {first}</b><span>{a.email}</span></div>{a.order && <span className="am-tier" data-testid="b2b-plan">{state}</span>}</div>
         {a.order && <div className="am-cash">
-          <span className="am-cash-l">Free trial</span>
+          <span className="am-cash-l">{a.access.phase === 'paid' ? 'Your plan' : 'Free trial'}</span>
           <b>{a.status !== 'active' || left === null ? `${a.trial.days} days` : `${left} ${left === 1 ? 'day' : 'days'} left`}</b>
           <button type="button" role="menuitem" className="am-progress" onClick={() => go('/b2b?tab=account')}>
             <TierRing r={{ enabled: true, signedIn: true, tier: { name: '', elements: steps?.[0] ?? 0, year: 0, next: { name: '', at: steps?.[1] ?? 1, need: 0 } } }} />

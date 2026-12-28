@@ -8,13 +8,16 @@ import { TESTER_EVENT } from './tester';
 export interface Tool { key: string; name: string; text: string; group?: string; parts?: string[]; price?: number }
 export interface Question { key: string; label: string; kind: 'text' | 'long' | 'number' | 'one' | 'many' | 'site'; options?: string[]; required?: boolean; hint?: string; later?: boolean }
 export interface BusinessType { key: string; name: string; text: string; group: string; extras: string[]; best: number; ask: Question[] }
-export type B2bOptions = { on: false } | { on: true; payments: boolean; trialDays: number; samplePrices: boolean; gst: number; payWith: { key: string; name: string; text: string }[]; included: string[]; types: BusinessType[]; tools: Tool[]; groups?: Record<string, string> };
+export type B2bOptions = { on: false } | { on: true; payments: boolean; trialDays: number; graceDays?: number; samplePrices: boolean; gst: number; payWith: { key: string; name: string; text: string }[]; included: string[]; types: BusinessType[]; tools: Tool[]; groups?: Record<string, string> };
 /** a business's own website, read by our server; found: false when it did not answer */
 export interface SitePreview { url: string; host: string; found: boolean; title: string; text: string; image: string; icon: string }
 export interface B2bAccount {
   code: string; type: string; typeName: string; businessName: string; name: string; email: string; mobile: string; city: string;
   status: 'new' | 'active' | 'paused' | 'declined'; emailOk: boolean; mobileOk: boolean; trial: { days: number; left: number | null; ends: string | null };
   order: { ref: string; created_at: string; trial_days: number; bill: [string, string][]; emailed: boolean; pay: string; lines: { name: string }[]; amounts: { items: { price: number }[]; subtotal: number; gst: number; total: number; sample: boolean } | null } | null; draft: { type: string; answers: Record<string, string | string[]>; tools: string[] } | null;
+  /** over: a red notice, everything still works until locksOn; locked: only activating works */
+  access: { phase: 'none' | 'trial' | 'paid' | 'over' | 'locked'; ends: string | null; left: number | null; locksOn: string | null; lockIn: number | null; asked: boolean };
+  domain: string; domainOk: boolean;
   answers: { label: string; value: string }[]; tools: (Tool & { included: boolean; status: 'setup' | 'requested' | 'on' | 'declined'; note: string })[]; more: Tool[];
 }
 type Got = { account: B2bAccount };
@@ -24,8 +27,9 @@ export const b2bOptions = () => (once ??= stayApi<B2bOptions>('/b2b/options').ca
 export const b2bMe = () => stayApi<{ account: B2bAccount | null }>('/b2b/me').then((r) => r.account);
 /** its website's link, and how many enquiries wait for an answer */
 export interface SiteSummary { slug: string; live: boolean; enquiries: number }
+export interface MyDomain { domain: string; okAt: string | null; link: string }
 /** its own CRM; url only when it is ready */
-export interface CrmSummary { ready: boolean; url: string; /** it is being made right now */ making?: boolean }
+export interface CrmSummary { ready: boolean; url: string; /** the email of the CRM login it created itself, or '' */ login: string; /** it is being made right now */ making?: boolean }
 export const b2bNow = () => stayApi<{ account: B2bAccount | null; website: SiteSummary | null; crm: CrmSummary | null }>('/b2b/me');
 export interface ActivityItem { id: number; kind: string; text: string; created_at: string }
 export interface SetupStep { key: string; name: string; at: string | null; wait: string; go: string }
@@ -33,6 +37,7 @@ export const b2bActivity = (before = 0) => stayApi<{ list: ActivityItem[]; more:
 /** +91 83109 79654 */
 export const showMobile = (m: string) => (/^\d{10}$/.test(m) ? `+91 ${m.slice(0, 5)} ${m.slice(5)}` : m);
 export const b2bPost = (path: string, body: object = {}) => stayApi<Got>(`/b2b${path}`, body).then((r) => r.account);
+export const stayGet = <T,>(path: string) => stayApi<T>(`/b2b${path}`);
 export const b2bSend = <T,>(path: string, body: object = {}) => stayApi<T>(`/b2b${path}`, body);
 
 /** is TripGalileo for Business open to this visitor (testers first, everyone later) */
