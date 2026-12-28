@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, BedDouble, Bot, CarFront, Check, CreditCard, Globe, Globe2, Handshake, Home as HomeIcon, Hotel, LayoutDashboard, Link2, LogOut, Map as MapIcon, MessageCircle, Plane, Plus, Sailboat, Ship, ShoppingBag, Sparkles, Stamp, Ticket, UserRound, Users, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BedDouble, Bot, CarFront, Check, CreditCard, Globe, Globe2, Handshake, Home as HomeIcon, Hotel, Layers, LayoutDashboard, Link2, LogOut, Map as MapIcon, MessageCircle, Plane, Plus, Sailboat, Ship, ShoppingBag, Sparkles, Stamp, Ticket, UserRound, Users, type LucideIcon } from 'lucide-react';
 import { ShiningLogo } from '../components/layout/ShiningLogo';
 import { Link, navigate, usePageTitle, useRoute } from '../router';
 import { B2bAccount, B2bOptions, BusinessType, Question, SitePreview, Tool, b2bMe, b2bOptions, b2bPost, b2bSend } from '../services/b2b';
@@ -20,7 +20,7 @@ const TYPE_ART: Record<string, [icon: string, photo: string]> = {
   company: ['biz-company', 'b2b/company.webp'], other: ['biz-other', 'b2b/other.webp']
 };
 const TOOL_ICON: Record<string, LucideIcon> = { crm: LayoutDashboard, website: Globe, whatsapp: MessageCircle, lexi: Bot, domain: Link2, sell_packages: MapIcon, sell_rooms: Hotel, sell_cabs: CarFront, sell_activities: Sailboat, book_clients: Handshake,
-  plan_ai: Sparkles, book_stays: BedDouble, book_flights: Plane, book_cars: CarFront, book_packages: MapIcon, book_things: Ticket, book_cruises: Ship, book_visa: Stamp, book_groups: Users };
+  full_suite: Layers, plan_ai: Sparkles, book_stays: BedDouble, book_flights: Plane, book_cars: CarFront, book_packages: MapIcon, book_things: Ticket, book_cruises: Ship, book_visa: Stamp, book_groups: Users };
 const DRAFT = 'tg-b2b-join';
 
 const Err: React.FC<{ id?: string; text?: string }> = ({ id, text }) => (text ? <small className="b2b-err" id={id} role="alert">{text}</small> : null);
@@ -56,7 +56,7 @@ const Ask: React.FC<{ q: Question; value: string | string[] | undefined; on: (v:
 /** one tool: `end` is its button or its state */
 const ToolCard: React.FC<{ tool: Tool; end: React.ReactNode; id?: string; on?: boolean; best?: boolean }> = ({ tool, end, id, on, best }) => {
   const I = TOOL_ICON[tool.key] || Globe;
-  return <div className={`b2b-tool ${on ? 'is-on' : ''}`} data-testid={id}><i className="b2b-ic"><I size={22} /></i><span><b>{tool.name}{best && <em className="is-best">Suggested</em>}</b><small>{tool.text}</small></span>{end}</div>;
+  return <div className={`b2b-tool ${on ? 'is-on' : ''} ${tool.parts ? 'is-wide' : ''}`} data-testid={id}><i className="b2b-ic"><I size={22} /></i><span><b>{tool.name}{best && <em className="is-best">Suggested</em>}</b><small>{tool.text}</small>{tool.parts && <span className="b2b-parts">{tool.parts.map((p) => <span key={p}><Check size={15} /> {p}</span>)}</span>}</span>{end}</div>;
 };
 const AddOns: React.FC<{ tools: Tool[]; groups?: Record<string, string>; cart: string[]; best: string[]; toggle: (k: string) => void }> = ({ tools, groups = {}, cart, best, toggle }) => <>{[...Object.keys(groups), ''].map((g) => { const list = tools.filter((t) => (groups[t.group || ''] ? t.group : '') === g); return list.length > 0 && (
   <section key={g}>{groups[g] && <h2>{groups[g]}</h2>}<div className="b2b-tools">{list.map((t) => { const on = cart.includes(t.key); return (
@@ -209,7 +209,9 @@ const Join: React.FC<{ o: On; a: B2bAccount | null; set: (a: B2bAccount) => void
       const f = x instanceof CabApiError ? x.fields : {};
       if (x instanceof CabApiError && x.status === 409 && page === 'signup') setHave(true);
       if (f.bill_name || f.bill_city) setBillTo(true);
-      wrong(f, (x as Error).message);
+      // a message already under its field is not repeated at the bottom
+      const shown = f.terms || Object.keys(f).some((k) => k !== 'code' && document.getElementsByName(k).length);
+      wrong(f, shown ? '' : (x as Error).message);
     } finally { setBusy(false); }
   };
 
