@@ -5,7 +5,7 @@ import { B2bAccount, b2bActivity } from '../../services/b2b';
 import { TierRing } from '../layout/AccountMenu';
 import '../../styles/rewards.css';
 
-const PLAN: Record<B2bAccount['status'], string> = { new: 'Being checked', active: 'Free trial', paused: 'Paused', declined: 'Not approved' };
+const PLAN: Record<B2bAccount['status'], string> = { new: 'Not started yet', active: 'Free trial', paused: 'Paused', declined: 'Not approved' };
 
 /** the name at the top right and its menu: the customer site's account menu (layout/AccountMenu.tsx), for a business */
 export const BusinessMenu: React.FC<{ a: B2bAccount; signOut: () => void }> = ({ a, signOut }) => {
@@ -30,7 +30,7 @@ export const BusinessMenu: React.FC<{ a: B2bAccount; signOut: () => void }> = ({
         <div className="am-who"><div><b>Hi, {first}</b><span>{a.email}</span></div>{a.order && <span className="am-tier" data-testid="b2b-plan">{PLAN[a.status]}</span>}</div>
         {a.order && <div className="am-cash">
           <span className="am-cash-l">Free trial</span>
-          <b>{a.status !== 'active' || left === null ? `${a.trial.days} days, from activation` : `${left} ${left === 1 ? 'day' : 'days'} left`}</b>
+          <b>{a.status !== 'active' || left === null ? `${a.trial.days} days` : `${left} ${left === 1 ? 'day' : 'days'} left`}</b>
           <button type="button" role="menuitem" className="am-progress" onClick={() => go('/b2b?tab=account')}>
             <TierRing r={{ enabled: true, signedIn: true, tier: { name: '', elements: steps?.[0] ?? 0, year: 0, next: { name: '', at: steps?.[1] ?? 1, need: 0 } } }} />
             <span><b>See your setup</b><small>{steps ? `${steps[0]} of ${steps[1]} done` : 'Loading…'}</small></span><ChevronRight size={20} />
@@ -38,7 +38,7 @@ export const BusinessMenu: React.FC<{ a: B2bAccount; signOut: () => void }> = ({
         </div>}
         <div className="am-links">
           <button type="button" role="menuitem" onClick={() => go('/b2b?tab=account')} data-testid="b2b-tab-account">Account</button>
-          {!a.order ? <button type="button" role="menuitem" onClick={() => go('/b2b/join?step=review')}>Finish my sign-up</button> : <>
+          {!a.order ? <button type="button" role="menuitem" onClick={() => go('/b2b/join?step=trial')}>Finish my sign-up</button> : <>
             <button type="button" role="menuitem" onClick={() => go('/b2b?tab=website')}>My website</button>
             <button type="button" role="menuitem" onClick={() => go('/b2b?tab=crm')}>My CRM</button></>}
           <button type="button" role="menuitem" onClick={() => go('/contact')}>Support</button>

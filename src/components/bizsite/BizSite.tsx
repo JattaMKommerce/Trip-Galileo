@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { CalendarDays, Check, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
-import { BizSite as Site, SiteItem, photoUrl, sendEnquiry, showPhone, waLink, wordsFor } from '../../services/bizsite';
+import { BizSite as Site, CrmPackage, SiteItem, photoUrl, sendEnquiry, showPhone, waLink, wordsFor } from '../../services/bizsite';
 import { CabApiError } from '../../services/cabApi';
 import { fetchCrmPackages } from '../../services/crm';
+import { lookOf, themeOf, useThemeFonts } from './themes';
 import '../../styles/bizsite.css';
 
 /**
@@ -17,8 +18,6 @@ const HOW: Record<string, [string, string][]> = {
   activity: [['Choose your date', 'And tell us how many of you'], ['We confirm your place', 'With the full price, before you pay'], ['Enjoy the day', 'Call or message us when you need us']],
   trip: [['Tell us your idea', 'Where, when and how many of you'], ['Get your plan and price', 'Change anything before you say yes'], ['Travel', 'Call or message us when you need us']]
 };
-/** on the dark theme the same colour is too dark for buttons: its light partner */
-export const LIGHT: Record<string, string> = { '#191E3B': '#E3C684', '#0B5A7A': '#8CCBE3', '#17614A': '#93D3B4', '#8C3B2A': '#F0A893', '#7A2E5B': '#E6A3CB', '#4B3A91': '#BFB1F2', '#8A5A12': '#EBC27A', '#2C2C2C': '#E9E4DA' };
 const rupees = (n: number) => `₹${n.toLocaleString('en-IN')}`;
 type Card = SiteItem & { image?: string };
 
@@ -61,11 +60,14 @@ const Form: React.FC<{ slug: string; site: Site; type: string; about: string; se
   );
 };
 
-export const BizSite: React.FC<{ site: Site; slug: string; type: string; preview?: boolean }> = ({ site, slug, type, preview }) => {
-  const w = wordsFor(type);
+export const BizSite: React.FC<{ site: Site; slug: string; type: string; preview?: boolean; packages?: CrmPackage[] }> = ({ site, slug, type, preview, packages = [] }) => {
+  const w = wordsFor(type), trips = wordsFor('');
+  // from its CRM; a business that sells trips has them in one list with the ones it typed in here
+  const fromCrm: Card[] = packages.map((p) => ({ ...p, photo: '' }));
+  const own: Card[] = w.days ? [...fromCrm, ...site.items] : site.items;
   const root = useRef<HTMLDivElement>(null);
   const [about, setAbout] = useState('');
-  const [open, setOpen] = useState(-1);
+  const [open, setOpen] = useState('');
   const [ours, setOurs] = useState<Card[]>([]);
   // the add-on "Holiday packages": TripGalileo's own holidays, asked for through this business
   useEffect(() => {
@@ -81,10 +83,11 @@ export const BizSite: React.FC<{ site: Site; slug: string; type: string; preview
   const ask = (title: string) => { setAbout(title); go('ask'); };
   const wa = waLink(site.whatsapp, `Hi ${site.name}, I found you on your website.`);
   const steps = HOW[type] || HOW.trip;
-  const style = useMemo(() => ({ '--bs': site.color, '--bs-light': LIGHT[site.color] || '#E9E4DA' }) as React.CSSProperties, [site.color]);
+  const look = useMemo(() => lookOf(themeOf(site.theme), site.color), [site.theme, site.color]);
+  useThemeFonts([themeOf(site.theme).font]);
   const link = (text: React.ReactNode, cls: string, label?: string) => <a className={cls} href={wa} target="_blank" rel="noopener noreferrer" aria-label={label}>{text}</a>;
 
-  const cards = (list: Card[], key: string, detail: boolean) => (
+  const cards = (list: Card[], key: string, detail: boolean, words = w) => (
     <div className="bs-cards">{list.map((t, i) => {
       const pic = t.image || photoUrl(t.photo);
       const long = t.text.length > 110;
@@ -92,10 +95,10 @@ export const BizSite: React.FC<{ site: Site; slug: string; type: string; preview
         <article key={`${key}${i}`} className={pic ? '' : 'no-pic'}>
           {pic && <img src={pic} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none'; }} />}
           <div><h3>{t.title}</h3>
-            {(t.place || t.days > 0) && <p className="bs-meta">{t.place && <span><MapPin size={15} /> {t.place}</span>}{t.days > 0 && w.days && <span><CalendarDays size={15} /> {t.days} {t.days === 1 ? 'day' : 'days'}</span>}</p>}
-            {t.text && <p className={`bs-text${detail && open !== i ? ' is-short' : ''}`}>{t.text}</p>}
-            {detail && long && <button type="button" className="bs-more" onClick={() => setOpen(open === i ? -1 : i)}>{open === i ? 'Show less' : 'Read more'}</button>}
-            <div className="bs-buy">{t.price > 0 ? <span><small>From</small> <b>{rupees(t.price)}</b> <small>{w.unit}</small></span> : <span><small>Ask for the price</small></span>}
+            {(t.place || t.days > 0) && <p className="bs-meta">{t.place && <span><MapPin size={15} /> {t.place}</span>}{t.days > 0 && words.days && <span><CalendarDays size={15} /> {t.days} {t.days === 1 ? 'day' : 'days'}</span>}</p>}
+            {t.text && <p className={`bs-text${detail && open !== `${key}${i}` ? ' is-short' : ''}`}>{t.text}</p>}
+            {detail && long && <button type="button" className="bs-more" onClick={() => setOpen(open === `${key}${i}` ? '' : `${key}${i}`)}>{open === `${key}${i}` ? 'Show less' : 'Read more'}</button>}
+            <div className="bs-buy">{t.price > 0 ? <span><small>From</small> <b>{rupees(t.price)}</b> <small>{words.unit}</small></span> : <span><small>Ask for the price</small></span>}
               <button type="button" className="bs-btn is-sm" onClick={() => ask(t.title)} aria-label={`Ask about ${t.title}`}>Ask us</button></div></div>
         </article>
       );
@@ -103,10 +106,10 @@ export const BizSite: React.FC<{ site: Site; slug: string; type: string; preview
   );
 
   return (
-    <div className="bs" ref={root}><div className={`bs-in is-${site.theme}`} style={style}>
+    <div className="bs" ref={root}><div className={`bs-in ${look.cls}`} style={look.style}>
       <header className="bs-top">
         <button type="button" className="bs-brand" onClick={() => go('top')}>{site.logo ? <img src={photoUrl(site.logo)} alt={site.name} /> : <b>{site.name}</b>}</button>
-        <nav aria-label="Sections">{site.items.length > 0 && <button type="button" onClick={() => go('items')}>{w.menu}</button>}{site.about && <button type="button" onClick={() => go('about')}>About us</button>}<button type="button" onClick={() => go('ask')}>Contact</button></nav>
+        <nav aria-label="Sections">{own.length > 0 && <button type="button" onClick={() => go('items')}>{w.menu}</button>}{!w.days && fromCrm.length > 0 && <button type="button" onClick={() => go('packs')}>Packages</button>}{site.about && <button type="button" onClick={() => go('about')}>About us</button>}<button type="button" onClick={() => go('ask')}>Contact</button></nav>
         <a className="bs-call" href={`tel:+${site.phone}`}><Phone size={17} /> <span>{showPhone(site.phone)}</span></a>
       </header>
 
@@ -119,7 +122,8 @@ export const BizSite: React.FC<{ site: Site; slug: string; type: string; preview
 
       {site.points.length > 0 && <ul className="bs-points">{site.points.map((p) => <li key={p}><Check size={18} /> {p}</li>)}</ul>}
 
-      {site.items.length > 0 && <section className="bs-sec" data-part="items"><h2>{w.many}</h2><p className="bs-lead">{w.lead}</p>{cards(site.items, 'i', true)}</section>}
+      {own.length > 0 && <section className="bs-sec" data-part="items"><h2>{w.many}</h2><p className="bs-lead">{w.lead}</p>{cards(own, 'i', true)}</section>}
+      {!w.days && fromCrm.length > 0 && <section className="bs-sec" data-part="packs"><h2>Holiday packages</h2><p className="bs-lead">{trips.lead}</p>{cards(fromCrm, 'c', true, trips)}</section>}
       {ours.length > 0 && <section className="bs-sec"><h2>Ready holidays</h2><p className="bs-lead">Popular holidays we can arrange for you.</p>{cards(ours, 'o', false)}</section>}
 
       <section className="bs-sec bs-how"><h2>How it works</h2><ol>{steps.map(([t, s], i) => <li key={t}><i>{i + 1}</i><b>{t}</b><span>{s}</span></li>)}</ol></section>

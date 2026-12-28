@@ -25,7 +25,7 @@ export const b2bMe = () => stayApi<{ account: B2bAccount | null }>('/b2b/me').th
 /** its website's link, and how many enquiries wait for an answer */
 export interface SiteSummary { slug: string; live: boolean; enquiries: number }
 /** its own CRM; url only when it is ready */
-export interface CrmSummary { ready: boolean; url: string }
+export interface CrmSummary { ready: boolean; url: string; /** it is being made right now */ making?: boolean }
 export const b2bNow = () => stayApi<{ account: B2bAccount | null; website: SiteSummary | null; crm: CrmSummary | null }>('/b2b/me');
 export interface ActivityItem { id: number; kind: string; text: string; created_at: string }
 export interface SetupStep { key: string; name: string; at: string | null; wait: string; go: string }

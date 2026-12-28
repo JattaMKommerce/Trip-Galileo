@@ -37,7 +37,7 @@ export const VerifyCards: React.FC<{ a: B2bAccount; set: (a: B2bAccount) => void
         : <><p>We send a 6-digit code to {showMobile(a.mobile)}.</p><div className="b2b-links"><button type="button" className="b2b-btn is-sm" disabled={busy} onClick={send} data-testid="b2b-wa-code">Send code on WhatsApp</button>{change('mobile')}</div></>)}
       {bad('mobile')}</section>}
     {!a.emailOk && <section className="b2b-card b2b-verify" data-testid="b2b-verify-email"><h2>Confirm your email</h2>
-      {form('email') || <><p>{mailed ? `Sent. Open the email we sent to ${a.email} and press “Yes, this is me”.` : `Open the email we send to ${a.email} and press “Yes, this is me”.`}</p><div className="b2b-links">{!mailed && <button type="button" className="b2b-btn is-line is-sm" disabled={busy} onClick={link} data-testid="b2b-mail-link">Send the email again</button>}{a.status === 'new' && change('email')}</div></>}
+      {form('email') || <><p>{mailed ? `Sent. Open the email we sent to ${a.email} and press “Yes, this is me”.` : `Open the email we send to ${a.email} and press “Yes, this is me”.`}</p><div className="b2b-links">{!mailed && <button type="button" className="b2b-btn is-line is-sm" disabled={busy} onClick={link} data-testid="b2b-mail-link">Send the email again</button>}{change('email')}</div></>}
       {bad('email')}</section>}
   </div>;
 };

@@ -1,10 +1,14 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Check, Copy, ExternalLink, ImagePlus, Monitor, Plus, Smartphone, Trash2 } from 'lucide-react';
 import { navigate } from '../../router';
-import { BizSite as Site, MySite, SiteItem, getMySite, photoUrl, saveMySite, showPhone, uploadPhoto, waLink, wordsFor } from '../../services/bizsite';
+import { BizSite as Site, CrmPackage, MySite, SiteItem, getMySite, photoUrl, saveMySite, showPhone, uploadPhoto, waLink, wordsFor } from '../../services/bizsite';
 import { CabApiError } from '../../services/cabApi';
+import { OpenCrm } from '../b2b/Crm';
 import { Bar, Err, Text } from '../b2b/parts';
-import { BizSite, LIGHT } from './BizSite';
+import { AskAi } from './AskAi';
+import { BizSite } from './BizSite';
+import { ThemePicker } from './ThemePicker';
+import { colorName } from './themes';
 
 /**
  * "My website" in the business's portal (/b2b?tab=website&step=…): one topic per page, like the sign-up, with the
@@ -12,8 +16,6 @@ import { BizSite, LIGHT } from './BizSite';
  */
 const STEPS = ['theme', 'business', 'contact', 'items', 'online'] as const;
 type Step = typeof STEPS[number];
-const THEME: Record<string, [string, string]> = { horizon: ['Horizon', 'Big photo, clean and modern'], postcard: ['Postcard', 'Warm, light and friendly'], evening: ['Evening', 'Dark and elegant'] };
-const COLOR: Record<string, string> = { '#191E3B': 'Navy', '#0B5A7A': 'Ocean', '#17614A': 'Forest', '#8C3B2A': 'Brick', '#7A2E5B': 'Plum', '#4B3A91': 'Violet', '#8A5A12': 'Amber', '#2C2C2C': 'Black' };
 const COVER: Record<string, string> = { beach: 'Beach', mountains: 'Mountains', stay: 'Pool', road: 'Road', boats: 'Boats', city: 'City' };
 const url = (s: Step | '') => `/b2b?tab=website${s && s !== 'theme' ? `&step=${s}` : ''}`;
 const digits = (v: string) => { const d = v.replace(/\D/g, ''); return d.length === 10 ? `91${d}` : d; };
@@ -38,7 +40,7 @@ const Photo: React.FC<{ label: string; hint?: string; value: string; on: (key: s
 };
 
 /** the real website, made small enough to sit beside the form */
-const Preview: React.FC<{ site: Site; slug: string; type: string }> = ({ site, slug, type }) => {
+const Preview: React.FC<{ site: Site; slug: string; type: string; packages?: CrmPackage[] }> = ({ site, slug, type, packages }) => {
   const box = useRef<HTMLDivElement>(null);
   const [w, setW] = useState(0);
   const [phone, setPhone] = useState(() => window.innerWidth < 700);
@@ -52,7 +54,7 @@ const Preview: React.FC<{ site: Site; slug: string; type: string }> = ({ site, s
   return (
     <section className="sm-preview" aria-label="Preview of your website">
       <div className="sm-bar"><b>Preview</b><span role="group" aria-label="Screen">{([[false, 'Computer', Monitor], [true, 'Phone', Smartphone]] as const).map(([v, l, I]) => <button key={l} type="button" aria-pressed={phone === v} onClick={() => setPhone(v)}><I size={16} /> {l}</button>)}</span></div>
-      <div className="sm-screen" ref={box} data-testid="sm-preview">{k > 0 && <div style={{ width: real, zoom: k, margin: '0 auto' }}><BizSite site={site} slug={slug} type={type} preview /></div>}</div>
+      <div className="sm-screen" ref={box} data-testid="sm-preview">{k > 0 && <div style={{ width: real, zoom: k, margin: '0 auto' }}><BizSite site={site} slug={slug} type={type} packages={packages} preview /></div>}</div>
     </section>
   );
 };
@@ -82,7 +84,7 @@ export const SiteMaker: React.FC<{ step: string; leave: () => void }> = ({ step,
   }, [dirty]);
   if (!my || !site) return <div className="b2b-wrap b2b-body">{err ? <><h1>Your website could not load</h1><p className="b2b-sub">{err} <button type="button" className="b2b-link" onClick={load}>Try again</button></p></> : <p className="b2b-sub">Loading…</p>}</div>;
 
-  const w = wordsFor(my.type), n = STEPS.indexOf(at);
+  const w = wordsFor(my.type), n = STEPS.indexOf(at), packs = my.packages || [], count = site.items.length + (w.days ? packs.length : 0);
   const NAMES: Record<Step, string> = { theme: 'Theme', business: 'Your business', contact: 'Contact', items: w.menu, online: 'Go online' };
   const set = (p: Partial<Site>) => { setSite((s) => ({ ...s!, ...p })); setDirty(true); setErr(''); setErrs((e) => { const r = { ...e }; for (const k of Object.keys(p)) delete r[k]; return r; }); };
   const item = (i: number, p: Partial<SiteItem>) => set({ items: site.items.map((x, j) => (j === i ? { ...x, ...p } : x)) });
@@ -112,14 +114,14 @@ export const SiteMaker: React.FC<{ step: string; leave: () => void }> = ({ step,
   const back = () => { if (dirty) void save(my.live).then((ok) => { if (ok) (n ? navigate(url(STEPS[n - 1])) : leave()); }); else if (n) navigate(url(STEPS[n - 1])); else leave(); };
 
   const address = `${window.location.host}/w/`, full = `${window.location.origin}/w/${my.slug}`;
-  const better: [boolean, string, Step][] = [[!!site.logo, 'Add your logo', 'business'], [!!site.about, `Write about ${site.name}`, 'business'], [site.items.length >= 3, `Add at least 3 ${w.menu.toLowerCase()}`, 'items'], [site.items.length > 0 && site.items.every((x) => x.photo), `A photo for every ${w.one}`, 'items'], [!!site.policy, 'Your booking and cancellation policy', 'contact']];
+  const better: [boolean, string, Step][] = [[!!site.logo, 'Add your logo', 'business'], [!!site.about, `Write about ${site.name}`, 'business'], [count >= 3, `Add at least 3 ${w.menu.toLowerCase()}`, 'items'], [count > 0 && site.items.every((x) => x.photo), `A photo for every ${w.one}`, 'items'], [!!site.policy, 'Your booking and cancellation policy', 'contact']];
   const left = better.filter(([ok]) => !ok);
   const HEAD: Record<Step, [string, string, string]> = {
     theme: ['Choose how your website looks', 'You can change it whenever you like.', 'Continue'],
     business: ['Tell visitors who you are', 'Visitors read this first.', 'Continue'],
     contact: ['How can customers reach you?', 'Your WhatsApp button and enquiry form use these.', 'Continue'],
-    items: [`Add your ${w.menu.toLowerCase()}`, 'Websites with real photos and prices get more enquiries. You can also add these later.', site.items.length ? 'Continue' : 'Skip for now'],
-    online: my.live ? ['Your website is online', my.open ? 'Share your link with customers.' : 'Visitors can open it as soon as our team activates your account.', dirty ? 'Save' : 'Done'] : ['Put your website online', 'Check the preview, choose your link, and you are ready.', 'Put my website online']
+    items: [`Add your ${w.menu.toLowerCase()}`, 'Websites with real photos and prices get more enquiries. You can also add these later.', count ? 'Continue' : 'Skip for now'],
+    online: my.live ? ['Your website is online', my.open ? 'Share your link with customers.' : 'Visitors can open it as soon as your free trial starts.', dirty ? 'Save' : 'Done'] : ['Put your website online', 'Check the preview, choose your link, and you are ready.', 'Put my website online']
   };
 
   return (
@@ -128,13 +130,12 @@ export const SiteMaker: React.FC<{ step: string; leave: () => void }> = ({ step,
       <div className="sm-two">
         <div className="b2b-main">
           <h1 ref={h1} tabIndex={-1} data-testid="sm-title">{HEAD[at][0]}</h1><p className="b2b-sub">{HEAD[at][1]}</p>
-          {fresh && at === 'online' && <p className="b2b-ok" role="status" data-testid="sm-done">{my.open ? 'Well done! Your website is online.' : 'Well done! Your website is ready. It opens to visitors when our team activates your account.'}</p>}
+          {fresh && at === 'online' && <p className="b2b-ok" role="status" data-testid="sm-done">{my.open ? 'Well done! Your website is online.' : 'Well done! Your website is ready. It opens to visitors as soon as your free trial starts.'}</p>}
           {err && <p className="b2b-alert" role="alert">{err}</p>}
           <div className="b2b-fields">
             {at === 'theme' && <>
-              <fieldset className="b2b-f"><legend>Theme</legend><div className="sm-themes">{my.themes.map((t) => <label key={t} className={site.theme === t ? 'is-on' : ''}><input type="radio" name="theme" checked={site.theme === t} onChange={() => set({ theme: t })} data-testid={`sm-theme-${t}`} />
-                <i className={`sm-mini is-${t}`} aria-hidden="true" style={{ '--bs': site.color, '--bs-light': LIGHT[site.color] } as React.CSSProperties}><img src={photoUrl(site.cover)} alt="" /><em /><em /><s /><s /><s /></i><b>{THEME[t]?.[0] || t}</b><small>{THEME[t]?.[1]}</small></label>)}</div></fieldset>
-              <fieldset className="b2b-f"><legend>Your colour</legend><div className="sm-colors">{my.colors.map((c) => <label key={c} title={COLOR[c]} style={{ background: c }} className={site.color === c ? 'is-on' : ''}><input type="radio" name="color" aria-label={COLOR[c] || c} checked={site.color === c} onChange={() => set({ color: c })} />{site.color === c && <Check size={19} />}</label>)}</div></fieldset>
+              <ThemePicker site={site} type={my.type} allowed={my.themes} covers={my.covers} example={w.example} on={set} />
+              <fieldset className="b2b-f"><legend>Your colour</legend><div className="sm-colors">{my.colors.map((c) => <label key={c} title={colorName(c)} style={{ background: c }} className={site.color === c ? 'is-on' : ''}><input type="radio" name="color" aria-label={colorName(c)} checked={site.color === c} onChange={() => set({ color: c })} />{site.color === c && <Check size={19} />}</label>)}</div></fieldset>
               <fieldset className="b2b-f"><legend>Main photo<small>Pick one, or add your own</small></legend><div className="sm-covers">{my.covers.map((c) => <label key={c} className={site.cover === c ? 'is-on' : ''}><input type="radio" name="cover" aria-label={COVER[c] || c} checked={site.cover === c} onChange={() => set({ cover: c })} /><img src={photoUrl(c)} alt="" /></label>)}</div></fieldset>
               <Photo id="cover" label="Your own main photo" value={my.covers.includes(site.cover) ? '' : site.cover} on={(k) => set({ cover: k || my.covers[0]! })} />
             </>}
@@ -142,8 +143,10 @@ export const SiteMaker: React.FC<{ step: string; leave: () => void }> = ({ step,
               <Text name="name" label="Business name" must value={site.name} on={(v) => set({ name: v.slice(0, 80) })} err={errs.name} />
               <Photo id="logo" label="Logo" hint="Without one, your name is shown" logo value={site.logo} on={(k) => set({ logo: k })} />
               <Text name="tagline" label="Headline" hint="The big line on your first page" value={site.tagline} on={(v) => set({ tagline: v.slice(0, 120) })} place="Holidays planned around you" />
+              {my.ai && <AskAi what="tagline" site={site} on={(tagline) => set({ tagline })} />}
               <fieldset className="b2b-f"><legend>Why choose you?<small>Up to {my.maxPoints}. Choose only what is true for you.</small></legend><div className="b2b-chips">{my.points.map((p) => { const has = site.points.includes(p); return <label key={p} className={has ? 'is-on' : ''}><input type="checkbox" checked={has} disabled={!has && site.points.length >= my.maxPoints} onChange={() => set({ points: has ? site.points.filter((x) => x !== p) : [...site.points, p] })} />{p}</label>; })}</div></fieldset>
               <Text name="about" label="About you" hint="Your story, your team, how long you have been doing this" long max={1200} value={site.about} on={(v) => set({ about: v })} />
+              {my.ai && <AskAi what="about" site={site} on={(about) => set({ about })} />}
             </>}
             {at === 'contact' && <>
               <div className="b2b-two"><Text name="phone" label="Phone" must type="tel" mode="tel" value={site.phone} on={(v) => set({ phone: v.slice(0, 20) })} err={errs.phone} /><Text name="whatsapp" label="WhatsApp" must type="tel" mode="tel" value={site.whatsapp} on={(v) => set({ whatsapp: v.slice(0, 20) })} err={errs.whatsapp} /></div>
@@ -153,6 +156,7 @@ export const SiteMaker: React.FC<{ step: string; leave: () => void }> = ({ step,
               <Text name="policy" label="Booking and cancellation policy" hint="How customers pay, and what they get back if they cancel. Clear rules build trust." long max={2000} value={site.policy} on={(v) => set({ policy: v })} />
             </>}
             {at === 'items' && <>
+              {my.crm && <section className="b2b-card sm-crm" data-testid="sm-crm"><div><h2>{packs.length ? `${packs.length} ${packs.length === 1 ? 'package' : 'packages'} from your CRM` : 'Add packages from your CRM'}</h2><p>{packs.length ? packs.slice(0, 4).map((p) => p.title).join(', ') + (packs.length > 4 ? ` and ${packs.length - 4} more` : '') + '. Change them in your CRM.' : 'Make an itinerary in your CRM and switch on “Show on Website”. It appears here by itself.'}</p></div><OpenCrm to="packages" line small id="sm-crm-open">{packs.length ? 'Open' : 'Add in my CRM'}</OpenCrm></section>}
               {site.items.map((x, i) => open === i ? (
                 <section key={i} className="b2b-card sm-item" data-testid="sm-item">
                   <Photo id="item" label="Photo" value={x.photo} on={(k) => item(i, { photo: k })} />
@@ -171,7 +175,8 @@ export const SiteMaker: React.FC<{ step: string; leave: () => void }> = ({ step,
             </>}
             {at === 'online' && <>
               <div className="b2b-f"><label htmlFor="b2b-slug">Your website link</label><div className={`sm-link ${errs.slug ? 'is-bad' : ''}`}><span>{address}</span><input id="b2b-slug" name="slug" value={slug} aria-invalid={!!errs.slug} autoCapitalize="none" spellCheck={false} onChange={(e) => { setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-').slice(0, 40)); setDirty(true); setErrs({}); }} /></div><Err text={errs.slug} />
-                {my.live && slug !== my.slug && <p className="b2b-sub">The old link will stop working. Send the new one to your customers.</p>}</div>
+                {my.live && slug !== my.slug && <p className="b2b-sub">The old link will stop working. Send the new one to your customers.</p>}
+                <p className="b2b-sub">This address is yours and free. Want yourbusiness.com instead? Ask for “Your own web address” in Add-ons.</p></div>
               {my.live && !dirty && <div className="sm-share"><a className="b2b-btn is-line is-sm" href={full} target="_blank" rel="noopener noreferrer" data-testid="sm-open"><ExternalLink size={16} /> Open</a>
                 <button type="button" className="b2b-btn is-line is-sm" onClick={() => void navigator.clipboard.writeText(full).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2500); }).catch(() => setErr('Please copy the link by hand.'))}>{copied ? <Check size={16} /> : <Copy size={16} />} {copied ? 'Copied' : 'Copy link'}</button>
                 {my.open && <a className="b2b-btn is-line is-sm" href={waLink('', `Visit our website: ${full}`)} target="_blank" rel="noopener noreferrer">Share on WhatsApp</a>}
@@ -180,7 +185,7 @@ export const SiteMaker: React.FC<{ step: string; leave: () => void }> = ({ step,
             </>}
           </div>
         </div>
-        <Preview site={{ ...site, phone: digits(site.phone), whatsapp: digits(site.whatsapp), holidays: site.holidays && my.canHolidays }} slug={my.slug} type={my.type} />
+        <Preview site={{ ...site, phone: digits(site.phone), whatsapp: digits(site.whatsapp), holidays: site.holidays && my.canHolidays }} slug={my.slug} type={my.type} packages={packs} />
       </div>
       <Bar back={back} note={my.live && dirty ? 'Online: changes show when you save' : undefined}><button className="b2b-btn" disabled={busy} data-testid="sm-next">{busy ? 'Saving…' : HEAD[at][2]}</button></Bar>
     </form>

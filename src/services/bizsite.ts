@@ -7,12 +7,16 @@ export interface BizSite {
   theme: string; color: string; name: string; tagline: string; about: string; logo: string; cover: string;
   phone: string; whatsapp: string; email: string; address: string; instagram: string; points: string[]; policy: string; items: SiteItem[]; holidays: boolean;
 }
-export interface MySite { slug: string; live: boolean; open: boolean; type: string; canHolidays: boolean; site: BizSite; themes: string[]; colors: string[]; covers: string[]; points: string[]; maxPoints: number; maxItems: number }
-export interface PublicSite { slug: string; type: string; preview: boolean; site: BizSite }
+/** made in the business's CRM with "Show on Website" on */
+export interface CrmPackage { title: string; place: string; days: number; price: number; image: string; text: string }
+export interface MySite { slug: string; live: boolean; open: boolean; type: string; canHolidays: boolean; ai?: boolean; crm?: boolean; packages?: CrmPackage[]; site: BizSite; themes: string[]; colors: string[]; covers: string[]; points: string[]; maxPoints: number; maxItems: number }
+export interface PublicSite { slug: string; type: string; preview: boolean; site: BizSite; packages?: CrmPackage[] }
 export interface Enquiry { id: number; name: string; mobile: string; email: string; about: string; travel_date: string; message: string; done: number; created_at: string }
 
 export const getMySite = () => stayApi<MySite>('/b2b/website');
 export const saveMySite = (body: { site: BizSite; slug: string; live: boolean }) => stayApi<MySite>('/b2b/website', body);
+/** a first text by AI, from what the business told us and its own few words; it checks and saves it itself */
+export const askAi = (what: 'about' | 'tagline', notes: string, site: BizSite) => stayApi<{ text: string }>('/b2b/website/write', { what, notes, name: site.name, points: site.points, items: site.items.map((x) => x.title) }).then((r) => r.text);
 export const getSite = (slug: string) => stayApi<PublicSite>(`/b2b/w/${encodeURIComponent(slug)}`);
 export const sendEnquiry = (slug: string, body: object) => stayApi<{ ok: true; whatsapp: string }>(`/b2b/w/${encodeURIComponent(slug)}/enquiry`, body);
 export const getEnquiries = () => stayApi<{ list: Enquiry[] }>('/b2b/enquiries').then((r) => r.list);
