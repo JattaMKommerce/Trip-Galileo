@@ -12,6 +12,7 @@ import { navigate } from '../../router';
 import { useSite } from '../../context/SiteContext';
 import { clientDisplayName } from '../../services/clientAuth';
 import { MARKETPLACE_LIVE } from '../../services/marketplace';
+import { useB2bOpen } from '../../services/b2b';
 import { TesterAccess, useTester } from '../auth/TesterAccess';
 import { useHolidayCart } from '../../services/holidayCart';
 import { AccountMenu } from './AccountMenu';
@@ -51,8 +52,10 @@ export const Navbar: React.FC<NavbarProps> = ({
   const firstName = clientDisplayName(client).split(' ')[0];
   // TripGalileo Rewards (testers until the owner says ready): the tier under the name, cash in the menu
   const { data: rewards } = useRewards(client ? String(client.id || client.email || client.mobile || '') : '');
-  // List your property: the business (B2B) site, with partner sign-up open
-  const listProperty = () => { navigate('/business'); window.setTimeout(() => openAgencyPortal('signup'), 60); };
+  // List your business: the B2B sign-up; until it is open to everyone, the business site with the partner request form
+  const b2bOpen = useB2bOpen();
+  const listLabel = b2bOpen ? 'List your business' : 'List your property';
+  const listProperty = () => { if (b2bOpen) { navigate('/b2b/join'); return; } navigate('/business'); window.setTimeout(() => openAgencyPortal('signup'), 60); };
   // Trips: the saved trips (wishlist) and the bookings, in one place
   const openBookings = () => (client ? navigate('/account') : openSignIn(() => navigate('/account')));
   const saved = wishlist.ids.length;
@@ -119,7 +122,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         {/* Right side: region/language/currency, partners, support, trips (saved + bookings), account */}
         <div className="vita-explore-box">
           <LocaleSettings className={isWhiteNav ? 'is-white' : ''} />
-          <button type="button" className={`nav-text ${isWhiteNav ? 'is-white' : ''}`} onClick={listProperty} data-testid="nav-list-property">List your property</button>
+          <button type="button" className={`nav-text ${isWhiteNav ? 'is-white' : ''}`} onClick={listProperty} data-testid="nav-list-property">{listLabel}</button>
           <button type="button" className={`nav-text ${isWhiteNav ? 'is-white' : ''}`} onClick={() => navigate('/contact')} data-testid="nav-support">Support</button>
           <div className="nav-trips" onClick={(e) => e.stopPropagation()}>
             <button type="button" className={`nav-text ${isWhiteNav ? 'is-white' : ''}`} onClick={() => setTripsOpen(!tripsOpen)} aria-expanded={tripsOpen} aria-haspopup="menu" data-testid="nav-trips"
@@ -226,7 +229,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           >
             {client ? `Profile (${firstName})` : 'Sign in'}
           </button>
-          <button type="button" className="nm-m-link" onClick={() => { setMobileMenuOpen(false); listProperty(); }} data-testid="menu-list-property"><Building2 size={18} /> List your property</button>
+          <button type="button" className="nm-m-link" onClick={() => { setMobileMenuOpen(false); listProperty(); }} data-testid="menu-list-property"><Building2 size={18} /> {listLabel}</button>
           <button type="button" className="nm-m-link" onClick={() => { setMobileMenuOpen(false); navigate('/contact'); }} data-testid="menu-support"><LifeBuoy size={18} /> Support</button>
           <p className="nm-m-title">Trips</p>
           <button type="button" className="nm-m-link" onClick={() => { setMobileMenuOpen(false); openTripBoard(); }} data-testid="menu-saved"><Heart size={18} /> Saved trips{saved > 0 && <b className="nav-trips-n">{saved}</b>}</button>

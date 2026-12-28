@@ -79,6 +79,7 @@ const AppHome = lazy(() => appScreens().then((m) => ({ default: m.AppHome })));
 const AppSaved = lazy(() => appScreens().then((m) => ({ default: m.AppSaved })));
 const AppProfile = lazy(() => appScreens().then((m) => ({ default: m.AppProfile })));
 const AppBook = lazy(() => appScreens().then((m) => ({ default: m.AppBook })));
+const B2bPage = lazy(() => import('./pages/B2bPage').then((m) => ({ default: m.B2bPage })));
 const AppGlobe = lazy(() => appScreens().then((m) => ({ default: m.AppGlobe })));
 const AppTrips = lazy(() => import('./app/AppTrips').then((m) => ({ default: m.AppTrips })));
 const appOnboarding = () => import('./app/AppOnboarding');
@@ -97,7 +98,7 @@ async function canAskLocation() {
 const APP_BOOK_TABS = ['flights', 'hotels'];
 // Pages showing packages are rebuilt when the live CRM catalogue arrives. These pages don't use it and
 // hold what the visitor is typing (or a notice), so they must never be rebuilt under them.
-const HOLDS_INPUT = /^\/(visa|enquiry|sightseeing|cruises|plan-my-trip|contact|account|hannah|cabs|quotes|hotels|trip|booking|flights|make-your-own-package|holiday-lock)(\/|$)/;
+const HOLDS_INPUT = /^\/(visa|enquiry|sightseeing|cruises|plan-my-trip|contact|account|hannah|cabs|quotes|hotels|trip|booking|flights|make-your-own-package|holiday-lock|b2b)(\/|$)/;
 // a page's code arrives in a moment (and is usually fetched in the background already): keep the space, no flash
 const PageLoading = () => <PageWait />;
 /** After the first page is up, fetch the other pages' code while the browser is idle. */
@@ -468,6 +469,7 @@ export const App: React.FC = () => {
 
   const activeFilter = route.path.startsWith('/domestic') ? 'domestic' : route.path.startsWith('/international') ? 'international' : 'all';
 
+  const onB2b = /^\/b2b(\/|$)/.test(route.path);
   const page = (() => {
     const p = route.path;
     let m: Record<string, string> | null;
@@ -482,6 +484,8 @@ export const App: React.FC = () => {
     }
     // B2C is the main product: travellers land on the marketplace; the page for travel businesses lives at /business
     if (p === '/business') return <BusinessLanding />;
+    // TripGalileo for Business: "List your business" sign-up, sign-in and the business's own page
+    if (p === '/b2b' || p === '/b2b/join' || p === '/b2b/login') return <B2bPage view={p === '/b2b' ? 'home' : p === '/b2b/join' ? 'join' : 'login'} />;
     if (p === '/' || p === '/explore' || p === '/marketplace') return <HomePage />;
     if ((m = matchPath('/interactive-demo/:slug', p))) return <InteractiveDemoPage slug={m.slug} />;
     if (p === '/hannah') return <HannahDemoPage question={route.query.get('q') || undefined} />;
@@ -535,7 +539,7 @@ export const App: React.FC = () => {
     <SiteContext.Provider value={siteValue}>
       <div className={IS_APP ? `app-frame${appHidesTabs(route.path) ? ' no-tabs' : ''}` : undefined} style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
         {IS_APP && <AppTopBar path={route.path} />}
-        {!IS_APP && route.path !== '/business' && route.path !== '/hannah' && !route.path.startsWith('/interactive-demo') && <Navbar
+        {!IS_APP && !onB2b && route.path !== '/business' && route.path !== '/hannah' && !route.path.startsWith('/interactive-demo') && <Navbar
           tenant={siteTenant}
           destinations={footerDestinations}
           onSelectDestination={goToDestination}
@@ -546,12 +550,12 @@ export const App: React.FC = () => {
           setActiveFilter={() => undefined}
         />}
 
-        <main key={HOLDS_INPUT.test(route.path) ? route.path : `${route.path}#${catalogVersion}`} className="page-root"><Suspense fallback={<PageLoading />}>{page}</Suspense></main>
+        <main key={onB2b ? '/b2b' : HOLDS_INPUT.test(route.path) ? route.path : `${route.path}#${catalogVersion}`} className="page-root"><Suspense fallback={<PageLoading />}>{page}</Suspense></main>
         <RouteLoader path={route.path} />
 
         {IS_APP && !appHidesTabs(route.path) && <AppTabBar path={route.path} />}
 
-        {!IS_APP && !route.path.startsWith('/interactive-demo') && route.path !== '/hannah' && <Footer
+        {!IS_APP && !onB2b && !route.path.startsWith('/interactive-demo') && route.path !== '/hannah' && <Footer
           tenant={siteTenant}
           destinations={footerDestinations}
           onSelectDestination={goToDestination}
@@ -570,11 +574,11 @@ export const App: React.FC = () => {
 
         {/* Hannah's product tour is a page of its own: no other floating helpers there */}
         {/* in the app, Lexi opens from the top bar instead of a floating button */}
-        <ContactDock tenant={siteTenant} launcher={!IS_APP && route.path !== '/hannah'} />
+        <ContactDock tenant={siteTenant} launcher={!IS_APP && !onB2b && route.path !== '/hannah'} />
         {/* Ask Lexi: select text on any customer page to ask Lexi about it (one listener for the whole site) */}
-        {!/^\/(business|crm|interactive-demo|hannah|dev-portal|driver)(\/|$)/.test(route.path) && <AskLexi />}
-        {!IS_APP && route.path !== '/hannah' && <TripBoardDock />}
-        {!IS_APP && route.path !== '/hannah' && <SignupNudge />}
+        {!/^\/(business|crm|interactive-demo|hannah|dev-portal|driver|b2b)(\/|$)/.test(route.path) && <AskLexi />}
+        {!IS_APP && !onB2b && route.path !== '/hannah' && <TripBoardDock />}
+        {!IS_APP && !onB2b && route.path !== '/hannah' && <SignupNudge />}
         {!IS_APP && <FirstTour active={route.path === '/'} />}
         {!IS_APP && <LanguageSuggest />}
         {!IS_APP && (route.path === '/' || route.path === '/explore') && <CrmPopup settings={siteContent.settings} />}
