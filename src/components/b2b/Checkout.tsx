@@ -52,7 +52,7 @@ export const Trial: React.FC<{
       <aside className="b2b-buybox" data-testid="b2b-ordersum">
         <p className="is-free"><Check size={17} /> Free for {o.trialDays} days. No card needed.</p>
         <dl><div><dt>Items ({items.length})</dt><dd>{rupees(s.subtotal)}</dd></div><div><dt>GST ({o.gst}%)</dt><dd>{rupees(s.tax)}</dd></div><div><dt>A month, after the trial</dt><dd data-testid="b2b-total">{rupees(s.total)}</dd></div><div className="is-total"><dt>To pay today</dt><dd>₹0</dd></div></dl>
-        <div className="b2b-terms"><label><input type="checkbox" checked={terms} aria-invalid={!!errs.terms} onChange={(e) => { const { terms: _, ...rest } = errs; setErrs(rest); setTerms(e.target.checked); }} data-testid="b2b-terms" /><span>I accept the <a href="/terms" target="_blank" rel="noopener">Terms and Conditions</a> and the <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>.<Star /></span></label><Err text={errs.terms} /></div>
+        <div className="b2b-terms"><label><input type="checkbox" checked={terms} aria-invalid={!!errs.terms} onChange={(e) => { const { terms: _, ...rest } = errs; setErrs(rest); setTerms(e.target.checked); }} data-testid="b2b-terms" /><span>I accept the <a href="/terms" target="_blank" rel="noopener">Terms and Conditions</a> and the <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>.<Star /></span></label><Err text={errs.terms} /><p>To support you, the TripGalileo team can see how you use your account and can open your CRM.</p></div>
         <button type="submit" className="b2b-btn is-buy" disabled={busy}>{busy ? 'Please wait…' : 'Start my free trial'}</button><Sample on={o.samplePrices} />
       </aside>
     </div>

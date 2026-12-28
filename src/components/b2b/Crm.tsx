@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ExternalLink, Globe, MessageCircle, UserPlus } from 'lucide-react';
-import { B2bAccount, b2bSend, CrmSummary } from '../../services/b2b';
+import { B2bAccount, b2bSend, CrmCompany, CrmSummary } from '../../services/b2b';
 import { CabApiError } from '../../services/cabApi';
 import { Text } from './parts';
 
@@ -23,31 +23,38 @@ export const OpenCrm: React.FC<{ to?: 'home' | 'queries' | 'users' | 'whatsapp' 
   return <span className="b2b-open"><button type="button" className={`b2b-btn ${line ? 'is-line' : ''} ${small ? 'is-sm' : ''}`} disabled={busy} onClick={() => void open()} data-testid={id}>{!small && <ExternalLink size={17} />} {busy ? 'Opening…' : children}</button>{err && <small className="b2b-err" role="alert">{err}</small>}</span>;
 };
 
-/** the owner chooses the CRM's email and password; our team never sees them */
+/** the owner chooses the CRM's email and password, and the first time checks the company details that go on quotations and invoices */
 const Login: React.FC<{ a: B2bAccount; crm: CrmSummary; done: (c: CrmSummary) => void; cancel?: () => void }> = ({ a, crm, done, cancel }) => {
   const [f, setF] = useState({ email: crm.login || a.email, password: '', again: '' });
+  const [co, setCo] = useState(crm.company);
   const [errs, setErrs] = useState<Record<string, string>>({});
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
+  const own = (k: keyof CrmCompany) => ({ name: `co_${k}`, value: co![k], err: errs[k], on: (v: string) => { setErrs((x) => ({ ...x, [k]: '' })); setCo((x) => x && { ...x, [k]: v }); } });
   const field = (k: keyof typeof f) => ({ value: f[k], err: errs[k], on: (v: string) => { setErrs((x) => ({ ...x, [k]: '' })); setF((x) => ({ ...x, [k]: v })); } });
   const save = async (e: React.FormEvent) => {
     e.preventDefault(); setErr('');
     if (f.password !== f.again) return setErrs({ again: 'The two passwords are not the same.' });
     setBusy(true); setErrs({});
-    try { done((await b2bSend<{ crm: CrmSummary }>('/crm/login', { email: f.email, password: f.password })).crm); } catch (x) { const w = x instanceof CabApiError ? x.fields : {}; setErrs(w); if (!w.email && !w.password) setErr((x as Error).message); } finally { setBusy(false); }
+    try { done((await b2bSend<{ crm: CrmSummary }>('/crm/login', { email: f.email, password: f.password, company: co })).crm); } catch (x) { const w = x instanceof CabApiError ? x.fields : {}; setErrs(w); if (!Object.keys(w).length) setErr((x as Error).message); } finally { setBusy(false); }
   };
-  return <form className="b2b-card b2b-login" onSubmit={save} noValidate data-testid="b2b-crm-login"><h2>{crm.login ? 'Change your CRM login' : 'Create your CRM login'}</h2><p>You choose it, and only you know it. We cannot see your password.</p>
+  return <form className="b2b-card b2b-login" onSubmit={save} noValidate data-testid="b2b-crm-login"><h2>{crm.login ? 'Change your CRM login' : 'Set up your CRM'}</h2><p>Choose your own email and password. Nobody at TripGalileo can see your password.</p>
     <Text name="crm_email" label="Email" must type="email" auto="username" mode="email" {...field('email')} />
     <div className="b2b-two"><Text name="crm_password" label="Password" must type="password" auto="new-password" hint="8 or more, with a letter and a number" {...field('password')} /><Text name="crm_again" label="Password again" must type="password" auto="new-password" {...field('again')} /></div>
+    {co && <><h3>Your company details</h3><p>They go on your quotations and invoices. You can change them later in the CRM.</p>
+      <div className="b2b-two"><Text label="Company name" must auto="organization" {...own('name')} /><Text label="Phone" must type="tel" mode="tel" auto="tel" {...own('phone')} /></div>
+      <Text label="Address" must place="Building, street, area" auto="street-address" {...own('address')} />
+      <div className="b2b-two"><Text label="City" must auto="address-level2" {...own('city')} /><Text label="State" must auto="address-level1" {...own('state')} /></div>
+      <Text label="GST number" hint="Optional" {...own('gst')} /></>}
     {err && <p className="b2b-alert" role="alert">{err}</p>}
-    <div className="b2b-links"><button className="b2b-btn" disabled={busy} data-testid="b2b-crm-save">{busy ? 'Please wait…' : crm.login ? 'Save' : 'Create my login'}</button>{cancel && <button type="button" className="b2b-link" onClick={cancel}>Cancel</button>}</div></form>;
+    <div className="b2b-links"><button className="b2b-btn" disabled={busy} data-testid="b2b-crm-save">{busy ? 'Please wait…' : crm.login ? 'Save' : 'Make my CRM'}</button>{cancel && <button type="button" className="b2b-link" onClick={cancel}>Cancel</button>}</div></form>;
 };
 
 export const CrmTab: React.FC<{ a: B2bAccount; crm: CrmSummary | null; set: (c: CrmSummary) => void }> = ({ a, crm, set }) => {
   const [edit, setEdit] = useState(false);
   const wa = a.tools.find((t) => t.key === 'whatsapp')?.status === 'on';
   return <>
-    <h1>My CRM</h1><p className="b2b-sub">Your own private workspace. Only you and the people you add can see what is in it. TripGalileo sees only how much you use it.</p>
+    <h1>My CRM</h1><p className="b2b-sub">Your own private workspace. No other business can see it. The TripGalileo team can see how you use it and can open it to help you. You see every time in your recent activity.</p>
     {crm && a.status === 'active' && (!crm.login || edit) && <Login a={a} crm={crm} done={(c) => { setEdit(false); set(c); }} cancel={edit ? () => setEdit(false) : undefined} />}
     {!crm ? <p className="b2b-sub">Loading…</p> : a.status === 'active' && !crm.login ? null : !crm.ready ? <section className="b2b-next" data-testid="b2b-crm-wait"><div><h2>{a.status === 'active' ? (crm.making ? 'Your CRM is being made' : 'Your CRM is being set up') : a.status === 'new' ? 'Your CRM is made when your free trial starts' : 'Your CRM is paused'}</h2><p>{a.status === 'active' ? (crm.making ? 'It takes about a minute. The button to open it appears here by itself.' : `There is nothing for you to do. We email ${a.email} as soon as it is ready, and your free days are counted from then.`) : a.status === 'new' ? 'Confirm your WhatsApp number or your email on the Home page to start.' : 'Your data is safe. Please talk to our team.'}</p></div></section> : <>
       <section className="b2b-next is-live" data-testid="b2b-crm-ready"><div><h2>Your CRM is ready</h2><p>One click and you are signed in.</p><div className="b2b-links"><OpenCrm id="b2b-crm-open">Open my CRM</OpenCrm></div></div></section>

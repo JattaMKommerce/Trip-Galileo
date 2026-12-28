@@ -28,8 +28,9 @@ export const b2bMe = () => stayApi<{ account: B2bAccount | null }>('/b2b/me').th
 /** its website's link, and how many enquiries wait for an answer */
 export interface SiteSummary { slug: string; live: boolean; enquiries: number }
 export interface MyDomain { domain: string; okAt: string | null; link: string }
-/** its own CRM; url only when it is ready */
-export interface CrmSummary { ready: boolean; url: string; /** the email of the CRM login it created itself, or '' */ login: string; /** it is being made right now */ making?: boolean }
+export type CrmCompany = Record<'name' | 'phone' | 'address' | 'city' | 'state' | 'gst', string>;
+/** company: filled in from the sign-up, until the login is made */
+export interface CrmSummary { company: CrmCompany | null; ready: boolean; url: string; /** the email of the CRM login it created itself, or '' */ login: string; /** it is being made right now */ making?: boolean }
 export const b2bNow = () => stayApi<{ account: B2bAccount | null; website: SiteSummary | null; crm: CrmSummary | null }>('/b2b/me');
 export interface ActivityItem { id: number; kind: string; text: string; created_at: string }
 export interface SetupStep { key: string; name: string; at: string | null; wait: string; go: string }
