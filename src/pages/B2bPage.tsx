@@ -15,9 +15,9 @@ type On = Extract<B2bOptions, { on: true }>;
 type Answers = Record<string, string | string[]>;
 /** a picture for the card (biz-*: made in the style of the search tabs' icons), and a photo for the details page */
 const TYPE_ART: Record<string, [icon: string, photo: string]> = {
-  agency: ['biz-agency', 'perks/flymore.webp'], agent: ['biz-agent', 'perks/friends.webp'], dmc: ['biz-dmc', 'hero/slide-5-balloons.jpg'],
-  hotel: ['tab-stays', 'perks/staycation.webp'], cab: ['tab-cars', 'hero/slide-1-mountains.jpg'], activity: ['biz-activity', 'hero/slide-7-lake-boat.jpg'],
-  company: ['biz-company', 'hero/slide-9-dubai.jpg'], other: ['biz-other', 'perks/sunset.webp']
+  agency: ['biz-agency', 'b2b/agency.webp'], agent: ['biz-agent', 'b2b/agent.webp'], dmc: ['biz-dmc', 'b2b/dmc.webp'],
+  hotel: ['tab-stays', 'perks/staycation.webp'], cab: ['tab-cars', 'b2b/cab.webp'], activity: ['biz-activity', 'b2b/activity.webp'],
+  company: ['biz-company', 'b2b/company.webp'], other: ['biz-other', 'b2b/other.webp']
 };
 const TOOL_ICON: Record<string, LucideIcon> = { crm: LayoutDashboard, website: Globe, whatsapp: MessageCircle, lexi: Bot, domain: Link2, sell_packages: MapIcon, sell_rooms: Hotel, sell_cabs: CarFront, sell_activities: Sailboat, book_clients: Handshake,
   plan_ai: Sparkles, book_stays: BedDouble, book_flights: Plane, book_cars: CarFront, book_packages: MapIcon, book_things: Ticket, book_cruises: Ship, book_visa: Stamp, book_groups: Users };
@@ -224,7 +224,7 @@ const Join: React.FC<{ o: On; a: B2bAccount | null; set: (a: B2bAccount) => void
   } as Record<Page, string[]>)[page];
   const stage = STAGES.findIndex(([, p]) => p.includes(page));
   const change = (p: Page, what: string) => <button type="button" className="b2b-link" onClick={() => go(p)} aria-label={`Change ${what}`}>Change</button>;
-  const photo = page === 'business' ? TYPE_ART[d.type]?.[1] || 'hero/slide-9-dubai.jpg' : page === 'signup' ? 'home/luggage-tag-yellow-wide.webp' : page === 'code' ? 'home/bundle-trip-yellow-wide.webp' : '';
+  const photo = page === 'business' ? (TYPE_ART[d.type] || TYPE_ART.other)[1] : page === 'signup' ? 'home/luggage-tag-yellow-wide.webp' : page === 'code' ? 'home/bundle-trip-yellow-wide.webp' : '';
 
   return (
     <form onSubmit={next} noValidate className={`b2b-join is-${page}`}>
