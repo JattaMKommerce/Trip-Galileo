@@ -1,10 +1,18 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, BedDouble, Bot, CarFront, Check, CreditCard, Globe, Globe2, Handshake, Home as HomeIcon, Hotel, Layers, LayoutDashboard, Link2, LogOut, Map as MapIcon, MessageCircle, Plane, Plus, Sailboat, Ship, ShoppingBag, Sparkles, Stamp, Ticket, UserRound, Users, type LucideIcon } from 'lucide-react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { ArrowLeft, ArrowRight, BedDouble, Bot, CarFront, Check, ExternalLink, Globe, Inbox, Globe2, Handshake, Home as HomeIcon, Hotel, Layers, LayoutDashboard, Link2, Map as MapIcon, MessageCircle, Plane, Plus, Sailboat, Ship, ShoppingBag, Sparkles, Stamp, Ticket, Users, type LucideIcon } from 'lucide-react';
+import { Bar, Err, Star, Text } from '../components/b2b/parts';
+import { SetupAndActivity } from '../components/b2b/Activity';
+import { CrmTab, OpenCrm } from '../components/b2b/Crm';
+import { Cart, Checkout, billErrors, rupees, sums, type Step } from '../components/b2b/Checkout';
+import { Enquiries } from '../components/b2b/Enquiries';
+import { BusinessMenu } from '../components/b2b/Menu';
 import { ShiningLogo } from '../components/layout/ShiningLogo';
 import { Link, navigate, usePageTitle, useRoute } from '../router';
-import { B2bAccount, B2bOptions, BusinessType, Question, SitePreview, Tool, b2bMe, b2bOptions, b2bPost, b2bSend } from '../services/b2b';
+import { B2bAccount, B2bOptions, BusinessType, Question, SitePreview, Tool, b2bMe, b2bOptions, b2bPost, b2bNow, b2bSend, CrmSummary, SiteSummary } from '../services/b2b';
 import { CabApiError } from '../services/cabApi';
 import '../styles/b2b.css';
+
+const SiteMaker = lazy(() => import('../components/bizsite/SiteMaker').then((m) => ({ default: m.SiteMaker })));
 
 /**
  * TripGalileo for Business: /b2b/join (one topic per page: kind of business → its details → add-ons → review →
@@ -23,19 +31,6 @@ const TOOL_ICON: Record<string, LucideIcon> = { crm: LayoutDashboard, website: G
   full_suite: Layers, plan_ai: Sparkles, book_stays: BedDouble, book_flights: Plane, book_cars: CarFront, book_packages: MapIcon, book_things: Ticket, book_cruises: Ship, book_visa: Stamp, book_groups: Users };
 const DRAFT = 'tg-b2b-join';
 
-const Err: React.FC<{ id?: string; text?: string }> = ({ id, text }) => (text ? <small className="b2b-err" id={id} role="alert">{text}</small> : null);
-
-const Star = () => <span className="b2b-star" aria-hidden="true"> *</span>;
-const Text: React.FC<{ name: string; label: string; value: string; on: (v: string) => void; err?: string; type?: string; hint?: string; auto?: string; mode?: 'tel' | 'email' | 'numeric' | 'url'; long?: boolean; must?: boolean; place?: string }> = ({ name, label, value, on, err, type = 'text', hint, auto, mode, long, must, place }) => {
-  const p = { id: `b2b-${name}`, name, value, placeholder: place, 'aria-invalid': !!err, 'aria-required': must || undefined, 'aria-describedby': err ? `b2b-${name}-e` : undefined };
-  return (
-    <div className="b2b-f">
-      <label htmlFor={p.id}>{label}{must && <Star />}{hint && <small>{hint}</small>}</label>
-      {long ? <textarea {...p} rows={3} maxLength={600} onChange={(e) => on(e.target.value)} /> : <input {...p} type={type} autoComplete={auto} inputMode={mode} onChange={(e) => on(e.target.value)} />}
-      <Err id={`b2b-${name}-e`} text={err} />
-    </div>
-  );
-};
 const Ask: React.FC<{ q: Question; value: string | string[] | undefined; on: (v: string | string[]) => void; err?: string }> = ({ q, value, on, err }) => {
   if (q.kind === 'site') {
     const none = q.options?.[0] || '', off = value === none;
@@ -56,7 +51,7 @@ const Ask: React.FC<{ q: Question; value: string | string[] | undefined; on: (v:
 /** one tool: `end` is its button or its state */
 const ToolCard: React.FC<{ tool: Tool; end: React.ReactNode; id?: string; on?: boolean; best?: boolean }> = ({ tool, end, id, on, best }) => {
   const I = TOOL_ICON[tool.key] || Globe;
-  return <div className={`b2b-tool ${on ? 'is-on' : ''} ${tool.parts ? 'is-wide' : ''}`} data-testid={id}><i className="b2b-ic"><I size={22} /></i><span><b>{tool.name}{best && <em className="is-best">Suggested</em>}</b><small>{tool.text}</small>{tool.parts && <span className="b2b-parts">{tool.parts.map((p) => <span key={p}><Check size={15} /> {p}</span>)}</span>}</span>{end}</div>;
+  return <div className={`b2b-tool ${on ? 'is-on' : ''} ${tool.parts ? 'is-wide' : ''}`} data-testid={id}><i className="b2b-ic"><I size={22} /></i><span><b>{tool.name}{best && <em className="is-best">Suggested</em>}</b>{tool.text && <small>{tool.text}</small>}{tool.text && !!tool.price && <span className="b2b-price">{money(tool)}</span>}{tool.parts && <span className="b2b-parts">{tool.parts.map((p) => <span key={p}><Check size={15} /> {p}</span>)}</span>}</span>{end}</div>;
 };
 const AddOns: React.FC<{ tools: Tool[]; groups?: Record<string, string>; cart: string[]; best: string[]; toggle: (k: string) => void }> = ({ tools, groups = {}, cart, best, toggle }) => <>{[...Object.keys(groups), ''].map((g) => { const list = tools.filter((t) => (groups[t.group || ''] ? t.group : '') === g); return list.length > 0 && (
   <section key={g}>{groups[g] && <h2>{groups[g]}</h2>}<div className="b2b-tools">{list.map((t) => { const on = cart.includes(t.key); return (
@@ -84,27 +79,23 @@ const BuildCard = () => (
   <section className="b2b-build" data-testid="b2b-build"><div><h2>Build your own website with TripGalileo</h2><p>Travellers look you up online before they book. Be there in 3 simple steps.</p>
     <ol>{BUILD.map(([t, s], i) => <li key={t}><i>{i + 1}</i><b>{t}</b><small>{s}</small></li>)}</ol></div><img src="/images/icons/biz-agent.webp" alt="" width={288} height={288} /></section>
 );
-const money = (t: Tool) => (t.price ? `₹${t.price.toLocaleString('en-IN')} a month` : 'Price to be confirmed');
+const money = (t: Tool) => (t.price ? `${rupees(t.price)} a month` : 'Price to be confirmed');
 const Rows: React.FC<{ list: [string, React.ReactNode][] }> = ({ list }) => <dl className="b2b-dl">{list.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>;
-/** the bar at the bottom of every page: Back, what is in the cart, the main button */
-const Bar: React.FC<{ back: () => void; note?: React.ReactNode; children?: React.ReactNode }> = ({ back, note, children }) => (
-  <div className="b2b-bar"><div className="b2b-wrap"><button type="button" className="b2b-btn is-line" onClick={back} data-testid="b2b-back"><ArrowLeft size={17} /> Back</button>{note && <span className="b2b-barnote">{note}</span>}{children}</div></div>
-);
 
 // ------------------------------------------------------------------ join: one page after another, like a checkout
 const PAGES = ['type', 'business', 'addons', 'review', 'signup', 'code', 'trial'] as const;
 type Page = typeof PAGES[number];
-const STAGES: [string, Page[]][] = [['Your business', ['type', 'business']], ['Add-ons', ['addons']], ['Review', ['review']], ['Account', ['signup', 'code']], ['Free trial', ['trial']]];
+const STAGES: [string, Page[]][] = [['Your business', ['type', 'business']], ['Add-ons', ['addons']], ['Cart', ['review']], ['Account', ['signup', 'code']], ['Checkout', ['trial']]];
 const F0 = { business_name: '', city: '', contact_name: '', mobile: '', email: '' };
 const B0 = { name: '', address: '', city: '', state: '', pin: '', country: 'India', gst: '' };
 /** noCode: the email could not be sent, so our team verifies it */
-interface Draft { type: string; tools: string[]; answers: Answers; f: typeof F0; bill: typeof B0; noCode?: boolean }
+interface Draft { type: string; tools: string[]; answers: Answers; f: typeof F0; bill: typeof B0; pay: string; noCode?: boolean }
 const readDraft = (a: B2bAccount | null): Draft => {
   let d: Partial<Draft> = {};
   try { d = JSON.parse(sessionStorage.getItem(DRAFT) || '{}'); } catch { /* start fresh */ }
   // signed in on another computer: go on with what the account already has
   if (!d.type && a?.draft) d = { type: a.draft.type, tools: a.draft.tools, answers: a.draft.answers, f: { ...F0, business_name: a.businessName, city: a.city } };
-  return { type: d.type || '', tools: d.tools || [], answers: d.answers || {}, f: { ...F0, ...d.f }, bill: { ...B0, ...d.bill }, noCode: d.noCode };
+  return { type: d.type || '', tools: d.tools || [], answers: d.answers || {}, f: { ...F0, ...d.f }, bill: { ...B0, ...d.bill }, pay: d.pay || '', noCode: d.noCode };
 };
 const pageUrl = (p: Page) => `/b2b/join${p === 'type' ? '' : `?step=${p}`}`;
 // the same rule as the server (b2b/site.ts): a name with a dot, or an @instagram handle
@@ -130,11 +121,12 @@ const CodeBox: React.FC<{ value: string; on: (v: string) => void; bad?: boolean 
 );
 
 const Join: React.FC<{ o: On; a: B2bAccount | null; set: (a: B2bAccount) => void; done: (a: B2bAccount, fresh: boolean) => void; at: Page }> = ({ o, a, set, done, at }) => {
-  const [d, setD] = useState<Draft>(() => readDraft(a));
+  const [d, setD] = useState<Draft>(() => { const x = readDraft(a); return { ...x, bill: { ...x.bill, name: x.bill.name || x.f.business_name, city: x.bill.city || x.f.city } }; });
   const [password, setPassword] = useState('');
   const [terms, setTerms] = useState(false);
   const [have, setHave] = useState(false);
-  const [billTo, setBillTo] = useState(false);
+  // a reload goes on at the first step that is not finished
+  const [step, setStep] = useState<Step>(() => (Object.keys(billErrors(d.bill)).length ? 'address' : d.pay ? 'items' : 'pay'));
   const [code, setCode] = useState('');
   const [sent, setSent] = useState<'wait' | 'yes' | 'no'>('wait');
   const [again, setAgain] = useState(0);
@@ -173,9 +165,10 @@ const Join: React.FC<{ o: On; a: B2bAccount | null; set: (a: B2bAccount) => void
   const pick = (t: BusinessType) => { setErr(''); setD((x) => (x.type === t.key ? x : { ...x, type: t.key, tools: [], answers: {} })); };
   const toggle = (k: string) => setD((x) => ({ ...x, tools: x.tools.includes(k) ? x.tools.filter((t) => t !== k) : [...x.tools, k] }));
   const field = (k: keyof typeof F0) => ({ name: k, must: true, value: d.f[k], err: errs[k], on: (v: string) => { fixed(k); setD((x) => ({ ...x, f: { ...x.f, [k]: v } })); } });
-  const bill = (k: keyof typeof B0) => ({ name: `bill_${k}`, must: k !== 'gst', value: d.bill[k], err: errs[`bill_${k}`], on: (v: string) => { fixed(`bill_${k}`); setD((x) => ({ ...x, bill: { ...x.bill, [k]: v } })); } });
+  const items = [...o.included.map(tool), ...extras];
   const biz = { type: d.type, tools: d.tools, answers, business_name: d.f.business_name, city: d.f.city };
-  const billing = { ...d.bill, name: d.bill.name || d.f.business_name, city: d.bill.city || d.f.city };
+  // the bill starts with the business's own name and city; what was typed there stays
+  useEffect(() => { if (page === 'trial') setD((x) => ({ ...x, bill: { ...x.bill, name: x.bill.name || x.f.business_name, city: x.bill.city || x.f.city } })); }, [page]);
   /** shows what is wrong and moves to the first marked question */
   const wrong = (bad: Record<string, string>, text: string) => { setErrs(bad); setErr(text); window.setTimeout(() => document.querySelector<HTMLElement>('.b2b [aria-invalid=true], .b2b .b2b-err')?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 30); };
 
@@ -186,6 +179,9 @@ const Join: React.FC<{ o: On; a: B2bAccount | null; set: (a: B2bAccount) => void
     if (page === 'business') { const bad = businessErrors(d, type); return Object.keys(bad).length ? wrong(bad, 'Please answer the questions marked in red.') : go('addons'); }
     if (page === 'addons') return go('review');
     if (page === 'review') return go(account);
+    // the checkout's button first finishes the step that is open
+    if (page === 'trial' && step !== 'items') return document.querySelector<HTMLElement>(`[data-testid="b2b-use-${step}"]`)?.click();
+    if (page === 'trial' && !terms) return wrong({ terms: 'Please accept the terms to continue.' }, '');
     if (page === 'code' && newEmail === null && sent === 'no') { setD((x) => ({ ...x, noCode: true })); return go('trial', true); }
     if (page === 'code' && newEmail === null && code.length !== 6) return wrong({ code: 'x' }, 'Enter the 6-digit code from the email.');
     setBusy(true); setErr(''); setErrs({});
@@ -202,15 +198,15 @@ const Join: React.FC<{ o: On; a: B2bAccount | null; set: (a: B2bAccount) => void
         set(await b2bPost('/verify', { code }));
         return go('trial', true);
       }
-      const x = await b2bPost('/order', { ...biz, billing, terms });
+      const x = await b2bPost('/order', { ...biz, billing: d.bill, pay: d.pay, terms, total: sums(items, o.gst).total });
       try { sessionStorage.removeItem(DRAFT); } catch { /* private mode */ }
       done(x, true);
     } catch (x) {
       const f = x instanceof CabApiError ? x.fields : {};
       if (x instanceof CabApiError && x.status === 409 && page === 'signup') setHave(true);
-      if (f.bill_name || f.bill_city) setBillTo(true);
+      if (Object.keys(f).some((k) => k.startsWith('bill_'))) setStep('address'); else if (f.pay) setStep('pay');
       // a message already under its field is not repeated at the bottom
-      const shown = f.terms || Object.keys(f).some((k) => k !== 'code' && document.getElementsByName(k).length);
+      const shown = f.terms || f.pay || Object.keys(f).some((k) => k.startsWith('bill_')) || Object.keys(f).some((k) => k !== 'code' && document.getElementsByName(k).length);
       wrong(f, shown ? '' : (x as Error).message);
     } finally { setBusy(false); }
   };
@@ -218,14 +214,13 @@ const Join: React.FC<{ o: On; a: B2bAccount | null; set: (a: B2bAccount) => void
   const [title, sub, cta] = ({
     type: ['List your business on TripGalileo', 'Your own website, CRM and WhatsApp, free for ' + o.trialDays + ' days.', 'Continue'],
     business: ['Tell us about your business', 'Questions marked * are mandatory.', 'Continue'],
-    addons: ['Add more to your package', 'The first three come with every account. Add anything else you need.', 'Continue'],
-    review: ['Review your package', '', 'Continue'],
+    addons: ['Add more to your package', `The first three come with every account. ${o.samplePrices ? 'Prices are samples for now.' : ''}`, 'Go to cart'],
+    review: ['Your cart', '', 'Proceed to checkout'],
     signup: have ? ['Sign in to continue', 'Use the email and password of your business account.', 'Sign in'] : ['Create your account', 'You will use this to sign in to your portal.', 'Create account'],
     code: newEmail !== null ? ['Change your email', 'We will send a new code to this address.', 'Save and send code'] : sent === 'no' ? ['We could not send your code', `Our email is not working right now. You can continue: our team will verify ${email} with you.`, 'Continue'] : ['Enter the 6-digit code', sent === 'wait' ? `Sending a code to ${email}…` : `We emailed it to ${email}. It works for 15 minutes.`, 'Verify'],
-    trial: ['Start your free trial', '', 'Start my free trial']
+    trial: ['Checkout', '', step === 'items' ? 'Place your order' : 'Continue']
   } as Record<Page, string[]>)[page];
   const stage = STAGES.findIndex(([, p]) => p.includes(page));
-  const change = (p: Page, what: string) => <button type="button" className="b2b-link" onClick={() => go(p)} aria-label={`Change ${what}`}>Change</button>;
   const photo = page === 'business' ? (TYPE_ART[d.type] || TYPE_ART.other)[1] : page === 'signup' ? 'home/luggage-tag-yellow-wide.webp' : page === 'code' ? 'home/bundle-trip-yellow-wide.webp' : '';
 
   return (
@@ -245,7 +240,7 @@ const Join: React.FC<{ o: On; a: B2bAccount | null; set: (a: B2bAccount) => void
         <div className={`b2b-wrap b2b-body ${photo ? 'has-photo' : ''}`}>
           <div className="b2b-main">
             {page === 'addons' && (site ? <SiteCard address={site} on={connect} toggle={() => use && setD((x) => ({ ...x, answers: { ...x.answers, site_use: use.options![connect ? 1 : 0] } }))} /> : <BuildCard />)}
-            <h1 ref={head} tabIndex={-1} data-testid="b2b-title">{title}</h1>
+            {page !== 'review' && page !== 'trial' && <h1 ref={head} tabIndex={-1} data-testid="b2b-title">{title}</h1>}
             {sub && <p className="b2b-sub">{sub}</p>}
             {page === 'business' && type && <div className="b2b-fields">
               <div className="b2b-two"><Text label="Business name" auto="organization" {...field('business_name')} /><Text label="City" auto="address-level2" {...field('city')} /></div>
@@ -253,15 +248,7 @@ const Join: React.FC<{ o: On; a: B2bAccount | null; set: (a: B2bAccount) => void
             </div>}
             {page === 'addons' && type && <div className="b2b-groups"><section><h2>Included for everyone</h2><div className="b2b-tools is-three">{o.included.map(tool).map((t) => <ToolCard key={t.key} tool={t} id={`b2b-inc-${t.key}`} end={<Check size={20} className="b2b-inc" aria-label="Included" />} />)}</div></section>
               <AddOns tools={type.extras.map(tool)} groups={o.groups} cart={d.tools} best={type.extras.slice(0, type.best)} toggle={toggle} /></div>}
-            {page === 'review' && type && <div className="b2b-pay">
-              <div>
-                <section className="b2b-card" data-testid="b2b-review"><div className="b2b-h"><h2>Your business</h2>{change('business', 'your business')}</div>
-                  <Rows list={[['Business', d.f.business_name], ['Type', type.name], ['City', d.f.city], ...type.ask.filter((q) => answers[q.key]?.length && (q.key !== 'site_use' || site)).map((q): [string, string] => [q.label, ([] as string[]).concat(answers[q.key]).join(', ')])]} /></section>
-                <section className="b2b-card" data-testid="b2b-cart"><div className="b2b-h"><h2>Your package</h2>{change('addons', 'your add-ons')}</div>
-                  <ul className="b2b-items">{[...o.included.map(tool), ...extras].map((t) => { const I = TOOL_ICON[t.key] || Globe; const inc = o.included.includes(t.key); return <li key={t.key}><I size={19} /><b>{t.name}</b><small className={inc ? 'is-inc' : ''}>{inc ? 'Included' : money(t)}</small></li>; })}</ul></section>
-              </div>
-              <aside className="b2b-card b2b-sum" data-testid="b2b-sum"><small>To pay today</small><strong>₹0</strong><p>Your {o.trialDays} free days are counted from the day our team activates your account.</p>{extras.length > 0 && <p>We confirm the price of an add-on with you before it is switched on.</p>}</aside>
-            </div>}
+            {page === 'review' && type && <Cart o={o} items={items} icons={TOOL_ICON} remove={toggle} more={() => go('addons')} busy={busy} head={head} />}
             {page === 'signup' && <div className="b2b-fields">
               {!have && <><Text label="Your name" auto="name" {...field('contact_name')} /><Text label="Mobile" auto="tel" mode="tel" {...field('mobile')} /></>}
               <Text label="Email" type="email" auto="username" mode="email" {...field('email')} />
@@ -275,26 +262,15 @@ const Join: React.FC<{ o: On; a: B2bAccount | null; set: (a: B2bAccount) => void
                 <button type="button" className="b2b-link" disabled={again > 0 || sent === 'wait'} onClick={() => void sendCode()} data-testid="b2b-resend">{again > 0 ? `Send again in ${again}s` : sent === 'no' ? 'Try again' : 'Send a new code'}</button>
                 <button type="button" className="b2b-link" onClick={() => { setErr(''); setNewEmail(email || ''); }} data-testid="b2b-newemail">Change email</button></>}</div>
             </div>}
-            {page === 'trial' && <div className="b2b-pay is-even">
-              <section className="b2b-card"><h2>Billing details</h2>
-                {billTo ? <div className="b2b-two"><Text label="Name on the bill" auto="organization" {...bill('name')} /><Text label="City" auto="address-level2" {...bill('city')} /></div>
-                  : <div className="b2b-h b2b-billto"><span><small>Bill to</small><b>{billing.name}, {billing.city}</b></span><button type="button" className="b2b-link" aria-label="Change the name on the bill" onClick={() => { setD((x) => ({ ...x, bill: { ...x.bill, name: billing.name, city: billing.city } })); setBillTo(true); }}>Change</button></div>}
-                <Text label="Address" auto="street-address" {...bill('address')} />
-                <div className="b2b-two"><Text label="State" auto="address-level1" {...bill('state')} /><Text label="PIN code" auto="postal-code" {...bill('pin')} /></div>
-                <div className="b2b-two"><Text label="Country" auto="country-name" {...bill('country')} /><Text label="GST number" hint="Optional" {...bill('gst')} /></div></section>
-              <div>
-                <section className="b2b-card" data-testid="b2b-card"><div className="b2b-h"><h2>Card and autopay</h2><em className="b2b-tag">Opens soon</em></div>
-                  <div className="b2b-cc" aria-hidden="true"><CreditCard size={26} /><span>•••• •••• •••• ••••</span></div>
-                  <p>You do not need a card today. Before your {o.trialDays} free days end, we email you the price and ask you to add one. Autopay starts only after that.</p></section>
-                <div className="b2b-terms"><label><input type="checkbox" checked={terms} aria-invalid={!!errs.terms} onChange={(e) => { fixed('terms'); setTerms(e.target.checked); }} data-testid="b2b-terms" /><span>I accept the <a href="/terms" target="_blank" rel="noopener">Terms and Conditions</a> and the <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>.<Star /></span></label><Err text={errs.terms} /></div>
-              </div>
-            </div>}
+            {page === 'trial' && type && <Checkout o={o} items={items} icons={TOOL_ICON} bill={d.bill} setBill={(k, v) => setD((x) => ({ ...x, bill: { ...x.bill, [k]: v } }))} pay={d.pay} setPay={(k) => setD((x) => ({ ...x, pay: k }))} step={step} setStep={setStep}
+              errs={errs} setErrs={(e) => { setErr(''); setErrs(e); }} terms={terms} setTerms={setTerms} editCart={() => go('review')} editBusiness={() => go('business')} busy={busy} head={head}
+              about={[['Business', d.f.business_name], ['Type', type.name], ['City', d.f.city], ...type.ask.filter((q) => answers[q.key]?.length && (q.key !== 'site_use' || site)).map((q): [string, string] => [q.label, ([] as string[]).concat(answers[q.key]).join(', ')])]} />}
             {err && <p className="b2b-alert" role="alert">{err}</p>}
           </div>
           {photo && <img className="b2b-photo" src={`/images/${photo}`} alt="" />}
         </div>
       )}
-      <Bar back={back} note={page === 'addons' ? <><ShoppingBag size={17} /> <span data-testid="b2b-count">{o.included.length} included{extras.length ? ` + ${extras.length} ${extras.length === 1 ? 'add-on' : 'add-ons'}` : ''}</span></> : undefined}>
+      <Bar back={back} note={page === 'addons' ? <><ShoppingBag size={17} /> <span data-testid="b2b-count">{o.included.length} included{extras.length ? ` + ${extras.length} ${extras.length === 1 ? 'add-on' : 'add-ons'}` : ''} · {rupees(sums(items, o.gst).subtotal)} a month</span></> : undefined}>
         <button type="submit" className="b2b-btn" disabled={busy || (page === 'code' && sent === 'wait' && newEmail === null)} data-testid="b2b-next">{busy ? 'Please wait…' : <>{cta} <ArrowRight size={17} /></>}</button>
       </Bar>
     </form>
@@ -339,26 +315,30 @@ const Login: React.FC<{ done: (a: B2bAccount) => void }> = ({ done }) => {
 
 // ------------------------------------------------------------------ the portal: a page each for home, add-ons, account
 const TOOL_STATUS = { setup: 'Being set up', requested: 'Asked for', on: 'Ready', declined: 'Not approved' } as const;
-const TABS: [string, string, LucideIcon][] = [['home', 'Home', HomeIcon], ['addons', 'Add-ons', ShoppingBag], ['account', 'Account', UserRound]];
+const TABS: [string, string, LucideIcon][] = [['home', 'Home', HomeIcon], ['website', 'My website', Globe], ['enquiries', 'Enquiries', Inbox], ['crm', 'My CRM', LayoutDashboard], ['addons', 'Add-ons', ShoppingBag]];
 const tabUrl = (t: string) => `/b2b${t === 'home' ? '' : `?tab=${t}`}`;
 const State: React.FC<{ s: keyof typeof TOOL_STATUS }> = ({ s }) => <em className={`b2b-tag is-${s}`}>{TOOL_STATUS[s]}</em>;
 
-const HomeTab: React.FC<{ a: B2bAccount; fresh: boolean }> = ({ a, fresh }) => {
+const HomeTab: React.FC<{ a: B2bAccount; fresh: boolean; web: SiteSummary | null; crm: CrmSummary | null }> = ({ a, fresh, web, crm }) => {
   const mine = a.tools.filter((t) => t.included || t.status === 'setup' || t.status === 'on');
-  const ready = mine.length > 0 && mine.every((t) => t.status === 'on');
-  const on = a.status === 'active';
+  const on = a.status === 'active', made = !!web?.live;
   const left = a.trial.left;
   const stop = { paused: 'Your account is paused. Please talk to our team.', declined: 'We could not approve this account. Please talk to our team.' }[a.status as 'paused'];
-  const way: [string, string, boolean][] = [['Order placed', a.order?.ref || '', true], ['Our team calls you', 'To confirm your details and add-ons', on || ready], ['We set everything up', 'Your website, CRM and WhatsApp', ready], ['Your free trial starts', `${a.trial.days} days, counted from activation`, on]];
+  const way: [string, string, boolean][] = [['Order placed', a.order?.ref || '', true], ['Make your website', 'You can do this now', made], ['Our team calls you', 'To confirm your details and add-ons', on], ['Your free trial starts', `${a.trial.days} days, counted from activation`, on]];
   const now = way.findIndex((w) => !w[2]);
+  const end = (t: B2bAccount['tools'][number]) => (t.key === 'website' && !stop ? <Link className="b2b-btn is-line is-sm" to="/b2b?tab=website">{made ? 'Edit' : 'Start'}</Link> : crm?.ready && t.key === 'crm' ? <OpenCrm small line id="b2b-home-crm">Open</OpenCrm> : <State s={t.status} />);
   return <>
-    {fresh && a.order ? <div className="b2b-hero is-thanks" role="status" data-testid="b2b-thanks"><div><h1>Thank you, {a.name.split(' ')[0]}</h1><p>Your order {a.order.ref} is placed. You sign in here with {a.email}.</p></div><img src="/images/home/bundle-trip-yellow-wide.webp" alt="" width={1200} height={675} /></div>
+    {fresh && a.order ? <div className="b2b-hero is-thanks" role="status" data-testid="b2b-thanks"><div><h1>Thank you, {a.name.split(' ')[0]}</h1><p>Order {a.order.ref} is placed. The confirmation with all details goes to {a.email}.</p></div><img src="/images/home/bundle-trip-yellow-wide.webp" alt="" width={1200} height={675} /></div>
       : <><h1>Welcome, {a.name.split(' ')[0]}</h1><p className="b2b-sub">{a.businessName}</p></>}
-    {stop ? <p className="b2b-alert" data-testid="b2b-status">{stop}</p>
+    <div className={on ? 'b2b-now' : undefined}>{stop ? <p className="b2b-alert" data-testid="b2b-status">{stop}</p>
       : on ? <div className="b2b-trial" data-testid="b2b-status"><strong>{left}</strong><span><b>{left === 1 ? 'day' : 'days'} left in your free trial</b><small>{left ? `Ends on ${new Date(String(a.trial.ends).replace(' ', 'T')).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}` : 'Talk to us to continue.'}</small></span></div>
       : <ol className="b2b-way" data-testid="b2b-status">{way.map(([t, s, ok], i) => <li key={t} className={ok ? 'is-done' : i === now ? 'is-now' : ''}><i>{ok ? <Check size={15} /> : i + 1}</i><b>{t}</b><small>{s}</small></li>)}</ol>}
+    {/* one next step at a time: first the website, then its enquiries */}
+    {!stop && web && (!made ? <section className="b2b-next" data-testid="b2b-next-step"><div><h2>Next: make your website</h2><p>We have already filled in your name and number. Choose a theme, add your photos and put it online.</p><Link className="b2b-btn" to="/b2b?tab=website">Make my website</Link></div><img src="/images/icons/biz-agent.webp" alt="" width={288} height={288} /></section>
+      : <section className="b2b-next is-live" data-testid="b2b-next-step"><div><h2>{web.enquiries ? `${web.enquiries} new ${web.enquiries === 1 ? 'enquiry' : 'enquiries'}` : on ? 'Your website is online' : 'Your website is ready'}</h2><p>{web.enquiries ? 'Reply soon, before they book somewhere else.' : on ? `${window.location.host}/w/${web.slug}` : 'It opens to visitors when our team activates your account.'}</p>
+        <div className="b2b-links">{web.enquiries > 0 && <Link className="b2b-btn" to="/b2b?tab=enquiries">See enquiries</Link>}<a className={`b2b-btn ${web.enquiries ? 'is-line' : ''}`} href={`/w/${web.slug}`} target="_blank" rel="noopener noreferrer"><ExternalLink size={17} /> Open my website</a></div></div></section>)}</div>
     <h2>Your tools</h2>
-    <div className="b2b-tools">{mine.map((t) => <ToolCard key={t.key} tool={t} id={`b2b-have-${t.key}`} end={<State s={t.status} />} />)}</div>
+    <div className="b2b-tools">{mine.map((t) => <ToolCard key={t.key} tool={{ ...t, text: '', parts: undefined }} id={`b2b-have-${t.key}`} end={end(t)} />)}</div>
   </>;
 };
 
@@ -398,20 +378,33 @@ const AccountTab: React.FC<{ a: B2bAccount; set: (a: B2bAccount) => void }> = ({
     {!a.emailOk && <form className="b2b-card b2b-verify" onSubmit={(e) => { e.preventDefault(); void run(async () => set(await b2bPost('/verify', { code }))); }}>
       <h2>Verify your email</h2>
       {asked ? <><p>Enter the 6-digit code we sent to {a.email}.</p><CodeBox value={code} on={setCode} /><div className="b2b-links"><button className="b2b-btn is-sm" disabled={busy || code.length !== 6}>Verify</button><button type="button" className="b2b-link" disabled={busy} onClick={send}>Send a new code</button></div></>
-        : <button type="button" className="b2b-btn is-sm" disabled={busy} onClick={send}>Email me a code</button>}
+        : <div className="b2b-links"><button type="button" className="b2b-btn is-sm" disabled={busy} onClick={send}>Email me a code</button></div>}
       {err && <p className="b2b-alert" role="alert">{err}</p>}</form>}
-    <section className="b2b-card"><h2>Sign-in details</h2><Rows list={[['Name', a.name], ['Email', <>{a.email} {a.emailOk && <em className="b2b-tag is-on">Verified</em>}</>], ['Mobile', a.mobile], ['Business ID', a.code]]} /></section>
+    <SetupAndActivity />
+    <div className="b2b-three"><section className="b2b-card"><h2>Sign-in details</h2><Rows list={[['Name', a.name], ['Email', <>{a.email} {a.emailOk && <em className="b2b-tag is-on">Verified</em>}</>], ['Mobile', a.mobile], ['Business ID', a.code]]} /></section>
     <section className="b2b-card"><h2>Your business</h2><Rows list={[['Business', a.businessName], ['Type', a.typeName], ['City', a.city], ...a.answers.map((x): [string, string] => [x.label, x.value])]} /></section>
+      {a.order && <section className="b2b-card" data-testid="b2b-order"><h2>Your order</h2><Rows list={[['Order number', a.order.ref], ...(a.order.amounts ? [['Items', a.order.lines.map((l) => l.name).join(', ')], ['After the trial', `${rupees(a.order.amounts.total)} a month, GST included${a.order.amounts.sample ? ' (sample price)' : ''}`]] as [string, string][] : []), ...(a.order.pay ? [['Pay with', a.order.pay]] as [string, string][] : []), ['Ordered on', new Date(a.order.created_at.replace(' ', 'T')).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })], ...a.order.bill.map(([k, v]): [string, string] => [k === 'Name' ? 'Bill to' : k, v])]} />{a.order.emailed && <p>All details were emailed to {a.email}.</p>}</section>}</div>
   </>;
 };
 
-const Portal: React.FC<{ a: B2bAccount; groups?: Record<string, string>; fresh: boolean; tab: string; set: (a: B2bAccount) => void }> = ({ a, groups, fresh, tab, set }) => (
+const Portal: React.FC<{ a: B2bAccount; groups?: Record<string, string>; fresh: boolean; tab: string; step: string; set: (a: B2bAccount) => void }> = ({ a, groups, fresh, tab, step, set }) => {
+  const [web, setWeb] = useState<SiteSummary | null>(null);
+  const [crm, setCrm] = useState<CrmSummary | null>(null);
+  // again on every tab: the website or an enquiry may just have changed
+  useEffect(() => { b2bNow().then((r) => { setWeb(r.website); setCrm(r.crm); if (r.account) set(r.account); }).catch(() => undefined); }, [tab]);
+  // on a phone the tabs scroll sideways: the open one stays in view
+  const nav = useRef<HTMLElement>(null);
+  useEffect(() => { const on = nav.current?.querySelector<HTMLElement>('.is-on'); if (on && nav.current) nav.current.scrollLeft = on.offsetLeft - nav.current.offsetLeft - 20; }, [tab]);
+  // the website maker takes the whole page; its Back leads here
+  if (tab === 'website') return <Suspense fallback={<p className="b2b-wrap b2b-body b2b-sub">Loading…</p>}><SiteMaker step={step} leave={() => navigate('/b2b')} /></Suspense>;
+  return (
   <div className="b2b-wrap b2b-portal" data-testid="b2b-home">
-    <nav aria-label="Your portal">{TABS.map(([k, l, I]) => <Link key={k} to={tabUrl(k)} className={tab === k ? 'is-on' : ''} aria-current={tab === k ? 'page' : undefined} data-testid={`b2b-tab-${k}`}><I size={19} /> {l}</Link>)}
+    <nav aria-label="Your portal" ref={nav}>{TABS.map(([k, l, I]) => <Link key={k} to={tabUrl(k)} className={tab === k ? 'is-on' : ''} aria-current={tab === k ? 'page' : undefined} data-testid={`b2b-tab-${k}`}><I size={19} /> {l}{k === 'enquiries' && !!web?.enquiries && <em className="b2b-count" aria-label={`${web.enquiries} new`}>{web.enquiries}</em>}</Link>)}
       <Link to="/" className="is-back"><ArrowLeft size={19} /> <span>Back to TripGalileo</span></Link></nav>
-    <div className="b2b-main">{tab === 'addons' ? <AddOnsTab a={a} groups={groups} set={set} /> : tab === 'account' ? <AccountTab a={a} set={set} /> : <HomeTab a={a} fresh={fresh} />}</div>
+    <div className="b2b-main">{tab === 'addons' ? <AddOnsTab a={a} groups={groups} set={set} /> : tab === 'enquiries' ? <Enquiries business={a.businessName} /> : tab === 'crm' ? <CrmTab a={a} crm={crm} /> : tab === 'account' ? <AccountTab a={a} set={set} /> : <HomeTab a={a} fresh={fresh} web={web} crm={crm} />}</div>
   </div>
-);
+  );
+};
 
 export const B2bPage: React.FC<{ view: 'home' | 'join' | 'login' }> = ({ view }) => {
   usePageTitle(view === 'join' ? 'List your business | TripGalileo' : 'TripGalileo for Business');
@@ -422,7 +415,7 @@ export const B2bPage: React.FC<{ view: 'home' | 'join' | 'login' }> = ({ view })
   const [fresh, setFresh] = useState(false);
   const { query } = useRoute();
   const at = PAGES.find((p) => p === query.get('step')) || 'type';
-  const tab = TABS.find(([k]) => k === query.get('tab'))?.[0] || 'home';
+  const tab = [...TABS.map(([k]) => k), 'account'].find((k) => k === query.get('tab')) || 'home';
   const load = () => { setFailed(false); b2bOptions().then(async (r) => { if (r.on) setA(await b2bMe()); setO(r); }).catch(() => setFailed(true)); };
   useEffect(load, []);
   useEffect(() => {
@@ -434,14 +427,15 @@ export const B2bPage: React.FC<{ view: 'home' | 'join' | 'login' }> = ({ view })
     else if (!a && view === 'home') navigate('/b2b/login', { replace: true });
   }, [o, a, view]);
   const done = (x: B2bAccount, isNew = false) => { setFresh(isNew); setA(x); navigate(x.order ? '/b2b' : pageUrl('review'), { replace: view === 'join' }); };
-  const right = a ? <button type="button" className="nav-text is-white" data-testid="b2b-out" onClick={() => void b2bSend('/logout').then(() => { try { sessionStorage.removeItem(DRAFT); } catch { /* private mode */ } setFresh(false); setA(null); navigate('/b2b/login'); }).catch(() => undefined)}><LogOut size={16} /> Sign out</button>
+  const signOut = () => void b2bSend('/logout').then(() => { try { sessionStorage.removeItem(DRAFT); } catch { /* private mode */ } setFresh(false); setA(null); navigate('/b2b/login'); }).catch(() => undefined);
+  const right = a ? <BusinessMenu a={a} signOut={signOut} />
     : view === 'join' ? <Link to="/b2b/login" className="nav-text is-white">Sign in</Link> : <Link to="/b2b/join" className="nav-text is-white">List your business</Link>;
   return (
     <div className="b2b">
       <header className="b2b-top"><ShiningLogo to="/" height={52} /><span className="b2b-for">for Business</span><div className="b2b-right"><Link to="/contact" className="nav-text is-white is-support">Support</Link>{o?.on ? right : null}</div></header>
       {failed ? <div className="b2b-wrap b2b-body"><h1>This page could not load</h1><p className="b2b-sub"><button type="button" className="b2b-link" onClick={load}>Try again</button></p></div>
         : !o || !o.on ? <p className="b2b-wrap b2b-body b2b-sub">Loading…</p>
-        : a?.order && view === 'home' ? <Portal a={a} groups={o.groups} fresh={fresh} tab={tab} set={setA} /> : !a?.order && view === 'join' ? <Join o={o} a={a} at={at} set={setA} done={done} /> : !a && view === 'login' ? <Login done={done} /> : null}
+        : a?.order && view === 'home' ? <Portal a={a} groups={o.groups} fresh={fresh} tab={tab} step={query.get('step') || ''} set={setA} /> : !a?.order && view === 'join' ? <Join o={o} a={a} at={at} set={setA} done={done} /> : !a && view === 'login' ? <Login done={done} /> : null}
     </div>
   );
 };

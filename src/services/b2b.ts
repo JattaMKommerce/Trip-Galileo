@@ -8,13 +8,13 @@ import { TESTER_EVENT } from './tester';
 export interface Tool { key: string; name: string; text: string; group?: string; parts?: string[]; price?: number }
 export interface Question { key: string; label: string; kind: 'text' | 'long' | 'number' | 'one' | 'many' | 'site'; options?: string[]; required?: boolean; hint?: string; later?: boolean }
 export interface BusinessType { key: string; name: string; text: string; group: string; extras: string[]; best: number; ask: Question[] }
-export type B2bOptions = { on: false } | { on: true; payments: boolean; trialDays: number; included: string[]; types: BusinessType[]; tools: Tool[]; groups?: Record<string, string> };
+export type B2bOptions = { on: false } | { on: true; payments: boolean; trialDays: number; samplePrices: boolean; gst: number; payWith: { key: string; name: string; text: string }[]; included: string[]; types: BusinessType[]; tools: Tool[]; groups?: Record<string, string> };
 /** a business's own website, read by our server; found: false when it did not answer */
 export interface SitePreview { url: string; host: string; found: boolean; title: string; text: string; image: string; icon: string }
 export interface B2bAccount {
   code: string; type: string; typeName: string; businessName: string; name: string; email: string; mobile: string; city: string;
   status: 'new' | 'active' | 'paused' | 'declined'; emailOk: boolean; trial: { days: number; left: number | null; ends: string | null };
-  order: { ref: string; created_at: string } | null; draft: { type: string; answers: Record<string, string | string[]>; tools: string[] } | null;
+  order: { ref: string; created_at: string; trial_days: number; bill: [string, string][]; emailed: boolean; pay: string; lines: { name: string }[]; amounts: { items: { price: number }[]; subtotal: number; gst: number; total: number; sample: boolean } | null } | null; draft: { type: string; answers: Record<string, string | string[]>; tools: string[] } | null;
   answers: { label: string; value: string }[]; tools: (Tool & { included: boolean; status: 'setup' | 'requested' | 'on' | 'declined'; note: string })[]; more: Tool[];
 }
 type Got = { account: B2bAccount };
@@ -22,6 +22,14 @@ type Got = { account: B2bAccount };
 let once: Promise<B2bOptions> | null = null;
 export const b2bOptions = () => (once ??= stayApi<B2bOptions>('/b2b/options').catch((e) => { once = null; throw e; }));
 export const b2bMe = () => stayApi<{ account: B2bAccount | null }>('/b2b/me').then((r) => r.account);
+/** its website's link, and how many enquiries wait for an answer */
+export interface SiteSummary { slug: string; live: boolean; enquiries: number }
+/** its own CRM; url only when it is ready */
+export interface CrmSummary { ready: boolean; url: string }
+export const b2bNow = () => stayApi<{ account: B2bAccount | null; website: SiteSummary | null; crm: CrmSummary | null }>('/b2b/me');
+export interface ActivityItem { id: number; kind: string; text: string; created_at: string }
+export interface SetupStep { key: string; name: string; at: string | null; wait: string; go: string }
+export const b2bActivity = (before = 0) => stayApi<{ list: ActivityItem[]; more: boolean; setup: SetupStep[] }>(`/b2b/activity${before ? `?before=${before}` : ''}`);
 export const b2bPost = (path: string, body: object = {}) => stayApi<Got>(`/b2b${path}`, body).then((r) => r.account);
 export const b2bSend = <T,>(path: string, body: object = {}) => stayApi<T>(`/b2b${path}`, body);
 

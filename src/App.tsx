@@ -81,6 +81,7 @@ const AppSaved = lazy(() => appScreens().then((m) => ({ default: m.AppSaved })))
 const AppProfile = lazy(() => appScreens().then((m) => ({ default: m.AppProfile })));
 const AppBook = lazy(() => appScreens().then((m) => ({ default: m.AppBook })));
 const B2bPage = lazy(() => import('./pages/B2bPage').then((m) => ({ default: m.B2bPage })));
+const BizSitePage = lazy(() => import('./pages/BizSitePage').then((m) => ({ default: m.BizSitePage })));
 const AppGlobe = lazy(() => appScreens().then((m) => ({ default: m.AppGlobe })));
 const AppTrips = lazy(() => import('./app/AppTrips').then((m) => ({ default: m.AppTrips })));
 const appOnboarding = () => import('./app/AppOnboarding');
@@ -474,7 +475,8 @@ export const App: React.FC = () => {
 
   const activeFilter = route.path.startsWith('/domestic') ? 'domestic' : route.path.startsWith('/international') ? 'international' : 'all';
 
-  const onB2b = /^\/b2b(\/|$)/.test(route.path);
+  // the business portal and the businesses' own websites (/w/<name>) stand alone: no TripGalileo menu, footer or chat
+  const onB2b = /^\/(b2b|w)(\/|$)/.test(route.path);
   const page = (() => {
     const p = route.path;
     let m: Record<string, string> | null;
@@ -491,6 +493,7 @@ export const App: React.FC = () => {
     if (p === '/business') return <BusinessLanding />;
     // TripGalileo for Business: "List your business" sign-up, sign-in and the business's own page
     if (p === '/b2b' || p === '/b2b/join' || p === '/b2b/login') return <B2bPage view={p === '/b2b' ? 'home' : p === '/b2b/join' ? 'join' : 'login'} />;
+    if ((m = matchPath('/w/:slug', p))) return <BizSitePage slug={m.slug} />;
     if (p === '/' || p === '/explore' || p === '/marketplace') return <HomePage />;
     if ((m = matchPath('/interactive-demo/:slug', p))) return <InteractiveDemoPage slug={m.slug} />;
     if (p === '/hannah') return <HannahDemoPage question={route.query.get('q') || undefined} />;
@@ -581,11 +584,11 @@ export const App: React.FC = () => {
         {/* in the app, Lexi opens from the top bar instead of a floating button */}
         <ContactDock tenant={siteTenant} launcher={!IS_APP && !onB2b && route.path !== '/hannah'} />
         {/* Ask Lexi: select text on any customer page to ask Lexi about it (one listener for the whole site) */}
-        {!/^\/(business|crm|interactive-demo|hannah|dev-portal|driver|b2b)(\/|$)/.test(route.path) && <AskLexi />}
+        {!/^\/(business|crm|interactive-demo|hannah|dev-portal|driver|b2b|w)(\/|$)/.test(route.path) && <AskLexi />}
         {!IS_APP && !onB2b && route.path !== '/hannah' && <TripBoardDock />}
         {!IS_APP && !onB2b && route.path !== '/hannah' && <SignupNudge />}
         {!IS_APP && <FirstTour active={route.path === '/'} />}
-        {!IS_APP && <LanguageSuggest />}
+        {!IS_APP && !/^\/w\//.test(route.path) && <LanguageSuggest />}
         {!IS_APP && (route.path === '/' || route.path === '/explore') && <CrmPopup settings={siteContent.settings} />}
 
         {leadOptions && IS_APP && (
