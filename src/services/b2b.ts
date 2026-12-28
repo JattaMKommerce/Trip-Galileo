@@ -5,10 +5,12 @@ import { MARKETPLACE_LIVE } from './marketplace';
 import { TESTER_EVENT } from './tester';
 
 /** TripGalileo for Business (TripGalileo_Platform src/b2b): kinds of business, their tools, the account. */
-export interface Tool { key: string; name: string; text: string; price?: number }
-export interface Question { key: string; label: string; kind: 'text' | 'long' | 'number' | 'one' | 'many'; options?: string[]; required?: boolean; hint?: string }
+export interface Tool { key: string; name: string; text: string; group?: string; price?: number }
+export interface Question { key: string; label: string; kind: 'text' | 'long' | 'number' | 'one' | 'many' | 'site'; options?: string[]; required?: boolean; hint?: string; later?: boolean }
 export interface BusinessType { key: string; name: string; text: string; group: string; extras: string[]; best: number; ask: Question[] }
-export type B2bOptions = { on: false } | { on: true; payments: boolean; trialDays: number; included: string[]; types: BusinessType[]; tools: Tool[] };
+export type B2bOptions = { on: false } | { on: true; payments: boolean; trialDays: number; included: string[]; types: BusinessType[]; tools: Tool[]; groups?: Record<string, string> };
+/** a business's own website, read by our server; found: false when it did not answer */
+export interface SitePreview { url: string; host: string; found: boolean; title: string; text: string; image: string; icon: string }
 export interface B2bAccount {
   code: string; type: string; typeName: string; businessName: string; name: string; email: string; mobile: string; city: string;
   status: 'new' | 'active' | 'paused' | 'declined'; emailOk: boolean; trial: { days: number; left: number | null; ends: string | null };

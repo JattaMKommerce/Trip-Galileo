@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Bot, CarFront, Check, CreditCard, Globe, Handshake, Home as HomeIcon, Hotel, LayoutDashboard, Link2, LogOut, Map as MapIcon, MessageCircle, Plus, Sailboat, ShoppingBag, UserRound, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BedDouble, Bot, CarFront, Check, CreditCard, Globe, Globe2, Handshake, Home as HomeIcon, Hotel, LayoutDashboard, Link2, LogOut, Map as MapIcon, MessageCircle, Plane, Plus, Sailboat, Ship, ShoppingBag, Sparkles, Stamp, Ticket, UserRound, Users, type LucideIcon } from 'lucide-react';
 import { ShiningLogo } from '../components/layout/ShiningLogo';
 import { Link, navigate, usePageTitle, useRoute } from '../router';
-import { B2bAccount, B2bOptions, BusinessType, Question, Tool, b2bMe, b2bOptions, b2bPost, b2bSend } from '../services/b2b';
+import { B2bAccount, B2bOptions, BusinessType, Question, SitePreview, Tool, b2bMe, b2bOptions, b2bPost, b2bSend } from '../services/b2b';
 import { CabApiError } from '../services/cabApi';
 import '../styles/b2b.css';
 
@@ -19,14 +19,15 @@ const TYPE_ART: Record<string, [icon: string, photo: string]> = {
   hotel: ['tab-stays', 'perks/staycation.webp'], cab: ['tab-cars', 'hero/slide-1-mountains.jpg'], activity: ['biz-activity', 'hero/slide-7-lake-boat.jpg'],
   company: ['biz-company', 'hero/slide-9-dubai.jpg'], other: ['biz-other', 'perks/sunset.webp']
 };
-const TOOL_ICON: Record<string, LucideIcon> = { crm: LayoutDashboard, website: Globe, whatsapp: MessageCircle, lexi: Bot, domain: Link2, sell_packages: MapIcon, sell_rooms: Hotel, sell_cabs: CarFront, sell_activities: Sailboat, book_clients: Handshake };
+const TOOL_ICON: Record<string, LucideIcon> = { crm: LayoutDashboard, website: Globe, whatsapp: MessageCircle, lexi: Bot, domain: Link2, sell_packages: MapIcon, sell_rooms: Hotel, sell_cabs: CarFront, sell_activities: Sailboat, book_clients: Handshake,
+  plan_ai: Sparkles, book_stays: BedDouble, book_flights: Plane, book_cars: CarFront, book_packages: MapIcon, book_things: Ticket, book_cruises: Ship, book_visa: Stamp, book_groups: Users };
 const DRAFT = 'tg-b2b-join';
 
 const Err: React.FC<{ id?: string; text?: string }> = ({ id, text }) => (text ? <small className="b2b-err" id={id} role="alert">{text}</small> : null);
 
 const Star = () => <span className="b2b-star" aria-hidden="true"> *</span>;
-const Text: React.FC<{ name: string; label: string; value: string; on: (v: string) => void; err?: string; type?: string; hint?: string; auto?: string; mode?: 'tel' | 'email' | 'numeric'; long?: boolean; must?: boolean }> = ({ name, label, value, on, err, type = 'text', hint, auto, mode, long, must }) => {
-  const p = { id: `b2b-${name}`, name, value, 'aria-invalid': !!err, 'aria-required': must || undefined, 'aria-describedby': err ? `b2b-${name}-e` : undefined };
+const Text: React.FC<{ name: string; label: string; value: string; on: (v: string) => void; err?: string; type?: string; hint?: string; auto?: string; mode?: 'tel' | 'email' | 'numeric' | 'url'; long?: boolean; must?: boolean; place?: string }> = ({ name, label, value, on, err, type = 'text', hint, auto, mode, long, must, place }) => {
+  const p = { id: `b2b-${name}`, name, value, placeholder: place, 'aria-invalid': !!err, 'aria-required': must || undefined, 'aria-describedby': err ? `b2b-${name}-e` : undefined };
   return (
     <div className="b2b-f">
       <label htmlFor={p.id}>{label}{must && <Star />}{hint && <small>{hint}</small>}</label>
@@ -36,6 +37,11 @@ const Text: React.FC<{ name: string; label: string; value: string; on: (v: strin
   );
 };
 const Ask: React.FC<{ q: Question; value: string | string[] | undefined; on: (v: string | string[]) => void; err?: string }> = ({ q, value, on, err }) => {
+  if (q.kind === 'site') {
+    const none = q.options?.[0] || '', off = value === none;
+    return <div className="b2b-site-q"><Text name={q.key} label={q.label} must={q.required} hint={q.hint} auto="url" mode="url" place="yourbusiness.com" value={off ? '' : String(value || '')} on={on} err={err} />
+      <label className={`b2b-nosite ${off ? 'is-on' : ''}`}><input type="checkbox" checked={off} onChange={() => on(off ? '' : none)} data-testid="b2b-nosite" /><span><b>I do not have a website</b><small>Continue without one. We will help you build it.</small></span></label></div>;
+  }
   if (q.kind === 'text' || q.kind === 'long' || q.kind === 'number') return <Text name={q.key} label={q.label} must={q.required} hint={q.hint} value={String(value || '')} on={(v) => on(q.kind === 'number' ? v.replace(/\D/g, '').slice(0, 6) : v)} err={err} long={q.kind === 'long'} mode={q.kind === 'number' ? 'numeric' : undefined} />;
   const many = q.kind === 'many';
   const has = (o: string) => (many ? ((value as string[]) || []).includes(o) : value === o);
@@ -52,9 +58,31 @@ const ToolCard: React.FC<{ tool: Tool; end: React.ReactNode; id?: string; on?: b
   const I = TOOL_ICON[tool.key] || Globe;
   return <div className={`b2b-tool ${on ? 'is-on' : ''}`} data-testid={id}><i className="b2b-ic"><I size={22} /></i><span><b>{tool.name}{best && <em className="is-best">Suggested</em>}</b><small>{tool.text}</small></span>{end}</div>;
 };
-const AddOns: React.FC<{ tools: Tool[]; cart: string[]; best: number; toggle: (k: string) => void }> = ({ tools, cart, best, toggle }) => (
-  <div className="b2b-tools">{tools.map((t, i) => { const on = cart.includes(t.key); return (
-    <ToolCard key={t.key} tool={t} on={on} best={i < best} end={<button type="button" className={`b2b-btn is-sm ${on ? '' : 'is-line'}`} aria-pressed={on} aria-label={`${on ? 'Remove' : 'Add'} ${t.name}`} onClick={() => toggle(t.key)} data-testid={`b2b-add-${t.key}`}>{on ? <><Check size={15} /> Added</> : <><Plus size={15} /> Add</>}</button>} />); })}</div>
+const AddOns: React.FC<{ tools: Tool[]; groups?: Record<string, string>; cart: string[]; best: string[]; toggle: (k: string) => void }> = ({ tools, groups = {}, cart, best, toggle }) => <>{[...Object.keys(groups), ''].map((g) => { const list = tools.filter((t) => (groups[t.group || ''] ? t.group : '') === g); return list.length > 0 && (
+  <section key={g}>{groups[g] && <h2>{groups[g]}</h2>}<div className="b2b-tools">{list.map((t) => { const on = cart.includes(t.key); return (
+    <ToolCard key={t.key} tool={t} on={on} best={best.includes(t.key)} end={<button type="button" className={`b2b-btn is-sm ${on ? '' : 'is-line'}`} aria-pressed={on} aria-label={`${on ? 'Remove' : 'Add'} ${t.name}`} onClick={() => toggle(t.key)} data-testid={`b2b-add-${t.key}`}>{on ? <><Check size={15} /> Added</> : <><Plus size={15} /> Add</>}</button>} />); })}</div></section>); })}</>;
+
+/** the business's own website as one wide card to select: connect it, or have a new one built */
+const SiteCard: React.FC<{ address: string; on: boolean; toggle: () => void }> = ({ address, on, toggle }) => {
+  const [site, setSite] = useState<SitePreview | null>(null);
+  const [wait, setWait] = useState(true);
+  const [noPic, setNoPic] = useState<string[]>([]);
+  useEffect(() => { let live = true; setWait(true); setNoPic([]); b2bSend<{ site: SitePreview | null }>('/site', { url: address }).then((r) => { if (live) setSite(r.site); }).catch(() => { if (live) setSite(null); }).finally(() => { if (live) setWait(false); }); return () => { live = false; }; }, [address]);
+  const host = site?.host || address.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '');
+  const pic = [site?.image, site?.icon].find((x) => x && !noPic.includes(x));
+  return (
+    <label className={`b2b-site ${on ? 'is-on' : ''}`} data-testid="b2b-site">
+      <span className={`b2b-site-pic ${pic && pic === site?.image ? 'is-photo' : ''} ${wait ? 'is-wait' : ''}`}>{!wait && (pic ? <img src={pic} alt="" referrerPolicy="no-referrer" onError={() => setNoPic((x) => [...x, pic])} /> : <Globe2 size={44} strokeWidth={1.4} />)}</span>
+      <span className="b2b-site-text"><small>{host}</small><b>{wait ? 'Getting your website…' : site?.title || host}</b>{!wait && <span>{site?.text || (site?.found ? '' : 'We could not open a preview. You can still connect it.')}</span>}<em>{on ? 'We will connect it to your CRM and WhatsApp' : 'Not connected: we will build you a new one'}</em></span>
+      <input type="checkbox" checked={on} onChange={toggle} aria-label={`Connect ${host}`} data-testid="b2b-site-use" />
+    </label>
+  );
+};
+const BUILD: [string, string][] = [['Pick a theme', 'Ready designs made for travel'], ['Make it yours', 'Your name, logo, colours and trips'], ['Go live', 'Enquiries reach your CRM and WhatsApp']];
+/** no website yet: why and how to get one with us */
+const BuildCard = () => (
+  <section className="b2b-build" data-testid="b2b-build"><div><h2>Build your own website with TripGalileo</h2><p>Travellers look you up online before they book. Be there in 3 simple steps.</p>
+    <ol>{BUILD.map(([t, s], i) => <li key={t}><i>{i + 1}</i><b>{t}</b><small>{s}</small></li>)}</ol></div><img src="/images/icons/biz-agent.webp" alt="" width={288} height={288} /></section>
 );
 const money = (t: Tool) => (t.price ? `₹${t.price.toLocaleString('en-IN')} a month` : 'Price to be confirmed');
 const Rows: React.FC<{ list: [string, React.ReactNode][] }> = ({ list }) => <dl className="b2b-dl">{list.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>;
@@ -79,11 +107,17 @@ const readDraft = (a: B2bAccount | null): Draft => {
   return { type: d.type || '', tools: d.tools || [], answers: d.answers || {}, f: { ...F0, ...d.f }, bill: { ...B0, ...d.bill }, noCode: d.noCode };
 };
 const pageUrl = (p: Page) => `/b2b/join${p === 'type' ? '' : `?step=${p}`}`;
+// the same rule as the server (b2b/site.ts): a name with a dot, or an @instagram handle
+const SITE_OK = /^(?:https?:\/\/)?(?:[\p{L}\p{N}](?:[\p{L}\p{N}-]*[\p{L}\p{N}])?\.)+\p{L}{2,}(?:[/?#]\S*)?$|^@[\w.]{2,30}$/iu;
+/** the website it gave, or '' */
+const siteOf = (d: Draft, type?: BusinessType) => { const q = type?.ask.find((x) => x.kind === 'site'); const v = String((q && d.answers[q.key]) || '').trim(); return v === q?.options?.[0] ? '' : v; };
 const businessErrors = (d: Draft, type?: BusinessType) => {
   const bad: Record<string, string> = {};
   if (d.f.business_name.trim().length < 2) bad.business_name = 'Enter your business name.';
   if (d.f.city.trim().length < 2) bad.city = 'Enter your city.';
-  for (const q of type?.ask || []) if (q.required && !d.answers[q.key]?.length) bad[q.key] = q.options ? 'Please choose.' : 'Please fill this in.';
+  const site = siteOf(d, type);
+  for (const q of type?.ask || []) if (q.kind === 'site' && (site ? !SITE_OK.test(site) : !d.answers[q.key]?.length)) bad[q.key] = site ? 'Check the address, for example yourbusiness.com.' : 'Enter your website, or choose that you do not have one.';
+    else if (q.required && !d.answers[q.key]?.length) bad[q.key] = q.options ? 'Please choose.' : 'Please fill this in.';
   return bad;
 };
 
@@ -126,6 +160,10 @@ const Join: React.FC<{ o: On; a: B2bAccount | null; set: (a: B2bAccount) => void
   useEffect(() => { if (!again) return; const t = window.setTimeout(() => setAgain(again - 1), 1000); return () => window.clearTimeout(t); }, [again]);
 
   const tool = (k: string) => o.tools.find((t) => t.key === k)!;
+  const site = siteOf(d, type), use = type?.ask.find((q) => q.key === 'site_use');
+  const connect = !use || d.answers.site_use !== use.options?.[1];
+  // what was answered; what to do with the website is only a question when there is one
+  const answers: Answers = use && site ? { ...d.answers, site_use: use.options![connect ? 0 : 1] } : d.answers;
   const extras = (type?.extras || []).filter((k) => d.tools.includes(k)).map(tool);
   const go = (p: Page, replace = false) => navigate(pageUrl(p), { replace });
   // from the account pages, Back is the review: the sign-up itself is not undone
@@ -136,7 +174,7 @@ const Join: React.FC<{ o: On; a: B2bAccount | null; set: (a: B2bAccount) => void
   const toggle = (k: string) => setD((x) => ({ ...x, tools: x.tools.includes(k) ? x.tools.filter((t) => t !== k) : [...x.tools, k] }));
   const field = (k: keyof typeof F0) => ({ name: k, must: true, value: d.f[k], err: errs[k], on: (v: string) => { fixed(k); setD((x) => ({ ...x, f: { ...x.f, [k]: v } })); } });
   const bill = (k: keyof typeof B0) => ({ name: `bill_${k}`, must: k !== 'gst', value: d.bill[k], err: errs[`bill_${k}`], on: (v: string) => { fixed(`bill_${k}`); setD((x) => ({ ...x, bill: { ...x.bill, [k]: v } })); } });
-  const biz = { type: d.type, tools: d.tools, answers: d.answers, business_name: d.f.business_name, city: d.f.city };
+  const biz = { type: d.type, tools: d.tools, answers, business_name: d.f.business_name, city: d.f.city };
   const billing = { ...d.bill, name: d.bill.name || d.f.business_name, city: d.bill.city || d.f.city };
   /** shows what is wrong and moves to the first marked question */
   const wrong = (bad: Record<string, string>, text: string) => { setErrs(bad); setErr(text); window.setTimeout(() => document.querySelector<HTMLElement>('.b2b [aria-invalid=true], .b2b .b2b-err')?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 30); };
@@ -178,7 +216,7 @@ const Join: React.FC<{ o: On; a: B2bAccount | null; set: (a: B2bAccount) => void
   const [title, sub, cta] = ({
     type: ['List your business on TripGalileo', 'Your own website, CRM and WhatsApp, free for ' + o.trialDays + ' days.', 'Continue'],
     business: ['Tell us about your business', 'Questions marked * are mandatory.', 'Continue'],
-    addons: ['Add more to your package', 'Your website, CRM and WhatsApp are already included. These are optional.', extras.length ? 'Continue' : 'Continue without add-ons'],
+    addons: ['Add more to your package', 'The first three come with every account. Add anything else you need.', 'Continue'],
     review: ['Review your package', '', 'Continue'],
     signup: have ? ['Sign in to continue', 'Use the email and password of your business account.', 'Sign in'] : ['Create your account', 'You will use this to sign in to your portal.', 'Create account'],
     code: newEmail !== null ? ['Change your email', 'We will send a new code to this address.', 'Save and send code'] : sent === 'no' ? ['We could not send your code', `Our email is not working right now. You can continue: our team will verify ${email} with you.`, 'Continue'] : ['Enter the 6-digit code', sent === 'wait' ? `Sending a code to ${email}…` : `We emailed it to ${email}. It works for 15 minutes.`, 'Verify'],
@@ -204,17 +242,19 @@ const Join: React.FC<{ o: On; a: B2bAccount | null; set: (a: B2bAccount) => void
       ) : (
         <div className={`b2b-wrap b2b-body ${photo ? 'has-photo' : ''}`}>
           <div className="b2b-main">
+            {page === 'addons' && (site ? <SiteCard address={site} on={connect} toggle={() => use && setD((x) => ({ ...x, answers: { ...x.answers, site_use: use.options![connect ? 1 : 0] } }))} /> : <BuildCard />)}
             <h1 ref={head} tabIndex={-1} data-testid="b2b-title">{title}</h1>
             {sub && <p className="b2b-sub">{sub}</p>}
             {page === 'business' && type && <div className="b2b-fields">
               <div className="b2b-two"><Text label="Business name" auto="organization" {...field('business_name')} /><Text label="City" auto="address-level2" {...field('city')} /></div>
-              {type.ask.map((q) => <Ask key={`${type.key}-${q.key}`} q={q} value={d.answers[q.key]} err={errs[q.key]} on={(v) => { fixed(q.key); setD((x) => ({ ...x, answers: { ...x.answers, [q.key]: v } })); }} />)}
+              {type.ask.filter((q) => !q.later).map((q) => <Ask key={`${type.key}-${q.key}`} q={q} value={d.answers[q.key]} err={errs[q.key]} on={(v) => { fixed(q.key); setD((x) => ({ ...x, answers: { ...x.answers, [q.key]: v } })); }} />)}
             </div>}
-            {page === 'addons' && type && <AddOns tools={type.extras.map(tool)} cart={d.tools} best={type.best} toggle={toggle} />}
+            {page === 'addons' && type && <div className="b2b-groups"><section><h2>Included for everyone</h2><div className="b2b-tools is-three">{o.included.map(tool).map((t) => <ToolCard key={t.key} tool={t} id={`b2b-inc-${t.key}`} end={<Check size={20} className="b2b-inc" aria-label="Included" />} />)}</div></section>
+              <AddOns tools={type.extras.map(tool)} groups={o.groups} cart={d.tools} best={type.extras.slice(0, type.best)} toggle={toggle} /></div>}
             {page === 'review' && type && <div className="b2b-pay">
               <div>
                 <section className="b2b-card" data-testid="b2b-review"><div className="b2b-h"><h2>Your business</h2>{change('business', 'your business')}</div>
-                  <Rows list={[['Business', d.f.business_name], ['Type', type.name], ['City', d.f.city], ...type.ask.filter((q) => d.answers[q.key]?.length).map((q): [string, string] => [q.label, ([] as string[]).concat(d.answers[q.key]).join(', ')])]} /></section>
+                  <Rows list={[['Business', d.f.business_name], ['Type', type.name], ['City', d.f.city], ...type.ask.filter((q) => answers[q.key]?.length && (q.key !== 'site_use' || site)).map((q): [string, string] => [q.label, ([] as string[]).concat(answers[q.key]).join(', ')])]} /></section>
                 <section className="b2b-card" data-testid="b2b-cart"><div className="b2b-h"><h2>Your package</h2>{change('addons', 'your add-ons')}</div>
                   <ul className="b2b-items">{[...o.included.map(tool), ...extras].map((t) => { const I = TOOL_ICON[t.key] || Globe; const inc = o.included.includes(t.key); return <li key={t.key}><I size={19} /><b>{t.name}</b><small className={inc ? 'is-inc' : ''}>{inc ? 'Included' : money(t)}</small></li>; })}</ul></section>
               </div>
@@ -320,7 +360,7 @@ const HomeTab: React.FC<{ a: B2bAccount; fresh: boolean }> = ({ a, fresh }) => {
   </>;
 };
 
-const AddOnsTab: React.FC<{ a: B2bAccount; set: (a: B2bAccount) => void }> = ({ a, set }) => {
+const AddOnsTab: React.FC<{ a: B2bAccount; groups?: Record<string, string>; set: (a: B2bAccount) => void }> = ({ a, groups, set }) => {
   const [cart, setCart] = useState<string[]>([]);
   const [note, setNote] = useState('');
   const [msg, setMsg] = useState('');
@@ -339,7 +379,7 @@ const AddOnsTab: React.FC<{ a: B2bAccount; set: (a: B2bAccount) => void }> = ({ 
     <h1>Add-ons</h1><p className="b2b-sub">We confirm the price with you before an add-on is switched on.</p>
     {msg && <p className="b2b-ok" role="status">{msg}</p>}{err && <p className="b2b-alert" role="alert">{err}</p>}
     {asked.some((t) => t.status !== 'declined') && <><h2>Asked for</h2><div className="b2b-tools">{asked.filter((t) => t.status !== 'declined').map((t) => <ToolCard key={t.key} tool={t} end={<State s={t.status} />} />)}</div></>}
-    {more.length > 0 && <><h2>More for you</h2><AddOns tools={more} cart={cart} best={0} toggle={toggle} /></>}
+    {more.length > 0 && <div className="b2b-groups"><AddOns tools={more} groups={groups} cart={cart} best={[]} toggle={toggle} /></div>}
     {cart.length > 0 && <form className="b2b-card b2b-ask" onSubmit={send}><Text name="note" label={`Request ${cart.length} ${cart.length === 1 ? 'add-on' : 'add-ons'}`} hint="Anything we should know? Optional" value={note} on={(v) => setNote(v.slice(0, 300))} /><button className="b2b-btn" disabled={busy} data-testid="b2b-ask-send">{busy ? 'Please wait…' : 'Send request'}</button></form>}
   </>;
 };
@@ -363,11 +403,11 @@ const AccountTab: React.FC<{ a: B2bAccount; set: (a: B2bAccount) => void }> = ({
   </>;
 };
 
-const Portal: React.FC<{ a: B2bAccount; fresh: boolean; tab: string; set: (a: B2bAccount) => void }> = ({ a, fresh, tab, set }) => (
+const Portal: React.FC<{ a: B2bAccount; groups?: Record<string, string>; fresh: boolean; tab: string; set: (a: B2bAccount) => void }> = ({ a, groups, fresh, tab, set }) => (
   <div className="b2b-wrap b2b-portal" data-testid="b2b-home">
     <nav aria-label="Your portal">{TABS.map(([k, l, I]) => <Link key={k} to={tabUrl(k)} className={tab === k ? 'is-on' : ''} aria-current={tab === k ? 'page' : undefined} data-testid={`b2b-tab-${k}`}><I size={19} /> {l}</Link>)}
       <Link to="/" className="is-back"><ArrowLeft size={19} /> <span>Back to TripGalileo</span></Link></nav>
-    <div className="b2b-main">{tab === 'addons' ? <AddOnsTab a={a} set={set} /> : tab === 'account' ? <AccountTab a={a} set={set} /> : <HomeTab a={a} fresh={fresh} />}</div>
+    <div className="b2b-main">{tab === 'addons' ? <AddOnsTab a={a} groups={groups} set={set} /> : tab === 'account' ? <AccountTab a={a} set={set} /> : <HomeTab a={a} fresh={fresh} />}</div>
   </div>
 );
 
@@ -399,7 +439,7 @@ export const B2bPage: React.FC<{ view: 'home' | 'join' | 'login' }> = ({ view })
       <header className="b2b-top"><ShiningLogo to="/" height={52} /><span className="b2b-for">for Business</span><div className="b2b-right"><Link to="/contact" className="nav-text is-white is-support">Support</Link>{o?.on ? right : null}</div></header>
       {failed ? <div className="b2b-wrap b2b-body"><h1>This page could not load</h1><p className="b2b-sub"><button type="button" className="b2b-link" onClick={load}>Try again</button></p></div>
         : !o || !o.on ? <p className="b2b-wrap b2b-body b2b-sub">Loading…</p>
-        : a?.order && view === 'home' ? <Portal a={a} fresh={fresh} tab={tab} set={setA} /> : !a?.order && view === 'join' ? <Join o={o} a={a} at={at} set={setA} done={done} /> : !a && view === 'login' ? <Login done={done} /> : null}
+        : a?.order && view === 'home' ? <Portal a={a} groups={o.groups} fresh={fresh} tab={tab} set={setA} /> : !a?.order && view === 'join' ? <Join o={o} a={a} at={at} set={setA} done={done} /> : !a && view === 'login' ? <Login done={done} /> : null}
     </div>
   );
 };
