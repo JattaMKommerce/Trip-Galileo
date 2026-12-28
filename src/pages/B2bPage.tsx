@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Bot, Briefcase, CarFront, Check, CreditCard, Globe, Handshake, HelpCircle, Home as HomeIcon, Hotel, LayoutDashboard, Link2, LogOut, Map as MapIcon, MessageCircle, Plus, Sailboat, ShoppingBag, UserRound, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Bot, CarFront, Check, CreditCard, Globe, Handshake, Home as HomeIcon, Hotel, LayoutDashboard, Link2, LogOut, Map as MapIcon, MessageCircle, Plus, Sailboat, ShoppingBag, UserRound, type LucideIcon } from 'lucide-react';
 import { ShiningLogo } from '../components/layout/ShiningLogo';
 import { Link, navigate, usePageTitle, useRoute } from '../router';
 import { B2bAccount, B2bOptions, BusinessType, Question, Tool, b2bMe, b2bOptions, b2bPost, b2bSend } from '../services/b2b';
@@ -13,10 +13,11 @@ import '../styles/b2b.css';
  */
 type On = Extract<B2bOptions, { on: true }>;
 type Answers = Record<string, string | string[]>;
-/** the site's own artwork: the search tabs' icons, and a photo for the details page */
+/** a picture for the card (biz-*: made in the style of the search tabs' icons), and a photo for the details page */
 const TYPE_ART: Record<string, [icon: string, photo: string]> = {
-  agency: ['tab-flights', 'perks/flymore.webp'], agent: ['tab-things', 'perks/friends.webp'], dmc: ['tab-packages', 'hero/slide-5-balloons.jpg'],
-  hotel: ['tab-stays', 'perks/staycation.webp'], cab: ['tab-cars', 'hero/slide-1-mountains.jpg'], activity: ['tab-cruises@2x', 'hero/slide-7-lake-boat.jpg']
+  agency: ['biz-agency', 'perks/flymore.webp'], agent: ['biz-agent', 'perks/friends.webp'], dmc: ['biz-dmc', 'hero/slide-5-balloons.jpg'],
+  hotel: ['tab-stays', 'perks/staycation.webp'], cab: ['tab-cars', 'hero/slide-1-mountains.jpg'], activity: ['biz-activity', 'hero/slide-7-lake-boat.jpg'],
+  company: ['biz-company', 'hero/slide-9-dubai.jpg'], other: ['biz-other', 'perks/sunset.webp']
 };
 const TOOL_ICON: Record<string, LucideIcon> = { crm: LayoutDashboard, website: Globe, whatsapp: MessageCircle, lexi: Bot, domain: Link2, sell_packages: MapIcon, sell_rooms: Hotel, sell_cabs: CarFront, sell_activities: Sailboat, book_clients: Handshake };
 const DRAFT = 'tg-b2b-join';
@@ -194,9 +195,9 @@ const Join: React.FC<{ o: On; a: B2bAccount | null; set: (a: B2bAccount) => void
         <div className="b2b-wrap b2b-body">
           <div className="b2b-hero"><div><h1 ref={head} tabIndex={-1} data-testid="b2b-title">{title}</h1><p>{sub}</p></div><img src="/images/home/bundle-trip-yellow-wide.webp" alt="" width={1200} height={675} /></div>
           <fieldset className="b2b-pick"><legend>What kind of business do you have?<Star /></legend>
-            <div>{o.types.map((t) => { const art = TYPE_ART[t.key]?.[0]; const I = t.key === 'company' ? Briefcase : HelpCircle; return (
+            <div>{o.types.map((t) => { const art = (TYPE_ART[t.key] || TYPE_ART.other)[0]; return (
               <label key={t.key} className={d.type === t.key ? 'is-on' : ''} data-testid={`b2b-type-${t.key}`}><input type="radio" name="b2b-type" checked={d.type === t.key} onChange={() => pick(t)} />
-                {art ? <img src={`/images/icons/${art}.webp`} alt="" width={76} height={76} /> : <i className="b2b-ic is-big"><I size={28} /></i>}<b>{t.name}</b><small>{t.text}</small></label>); })}</div>
+                <img src={`/images/icons/${art}.webp`} alt="" width={112} height={112} /><b>{t.name}</b><small>{t.text}</small></label>); })}</div>
           </fieldset>
           {err && <p className="b2b-alert" role="alert">{err}</p>}
         </div>

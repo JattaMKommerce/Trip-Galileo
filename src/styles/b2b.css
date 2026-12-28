@@ -23,8 +23,8 @@
 .b2b-pick label:hover { box-shadow: 0 8px 24px rgba(25, 30, 59, 0.1); } .b2b-pick label.is-on { border-color: var(--sm-navy); box-shadow: inset 0 0 0 1.5px var(--sm-navy); }
 .b2b-pick label:focus-within { outline: 3px solid rgba(22, 104, 227, 0.35); outline-offset: 2px; }
 .b2b-pick input { position: absolute; top: 14px; right: 14px; width: 20px; height: 20px; margin: 0; accent-color: var(--sm-navy); cursor: pointer; }
-.b2b-pick img, .b2b-pick .is-big { width: 76px; height: 76px; margin-bottom: 6px; object-fit: contain; } .b2b-pick b { font-size: 16px; } .b2b-pick small { font-size: 13.5px; line-height: 1.4; color: var(--sm-text-2); }
-.b2b-ic { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; background: var(--sm-yellow-soft); } .b2b-ic.is-big { border-radius: 50%; }
+.b2b-pick img { width: 112px; height: 112px; margin-bottom: 4px; object-fit: contain; } .b2b-pick b { font-size: 16px; } .b2b-pick small { font-size: 13.5px; line-height: 1.4; color: var(--sm-text-2); }
+.b2b-ic { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; background: var(--sm-yellow-soft); }
 /* question pages: the form, and a photo beside it */
 .has-photo { display: grid; grid-template-columns: minmax(0, 1fr) 42%; gap: 56px; align-items: start; }
 .b2b-photo { position: sticky; top: 108px; width: 100%; height: min(560px, calc(100vh - 230px)); object-fit: cover; border-radius: 28px; }
@@ -90,7 +90,7 @@
   .b2b-steps { gap: 6px; padding-top: 14px; } .b2b-steps li { padding-top: 8px; } .b2b-steps li:not(.is-now) span { display: none; } .b2b-steps span { white-space: nowrap; }
   .b2b-body { padding-top: 22px; padding-bottom: 116px; }
   .b2b-hero { background: #FEF3BB; flex-direction: column; align-items: stretch; gap: 0; border-radius: 20px; } .b2b-hero > div { padding: 24px 22px 0; } .b2b-hero p { font-size: 15px; } .b2b-hero img { width: 100%; -webkit-mask-image: linear-gradient(transparent, #000 18%); mask-image: linear-gradient(transparent, #000 18%); }
-  .b2b-pick { margin-top: 26px; } .b2b-pick > div { gap: 12px; } .b2b-pick label { padding: 16px 10px 18px; } .b2b-pick img, .b2b-pick .is-big { width: 60px; height: 60px; } .b2b-pick b { font-size: 15px; } .b2b-pick small { font-size: 13px; }
+  .b2b-pick { margin-top: 26px; } .b2b-pick > div { gap: 12px; } .b2b-pick label { padding: 16px 10px 18px; } .b2b-pick img { width: 88px; height: 88px; } .b2b-pick b { font-size: 15px; } .b2b-pick small { font-size: 13px; }
   .b2b-tools, .b2b-two { grid-template-columns: minmax(0, 1fr); } .b2b-tool { padding: 16px; gap: 13px; } .b2b-card { padding: 20px 18px; }
   .b2b-bar > div { gap: 10px; min-height: 74px; flex-wrap: wrap; } .b2b-bar .b2b-btn { padding: 0 20px; } .b2b-bar .b2b-btn[type=submit] { flex: 1; } .b2b-barnote { order: -1; flex-basis: 100%; justify-content: center; padding-top: 10px; } .is-addons .b2b-bar > div { padding-bottom: 12px; } .is-addons .b2b-body { padding-bottom: 150px; }
   .b2b-code { gap: 7px; } .b2b-code i { height: 56px; }
