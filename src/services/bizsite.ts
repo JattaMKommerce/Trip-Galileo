@@ -19,7 +19,8 @@ export const saveMySite = (body: { site: BizSite; slug: string; live: boolean })
 export const askAi = (what: 'about' | 'tagline', notes: string, site: BizSite) => stayApi<{ text: string }>('/b2b/website/write', { what, notes, name: site.name, points: site.points, items: site.items.map((x) => x.title) }).then((r) => r.text);
 export const getSite = (slug: string) => stayApi<PublicSite>(`/b2b/w/${encodeURIComponent(slug)}`);
 export const sendEnquiry = (slug: string, body: object) => stayApi<{ ok: true; whatsapp: string }>(`/b2b/w/${encodeURIComponent(slug)}/enquiry`, body);
-export const getEnquiries = () => stayApi<{ list: Enquiry[] }>('/b2b/enquiries').then((r) => r.list);
+export const getEnquiries = () => stayApi<{ list: Enquiry[]; ai?: boolean }>('/b2b/enquiries');
+export const askReply = (id: number) => stayApi<{ text: string }>('/b2b/enquiries/reply', { id }).then((r) => r.text);
 export const markEnquiry = (id: number, done: boolean) => stayApi<{ list: Enquiry[] }>('/b2b/enquiries', { id, done }).then((r) => r.list);
 
 const KEY = /^[a-f0-9]{32}$/;

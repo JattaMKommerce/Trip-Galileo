@@ -12,18 +12,12 @@
 .hmx-open { width: 100%; height: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 34px 10px 10px; border: 1px solid var(--sm-border); border-radius: 12px; background: #FFFFFF; text-align: left; font: inherit; color: inherit; cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s; }
 .hmx-open:hover { border-color: var(--sm-border); box-shadow: 0 6px 18px -12px rgba(25, 30, 59, 0.35); }
 .hmx-open:focus-visible { outline: 2px solid var(--sm-text-2); outline-offset: 2px; }
-.hmx-thumb { flex: none; width: 60px; height: 60px; border-radius: 10px; overflow: hidden; display: grid; place-items: center; background: var(--sm-pale); color: var(--sm-navy); }
-.hmx-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.hmx-thumb.is-flight-search { background: var(--sm-pale); color: var(--sm-navy); }
-.hmx-thumb.is-stay-search { background: var(--sm-pale); color: var(--sm-text-2); }
-.hmx-thumb.is-package { background: var(--sm-green-soft); color: var(--sm-green); }
 .hmx-txt { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .hmx-txt b { font-size: 0.92rem; font-weight: 650; color: var(--sm-navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hmx-txt small { font-size: 0.8rem; color: var(--sm-text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hmx-txt em { font-style: normal; font-size: 0.74rem; color: var(--sm-text-3); display: inline-flex; align-items: center; gap: 4px; margin-top: 2px; }
 .hmx-x { position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; border: 0; border-radius: 50%; background: transparent; color: var(--sm-text-3); display: grid; place-items: center; cursor: pointer; }
 .hmx-x:hover { background: var(--sm-bg); color: var(--sm-navy); }
-.hmx-note { margin: 2px 0 0; font-size: 0.75rem; color: var(--sm-text-3); }
 
 /* ---- Good to know cards ---- */
 .hmx-ask { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
@@ -31,8 +25,6 @@
 /* each card wears its picture's own background, so the picture has no edge */
 .hmx-card.is-bundle { background: #FEF2BB; }
 .hmx-card.is-shop { background: #FEEDA4; }
-.hmx-card-txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
-.hmx-eyebrow { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sm-text-3); }
 .hmx-card h3 { margin: 0; font-family: var(--font-display); font-size: 1.25rem; line-height: 1.25; font-weight: 700; letter-spacing: -0.015em; color: var(--sm-navy); }
 .hmx-card p { margin: 0; font-size: 0.88rem; line-height: 1.5; color: var(--sm-text-2); }
 .hmx-go { margin-top: auto; align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; padding: 0; border: 0; background: none; font: inherit; font-size: 0.9rem; font-weight: 650; color: var(--sm-navy); cursor: pointer; }
@@ -52,7 +44,6 @@
   .hmx-stack { gap: 20px; }
   .hmx-head h2 { font-size: 1.12rem; }
   .hmx-rail { grid-auto-columns: 82%; }
-  .hmx-thumb { width: 52px; height: 52px; }
   .hmx-card { padding: 18px 16px; gap: 14px; }
   .hmx-card h3 { font-size: 1.05rem; }
   .hmx-card p { font-size: 0.82rem; }
@@ -75,17 +66,3 @@
 .hmx-ico img { width: 44px; height: 44px; object-fit: contain; mix-blend-mode: multiply; display: block; }
 
 /* Plan with AI: one calm, full-width card */
-.hmx-ai { display: flex; align-items: center; gap: 20px; padding: 24px 28px; border-radius: 16px; background: #FFFFFF; border: 1px solid #DFE0E4; }
-.hmx-ai-ico { flex: none; width: 64px; height: 64px; border-radius: 16px; display: grid; place-items: center; background: #FEF2BB; }
-.hmx-ai-ico svg, .hmx-ai-ico .hmx-ai-art { width: 40px; height: 40px; }
-.hmx-ai-txt { flex: 1; min-width: 0; }
-html:not(.is-app) .hmx-ai-txt h2 { margin: 0 0 4px; font-size: 18px !important; font-weight: 600 !important; color: #191E3B; }
-.hmx-ai-txt p { margin: 0; font-size: 14px; line-height: 1.5; color: #5B6578; }
-.hmx-ai-go { flex: none; height: 48px; padding: 0 28px; border: 0; border-radius: 999px; background: #1668E3; color: #fff; font-size: 16px; font-weight: 500; cursor: pointer; }
-.hmx-ai-go:hover { background: #1257C2; }
-@media (max-width: 640px) {
-  .hmx-ai { flex-wrap: wrap; gap: 14px; padding: 18px; }
-  .hmx-ai-ico { width: 52px; height: 52px; }
-  .hmx-ai-txt { flex: 1 1 calc(100% - 70px); }
-  .hmx-ai-go { width: 100%; }
-}

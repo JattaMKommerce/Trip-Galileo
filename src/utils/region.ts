@@ -39,7 +39,6 @@ if (typeof window !== 'undefined') {
 }
 const listeners = new Set<() => void>();
 
-export const chosenRegion = () => region;
 export const regionName = (code: string) => BY_CODE.get(code)?.[1] || code;
 /** a small flag picture (flagcdn.com) for a region code */
 export const flagUrl = (code: string) => `https://flagcdn.com/w40/${code.toLowerCase()}.png`;

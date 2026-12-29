@@ -185,8 +185,6 @@
 @keyframes bgw-msg { from { opacity: 0; transform: translateY(8px) scale(0.96); } to { opacity: 1; transform: none; } }
 @keyframes bgw-typing { 0% { opacity: 0; max-height: 0; padding-block: 0; } 15%, 80% { opacity: 1; max-height: 30px; padding-block: 10px; } 100% { opacity: 0; max-height: 0; padding-block: 0; margin-top: -8px; } }
 @keyframes bgw-dot { 0%, 100% { transform: translateY(0); opacity: 0.5; } 50% { transform: translateY(-3px); opacity: 1; } }
-.bgw-phone-wait { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: #5B6E96; font-size: 0.78rem; }
-.bgw-phone-wait svg { color: #1E88E5; animation: bgw-spin 6s linear infinite; }
 @keyframes bgw-spin { to { transform: rotate(360deg); } }
 
 /* the flight ticket slides out from under the phone once the trip is booked */
@@ -365,7 +363,7 @@
 @media (prefers-reduced-motion: reduce) {
   .bgw-panel, .bgw.is-shown .bgw-panel { transform: none; transition: opacity 0.6s; }
   .bgw-jet { display: none; }
-  .bgw-phone-photo img, .bgw-phone-wait svg { animation: none !important; }
+  .bgw-phone-photo img { animation: none !important; }
 }
 
 /* ── under the screen: real trending trips, then what the AI automates ── */

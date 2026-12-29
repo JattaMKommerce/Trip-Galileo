@@ -496,7 +496,7 @@
 .tgc-cap { position: relative; z-index: 15; min-height: 118px; width: min(640px, 86vw); margin: -34px auto 0; padding: 22px 26px 20px; border-radius: 18px; background: #fff; text-align: center; box-shadow: 0 0 0 1px rgba(39, 36, 59, 0.06), 0 24px 50px -28px rgba(39, 36, 59, 0.4); animation: tgcIn 0.5s ease; }
 @keyframes tgcIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .tgc-cap h3 { margin: 0 0 8px; font-family: var(--font-display, inherit); font-size: 1.35rem; line-height: 1.25; letter-spacing: -0.02em; color: #27243B; text-wrap: balance; }
-.tgc-cap h3 em, .tp-modal h2 em { font-style: normal; background: linear-gradient(120deg, #5D5699, #5D5699 55%, #5D5699); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.tgc-cap h3 em { font-style: normal; background: linear-gradient(120deg, #5D5699, #5D5699 55%, #5D5699); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .tgc-cap p { margin: 0 auto; max-width: 520px; color: #504D61; font-size: 0.98rem; line-height: 1.55; }
 .tgc-dots { display: flex; justify-content: center; gap: 8px; margin-top: 16px; }
 .tgc-dots button.is-done { background: #F1D486; }
@@ -515,7 +515,7 @@
 /* ==========================================================================
    The tour page (tp-*)
    ========================================================================== */
-html.tg-demo-page .hn-launch, html.tg-demo-page .floating-whatsapp { display: none !important; }
+html.tg-demo-page .hn-launch { display: none !important; }
 /* the tour page's frame: its own class, so it never touches the AI trip planner's .tp layout */
 .tp-tour { height: 100vh; display: flex; flex-direction: column; background: #F4F4F7; font-family: Inter, system-ui, sans-serif; color: #3D3A4E; overflow: hidden; }
 .tp-nav-wrap { flex: none; overflow: visible; z-index: 60; }

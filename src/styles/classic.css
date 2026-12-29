@@ -97,9 +97,7 @@
 .eq-page { background: linear-gradient(180deg, var(--tg-ivory) 0, #fff 460px); }
 
 /* ---------- cards: white, a hairline, a long soft shadow ---------- */
-.white-card, .enquiry-card, .booking-card, .filter-panel, .account-main-card, .account-nav, .account-promo,
-.departure-row, .eq-form, .eq-summary, .mx-card, .service-card, .blog-card, .contact-item, .itinerary-day,
-.profile-section-box, .article-cta, .cp, .tb {
+.white-card, .enquiry-card, .booking-card, .account-main-card, .account-nav, .account-promo, .departure-row, .eq-form, .eq-summary, .mx-card, .service-card, .blog-card, .contact-item, .profile-section-box, .article-cta, .cp, .tb {
   background: #fff;
   border: 0;
   box-shadow: var(--tg-shadow);
@@ -109,8 +107,7 @@
 .account-promo { background: var(--tg-ivory); box-shadow: inset 0 0 0 1px var(--tg-line-2); }
 .article-cta { background: var(--tg-ivory); box-shadow: inset 0 0 0 1px var(--tg-line-2); }
 .empty-state { background: var(--tg-ivory-2); border: 1px dashed var(--tg-line); border-radius: 12px; }
-.itinerary-day.is-open { box-shadow: var(--tg-shadow-hover); }
-.day-badge, .departure-date, .step-list li > span { background: var(--sm-navy); }
+.departure-date, .step-list li > span { background: var(--sm-navy); }
 .departure-date span { color: var(--tg-gold-soft); opacity: 1; }
 .account-card-icon, .service-icon, .booking-history-icon { background: var(--tg-hover); color: var(--tg-gold); }
 .account-avatar { background: var(--sm-navy); }
@@ -125,16 +122,14 @@
 
 /* ---------- buttons: ink pills and quiet outlines ---------- */
 .btn { border-radius: 999px; }
-.btn-primary, .lux-btn-ink, .vy-btn.is-ink, .pcard-enquire,
-.mx .bz-btn.is-primary, .ss-wrap .bz-btn.is-primary, .ss-overlay .bz-btn.is-primary {
+.btn-primary, .lux-btn-ink, .vy-btn.is-ink, .mx .bz-btn.is-primary, .ss-wrap .bz-btn.is-primary, .ss-overlay .bz-btn.is-primary {
   background: var(--sm-blue) !important;
   color: #fff !important;
   border: 0 !important;
   box-shadow: 0 10px 24px -12px rgba(25, 30, 59, 0.6) !important;
   backdrop-filter: none; -webkit-backdrop-filter: none;
 }
-.btn-primary:hover, .lux-btn-ink:hover, .vy-btn.is-ink:hover, .pcard-enquire:hover,
-.mx .bz-btn.is-primary:hover, .ss-wrap .bz-btn.is-primary:hover, .ss-overlay .bz-btn.is-primary:hover {
+.btn-primary:hover, .lux-btn-ink:hover, .vy-btn.is-ink:hover, .mx .bz-btn.is-primary:hover, .ss-wrap .bz-btn.is-primary:hover, .ss-overlay .bz-btn.is-primary:hover {
   background: var(--tg-ink-2) !important;
   color: #fff !important;
   box-shadow: 0 14px 28px -12px rgba(25, 30, 59, 0.65) !important;
@@ -205,7 +200,7 @@
 .mx-head p { color: var(--tg-soft); }
 .mx-eyebrow { display: block; margin: 0 0 8px; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.24em; text-transform: uppercase; color: var(--tg-gold); }
 .mx-chips button { color: var(--tg-soft); font-weight: 600; }
-.mx-pkg, .mx-route, .mx-dep, .mx-quote { border: 0; box-shadow: 0 0 0 1px var(--tg-line-2); border-radius: 12px; }
+.mx-pkg, .mx-route, .mx-dep { border: 0; box-shadow: 0 0 0 1px var(--tg-line-2); border-radius: 12px; }
 .mx-pkg:hover, .mx-route:hover { transform: translateY(-3px); box-shadow: var(--tg-shadow-hover); border-color: transparent; }
 .mx-pkg-body b { font-family: var(--sm-font); font-weight: 600; font-size: 1.3rem; line-height: 1.15; }
 .mx-pkg-body small, .mx-route small { font-size: 0.66rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--tg-mute); }
@@ -216,9 +211,6 @@
 .mx-dep-date { color: var(--tg-gold); }
 .mx-dep-date b { font-family: var(--sm-font); font-weight: 600; font-size: 1.4rem; }
 .mx-dep-b small { color: var(--tg-soft); }
-.mx-routes button { border-color: var(--tg-line-2); }
-.mx-routes button svg { color: var(--tg-gold); }
-.mx-routes button:hover { border-color: var(--tg-ink); background: var(--tg-hover); }
 .mx-empty { background: var(--tg-ivory); }
 /* why us: an open row with hairlines, no boxes */
 .mx-why { gap: 0 32px; padding: 8px 4px; }
@@ -226,9 +218,6 @@
 .mx-why span { width: auto; height: auto; display: block; background: none; color: var(--tg-gold); margin-bottom: 12px; }
 .mx-why b { font-family: var(--sm-font); font-weight: 500; font-size: 1.45rem; line-height: 1.1; }
 .mx-why small { color: var(--tg-soft); }
-.mx-stars { color: var(--tg-gold-soft); }
-.mx-quote blockquote { font-family: var(--sm-font); font-style: italic; font-size: 1.2rem; line-height: 1.4; color: var(--tg-ink); }
-.mx-quote figcaption small { color: var(--tg-mute); }
 .mx-faq li { border-color: var(--tg-line-2); }
 .mx-faq li > button { font-weight: 600; }
 .mx-faq li > button svg { color: var(--tg-mute); }

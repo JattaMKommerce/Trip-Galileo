@@ -2,30 +2,15 @@
 .fl-wrap { max-width: none; }
 .form-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 14px; }
 .fl-search { padding-top: 18px; }
-.fl-trip { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--sm-bg); margin-bottom: 14px; }
-.fl-trip button { border: 0; background: transparent; padding: 8px 16px; border-radius: 999px; font: 600 .9rem/1 inherit; color: var(--sm-text-2); cursor: pointer; }
-.fl-trip button.is-on { background: #fff; color: var(--sm-navy); box-shadow: 0 1px 4px rgba(25, 30, 59, .12); }
 .fl-row { display: grid; grid-template-columns: 1fr 40px 1fr 160px auto; gap: 0 12px; align-items: start; }
 .fl-row-2 { grid-template-columns: repeat(4, 1fr) auto; align-items: end; margin-top: 4px; }
 .fl-row .form-group:last-child:not(:nth-child(4)) { min-width: 150px; }
-.fl-swap { align-self: center; margin-top: 10px; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(25, 30, 59, .16); background: #fff; display: grid; place-items: center; cursor: pointer; color: var(--sm-navy); }
-.fl-swap:hover { border-color: var(--sm-navy); color: var(--sm-blue); }
 .fl-go { height: 46px; margin-bottom: 16px; white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; }
-.fl-ap { position: relative; }
-.fl-ap-list { position: absolute; z-index: 30; top: calc(100% - 10px); left: 0; right: 0; list-style: none; margin: 0; padding: 6px; background: #fff; border-radius: 12px; box-shadow: 0 16px 40px rgba(25, 30, 59, .18); max-height: 320px; overflow-y: auto; }
-.fl-ap-list button { width: 100%; text-align: left; border: 0; background: transparent; padding: 9px 10px; border-radius: 10px; cursor: pointer; display: flex; flex-direction: column; gap: 2px; font: inherit; color: var(--sm-navy); }
-.fl-ap-list button:hover, .fl-ap-list button:focus-visible { background: var(--sm-pale); }
-.fl-ap-list b span { margin-left: 6px; font-size: .78rem; padding: 2px 6px; border-radius: 6px; background: var(--sm-navy); color: #fff; letter-spacing: .04em; }
-.fl-ap-list small { color: var(--sm-text-2); font-size: .8rem; }
-.fl-loading { display: flex; align-items: center; gap: 10px; justify-content: center; padding: 30px; color: var(--sm-text-2); }
-.fl-loading svg { color: var(--sm-navy); animation: flFly 1.4s ease-in-out infinite; }
 @keyframes flFly { 0%, 100% { transform: translateX(-8px); } 50% { transform: translateX(8px); } }
 
 .fl-results { margin-top: 18px; }
 .fl-bar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
 .fl-bar > b { font-size: .98rem; color: var(--sm-navy); }
-.fl-tools { display: flex; gap: 8px; flex-wrap: wrap; }
-.fl-tools .form-control { height: 40px; padding: 0 12px; width: auto; font-size: .9rem; }
 .fl-list { display: grid; gap: 12px; }
 .fl-card { background: #fff; border: 1px solid rgba(25, 30, 59, .1); border-radius: 12px; overflow: hidden; transition: box-shadow .2s, border-color .2s; }
 .fl-card:hover, .fl-card.is-open { border-color: rgba(22, 104, 227, .45); box-shadow: 0 10px 28px rgba(25, 30, 59, .08); }
@@ -82,7 +67,6 @@
 }
 @media (max-width: 600px) {
   .fl-row { grid-template-columns: 1fr; }
-  .fl-swap { justify-self: center; margin: -6px 0 6px; transform: rotate(90deg); }
   .form-grid-3 { grid-template-columns: 1fr; }
   .fl-fare { flex-direction: column; align-items: stretch; }
   .fl-fare-buy { justify-content: space-between; }
@@ -92,21 +76,6 @@
 
 /* ---- results like the big travel sites: search summary, other days, filters on the left, sort tabs, fare comparison ---- */
 .fl-wrap { max-width: none; }
-.fl-sum { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 12px; background: #fff; border: 1px solid rgba(25, 30, 59, .1); }
-.fl-sum > svg { color: var(--sm-navy); flex: none; }
-.fl-sum > div { flex: 1; min-width: 0; display: grid; gap: 2px; }
-.fl-sum b { font-size: 1.02rem; color: var(--sm-navy); }
-.fl-sum small { color: var(--sm-text-2); font-size: .86rem; }
-.fl-sum .btn { display: inline-flex; align-items: center; gap: 6px; flex: none; }
-.fl-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin: 10px 0 0; }
-.fl-days button { display: grid; gap: 1px; justify-items: center; padding: 8px 4px; border-radius: 12px; border: 1px solid rgba(25, 30, 59, .1); background: #fff; color: var(--sm-navy); cursor: pointer; font: inherit; transition: border-color .15s, background .15s; }
-.fl-days button:hover:not(:disabled) { border-color: var(--sm-navy); }
-.fl-days button:disabled:not(.is-on) { opacity: .4; cursor: default; }
-.fl-days button.is-on { border-color: var(--sm-navy); background: var(--sm-chip-on); color: var(--sm-navy); cursor: default; box-shadow: inset 0 0 0 1px var(--sm-navy) }
-.fl-days b { font-size: .8rem; }
-.fl-days span { font-size: .86rem; }
-.fl-days small { font-size: .78rem; font-weight: 700; color: var(--sm-blue-line); }
-.fl-cancel-edit { margin-top: 4px; border: 0; background: none; color: var(--sm-text-2); font: 600 .88rem inherit; text-decoration: underline; cursor: pointer; }
 .fl-results { margin-top: 14px; }
 .fl-layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 18px; align-items: start; }
 .fl-filters { position: sticky; top: 88px; max-height: calc(100vh - 100px); overflow-y: auto; scrollbar-width: thin; background: #fff; border: 1px solid rgba(25, 30, 59, .1); border-radius: 12px; padding: 12px 14px; }
@@ -155,16 +124,12 @@
   .fl-f-open { display: inline-flex !important; align-items: center; gap: 6px; }
 }
 @media (max-width: 600px) {
-  .fl-days { display: flex; overflow-x: auto; scrollbar-width: none; }
-  .fl-days button { flex: 0 0 64px; }
   .fl-sorts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .fl-sorts button:nth-child(2) { border-right: 0; }
   .fl-sorts button:nth-child(-n + 2) { border-bottom: 1px solid rgba(25, 30, 59, .08); }
-  .fl-sum { flex-wrap: wrap; }
-  .fl-sum .btn { width: 100%; justify-content: center; }
 }
 
-html.fl-filters-open .cdock, html.fl-filters-open .tripboard-dock { display: none !important; }
+html.fl-filters-open .cdock { display: none !important; }
 html.fl-filters-open body { overflow: hidden; }
 
 /* MMT-style extras: smart filter, quick chips, airline search, fares on the date strip */
@@ -182,8 +147,3 @@ html.fl-filters-open body { overflow: hidden; }
 .fl-quick button:disabled { opacity: .4; cursor: default; }
 .fl-air-q { width: 100%; height: 34px; border: 1px solid rgba(25, 30, 59, .16); border-radius: 8px; padding: 0 10px; font: inherit; font-size: .84rem; margin-bottom: 6px; }
 .fl-more { border: 0; background: none; color: var(--sm-blue-hover); font: 600 .82rem/1 inherit; padding: 6px 0; cursor: pointer; }
-.fl-days small.is-low { color: var(--sm-green); font-weight: 700; }
-.fl-days small.fl-days-wait { color: var(--sm-line-strong); }
-.fl-days button:not(.is-on) small { color: var(--sm-navy); font-weight: 600; opacity: 1; }
-.fl-days button:not(.is-on) small.is-low { color: var(--sm-green); font-weight: 700; }
-.fl-days button:disabled:not(.is-on) small { opacity: 1; }

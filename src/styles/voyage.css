@@ -31,7 +31,6 @@
 }
 
 /* ---------- Editorial layer → voyage typography ---------- */
-.lux-title,
 .section-title,
 .page-hero-title { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.035em; }
 .lux-btn { border-radius: 999px; }
@@ -69,7 +68,7 @@
 .tc-enquire:hover { gap: 8px; }
 
 /* listing grids */
-.package-grid, .listing-results .package-grid { grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 36px 22px; }
+.package-grid { grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 36px 22px; }
 .package-grid .tc-img { aspect-ratio: 4 / 3.4; }
 @keyframes popIn { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
 
@@ -138,13 +137,6 @@
 /* ==========================================================================
    Responsive
    ========================================================================== */
-@media (max-width: 1000px) {
-  .vy-panels { height: 400px; gap: 10px; }
-  .vy-panel-body { left: 16px; right: 16px; bottom: 16px; }
-  .vy-panel:not(.is-open) .vy-panel-body strong { font-size: 0.95rem; }
-  .vy-dest-grid { grid-template-columns: repeat(2, 1fr); }
-  .vy-grid4 { grid-template-columns: repeat(2, 1fr); gap: 32px 20px; }
-}
 @media (max-width: 640px) {  .tb { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 86vh; border-radius: 16px; }
   .tb.is-wide { width: auto; }
   .tb-pill { right: 16px; bottom: 92px; }

@@ -158,7 +158,6 @@
   .ss-row.is-flights > .ss-field:nth-of-type(4), .ss-row.is-flights > .ss-field:nth-of-type(5) { border-top: 1px solid rgba(25, 30, 59, 0.08); }
   .ss-row.is-flights > :nth-child(n + 5) { grid-column: span 1; }
   .ss-row.is-flights > .ss-field:nth-of-type(3) { border-left: 0; }
-  .ss-facts { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 760px) {
   .ss-wrap { margin-top: -40px; }
@@ -246,11 +245,6 @@
 .mx-tile small, .mx-dest small { font-size: 0.78rem; opacity: 0.9; }
 
 /* train / bus routes */
-.mx-routes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-.mx-routes button { display: flex; align-items: center; gap: 8px; padding: 13px 14px; border-radius: 12px; border: 1px solid rgba(25, 30, 59, 0.08); font-weight: 650; font-size: 0.9rem; color: var(--sm-navy); text-align: left; transition: border-color 0.2s, background 0.2s; }
-.mx-routes button svg { color: var(--sm-navy); flex: none; }
-.mx-routes button svg:nth-of-type(2) { color: var(--sm-text-3); }
-.mx-routes button:hover { border-color: rgba(25, 30, 59, 0.45); background: rgba(25, 30, 59, 0.03); }
 /* departures */
 .mx-dep { position: relative; width: 280px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(25, 30, 59, 0.08); display: block; }
 .mx-dep img { width: 100%; height: 130px; object-fit: cover; display: block; }
@@ -272,11 +266,6 @@
 .mx-why small { color: var(--sm-text-2); font-size: 0.84rem; line-height: 1.45; }
 
 /* testimonials, faq, cta */
-.mx-quote { width: 320px; margin: 0; padding: 18px; border-radius: 12px; border: 1px solid rgba(25, 30, 59, 0.08); display: flex; flex-direction: column; gap: 10px; }
-.mx-stars { display: flex; gap: 2px; color: var(--sm-navy); }
-.mx-quote blockquote { margin: 0; color: var(--sm-navy); font-size: 0.92rem; line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
-.mx-quote figcaption b { display: block; color: var(--sm-navy); font-size: 0.9rem; }
-.mx-quote figcaption small { color: var(--sm-text-3); font-size: 0.78rem; }
 .mx-faq { list-style: none; margin: 0; padding: 0; }
 .mx-faq li { border-bottom: 1px solid rgba(25, 30, 59, 0.07); }
 .mx-faq li:last-child { border-bottom: 0; }
@@ -291,7 +280,6 @@
 .mx-cta small { color: var(--sm-text-2); font-size: 0.92rem; }
 
 @media (max-width: 900px) {
-  .mx-routes { grid-template-columns: repeat(2, 1fr); }
   .mx-why { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 640px) {
@@ -304,7 +292,6 @@
   .mx-rail { margin: 0 -16px; padding: 2px 16px 6px; gap: 12px; }
   .mx-pkg { width: 220px; }
   .mx-tile, .mx-dest { width: 170px; height: 210px; }
-  .mx-routes { grid-template-columns: 1fr; }
   .mx-why { grid-template-columns: 1fr 1fr; gap: 10px; }
   .mx-why > div { padding: 14px; }
   .mx-cta .bz-btn { width: 100%; }
@@ -475,7 +462,6 @@
   .wx-panel, .wx-stage, .wx-intro { transition: none; }
 }
 /* tester mode only: a sample price on a trip the CRM has not priced yet */
-.mx-demo { display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 6px; background: var(--sm-yellow-soft); color: var(--sm-navy); font-size: 0.68rem; font-weight: 700; vertical-align: 1px; }
 /* a sample holiday added in the CRM ("(Sample)" in its title) */
 .tg-sample-tag { position: absolute; top: 10px; left: 10px; z-index: 2; padding: 3px 9px; border-radius: 999px; background: var(--sm-yellow-soft); color: var(--sm-navy); font-size: 0.7rem; font-weight: 750; letter-spacing: 0.02em; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12); }
 .tg-sample-tag.is-inline { position: static; display: inline-block; margin-bottom: 8px; box-shadow: none; }
@@ -487,11 +473,6 @@
 
 /* ───── holiday packages: segments + filters ───── */
 .mx-segbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 0 16px; flex-wrap: wrap; }
-.mx-segs { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
-.mx-segs::-webkit-scrollbar { display: none; }
-.mx-segs button { flex: none; padding: 9px 16px; border-radius: 999px; border: 1.5px solid var(--sm-border); background: #fff; color: var(--sm-navy); font-size: .88rem; font-weight: 650; cursor: pointer; transition: all .15s; }
-.mx-segs button:hover { border-color: var(--sm-navy); }
-.mx-segs button.is-on { background: var(--sm-chip-on); border-color: var(--sm-navy); color: var(--sm-navy); box-shadow: inset 0 0 0 1px var(--sm-navy) }
 .mx-filter-btn { display: inline-flex; align-items: center; gap: 7px; padding: 9px 16px; border-radius: 999px; border: 1.5px solid var(--sm-border); background: #fff; color: var(--sm-navy); font-weight: 650; font-size: .88rem; cursor: pointer; }
 .mx-filter-btn.is-on { border-color: var(--sm-navy); color: var(--sm-navy); background: var(--sm-chip-on); box-shadow: inset 0 0 0 1px var(--sm-navy); }
 .mx-filters { display: grid; gap: 12px; margin: -4px 0 18px; padding: 16px 18px; border-radius: 12px; background: var(--sm-bg); border: 1px solid var(--sm-border); }
@@ -532,28 +513,13 @@
 .mx-whyx-item p { margin: 0; color: var(--sm-text-2); font-size: .88rem; line-height: 1.55; }
 
 /* ───── reviews: a statement, not a list ───── */
-.mx-reviews { display: grid; grid-template-columns: 1fr 1.15fr; gap: 22px; padding: 36px 34px; border-radius: 12px; background: linear-gradient(150deg, var(--sm-navy) 0%, var(--sm-navy) 100%); color: #fff; }
-.mx-reviews-lead h2 { margin: 12px 0 12px; font-family: var(--font-display); font-size: clamp(1.7rem, 3vw, 2.5rem); line-height: 1.15; color: #fff; letter-spacing: -0.02em; }
-.mx-reviews-lead p { margin: 0; color: rgba(255, 255, 255, .78); line-height: 1.6; }
-.mx-review-hero { margin: 0; position: relative; padding: 28px 28px 24px; border-radius: 12px; background: #fff; color: var(--sm-navy); box-shadow: 0 30px 60px -36px rgba(0, 0, 0, .6); }
-.mx-review-q { color: var(--sm-navy); opacity: .9; }
-.mx-review-hero blockquote { margin: 10px 0 20px; font-family: var(--font-display); font-size: clamp(1.25rem, 2.1vw, 1.6rem); line-height: 1.4; letter-spacing: -0.01em; }
-.mx-review-hero figcaption, .mx-review figcaption { display: flex; align-items: center; gap: 12px; }
-.mx-review-hero figcaption b, .mx-review figcaption b { display: block; font-size: .95rem; }
-.mx-review-hero figcaption small { color: var(--sm-text-2); font-size: .82rem; }
-.mx-avatar { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--sm-navy); color: #fff; font-weight: 700; font-size: .9rem; letter-spacing: .03em; }
-.mx-avatar.is-sm { width: 34px; height: 34px; font-size: .76rem; }
-.mx-review-list { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
-.mx-review { margin: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; padding: 18px; border-radius: 12px; background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .12); }
-.mx-review blockquote { margin: 0; color: rgba(255, 255, 255, .9); font-size: .93rem; line-height: 1.55; }
-.mx-review figcaption small { color: rgba(255, 255, 255, .6); font-size: .78rem; }
 
 @media (max-width: 1024px) {
   .mx-whyx-grid { grid-template-columns: repeat(2, 1fr); }
-  .mx-reviews, .mx-ai { grid-template-columns: 1fr; }
+  .mx-ai { grid-template-columns: 1fr; }
 }
 @media (max-width: 560px) {
-  .mx-ai, .mx-whyx, .mx-reviews { padding: 24px 20px; border-radius: 12px; }
+  .mx-ai, .mx-whyx { padding: 24px 20px; border-radius: 12px; }
   .mx-whyx-grid { grid-template-columns: 1fr 1fr; gap: 18px 14px; }
   .mx-whyx-ic { width: 44px; height: 44px; border-radius: 13px; }
   .mx-filters > div > span { min-width: 100%; }
@@ -568,22 +534,13 @@
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 
 /* ───── recommended for you ───── */
-.mx-foryou { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; align-items: start; }
-.mx-foryou-main { min-width: 0; }
-.mx-prefs { display: grid; gap: 10px; margin-bottom: 16px; }
-.mx-prefs > div { display: flex; align-items: center; gap: 10px 12px; flex-wrap: wrap; }
-.mx-prefs > div > span { min-width: 118px; font-size: .84rem; font-weight: 700; color: var(--sm-navy); }
-.mx-prefs .mx-chips { flex-wrap: wrap; border-radius: 12px; }
 .mx-likes { display: flex; flex-wrap: wrap; gap: 6px; }
 .mx-likes button { padding: 6px 13px; border-radius: 999px; border: 1.5px solid var(--sm-border); background: #fff; color: var(--sm-navy); font-size: .84rem; font-weight: 650; cursor: pointer; }
 .mx-likes button.is-on { border-color: var(--sm-navy); background: var(--sm-chip-on); color: var(--sm-navy); box-shadow: inset 0 0 0 1px var(--sm-navy); }
-.mx-foryou-form .enquiry-card { margin: 0; }
-@media (max-width: 1024px) { .mx-foryou { grid-template-columns: 1fr; } }
-@media (max-width: 560px) { .mx-prefs > div > span { min-width: 100%; } }
 
 /* navbar: one line at every width (Honeymoon + currency added) */
 .vita-nav-link, .vita-explore-btn, .nav-signin-btn { white-space: nowrap; }
-@media (max-width: 1560px) { .vita-nav-link { padding: 0 12px; } .vita-nav-links { gap: 2px; } }
+@media (max-width: 1560px) { .vita-nav-link { padding: 0 12px; } }
 @media (max-width: 1400px) { #nav-btn-explore { display: none; } }
 @media (max-width: 1280px) { .vita-nav-link { padding: 0 8px; font-size: .92rem !important; } .vita-brand-box.nav-logo { margin-right: 10px; } }
 @media (max-width: 1120px) { .vita-nav-link { padding: 0 6px; font-size: .85rem !important; } .vita-explore-box { gap: 6px; } .tg-cur select { padding: 0 22px 0 9px; } }

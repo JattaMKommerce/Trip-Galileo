@@ -250,7 +250,7 @@
 .bd-done p { color: #828090; margin: 0 0 14px; }
 /* ---------- Responsive ---------- */
 @media (max-width: 1024px) {
-  .bz-hero-grid, .bz-split, .bz-split.is-rev, .bz-fee { grid-template-columns: 1fr; gap: 44px; }
+  .bz-hero-grid, .bz-split, .bz-split.is-rev { grid-template-columns: 1fr; gap: 44px; }
   .bz-why { grid-template-columns: repeat(2, 1fr); }
   .bz-split.is-rev .bz-phone-wrap { order: 2; }
 }
@@ -288,7 +288,7 @@
   .bz-cta .bz-hero-cta .bz-btn { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .bz-in, .fl-node, .sl li, .ai-days li, .ai-done, .bz-app-task { opacity: 1 !important; transform: none !important; transition: none !important; animation: none !important; }  .bz-marquee-track, .bz-glow i, .ff-chip, .ff-out { animation: none !important; }}
+  .bz-in, .sl li, .ai-days li, .ai-done, .bz-app-task { opacity: 1 !important; transform: none !important; transition: none !important; animation: none !important; }  .bz-marquee-track, .bz-glow i { animation: none !important; }}
 
 /* ==========================================================================
    Playful layer: rotator, sky route, stickers, scroll journey, AI playground, tilt

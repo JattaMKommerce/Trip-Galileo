@@ -191,6 +191,6 @@
 @media (max-width: 1100px) {
   .explorer { grid-template-columns: 1fr 1.2fr; gap: 36px; }}
 
-@media (max-width: 900px) {  .explorer { grid-template-columns: 1fr; }  .months { grid-template-columns: repeat(12, minmax(64px, 1fr)); overflow-x: auto; scrollbar-width: none; }  .planner, .promise, .voices, .faq-split { grid-template-columns: 1fr; gap: 48px; }}
+@media (max-width: 900px) {  .explorer { grid-template-columns: 1fr; }  .months { grid-template-columns: repeat(12, minmax(64px, 1fr)); overflow-x: auto; scrollbar-width: none; }  .planner, .promise, .voices { grid-template-columns: 1fr; gap: 48px; }}
 
 @media (max-width: 640px) {  .board { padding: 20px 16px 10px; border-radius: 12px; }  .qv-meta { grid-template-columns: 1fr 1fr 1fr; }}

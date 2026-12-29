@@ -14,16 +14,7 @@
   --glass-shadow-hover: inset 0 1px 0 #fff, 0 14px 30px -14px rgba(25, 30, 59, 0.45);
 }
 
-.bz-btn.is-primary, .bz-btn.is-glass,
-.hs-btn:not(.is-wa):not(.is-light),
-.vy-btn.is-ink,
-.tc-enquire,
-.bd-submit,
-.btn-primary,
-.lux-btn-ink,
-.pcard-enquire,
-.lux-footer .lux-btn-gold,
-.pd-play {
+.bz-btn.is-primary, .bz-btn.is-glass, .vy-btn.is-ink, .tc-enquire, .bd-submit, .btn-primary, .lux-btn-ink, .pd-play {
   background: var(--glass-bg) !important;
   color: var(--glass-text) !important;
   border: 1px solid var(--glass-border) !important;
@@ -31,15 +22,7 @@
   backdrop-filter: blur(14px) saturate(160%);
   -webkit-backdrop-filter: blur(14px) saturate(160%);
 }
-.bz-btn.is-primary:hover, .bz-btn.is-glass:hover,
-.hs-btn:not(.is-wa):not(.is-light):hover,
-.vy-btn.is-ink:hover,
-.tc-enquire:hover,
-.bd-submit:hover,
-.btn-primary:hover,
-.lux-btn-ink:hover,
-.pcard-enquire:hover,
-.pd-play:hover {
+.bz-btn.is-primary:hover, .bz-btn.is-glass:hover, .vy-btn.is-ink:hover, .tc-enquire:hover, .bd-submit:hover, .btn-primary:hover, .lux-btn-ink:hover, .pd-play:hover {
   background: var(--glass-bg-hover) !important;
   border-color: rgba(25, 30, 59, 0.4) !important;
   box-shadow: var(--glass-shadow-hover) !important;
@@ -47,8 +30,7 @@
 }
 
 /* main actions: orange icon + a hint of warm glow */
-.bz-btn.is-primary svg, .hs-btn:not(.is-ghost):not(.is-wa):not(.is-light) svg, .vy-btn.is-ink svg,
-.tc-enquire svg, .bd-submit svg, .btn-primary svg { color: var(--glass-accent); }
+.bz-btn.is-primary svg, .vy-btn.is-ink svg, .tc-enquire svg, .bd-submit svg, .btn-primary svg { color: var(--glass-accent); }
 .bz-btn.is-primary { border-color: rgba(25, 30, 59, 0.28) !important; }
 
 /* the small play button inside the demo player */
@@ -57,9 +39,6 @@
 
 /* ---------- selected options: white + orange outline ---------- */
 .xp-chip.is-on,
-.hs-seg button.is-on,
-.xp-know-pick button.is-on,
-.xp-know-tabs button.is-on,
 .pg-chips button.is-on,
 .bd-chips button.is-on,
 .eq-months button.is-on {

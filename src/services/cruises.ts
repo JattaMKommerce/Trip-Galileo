@@ -8,7 +8,6 @@
  */
 export type CruiseLength = '' | '2-4' | '5-7' | '8-14' | '15+';
 export const CRUISE_LENGTHS: Array<[CruiseLength, string]> = [['', 'Any length'], ['2-4', '2–4 nights'], ['5-7', '5–7 nights'], ['8-14', '8–14 nights'], ['15+', '15+ nights']];
-export const CABIN_TYPES = ['Inside', 'Ocean view', 'Balcony', 'Suite'] as const;
 
 /** to is the place the cruise goes to (named in its title or text); port and date are the Viator cruise search (a port from the list, a day); month, nights and cabins are the ocean-cruise request */
 export interface CruiseQuery { where: string; whereSub: string; port: string; to: string; date: string; month: string; nights: CruiseLength; cabins: number; a: number; c: number }
@@ -64,7 +63,3 @@ export function nextMonths(n = 18): string[] {
   for (let i = 0; i < n; i++) { out.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`); d.setMonth(d.getMonth() + 1); }
   return out;
 }
-
-/** the request the travel team gets (the CRM lead's notes) */
-export const cruiseNotes = (c: CruiseQuery, cabinType: string) =>
-  `Cruise request | Sailing from / region: ${c.where || 'Open to ideas'} | Month: ${monthName(c.month, true)} | Length: ${lengthName(c.nights)} | Cabins ${c.cabins}, Adults ${c.a}, Children ${c.c} | Cabin type: ${cabinType || 'Any'}`;

@@ -65,12 +65,6 @@
 .tp-send.is-solo { grid-template-columns: 1fr minmax(0, 420px); }
 .tp-again { display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 10px; border: 1.5px solid var(--sm-border); background: #fff; color: var(--sm-navy); cursor: pointer; font-size: .88rem; }
 
-.tp-how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-.tp-how div { padding: 22px; border-radius: 12px; background: var(--sm-surface); border: 1px solid var(--sm-border); }
-.tp-how span { display: inline-flex; width: 34px; height: 34px; align-items: center; justify-content: center; border-radius: 999px; background: var(--sm-navy); color: #fff; font-weight: 700; }
-.tp-how b { display: block; margin: 12px 0 4px; color: var(--sm-navy); }
-.tp-how p { margin: 0; color: var(--sm-text-2); font-size: .9rem; line-height: 1.5; }
-
 @media (max-width: 1024px) {
   .tp { grid-template-columns: 1fr; }
   .tp-form { position: static; max-height: none; overflow: visible; }
@@ -79,7 +73,7 @@
   .tp-form { padding: 18px; }
   .tp-row { grid-template-columns: 1fr; }
   .tp-row.is-4 { grid-template-columns: 1fr 1fr; }
-  .tp-two, .tp-send, .tp-send.is-solo, .tp-how { grid-template-columns: 1fr; }
+  .tp-two, .tp-send, .tp-send.is-solo { grid-template-columns: 1fr; }
   .tp-plan-head { padding: 22px; }
   .tp-days li { grid-template-columns: 62px 1fr; gap: 12px; }
   .tp-days li::before { left: 30px; }
