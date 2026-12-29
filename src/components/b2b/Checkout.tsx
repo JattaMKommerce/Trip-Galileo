@@ -37,18 +37,18 @@ const Line: React.FC<{ t: Tool; icon: LucideIcon; children?: React.ReactNode }> 
 );
 
 export const Trial: React.FC<{
-  o: On; items: Tool[]; icons: Record<string, LucideIcon>; remove: (k: string) => void; more: () => void; bill: Bill; setBill: (k: keyof Bill, v: string) => void; confirmed: boolean;
+  o: On; items: Tool[]; icons: Record<string, LucideIcon>; remove: (k: string) => void; /** it keeps its own website, and took this in place of ours */ keeps: boolean; instead: string; more: () => void; bill: Bill; setBill: (k: keyof Bill, v: string) => void; confirmed: boolean;
   errs: Record<string, string>; setErrs: (e: Record<string, string>) => void; terms: boolean; setTerms: (v: boolean) => void; busy: boolean; head: React.Ref<HTMLHeadingElement>;
-}> = ({ o, items, icons, remove, more, bill, setBill, confirmed, errs, setErrs, terms, setTerms, busy, head }) => {
+}> = ({ o, items, icons, remove, keeps, instead, more, bill, setBill, confirmed, errs, setErrs, terms, setTerms, busy, head }) => {
   const s = sums(items, o.gst);
   const [open, setOpen] = useState(() => billAsked(bill));
   const field = (k: keyof Bill) => ({ name: `bill_${k}`, value: bill[k], err: errs[`bill_${k}`], on: (v: string) => { const { [`bill_${k}`]: _, ...rest } = errs; setErrs(rest); setBill(k, v); } });
   return <>
     <h1 ref={head} tabIndex={-1} data-testid="b2b-title">Start your {o.trialDays}-day free trial</h1>
-    <p className="b2b-sub">{confirmed ? 'Your website and CRM are ready for you as soon as you start.' : 'It starts as soon as you confirm your WhatsApp number or your email.'}</p>
+    <p className="b2b-sub">{confirmed ? `Your ${keeps ? 'CRM is' : 'website and CRM are'} ready for you as soon as you start.` : 'It starts as soon as you confirm your WhatsApp number or your email.'}</p>
     <div className="b2b-shop">
       <section className="b2b-cart" data-testid="b2b-cart"><div className="b2b-h"><h2>Your package</h2><button type="button" className="b2b-link" onClick={more}>Add more</button></div>
-        <ul className="b2b-lines">{items.map((t) => <Line key={t.key} t={t} icon={icons[t.key] || Globe}>{o.included.includes(t.key) ? <em>Part of every account</em> : <button type="button" className="b2b-link" onClick={() => remove(t.key)} aria-label={`Remove ${t.name}`} data-testid={`b2b-remove-${t.key}`}>Remove</button>}</Line>)}</ul>
+        <ul className="b2b-lines">{items.map((t) => <Line key={t.key} t={t} icon={icons[t.key] || Globe}>{o.included.includes(t.key) ? <em>Part of every account</em> : <>{t.key === instead && <em>Instead of a website</em>} <button type="button" className="b2b-link" onClick={() => remove(t.key)} aria-label={`Remove ${t.name}`} data-testid={`b2b-remove-${t.key}`}>Remove</button></>}</Line>)}</ul>
         <details className="b2b-bill" open={open || Object.keys(errs).some((k) => k.startsWith('bill_'))} onToggle={(e) => setOpen(e.currentTarget.open)}><summary data-testid="b2b-bill">Add a GST number or billing address <small>Optional</small></summary>
           <div className="b2b-fields"><Text label="GST number" {...field('gst')} /><Text label="Full name or company name" auto="organization" {...field('name')} /><Text label="Address" place="Building, street, area" auto="street-address" {...field('address')} />
             <div className="b2b-two"><Text label="PIN code" auto="postal-code" {...field('pin')} /><Text label="City" auto="address-level2" {...field('city')} /></div>

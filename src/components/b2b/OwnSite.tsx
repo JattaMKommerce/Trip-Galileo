@@ -10,6 +10,14 @@ import { Text } from './parts';
  */
 const buttonCode = (link: string) => `<a href="${link}" target="_blank" rel="noopener" style="position:fixed;right:20px;bottom:20px;z-index:9999;padding:14px 24px;border-radius:99px;background:#191E3B;color:#fff;font:700 16px Arial,sans-serif;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,.25)">Enquire now</a>`;
 
+/** where the button goes, for what the website is made with. Read from the website itself (server b2b/site.ts) */
+const WHERE: Record<string, [name: string, how: string]> = {
+  wordpress: ['WordPress', 'Sign in to WordPress. Open Appearance, then Widgets (or Editor), then the footer. Add a “Custom HTML” block, paste, and save.'],
+  wix: ['Wix', 'Open your Wix dashboard, then Settings, then Custom code. Add the code to all pages, at the end of the body, and apply.'],
+  shopify: ['Shopify', 'Open Online Store, then Themes, then Edit code. In theme.liquid paste it just before </body>, and save.'],
+  squarespace: ['Squarespace', 'Open Settings, then Advanced, then Code injection. Paste it in the Footer box, and save.'],
+  blogger: ['Blogger', 'Open Layout, press Add a gadget, choose HTML/JavaScript, paste, and save.']
+};
 const Copyable: React.FC<{ text: string; label: string; id: string }> = ({ text, label, id }) => {
   const [done, setDone] = useState(false);
   const [open, setOpen] = useState(false);
@@ -17,7 +25,7 @@ const Copyable: React.FC<{ text: string; label: string; id: string }> = ({ text,
   return <span className="b2b-copyable"><button type="button" className="b2b-btn is-sm" onClick={copy} data-testid={`b2b-copy-${id}`}>{done ? <Check size={16} /> : <Copy size={16} />} {done ? 'Copied' : label}</button>{open && <textarea readOnly rows={3} value={text} onFocus={(e) => e.target.select()} aria-label="Select and copy this" />}</span>;
 };
 
-export const OwnSiteTab: React.FC<{ /** its free trial has started */ on: boolean; changed: () => void; build: () => void }> = ({ on, changed, build }) => {
+export const OwnSiteTab: React.FC<{ /** its free trial has started */ on: boolean; /** ours is not in its package: what it adds, like "₹999 a month" */ price: string; changed: () => void; build: () => void; /** the last step of the sign-up: only connecting */ start?: boolean }> = ({ on, price, changed, build, start }) => {
   const [o, setO] = useState<OwnSite | null>(null);
   const [noPic, setNoPic] = useState<string[]>([]);
   const [edit, setEdit] = useState(false);
@@ -34,11 +42,12 @@ export const OwnSiteTab: React.FC<{ /** its free trial has started */ on: boolea
   const fresh = () => run('build', async () => { await b2bSend('/own', { keep: false }); build(); });
   const bad = err && <p className="b2b-alert" role="alert">{err}</p>;
   if (!o) return <><h1>Your website</h1>{bad ? <>{bad}<button type="button" className="b2b-btn is-sm" onClick={() => void load()}>Try again</button></> : <p className="b2b-sub">Loading…</p>}</>;
+  const where = WHERE[o.preview?.made || ''];
   const p = o.preview, pic = [p?.image, p?.icon].find((x) => x && !noPic.includes(x));
   const tell = `Please add this "Enquire now" button to ${o.host}. Paste this code on every page, just before </body>:\n\n${buttonCode(o.link)}\n\nOr put this link on a button: ${o.link}`;
   return <div data-testid="b2b-own">
-    <h1>{o.url ? 'Your website' : 'Use the website you have'}</h1>
-    <p className="b2b-sub">{o.okAt ? 'You keep it as it is. Enquiries from it come to your portal and your CRM.' : 'You keep it as it is. Add one button, and every enquiry comes to your portal and your CRM.'}</p>
+    <h1>{start ? 'Connect your website to your CRM' : o.url ? 'Your website' : 'Use the website you have'}</h1>
+    <p className="b2b-sub">{start ? (o.okAt ? `Done. Enquiries from ${o.host} now come to your CRM.` : `Your website stays as it is. Add one button, and every enquiry from ${o.host} comes to your CRM.`) : o.okAt ? 'You keep it as it is. Enquiries from it come to your portal and your CRM.' : 'You keep it as it is. Add one button, and every enquiry comes to your portal and your CRM.'}</p>
     {edit ? <form className="b2b-card b2b-ask" onSubmit={save} noValidate><Text name="site" label="Your website" mode="url" auto="url" hint="Your Instagram page also works" place="yourbusiness.com" value={url} on={(v) => { setUrl(v.slice(0, 190)); setErr(''); }} />
       <div className="b2b-links"><button className="b2b-btn" disabled={!!busy || !url.trim()} data-testid="b2b-own-save">{busy === 'save' ? 'Please wait…' : 'Save'}</button>{o.url && <button type="button" className="b2b-link" onClick={() => setEdit(false)}>Cancel</button>}</div></form>
     : <>
@@ -52,13 +61,13 @@ export const OwnSiteTab: React.FC<{ /** its free trial has started */ on: boolea
         {o.social ? <li><b>Copy your link</b><span className="b2b-copy"><code>{o.link}</code></span><Copyable text={o.link} label="Copy the link" id="link" /></li>
           : <li><b>Copy the button</b><span>It shows “Enquire now” in the corner of every page.</span><Copyable text={buttonCode(o.link)} label="Copy the button" id="code" /></li>}
         {o.social ? <li><b>Paste it in your profile</b><span>On Instagram: Edit profile, Links, Add external link.</span></li>
-          : <li><b>Paste it on your website</b><span>WordPress: Appearance, Widgets, Footer, add “Custom HTML”. Other websites: before the end of the page. Or use the link on a button you have: <code>{o.link}</code></span>
+          : <li><b>Paste it on your website</b><span data-testid="b2b-own-where">{where ? <>Your website is made with {where[0]}. {where[1]}</> : 'Paste it before the end of the page. In WordPress: Appearance, Widgets, Footer, “Custom HTML”.'}</span><span>Do you have an enquiry button already? Give it this link: <code>{o.link}</code></span>
             <span>Did somebody else make your website? Send it to them, they know what to do.</span><a className="b2b-btn is-line is-sm" href={`https://wa.me/?text=${encodeURIComponent(tell)}`} target="_blank" rel="noopener noreferrer" data-testid="b2b-own-send"><MessageCircle size={16} /> Send on WhatsApp</a></li>}
         <li><b>Try it</b><span>{on ? 'Open the page your customers will see and send yourself a test enquiry.' : 'The enquiry page opens when your free trial starts.'}</span>{on && <a className="b2b-btn is-line is-sm" href={o.link} target="_blank" rel="noopener noreferrer" data-testid="b2b-own-try"><ExternalLink size={16} /> See the enquiry page</a>}</li></ol>
         {no && !o.okAt && <p className="b2b-wait" role="status" data-testid="b2b-own-no">We cannot find the button on {o.host} yet. A new change can take a few minutes. If you can see it there yourself, everything works.</p>}
         {!o.okAt && <div className="b2b-links"><button type="button" className="b2b-btn is-sm" disabled={!!busy} onClick={() => void check(o.social)} data-testid="b2b-own-check">{busy === 'check' ? 'Checking…' : o.social ? 'I have added it' : 'I have added it, check it'}</button>{no && <button type="button" className="b2b-link" disabled={!!busy} onClick={() => void check(true)} data-testid="b2b-own-seen">I can see the button</button>}</div>}</section>}
-      <p className="b2b-sub">To change the text or photos on {o.host}, use the place where it was made.</p></>}
-    {(o.connect || !o.url) && <section className="b2b-card b2b-do"><h2>Want a new website instead?</h2><p>Pick a theme and make one with TripGalileo, included in your account. {o.url && `${o.host} stays online until you decide.`}</p><button type="button" className="b2b-btn is-line is-sm" disabled={!!busy} onClick={() => void fresh()} data-testid="b2b-own-new">{busy === 'build' ? 'Please wait…' : 'Make a new website'}</button></section>}
+      {!start && <p className="b2b-sub">To change the text or photos on {o.host}, use the place where it was made.</p>}</>}
+    {!start && (o.connect || !o.url) && <section className="b2b-card b2b-do"><h2>Want a new website instead?</h2><p>Pick a theme and make one with TripGalileo{price ? `. It adds ${price} after the free trial.` : ', included in your account.'} {o.url && `${o.host} stays online until you decide.`}</p><button type="button" className="b2b-btn is-line is-sm" disabled={!!busy} onClick={() => void fresh()} data-testid="b2b-own-new">{busy === 'build' ? 'Please wait…' : 'Make a new website'}</button></section>}
     {bad}
   </div>;
 };

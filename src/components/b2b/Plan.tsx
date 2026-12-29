@@ -31,7 +31,7 @@ export const SetupSteps: React.FC<{ a: B2bAccount; web: SiteSummary | null; crm:
   const own = web.own?.connect ? web.own : null;
   const steps: { name: string; text: string; done: boolean; to: string; go: string; id: string }[] = [
     { id: 'login', name: 'Set up your CRM', text: crm.login ? crm.login : 'Choose your email and password, check your company details', done: !!crm.login, to: '/b2b?tab=crm', go: 'Start' },
-    own ? { id: 'website', name: 'Connect your website', text: own.okAt ? own.host : `Keep ${own.host}. Add one button and get its enquiries here`, done: !!own.okAt, to: '/b2b?tab=website', go: 'Start' }
+    own ? { id: 'instead', name: 'Choose one thing instead of a website', text: a.instead ? a.tools.find((t) => t.key === a.instead)?.name || '' : `You keep ${own.host}, so take anything else`, done: !!a.instead, to: '/b2b?tab=addons', go: 'Choose' }
       : { id: 'website', name: 'Make your website', text: web.live ? `${window.location.host}/w/${web.slug}` : 'Pick a theme and put it online', done: web.live, to: '/b2b?tab=website', go: 'Start' },
     // a business that keeps its website has a web address already
     ...(own ? [] : [{ id: 'domain', name: 'Use your own web address', text: a.domain || 'Like yourbusiness.com. You can do this later', done: a.domainOk, to: '/b2b?tab=domain', go: a.domain ? 'Continue' : 'See how' }])

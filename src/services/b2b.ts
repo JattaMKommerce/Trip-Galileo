@@ -10,11 +10,13 @@ export interface Question { key: string; label: string; kind: 'text' | 'long' | 
 export interface BusinessType { key: string; name: string; text: string; group: string; extras: string[]; best: number; ask: Question[]; /** what its own CRM holds */ crm?: string }
 export type B2bOptions = { on: false } | { on: true; payments: boolean; trialDays: number; graceDays?: number; samplePrices: boolean; gst: number; payWith: { key: string; name: string; text: string }[]; included: string[]; types: BusinessType[]; tools: Tool[]; groups?: Record<string, string> };
 /** a business's own website, read by our server; found: false when it did not answer */
-export interface SitePreview { url: string; host: string; found: boolean; title: string; text: string; image: string; icon: string }
+export interface SitePreview { url: string; host: string; found: boolean; title: string; text: string; image: string; icon: string; /** wordpress, wix, shopify, squarespace, blogger or '' */ made?: string }
 export interface B2bAccount {
   code: string; type: string; typeName: string; businessName: string; name: string; email: string; mobile: string; city: string;
   status: 'new' | 'active' | 'paused' | 'declined'; emailOk: boolean; mobileOk: boolean; trial: { days: number; left: number | null; ends: string | null };
-  order: { ref: string; created_at: string; trial_days: number; bill: [string, string][]; emailed: boolean; pay: string; lines: { name: string }[]; amounts: { items: { price: number }[]; subtotal: number; gst: number; total: number; sample: boolean } | null } | null; draft: { type: string; answers: Record<string, string | string[]>; tools: string[] } | null;
+  order: { ref: string; created_at: string; trial_days: number; bill: [string, string][]; emailed: boolean; pay: string; lines: { name: string }[]; amounts: { items: { price: number }[]; subtotal: number; gst: number; total: number; sample: boolean } | null } | null; draft: { type: string; answers: Record<string, string | string[]>; tools: string[]; instead?: string } | null;
+  /** it keeps its own website: what took the place of ours; choose: nothing yet; sitePrice: ours, a month */
+  instead?: string; choose?: boolean; sitePrice?: number;
   /** over: a red notice, everything still works until locksOn; locked: only activating works */
   access: { phase: 'none' | 'trial' | 'paid' | 'over' | 'locked'; ends: string | null; left: number | null; locksOn: string | null; lockIn: number | null; asked: boolean };
   domain: string; domainOk: boolean;

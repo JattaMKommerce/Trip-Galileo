@@ -210,3 +210,4 @@
 .b2b-enquire .b2b-fields { margin: 0; } .b2b-enquire form > .b2b-btn { width: 100%; } .b2b-enquire .b2b-link { display: inline-flex; align-items: center; gap: 6px; } .b2b-enquire form > .b2b-sub { margin: 0; font-size: 13.5px; } .b2b-trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 @media (max-width: 700px) { .b2b-own { flex-wrap: wrap; gap: 14px; padding: 16px; } .b2b-own-text { flex: 1 1 calc(100% - 98px); } .b2b-own > .b2b-links { flex: 1 1 100%; margin: 0; } .b2b-own-pic { width: 84px; height: 64px; } .b2b-enquire { padding: 0; background: #fff; } .b2b-enquire > div { padding: 22px 20px 40px; border-radius: 0; } }
 .b2b .b2b-card[data-testid="b2b-domain-taken"], .b2b .b2b-own ~ .b2b-card, .b2b .b2b-own ~ .b2b-links, .b2b-enquire section .b2b-links { margin-top: 24px; }
+.b2b-tool.is-slot { border-style: dashed; border-color: var(--sm-navy); }
