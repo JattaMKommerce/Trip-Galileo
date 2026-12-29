@@ -19,6 +19,10 @@ export const saveMySite = (body: { site: BizSite; slug: string; live: boolean })
 export const askAi = (what: 'about' | 'tagline', notes: string, site: BizSite) => stayApi<{ text: string }>('/b2b/website/write', { what, notes, name: site.name, points: site.points, items: site.items.map((x) => x.title) }).then((r) => r.text);
 export const getSite = (slug: string) => stayApi<PublicSite>(`/b2b/w/${encodeURIComponent(slug)}`);
 export const sendEnquiry = (slug: string, body: object) => stayApi<{ ok: true; whatsapp: string }>(`/b2b/w/${encodeURIComponent(slug)}/enquiry`, body);
+/** the page behind the button on a business's own website */
+export interface AskPage { type: string; name: string; city: string; host: string; url: string }
+export const getAsk = (key: string) => stayApi<AskPage>(`/b2b/ask/${encodeURIComponent(key)}`);
+export const sendAsk = (key: string, body: object) => stayApi<{ ok: true; whatsapp: string }>(`/b2b/ask/${encodeURIComponent(key)}`, body);
 export const getEnquiries = () => stayApi<{ list: Enquiry[]; ai?: boolean }>('/b2b/enquiries');
 export const askReply = (id: number) => stayApi<{ text: string }>('/b2b/enquiries/reply', { id }).then((r) => r.text);
 export const markEnquiry = (id: number, done: boolean) => stayApi<{ list: Enquiry[] }>('/b2b/enquiries', { id, done }).then((r) => r.list);

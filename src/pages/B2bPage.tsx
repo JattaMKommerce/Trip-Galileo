@@ -4,6 +4,7 @@ import { Bar, Err, Star, Text } from '../components/b2b/parts';
 import { SetupAndActivity } from '../components/b2b/Activity';
 import { CrmTab, OpenCrm } from '../components/b2b/Crm';
 import { Trial, billAsked, billErrors, rupees, sums } from '../components/b2b/Checkout';
+import { OwnSiteTab } from '../components/b2b/OwnSite';
 import { DomainTab } from '../components/b2b/Domain';
 import { Locked, OverNotice, SetupSteps } from '../components/b2b/Plan';
 import { Enquiries } from '../components/b2b/Enquiries';
@@ -72,7 +73,7 @@ const SiteCard: React.FC<{ address: string; on: boolean; toggle: () => void }> =
   return (
     <label className={`b2b-site ${on ? 'is-on' : ''}`} data-testid="b2b-site">
       <span className={`b2b-site-pic ${pic && pic === site?.image ? 'is-photo' : ''} ${wait ? 'is-wait' : ''}`}>{!wait && (pic ? <img src={pic} alt="" referrerPolicy="no-referrer" onError={() => setNoPic((x) => [...x, pic])} /> : <Globe2 size={44} strokeWidth={1.4} />)}</span>
-      <span className="b2b-site-text"><small>{host}</small><b>{wait ? 'Getting your website…' : site?.title || host}</b>{!wait && <span>{site?.text || (site?.found ? '' : 'We could not open a preview. You can still connect it.')}</span>}<em>{on ? 'We will connect it to your CRM and WhatsApp' : 'Not connected: we will build you a new one'}</em></span>
+      <span className="b2b-site-text"><small>{host}</small><b>{wait ? 'Getting your website…' : site?.title || host}</b>{!wait && <span>{site?.text || (site?.found ? '' : 'We could not open a preview. You can still connect it.')}</span>}<em>{on ? 'You keep it. Its enquiries come to your CRM' : 'Not connected: we will build you a new one'}</em></span>
       <input type="checkbox" checked={on} onChange={toggle} aria-label={`Connect ${host}`} data-testid="b2b-site-use" />
     </label>
   );
@@ -321,21 +322,21 @@ const State: React.FC<{ s: keyof typeof TOOL_STATUS }> = ({ s }) => <em classNam
 
 const HomeTab: React.FC<{ a: B2bAccount; set: (a: B2bAccount) => void; fresh: boolean; web: SiteSummary | null; crm: CrmSummary | null }> = ({ a, set, fresh, web, crm }) => {
   const mine = a.tools.filter((t) => t.included || t.status === 'setup' || t.status === 'on');
-  const on = a.status === 'active', made = !!web?.live;
+  const on = a.status === 'active', own = web?.own?.connect ? web.own : null, made = own ? !!own.okAt : !!web?.live;
   const left = a.access.left;
   const stop = { paused: 'Your account is paused. Please talk to our team.', declined: 'We could not approve this account. Please talk to our team.' }[a.status as 'paused'];
-  const end = (t: B2bAccount['tools'][number]) => (t.key === 'website' && !stop ? <Link className="b2b-btn is-line is-sm" to="/b2b?tab=website">{made ? 'Edit' : 'Start'}</Link> : crm?.ready && t.key === 'crm' ? crm.login ? <OpenCrm small line id="b2b-home-crm">Open</OpenCrm> : <Link className="b2b-btn is-line is-sm" to="/b2b?tab=crm">Set up</Link> : crm?.making && t.key === 'crm' ? <em className="b2b-tag is-setup" role="status">Being made, about a minute</em> : <State s={t.status} />);
+  const end = (t: B2bAccount['tools'][number]) => (t.key === 'website' && !stop ? <Link className="b2b-btn is-line is-sm" to="/b2b?tab=website">{own ? (made ? 'Open' : 'Connect') : made ? 'Edit' : 'Start'}</Link> : crm?.ready && t.key === 'crm' ? crm.login ? <OpenCrm small line id="b2b-home-crm">Open</OpenCrm> : <Link className="b2b-btn is-line is-sm" to="/b2b?tab=crm">Set up</Link> : crm?.making && t.key === 'crm' ? <em className="b2b-tag is-setup" role="status">Being made, about a minute</em> : <State s={t.status} />);
   return <>
     {fresh && a.order ? <div className="b2b-hero is-thanks" role="status" data-testid="b2b-thanks"><div><h1>{on ? 'Your free trial has started' : `Almost there, ${a.name.split(' ')[0]}`}</h1><p>{on ? 'Set up your portal below. It takes a few minutes, and you do it all yourself.' : 'Confirm your WhatsApp number or your email below, and your free trial starts at once.'} Order {a.order.ref}, all details go to {a.email}.</p></div><img src="/images/home/bundle-trip-yellow-wide.webp" alt="" width={1200} height={675} /></div>
       : <><h1>Welcome, {a.name.split(' ')[0]}</h1><p className="b2b-sub">{a.businessName}</p></>}
     <div className={on ? 'b2b-now' : undefined}>{stop ? <p className="b2b-alert" data-testid="b2b-status">{stop}</p>
       : on ? <div className="b2b-trial" data-testid="b2b-status"><strong>{left}</strong><span><b>{left === 1 ? 'day' : 'days'} left in your {a.access.phase === 'paid' ? 'plan' : 'free trial'}</b><small>{left ? `Ends on ${new Date(String(a.access.ends).replace(' ', 'T')).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}` : 'Activate to keep everything open.'}</small></span></div>
       : <div className="b2b-start" data-testid="b2b-status"><h2>Confirm one of these to start your free trial</h2><VerifyCards a={a} set={set} /></div>}
-    {!stop && (on && !web?.enquiries && !(web?.live && crm?.login) ? <SetupSteps a={a} web={web} crm={crm} /> : web && (!made ? <section className="b2b-next" data-testid="b2b-next-step"><div><h2>You can already make your website</h2><p>We have filled in your name and number. It opens to visitors when your free trial starts.</p><Link className="b2b-btn is-line" to="/b2b?tab=website">Make my website</Link></div></section>
-      : <section className="b2b-next is-live" data-testid="b2b-next-step"><div><h2>{web.enquiries ? `${web.enquiries} new ${web.enquiries === 1 ? 'enquiry' : 'enquiries'}` : on ? 'Your website is online' : 'Your website is ready'}</h2><p>{web.enquiries ? 'Reply soon, before they book somewhere else.' : on ? `${window.location.host}/w/${web.slug}` : 'It opens to visitors as soon as your free trial starts.'}</p>
-        <div className="b2b-links">{web.enquiries > 0 && <Link className="b2b-btn" to="/b2b?tab=enquiries">See enquiries</Link>}<a className={`b2b-btn ${web.enquiries ? 'is-line' : ''}`} href={`/w/${web.slug}`} target="_blank" rel="noopener noreferrer"><ExternalLink size={17} /> Open my website</a>{!a.domainOk && <Link className="b2b-link" to="/b2b?tab=domain">Use your own web address</Link>}</div></div></section>))}</div>
+    {!stop && (on && !web?.enquiries && !(made && crm?.login) ? <SetupSteps a={a} web={web} crm={crm} /> : web && (!made ? <section className="b2b-next" data-testid="b2b-next-step"><div><h2>{own ? 'You can already connect your website' : 'You can already make your website'}</h2><p>{own ? `You keep ${own.host}. Enquiries from it come here when your free trial starts.` : 'We have filled in your name and number. It opens to visitors when your free trial starts.'}</p><Link className="b2b-btn is-line" to="/b2b?tab=website">{own ? 'Connect my website' : 'Make my website'}</Link></div></section>
+      : <section className="b2b-next is-live" data-testid="b2b-next-step"><div><h2>{web.enquiries ? `${web.enquiries} new ${web.enquiries === 1 ? 'enquiry' : 'enquiries'}` : own ? 'Your website is connected' : on ? 'Your website is online' : 'Your website is ready'}</h2><p>{web.enquiries ? 'Reply soon, before they book somewhere else.' : own ? `Enquiries from ${own.host} come here and to your CRM.` : on ? `${window.location.host}/w/${web.slug}` : 'It opens to visitors as soon as your free trial starts.'}</p>
+        <div className="b2b-links">{web.enquiries > 0 && <Link className="b2b-btn" to="/b2b?tab=enquiries">See enquiries</Link>}<a className={`b2b-btn ${web.enquiries ? 'is-line' : ''}`} href={own ? own.url : `/w/${web.slug}`} target="_blank" rel="noopener noreferrer"><ExternalLink size={17} /> Open my website</a>{!own && !a.domainOk && <Link className="b2b-link" to="/b2b?tab=domain">Use your own web address</Link>}</div></div></section>))}</div>
     <h2>Your tools</h2>
-    <div className="b2b-tools">{mine.map((t) => <ToolCard key={t.key} tool={{ ...t, text: '', parts: undefined }} id={`b2b-have-${t.key}`} end={end(t)} />)}</div>
+    <div className="b2b-tools">{mine.map((t) => <ToolCard key={t.key} tool={{ ...t, ...(own && t.key === 'website' ? { name: own.host } : {}), text: '', parts: undefined }} id={`b2b-have-${t.key}`} end={end(t)} />)}</div>
   </>;
 };
 
@@ -389,12 +390,14 @@ const Portal: React.FC<{ a: B2bAccount; groups?: Record<string, string>; fresh: 
   useEffect(() => { const on = nav.current?.querySelector<HTMLElement>('.is-on'); if (on && nav.current) nav.current.scrollLeft = on.offsetLeft - nav.current.offsetLeft - 20; }, [tab]);
   if (a.access.phase === 'locked') return <Locked a={a} set={set} />;
   // the website maker takes the whole page; its Back leads here
-  if (tab === 'website') return <Suspense fallback={<p className="b2b-wrap b2b-body b2b-sub">Loading…</p>}><SiteMaker step={step} leave={() => navigate('/b2b')} /></Suspense>;
+  const own = web?.own?.connect ? web.own.host : '';
+  const mySite = tab === 'website' && (step === 'own' || !web || !!own);
+  if (tab === 'website' && !mySite) return <Suspense fallback={<p className="b2b-wrap b2b-body b2b-sub">Loading…</p>}><SiteMaker step={step} own={web?.own?.host} leave={() => navigate('/b2b')} /></Suspense>;
   return (
   <div className="b2b-wrap b2b-portal" data-testid="b2b-home">
     <nav aria-label="Your portal" ref={nav}>{(a.order ? TABS : [['account', 'Account', Users] as typeof TABS[number]]).map(([k, l, I]) => <Link key={k} to={tabUrl(k)} className={tab === k || (tab === 'domain' && k === 'website') ? 'is-on' : ''} aria-current={tab === k ? 'page' : undefined} data-testid={`b2b-tab-${k}`}><I size={19} /> {l}{k === 'enquiries' && !!web?.enquiries && <em className="b2b-count" aria-label={`${web.enquiries} new`}>{web.enquiries}</em>}</Link>)}
       <Link to="/" className="is-back"><ArrowLeft size={19} /> <span>Back to TripGalileo</span></Link></nav>
-    <div className="b2b-main"><OverNotice a={a} set={set} />{tab === 'addons' ? <AddOnsTab a={a} groups={groups} set={set} /> : tab === 'enquiries' ? <Enquiries business={a.businessName} /> : tab === 'crm' ? <CrmTab a={a} crm={crm} set={(c) => { setCrm(c); void look(); }} /> : tab === 'domain' ? <DomainTab changed={() => void look()} /> : tab === 'account' ? <AccountTab a={a} set={set} /> : <HomeTab a={a} set={set} fresh={fresh} web={web} crm={crm} />}</div>
+    <div className="b2b-main"><OverNotice a={a} set={set} />{mySite ? web ? <OwnSiteTab on={a.status === 'active'} changed={() => void look()} build={() => { void look().then(() => navigate('/b2b?tab=website')); }} /> : <p className="b2b-sub">Loading…</p> : tab === 'addons' ? <AddOnsTab a={a} groups={groups} set={set} /> : tab === 'enquiries' ? <Enquiries business={a.businessName} own={own} /> : tab === 'crm' ? <CrmTab a={a} crm={crm} own={own} set={(c) => { setCrm(c); void look(); }} /> : tab === 'domain' ? <DomainTab changed={() => void look()} /> : tab === 'account' ? <AccountTab a={a} set={set} /> : <HomeTab a={a} set={set} fresh={fresh} web={web} crm={crm} />}</div>
   </div>
   );
 };

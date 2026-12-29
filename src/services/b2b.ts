@@ -26,8 +26,11 @@ let once: Promise<B2bOptions> | null = null;
 export const b2bOptions = () => (once ??= stayApi<B2bOptions>('/b2b/options').catch((e) => { once = null; throw e; }));
 export const b2bMe = () => stayApi<{ account: B2bAccount | null }>('/b2b/me').then((r) => r.account);
 /** its website's link, and how many enquiries wait for an answer */
-export interface SiteSummary { slug: string; live: boolean; enquiries: number }
-export interface MyDomain { domain: string; okAt: string | null; link: string }
+export interface SiteSummary { slug: string; live: boolean; enquiries: number; /** the website it already had; connect: it keeps that one */ own?: OwnSummary }
+export interface OwnSummary { url: string; host: string; social: boolean; connect: boolean; okAt: string | null }
+export interface OwnSite extends OwnSummary { link: string; preview: SitePreview | null }
+/** site: the title of a website that already opens at this name */
+export interface MyDomain { domain: string; okAt: string | null; link: string; site?: string }
 export type CrmCompany = Record<'name' | 'phone' | 'address' | 'city' | 'state' | 'gst', string>;
 /** company: filled in from the sign-up, until the login is made */
 export interface CrmSummary { company: CrmCompany | null; ready: boolean; url: string; /** the email of the CRM login it created itself, or '' */ login: string; /** it is being made right now */ making?: boolean }

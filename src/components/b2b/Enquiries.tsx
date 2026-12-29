@@ -20,7 +20,7 @@ const Reply: React.FC<{ e: Enquiry }> = ({ e }) => {
     </div>
   </div>;
 };
-export const Enquiries: React.FC<{ business: string }> = ({ business }) => {
+export const Enquiries: React.FC<{ business: string; own: string }> = ({ business, own }) => {
   const [list, setList] = useState<Enquiry[] | null>(null);
   const [err, setErr] = useState('');
   const [ai, setAi] = useState(false);
@@ -37,7 +37,7 @@ export const Enquiries: React.FC<{ business: string }> = ({ business }) => {
   return <>
     <h1>Enquiries</h1><p className="b2b-sub">From the form on your website. Reply soon: people often ask more than one company.</p>
     {err && <p className="b2b-alert" role="alert">{err} <button type="button" className="b2b-link" onClick={load}>Try again</button></p>}
-    {!list ? !err && <p className="b2b-sub">Loading…</p> : !list.length ? <section className="b2b-card b2b-none"><h2>No enquiries yet</h2><p>Share your website link on WhatsApp and Instagram to get your first one.</p><Link className="b2b-btn is-sm" to="/b2b?tab=website&step=online">Get my link</Link></section>
+    {!list ? !err && <p className="b2b-sub">Loading…</p> : !list.length ? <section className="b2b-card b2b-none"><h2>No enquiries yet</h2>{own ? <><p>Add the enquiry button to {own} to get your first one.</p><Link className="b2b-btn is-sm" to="/b2b?tab=website">Get my button</Link></> : <><p>Share your website link on WhatsApp and Instagram to get your first one.</p><Link className="b2b-btn is-sm" to="/b2b?tab=website&step=online">Get my link</Link></>}</section>
       : <>{fresh.length > 0 && <ul className="b2b-enqs">{fresh.map(Row)}</ul>}{old.length > 0 && <><h2>Done</h2><ul className="b2b-enqs">{old.map(Row)}</ul></>}</>}
   </>;
 };

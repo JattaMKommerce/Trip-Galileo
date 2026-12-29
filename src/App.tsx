@@ -82,6 +82,7 @@ const AppSaved = lazy(() => appScreens().then((m) => ({ default: m.AppSaved })))
 const AppProfile = lazy(() => appScreens().then((m) => ({ default: m.AppProfile })));
 const AppBook = lazy(() => appScreens().then((m) => ({ default: m.AppBook })));
 const B2bPage = lazy(() => import('./pages/B2bPage').then((m) => ({ default: m.B2bPage })));
+const EnquirePage = lazy(() => import('./pages/EnquirePage').then((m) => ({ default: m.EnquirePage })));
 const BizSitePage = lazy(() => import('./pages/BizSitePage').then((m) => ({ default: m.BizSitePage })));
 const AppGlobe = lazy(() => appScreens().then((m) => ({ default: m.AppGlobe })));
 const AppTrips = lazy(() => import('./app/AppTrips').then((m) => ({ default: m.AppTrips })));
@@ -485,7 +486,7 @@ export const App: React.FC = () => {
   const activeFilter = route.path.startsWith('/domestic') ? 'domestic' : route.path.startsWith('/international') ? 'international' : 'all';
 
   // the business portal and the businesses' own websites (/w/<name>) stand alone: no TripGalileo menu, footer or chat
-  const onB2b = /^\/(b2b|w)(\/|$)/.test(route.path);
+  const onB2b = /^\/(b2b|w|enquire)(\/|$)/.test(route.path);
   const page = (() => {
     const p = route.path;
     let m: Record<string, string> | null;
@@ -502,6 +503,7 @@ export const App: React.FC = () => {
     if (p === '/business') return <BusinessLanding />;
     // TripGalileo for Business: "List your business" sign-up, sign-in and the business's own page
     if (p === '/b2b' || p === '/b2b/join' || p === '/b2b/login' || p === '/b2b/confirm') return <B2bPage view={p === '/b2b' ? 'home' : p === '/b2b/join' ? 'join' : p === '/b2b/confirm' ? 'confirm' : 'login'} />;
+    if ((m = matchPath('/enquire/:key', p))) return <EnquirePage id={m.key} />;
     if ((m = matchPath('/w/:slug', p))) return <BizSitePage slug={m.slug} />;
     if (p === '/' || p === '/explore' || p === '/marketplace') return <HomePage />;
     if ((m = matchPath('/interactive-demo/:slug', p))) return <InteractiveDemoPage slug={m.slug} />;

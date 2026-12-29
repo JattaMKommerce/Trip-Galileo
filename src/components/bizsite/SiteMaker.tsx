@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Check, Copy, ExternalLink, ImagePlus, Monitor, Plus, Smartphone, Trash2 } from 'lucide-react';
-import { navigate } from '../../router';
+import { Link, navigate } from '../../router';
 import { BizSite as Site, CrmPackage, MySite, SiteItem, getMySite, photoUrl, saveMySite, showPhone, uploadPhoto, waLink, wordsFor } from '../../services/bizsite';
 import { CabApiError } from '../../services/cabApi';
 import { OpenCrm } from '../b2b/Crm';
@@ -59,7 +59,7 @@ const Preview: React.FC<{ site: Site; slug: string; type: string; packages?: Crm
   );
 };
 
-export const SiteMaker: React.FC<{ step: string; leave: () => void }> = ({ step, leave }) => {
+export const SiteMaker: React.FC<{ step: string; leave: () => void; /** the website it already has */ own?: string }> = ({ step, leave, own }) => {
   const at: Step = STEPS.find((s) => s === step) || 'theme';
   const [my, setMy] = useState<MySite | null>(null);
   const [site, setSite] = useState<Site | null>(null);
@@ -133,7 +133,7 @@ export const SiteMaker: React.FC<{ step: string; leave: () => void }> = ({ step,
           {fresh && at === 'online' && <p className="b2b-ok" role="status" data-testid="sm-done">{my.open ? 'Well done! Your website is online.' : 'Well done! Your website is ready. It opens to visitors as soon as your free trial starts.'}</p>}
           {err && <p className="b2b-alert" role="alert">{err}</p>}
           <div className="b2b-fields">
-            {at === 'theme' && <>
+            {at === 'theme' && <><p className="b2b-sub">{own ? `You can also keep ${own}.` : 'Do you have a website already?'} <Link to="/b2b?tab=website&step=own" className="b2b-link" data-testid="sm-own">{own ? 'Keep my website' : 'Use the one I have'}</Link></p>
               <ThemePicker site={site} type={my.type} allowed={my.themes} covers={my.covers} example={w.example} on={set} />
               <fieldset className="b2b-f"><legend>Your colour</legend><div className="sm-colors">{my.colors.map((c) => <label key={c} title={colorName(c)} style={{ background: c }} className={site.color === c ? 'is-on' : ''}><input type="radio" name="color" aria-label={colorName(c)} checked={site.color === c} onChange={() => set({ color: c })} />{site.color === c && <Check size={19} />}</label>)}</div></fieldset>
               <fieldset className="b2b-f"><legend>Main photo<small>Pick one, or add your own</small></legend><div className="sm-covers">{my.covers.map((c) => <label key={c} className={site.cover === c ? 'is-on' : ''}><input type="radio" name="cover" aria-label={COVER[c] || c} checked={site.cover === c} onChange={() => set({ cover: c })} /><img src={photoUrl(c)} alt="" /></label>)}</div></fieldset>

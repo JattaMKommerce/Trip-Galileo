@@ -28,10 +28,13 @@ export const Locked: React.FC<{ a: B2bAccount; set: (a: B2bAccount) => void }> =
 /** the three things a new business sets up itself, one after the other */
 export const SetupSteps: React.FC<{ a: B2bAccount; web: SiteSummary | null; crm: CrmSummary | null }> = ({ a, web, crm }) => {
   if (!web || !crm) return null;
+  const own = web.own?.connect ? web.own : null;
   const steps: { name: string; text: string; done: boolean; to: string; go: string; id: string }[] = [
     { id: 'login', name: 'Set up your CRM', text: crm.login ? crm.login : 'Choose your email and password, check your company details', done: !!crm.login, to: '/b2b?tab=crm', go: 'Start' },
-    { id: 'website', name: 'Make your website', text: web.live ? `${window.location.host}/w/${web.slug}` : 'Pick a theme and put it online', done: web.live, to: '/b2b?tab=website', go: 'Start' },
-    { id: 'domain', name: 'Use your own web address', text: a.domain || 'Like yourbusiness.com. You can do this later', done: a.domainOk, to: '/b2b?tab=domain', go: a.domain ? 'Continue' : 'See how' }
+    own ? { id: 'website', name: 'Connect your website', text: own.okAt ? own.host : `Keep ${own.host}. Add one button and get its enquiries here`, done: !!own.okAt, to: '/b2b?tab=website', go: 'Start' }
+      : { id: 'website', name: 'Make your website', text: web.live ? `${window.location.host}/w/${web.slug}` : 'Pick a theme and put it online', done: web.live, to: '/b2b?tab=website', go: 'Start' },
+    // a business that keeps its website has a web address already
+    ...(own ? [] : [{ id: 'domain', name: 'Use your own web address', text: a.domain || 'Like yourbusiness.com. You can do this later', done: a.domainOk, to: '/b2b?tab=domain', go: a.domain ? 'Continue' : 'See how' }])
   ];
   const now = steps.findIndex((s) => !s.done);
   if (now < 0) return null;
