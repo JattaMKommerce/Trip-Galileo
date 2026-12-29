@@ -189,3 +189,14 @@
 .b2b-already { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; } .b2b-already .is-line { background: #fff; }
 @media (max-width: 700px) { .b2b-already > * { flex: 1 1 100%; } }
 .b2b-reply { display: grid; gap: 10px; padding-top: 12px; border-top: 1px solid var(--sm-border); } .b2b-reply label { display: grid; gap: 6px; font-size: 13.5px; color: var(--sm-text-2); } .b2b-reply textarea { width: 100%; padding: 12px 14px; border: 1px solid var(--sm-border); border-radius: 12px; font: inherit; font-size: 15px; line-height: 1.5; color: var(--sm-navy); resize: vertical; }
+
+/* the free trial page: small and tight, like a shop's cart */
+.is-trial .b2b-body { padding-top: 22px; } .b2b .is-trial .b2b-main h1 { font-size: 24px; line-height: 1.25; letter-spacing: -0.01em; } .is-trial .b2b-sub { margin-top: 4px; font-size: 14px; } .is-trial .b2b-sub + .b2b-shop { margin-top: 16px; }
+.is-trial .b2b-shop { grid-template-columns: minmax(0, 1fr) 290px; gap: 20px; font-size: 14px; } .is-trial .b2b-cart { padding: 16px 20px; border-radius: 12px; } .is-trial .b2b-cart h2 { font-size: 17px; } .is-trial .b2b-link { font-size: 13px; }
+.is-trial .b2b-lines { margin-top: 10px; } .is-trial .b2b-lines li { gap: 14px; padding: 10px 0; align-items: center; } .b2b-lines img { flex: none; width: 64px; height: 64px; object-fit: contain; mix-blend-mode: multiply; } .is-trial .b2b-lines .b2b-ic { width: 64px; height: 64px; }
+.is-trial .b2b-lines li > span { gap: 1px; } .is-trial .b2b-lines b { font-size: 14.5px; line-height: 1.35; } .is-trial .b2b-lines small { font-size: 13px; } .is-trial .b2b-lines em { font-size: 12.5px; padding: 2px 0 0; } .is-trial .b2b-lines strong { font-size: 15px; } .is-trial .b2b-lines strong small { font-size: 12px; }
+.is-trial .b2b-bill { padding-top: 12px; } .is-trial .b2b-bill summary { font-size: 14px; }
+.is-trial .b2b-buybox { gap: 10px; padding: 16px; border-radius: 12px; } .is-trial .is-free { font-size: 14px; } .is-trial .b2b-buybox dl { gap: 6px; } .is-trial .b2b-buybox .is-total { padding-top: 9px; font-size: 17px; } .is-trial .b2b-buybox .b2b-terms { font-size: 12.5px; } .is-trial .b2b-terms label { gap: 9px; line-height: 1.4; } .is-trial .b2b-terms input { width: 18px; height: 18px; } .is-trial .b2b-terms p { margin-top: 6px; } .is-trial .b2b-sample { padding: 8px 10px; font-size: 12.5px; }
+.is-trial .b2b-btn { min-height: 42px; font-size: 14.5px; }
+@media (max-width: 900px) { .is-trial .b2b-shop { grid-template-columns: minmax(0, 1fr); } .is-trial .b2b-buybox { position: static; } }
+@media (max-width: 700px) { .is-trial .b2b-body { padding-top: 16px; } .b2b .is-trial .b2b-main h1 { font-size: 21px; } .is-trial .b2b-cart { padding: 14px; } .is-trial .b2b-lines li { gap: 12px; } .b2b-lines img, .is-trial .b2b-lines .b2b-ic { width: 56px; height: 56px; } .is-trial .b2b-btn { min-height: 46px; } }

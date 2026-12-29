@@ -28,8 +28,12 @@ export const billErrors = (b: Bill) => {
   return bad;
 };
 
+/** the picture of each item: only what it is, in the style of the search tabs' icons */
+const ART: Record<string, string> = { website: 'biz-agent', crm: 'pack-crm', whatsapp: 'pack-whatsapp', full_suite: 'biz-agency', lexi: 'pack-lexi', plan_ai: 'biz-dmc', domain: 'pack-domain',
+  sell_packages: 'tab-packages', sell_rooms: 'tab-stays', sell_cabs: 'tab-cars', sell_activities: 'biz-activity', book_stays: 'tab-stays', book_flights: 'tab-flights', book_cars: 'tab-cars', book_packages: 'tab-packages',
+  book_things: 'tab-things', book_cruises: 'tab-cruises', book_visa: 'biz-other', book_groups: 'pack-groups', book_clients: 'biz-company' };
 const Line: React.FC<{ t: Tool; icon: LucideIcon; children?: React.ReactNode }> = ({ t, icon: I, children }) => (
-  <li data-testid={`b2b-line-${t.key}`}><i className="b2b-ic"><I size={22} /></i><span><b>{t.name}</b><small>{t.text}</small>{children}</span><strong>{rupees(t.price || 0)}<small>a month</small></strong></li>
+  <li data-testid={`b2b-line-${t.key}`}>{ART[t.key] ? <img src={`/images/icons/${ART[t.key]}.webp`} alt="" width={64} height={64} /> : <i className="b2b-ic"><I size={22} /></i>}<span><b>{t.name}</b><small>{t.text}</small>{children}</span><strong>{rupees(t.price || 0)}<small>a month</small></strong></li>
 );
 
 export const Trial: React.FC<{
