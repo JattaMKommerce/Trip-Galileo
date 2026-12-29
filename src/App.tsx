@@ -534,6 +534,7 @@ export const App: React.FC = () => {
     if (p === '/corporate-mice') return <MicePage />;
     if (p === '/account') return <AccountPage tab="bookings" />;
     if (p === '/account/profile') return <AccountPage tab="profile" />;
+    if (p === '/account/pets') return <AccountPage tab="pets" />;
     if (p === '/account/rewards') return <RewardsPage />;
     if (p === '/about') return <AboutPage />;
     if (p === '/contact') return <ContactPage />;
@@ -683,7 +684,7 @@ export const App: React.FC = () => {
               const goProfile = () => {
                 // after the profile is saved (or skipped) the customer goes back to the page they were on
                 const here = window.location.pathname + window.location.search;
-                try { sessionStorage.setItem('tg-after-profile', here.startsWith('/account') ? '/account' : here); } catch { /* private mode */ }
+                try { sessionStorage.setItem('tg-after-profile', here.startsWith('/account') && !here.startsWith('/account/pets') ? '/account' : here); } catch { /* private mode */ }
                 navigate('/account/profile?complete=1');
               };
               const onDone = signIn.onDone;
@@ -710,7 +711,7 @@ export const App: React.FC = () => {
             onProfile={welcome.needsDetails && !welcome.onDone ? () => {
               setWelcome(null);
               const here = window.location.pathname + window.location.search;
-              try { sessionStorage.setItem('tg-after-profile', here.startsWith('/account') ? '/account' : here); } catch { /* private mode */ }
+              try { sessionStorage.setItem('tg-after-profile', here.startsWith('/account') && !here.startsWith('/account/pets') ? '/account' : here); } catch { /* private mode */ }
               navigate('/account/profile?complete=1');
             } : undefined}
           />

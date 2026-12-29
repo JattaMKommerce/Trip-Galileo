@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Briefcase, Plane, Hotel, User, LogOut, FileText, Map, Ticket, CalendarDays, Users, CalendarX, Lock, Mail, MapPin, ShieldCheck, Check, ArrowRight, Upload, X, MessageCircle, Car } from 'lucide-react';
+import { Briefcase, Plane, Hotel, User, LogOut, FileText, Map, Ticket, CalendarDays, Users, CalendarX, Lock, Mail, MapPin, ShieldCheck, Check, ArrowRight, Upload, X, MessageCircle, Car, PawPrint } from 'lucide-react';
+import { MyPets } from '../components/pets/MyPets';
 import { useSite } from '../context/SiteContext';
 import { usePageTitle, navigate, useRoute } from '../router';
 import { clientAuth, clientDisplayName, Booking, Client, Quotation, BillingSchedule } from '../services/clientAuth';
@@ -205,7 +206,7 @@ function profileValues(c: Client): Record<string, string> {
   return v;
 }
 
-export const AccountPage: React.FC<{ tab?: 'bookings' | 'profile' }> = ({ tab = 'bookings' }) => {
+export const AccountPage: React.FC<{ tab?: 'bookings' | 'profile' | 'pets' }> = ({ tab = 'bookings' }) => {
   const { tenant, client, clientReady, openSignIn, signOut, setClient } = useSite();
   const { query } = useRoute();
   const isOnboarding = query.get('complete') === '1';
@@ -405,6 +406,7 @@ export const AccountPage: React.FC<{ tab?: 'bookings' | 'profile' }> = ({ tab = 
                 <span>{String(client.email || client.mobile || '')}</span>
               </div>
               <button type="button" className={tab === 'bookings' ? 'is-active' : ''} onClick={() => navigate('/account')}><Briefcase size={16} /> My Bookings</button>
+              <button type="button" className={tab === 'pets' ? 'is-active' : ''} onClick={() => navigate('/account/pets')}><PawPrint size={16} /> My Pets</button>
               <button type="button" className={tab === 'profile' ? 'is-active' : ''} onClick={() => navigate('/account/profile')}><User size={16} /> Profile &amp; Passport</button>
               {IS_APP && <button type="button" onClick={() => { window.location.href = '/driver'; }}><Car size={16} /> Driver app</button>}
               <button type="button" onClick={async () => { await signOut(); }}><LogOut size={16} /> Sign Out</button>
@@ -421,7 +423,7 @@ export const AccountPage: React.FC<{ tab?: 'bookings' | 'profile' }> = ({ tab = 
           </div>
 
           <div className="account-main-card">
-            {tab === 'bookings' ? (
+            {tab === 'pets' ? <MyPets /> : tab === 'bookings' ? (
               <>
                 <div className="account-card-head">
                   <div className="account-card-title-wrap">
