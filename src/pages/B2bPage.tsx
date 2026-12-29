@@ -4,6 +4,7 @@ import { Bar, Err, Star, Text } from '../components/b2b/parts';
 import { SetupAndActivity } from '../components/b2b/Activity';
 import { CrmTab, OpenCrm } from '../components/b2b/Crm';
 import { Trial, billAsked, billErrors, rupees, sums } from '../components/b2b/Checkout';
+import { Approve } from '../components/b2b/Approve';
 import { OwnSiteTab } from '../components/b2b/OwnSite';
 import { DomainTab } from '../components/b2b/Domain';
 import { Locked, OverNotice, SetupSteps } from '../components/b2b/Plan';
@@ -344,10 +345,11 @@ const HomeTab: React.FC<{ a: B2bAccount; set: (a: B2bAccount) => void; fresh: bo
   const stop = { paused: 'Your account is paused. Please talk to our team.', declined: 'We could not approve this account. Please talk to our team.' }[a.status as 'paused'];
   const end = (t: B2bAccount['tools'][number]) => (t.key === 'website' && !stop ? <Link className="b2b-btn is-line is-sm" to="/b2b?tab=website">{own ? 'Open' : made ? 'Edit' : 'Start'}</Link> : crm?.ready && t.key === 'crm' ? crm.login ? <OpenCrm small line id="b2b-home-crm">Open</OpenCrm> : <Link className="b2b-btn is-line is-sm" to="/b2b?tab=crm">Set up</Link> : crm?.making && t.key === 'crm' ? <em className="b2b-tag is-setup" role="status">Being made, about a minute</em> : <State s={t.status} />);
   return <>
-    {fresh && a.order ? <div className="b2b-hero is-thanks" role="status" data-testid="b2b-thanks"><div><h1>{on ? 'Your free trial has started' : `Almost there, ${a.name.split(' ')[0]}`}</h1><p>{on ? 'Set up your portal below. It takes a few minutes, and you do it all yourself.' : 'Confirm your WhatsApp number or your email below, and your free trial starts at once.'} Order {a.order.ref}, all details go to {a.email}.</p></div><img src="/images/home/bundle-trip-yellow-wide.webp" alt="" width={1200} height={675} /></div>
+    {fresh && a.order ? <div className="b2b-hero is-thanks" role="status" data-testid="b2b-thanks"><div><h1>{on ? 'Your free trial has started' : a.waiting ? `Thank you, ${a.name.split(' ')[0]}` : `Almost there, ${a.name.split(' ')[0]}`}</h1><p>{on ? 'Set up your portal below. It takes a few minutes, and you do it all yourself.' : a.waiting ? 'Your sign-up is complete.' : 'Confirm your WhatsApp number or your email below. Then we check your details and start your free trial.'} Order {a.order.ref}, all details go to {a.email}.</p></div><img src="/images/home/bundle-trip-yellow-wide.webp" alt="" width={1200} height={675} /></div>
       : <><h1>Welcome, {a.name.split(' ')[0]}</h1><p className="b2b-sub">{a.businessName}</p></>}
     <div className={on ? 'b2b-now' : undefined}>{stop ? <p className="b2b-alert" data-testid="b2b-status">{stop}</p>
       : on ? <div className="b2b-trial" data-testid="b2b-status"><strong>{left}</strong><span><b>{left === 1 ? 'day' : 'days'} left in your {a.access.phase === 'paid' ? 'plan' : 'free trial'}</b><small>{left ? `Ends on ${new Date(String(a.access.ends).replace(' ', 'T')).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}` : 'Activate to keep everything open.'}</small></span></div>
+      : a.waiting ? <div className="b2b-start" data-testid="b2b-status"><h2>We are checking your details</h2><p>There is nothing for you to do. As soon as we approve your account, your free trial starts and we email you at {a.email}.</p></div>
       : <div className="b2b-start" data-testid="b2b-status"><h2>Confirm one of these to start your free trial</h2><VerifyCards a={a} set={set} /></div>}
     {!stop && (on && !web?.enquiries && !(made && crm?.login) ? <SetupSteps a={a} web={web} crm={crm} /> : web && (!made ? <section className="b2b-next" data-testid="b2b-next-step"><div><h2>{own ? 'Choose one thing instead of a website' : 'You can already make your website'}</h2><p>{own ? `You keep ${own.host}, so take anything else in its place.` : 'We have filled in your name and number. It opens to visitors when your free trial starts.'}</p><Link className="b2b-btn is-line" to={own ? '/b2b?tab=addons' : '/b2b?tab=website'}>{own ? 'Choose' : 'Make my website'}</Link></div></section>
       : <section className="b2b-next is-live" data-testid="b2b-next-step"><div><h2>{web.enquiries ? `${web.enquiries} new ${web.enquiries === 1 ? 'enquiry' : 'enquiries'}` : own ? (own.okAt ? 'Your website is connected' : 'Your package is complete') : on ? 'Your website is online' : 'Your website is ready'}</h2><p>{web.enquiries ? 'Reply soon, before they book somewhere else.' : own ? (own.okAt ? `Enquiries from ${own.host} come here and to your CRM.` : `You keep ${own.host}. You can also get its enquiries in your CRM.`) : on ? `${window.location.host}/w/${web.slug}` : 'It opens to visitors as soon as your free trial starts.'}</p>
@@ -393,7 +395,7 @@ const AddOnsTab: React.FC<{ a: B2bAccount; own: string; groups?: Record<string, 
 const AccountTab: React.FC<{ a: B2bAccount; set: (a: B2bAccount) => void }> = ({ a, set }) => {
   return <>
     <h1>Account</h1>
-    {!a.order && <section className="b2b-card" data-testid="b2b-unfinished"><h2>Finish your sign-up</h2><p>Your details are saved. One more page and your free trial starts.</p><div className="b2b-links"><Link className="b2b-btn is-sm" to={pageUrl('trial')}>Continue</Link></div></section>}
+    {!a.order && <section className="b2b-card" data-testid="b2b-unfinished"><h2>Finish your sign-up</h2><p>Your details are saved. One more page and your sign-up is complete.</p><div className="b2b-links"><Link className="b2b-btn is-sm" to={pageUrl('trial')}>Continue</Link></div></section>}
     <VerifyCards a={a} set={set} />
     <SetupAndActivity />
     <div className={a.order ? 'b2b-three' : 'b2b-two'} data-testid="b2b-details"><section className="b2b-card"><h2>Sign-in details</h2><Rows list={[['Name', a.name], ['Email', <>{a.email} {a.emailOk && <em className="b2b-tag is-on">Verified</em>}</>], ['WhatsApp', <>{showMobile(a.mobile)} {a.mobileOk && <em className="b2b-tag is-on">Verified</em>}</>], ['Business ID', a.code]]} /></section>
@@ -409,7 +411,7 @@ const Portal: React.FC<{ a: B2bAccount; groups?: Record<string, string>; fresh: 
   const look = () => b2bNow().then((r) => { setWeb(r.website); setCrm(r.crm); if (r.account) set(r.account); }).catch(() => undefined);
   useEffect(() => { void look(); }, [tab, a.status]);
   // its CRM is being made: the button appears by itself
-  const every = !crm || crm.ready || a.status !== 'active' ? 0 : crm.making ? 4000 : 30000;
+  const every = a.waiting ? 30000 : !crm || crm.ready || a.status !== 'active' ? 0 : crm.making ? 4000 : 30000;
   useEffect(() => { if (!every) return; const t = window.setInterval(() => void look(), every); return () => window.clearInterval(t); }, [every]);
   // on a phone the tabs scroll sideways: the open one stays in view
   const nav = useRef<HTMLElement>(null);
@@ -438,7 +440,7 @@ const Already: React.FC<{ a: B2bAccount; another: () => void }> = ({ a, another 
   </div>
 );
 
-export const B2bPage: React.FC<{ view: 'home' | 'join' | 'login' | 'confirm' }> = ({ view }) => {
+export const B2bPage: React.FC<{ view: 'home' | 'join' | 'login' | 'confirm' | 'approve' }> = ({ view }) => {
   usePageTitle(view === 'join' ? 'List your business | TripGalileo' : 'TripGalileo for Business');
   const [o, setO] = useState<B2bOptions | null>(null);
   const [a, setA] = useState<B2bAccount | null>(null);
@@ -456,7 +458,7 @@ export const B2bPage: React.FC<{ view: 'home' | 'join' | 'login' | 'confirm' }> 
     if (!o) return;
     if (!o.on) navigate('/business', { replace: true });
     // the link in the email works signed in or not; the details are there before the order too
-    else if (view === 'confirm' || (a && view === 'home' && tab === 'account')) return;
+    else if (view === 'confirm' || view === 'approve' || (a && view === 'home' && tab === 'account')) return;
     // signed in: its own portal, or the checkout until that is finished
     else if (a?.order && view === 'join' && at === 'connect' && (a.instead || a.choose)) return;
     else if (a?.order && view !== 'home' && !listing) navigate('/b2b', { replace: true });
@@ -472,6 +474,7 @@ export const B2bPage: React.FC<{ view: 'home' | 'join' | 'login' | 'confirm' }> 
       <header className="b2b-top"><ShiningLogo to="/business" height={52} /><span className="b2b-for">for Business</span><div className="b2b-right"><Link to="/contact" className="nav-text is-white is-support">Support</Link>{o?.on ? right : null}</div></header>
       {failed ? <div className="b2b-wrap b2b-body"><h1>This page could not load</h1><p className="b2b-sub"><button type="button" className="b2b-link" onClick={load}>Try again</button></p></div>
         : !o || !o.on ? <p className="b2b-wrap b2b-body b2b-sub">Loading…</p>
+        : view === 'approve' ? <Approve token={query.get('t') || ''} />
         : view === 'confirm' ? <ConfirmEmail token={query.get('t') || ''} signedIn={!!a} done={() => void b2bMe().then(setA).catch(() => undefined)} />
         : a && view === 'home' && (a.order || tab === 'account') ? <Portal a={a} groups={o.groups} fresh={fresh} tab={tab} step={query.get('step') || ''} set={setA} /> : a?.order && view === 'join' && at === 'connect' ? <Connect a={a} /> : a?.order && listing ? <Already a={a} another={() => signOut('/b2b/join')} /> : !a?.order && view === 'join' ? <Join o={o} a={a} at={at} set={setA} done={done} /> : !a && view === 'login' ? <Login done={done} /> : null}
     </div>

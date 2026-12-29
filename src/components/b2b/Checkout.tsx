@@ -45,7 +45,7 @@ export const Trial: React.FC<{
   const field = (k: keyof Bill) => ({ name: `bill_${k}`, value: bill[k], err: errs[`bill_${k}`], on: (v: string) => { const { [`bill_${k}`]: _, ...rest } = errs; setErrs(rest); setBill(k, v); } });
   return <>
     <h1 ref={head} tabIndex={-1} data-testid="b2b-title">Start your {o.trialDays}-day free trial</h1>
-    <p className="b2b-sub">{confirmed ? `Your ${keeps ? 'CRM is' : 'website and CRM are'} ready for you as soon as you start.` : 'It starts as soon as you confirm your WhatsApp number or your email.'}</p>
+    <p className="b2b-sub">{confirmed ? `We check your details, then your ${keeps ? 'CRM opens' : 'website and CRM open'}. We email you at once.` : 'Confirm your WhatsApp number or your email, and we check your details and start it.'}</p>
     <div className="b2b-shop">
       <section className="b2b-cart" data-testid="b2b-cart"><div className="b2b-h"><h2>Your package</h2><button type="button" className="b2b-link" onClick={more}>Add more</button></div>
         <ul className="b2b-lines">{items.map((t) => <Line key={t.key} t={t} icon={icons[t.key] || Globe}>{o.included.includes(t.key) ? <em>Part of every account</em> : <>{t.key === instead && <em>Instead of a website</em>} <button type="button" className="b2b-link" onClick={() => remove(t.key)} aria-label={`Remove ${t.name}`} data-testid={`b2b-remove-${t.key}`}>Remove</button></>}</Line>)}</ul>

@@ -502,7 +502,7 @@ export const App: React.FC = () => {
     // B2C is the main product: travellers land on the marketplace; the page for travel businesses lives at /business
     if (p === '/business') return <BusinessLanding />;
     // TripGalileo for Business: "List your business" sign-up, sign-in and the business's own page
-    if (p === '/b2b' || p === '/b2b/join' || p === '/b2b/login' || p === '/b2b/confirm') return <B2bPage view={p === '/b2b' ? 'home' : p === '/b2b/join' ? 'join' : p === '/b2b/confirm' ? 'confirm' : 'login'} />;
+    if (p === '/b2b' || p === '/b2b/join' || p === '/b2b/login' || p === '/b2b/confirm' || p === '/b2b/approve') return <B2bPage view={p === '/b2b/approve' ? 'approve' : p === '/b2b' ? 'home' : p === '/b2b/join' ? 'join' : p === '/b2b/confirm' ? 'confirm' : 'login'} />;
     if ((m = matchPath('/enquire/:key', p))) return <EnquirePage id={m.key} />;
     if ((m = matchPath('/w/:slug', p))) return <BizSitePage slug={m.slug} />;
     if (p === '/' || p === '/explore' || p === '/marketplace') return <HomePage />;

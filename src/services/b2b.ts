@@ -15,6 +15,8 @@ export interface B2bAccount {
   code: string; type: string; typeName: string; businessName: string; name: string; email: string; mobile: string; city: string;
   status: 'new' | 'active' | 'paused' | 'declined'; emailOk: boolean; mobileOk: boolean; trial: { days: number; left: number | null; ends: string | null };
   order: { ref: string; created_at: string; trial_days: number; bill: [string, string][]; emailed: boolean; pay: string; lines: { name: string }[]; amounts: { items: { price: number }[]; subtotal: number; gst: number; total: number; sample: boolean } | null } | null; draft: { type: string; answers: Record<string, string | string[]>; tools: string[]; instead?: string } | null;
+  /** its sign-up is complete and our team is checking it */
+  waiting?: boolean;
   /** it keeps its own website: what took the place of ours; choose: nothing yet; sitePrice: ours, a month */
   instead?: string; choose?: boolean; sitePrice?: number;
   /** over: a red notice, everything still works until locksOn; locked: only activating works */
@@ -29,7 +31,7 @@ export const b2bOptions = () => (once ??= stayApi<B2bOptions>('/b2b/options').ca
 export const b2bMe = () => stayApi<{ account: B2bAccount | null }>('/b2b/me').then((r) => r.account);
 /** its website's link, and how many enquiries wait for an answer */
 export interface SiteSummary { slug: string; live: boolean; enquiries: number; /** the website it already had; connect: it keeps that one */ own?: OwnSummary }
-export interface OwnSummary { url: string; host: string; social: boolean; connect: boolean; okAt: string | null }
+export interface OwnSummary { url: string; host: string; social: boolean; connect: boolean; okAt: string | null; /** asked our team to add the button */ helpAt?: string | null }
 export interface OwnSite extends OwnSummary { link: string; preview: SitePreview | null }
 /** site: the title of a website that already opens at this name */
 export interface MyDomain { domain: string; okAt: string | null; link: string; site?: string }
