@@ -19,6 +19,7 @@ import './styles/app.css';
 import './styles/language.css';
 import './styles/compact.css';
 import './styles/summer.css'; // the summer look: design tokens + type scale, loaded last
+import './styles/phone.css'; // phones only: the same content as on a computer, fitted to a small screen
 import { IS_APP, APP_SHELL_VERSION } from './services/apiBase';
 import { startLanguage } from './utils/language';
 

@@ -5,6 +5,7 @@
  * remove one or clear them all. Only real pages they opened are recorded, never suggestions.
  */
 import { useSyncExternalStore } from 'react';
+import { ACCOUNT_DATA } from './accountData';
 
 /** checkout: a booking they started and did not finish (removed once it is submitted) */
 export type RecentKind = 'hotel' | 'stay-search' | 'package' | 'flight-search' | 'checkout';
@@ -35,6 +36,8 @@ function save() {
   try { localStorage.setItem(KEY, JSON.stringify(items)); } catch { /* private mode: kept for this visit only */ }
   listeners.forEach((l) => l());
 }
+
+if (typeof window !== 'undefined') window.addEventListener(ACCOUNT_DATA, () => { items = read(); listeners.forEach((l) => l()); });
 
 export function recordRecent(item: Omit<RecentItem, 'at'>) {
   if (!item.title.trim() || !item.to.startsWith('/')) return;

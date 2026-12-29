@@ -1,0 +1,65 @@
+/* Phones and small tablets: everything the computer shows, fitted to the screen (owner 2026-12-29: "same as laptop").
+   Loaded last. Nothing here applies to a computer, and only what is marked so applies to the Android app. */
+.nav-phone { display: none; }
+@media (max-width: 1099px) {
+  .vita-header .nav-phone { display: flex; align-items: center; gap: 2px; margin-left: auto; }
+  .vita-header .nav-phone :is(.tg-locale-btn, .nav-text) { height: 40px; padding: 0 8px; border: 0; background: none; color: #fff; font-size: 14px; font-weight: 600; white-space: nowrap; }
+  .vita-header .nav-phone :is(.tg-locale-btn, .nav-text).is-white { color: var(--sm-navy); }
+  .vita-header .nav-phone .tg-locale-panel { position: fixed; left: 12px; right: 12px; top: 72px; width: auto; max-width: 420px; margin-left: auto; max-height: calc(100dvh - 90px); overflow-y: auto; }
+  .vita-header .nav-wish-m { margin-left: 0 !important; }
+}
+@media (max-width: 360px) { .vita-header .nav-phone .tg-locale-btn i { display: none; } .vita-header .nav-phone :is(.tg-locale-btn, .nav-text) { padding: 0 5px; } }
+
+@media (max-width: 760px) {
+  /* ── search tabs: all six in view ── */
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art { justify-content: space-between !important; overflow: visible !important; gap: 0 !important; }
+  html:not(.is-app) :is(.th ~ .site-content-white, .ss-inner) .ss-tabs-art button { flex: 0 1 auto !important; min-width: 0 !important; padding: 4px 0 10px !important; font-size: clamp(10.5px, 3.1vw, 13px) !important; letter-spacing: -.01em; }
+
+  /* ── sliding rows rest on the page's margin, not on the screen's edge ── */
+  html:not(.is-app) .mx-rail, html:not(.is-app) .ts-rail, html:not(.is-app) .hmx-rail { scroll-padding: 0 16px; }
+
+  /* ── cards are as tall as what is in them; every card in a row is as tall as the tallest ── */
+  html:not(.is-app) .mx-rail > :is(.mx-pkg, .mx-act, .mx-tile, .mx-dest) { height: auto !important; }
+
+  /* ── a date on its own: one box, one height ── */
+  html:not(.is-app) :is(.ss-inner.pd-solo, .ss-inner.pd-cal) .ss-row.ss-row-ex > .ss-field, html:not(.is-app) :is(.ss-inner.pd-solo, .ss-inner.pd-cal) .ss-row.ss-row-ex > .ss-field:first-child { border: 0 !important; min-height: 0 !important; }
+
+  html:not(.is-app) .mx-fy-pref .mx-chips { border-radius: 14px; }
+
+  /* ── hotels list ── */
+  html:not(.is-app) .wr-bar { flex-wrap: wrap; gap: 8px 10px; } html:not(.is-app) .wr-bar .wr-sort { flex: 0 1 auto !important; } html:not(.is-app) .wr-bar .wr-sort select { min-width: 0; max-width: 100%; text-overflow: ellipsis; }
+  html:not(.is-app) .hc-title .wr-stars { margin-left: 0; } html:not(.is-app) .hc-title .wr-name-btn { margin-right: 8px; }
+  html:not(.is-app) .wr-card .hc-hotels { flex-wrap: wrap; }
+
+  html:not(.is-app) .container.hl-none { padding-left: 16px; padding-right: 16px; }
+
+  /* ── plan my trip, enquiry ── */
+  html:not(.is-app) .tp-row.is-4 { grid-template-columns: 1.3fr 1fr; gap: 12px 10px; } html:not(.is-app) .tp-field select { padding-left: 10px; padding-right: 4px; font-size: 14px; letter-spacing: -.01em; text-overflow: ellipsis; } html:not(.is-app) .tp-field :is(input, textarea)::placeholder { font-size: .88rem; }
+  html:not(.is-app) .eq-progress { gap: 6px; } html:not(.is-app) .eq-progress button { flex-direction: column; align-items: flex-start; gap: 5px; font-size: 12px; text-align: left; line-height: 1.25; } html:not(.is-app) .eq-progress em { display: block !important; }
+  html:not(.is-app) .eq-nav { gap: 12px; } html:not(.is-app) .eq-nav .vy-btn { margin-left: 0; } html:not(.is-app) .eq-nav > span:empty { display: none; }
+
+  /* ── footer ── */
+  html:not(.is-app) .ft-promo { display: block; line-height: 1.7; } html:not(.is-app) .ft-promo svg { display: inline; vertical-align: -2px; margin-right: 3px; }
+  html:not(.is-app) .ft-bottom nav { flex-wrap: wrap; gap: 6px 16px; } html:not(.is-app) .ft-bottom nav a { white-space: nowrap; }
+  html:not(.is-app) .ft-biz { flex-wrap: nowrap; } html:not(.is-app) .ft-biz-txt { min-width: 0; }
+  html:not(.is-app) .th-rb-spark { display: inline-block; }
+
+  /* ── TripGalileo for Business: the pictures, symbols and step names of the computer's page ── */
+  html:not(.is-app) .b2b-top .tg-logo { --h: 36px !important; } html:not(.is-app) .b2b-top { gap: 6px; } html:not(.is-app) .b2b-body.has-photo { align-content: start; gap: 20px; }
+  html:not(.is-app) .b2b-top .b2b-for { display: block; white-space: nowrap; font-size: 12px; } html:not(.is-app) .b2b-right .nav-text { padding: 0 4px; font-size: 13px; white-space: nowrap; }
+  html:not(.is-app) .b2b-steps li:not(.is-now) span, html:not(.is-app) .b2b-steps span { display: block; white-space: normal; font-size: 11.5px; line-height: 1.25; }
+  html:not(.is-app) .b2b-build, html:not(.is-app) .b2b-next { display: flex; flex-direction: column; } html:not(.is-app) .b2b-build > img, html:not(.is-app) .b2b-next > img { display: block; width: 140px; height: auto; margin: 8px auto 0; }
+  html:not(.is-app) .b2b-photo { position: static; display: block; width: 100%; height: 170px; object-fit: cover; border-radius: 16px; order: -1; margin: 0 0 4px; }
+  html:not(.is-app) .b2b-portal nav a svg { display: block; width: 17px; height: 17px; }
+}
+/* the count on the chosen kind of holiday was white on a light chip (all screens) */
+html .hl-cats button.is-on em { color: var(--sm-navy); }
+.tg-locale-fields .tg-lang { line-height: 1.4; } .tg-locale-fields .tg-lang * { line-height: 1.4; }
+/* a row that reaches the screen's edges never makes the page itself wider */
+@media (max-width: 760px) { html:not(.is-app) .page-root { overflow-x: clip; } }
+/* the smallest phones */
+@media (max-width: 350px) {
+  html:not(.is-app) :is(.vita-header, .b2b-top) .tg-logo { --h: 32px !important; }
+  html:not(.is-app) .vita-header .nav-phone .tg-locale-btn > span { display: none; }
+  html:not(.is-app) .b2b-top { padding: 0 10px; gap: 4px; } html:not(.is-app) .b2b-top .b2b-for { font-size: 10.5px; } html:not(.is-app) .b2b-right .nav-text { padding: 0 2px; font-size: 12px; }
+}

@@ -1,3 +1,4 @@
+import { cardPhoto } from '../../utils/hotelPhoto';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { PriceDates } from './PriceDates';
@@ -599,7 +600,7 @@ export const WorldHotelDetail: React.FC<Props> = ({ view, canBook, busy, similar
           <div className="whd-similar">
             {like.map((x) => (
               <button type="button" key={x.id} className="whd-sim" onClick={() => onOpenHotel(x.id)} disabled={busy}>
-                {x.photo ? <img src={x.photo} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <span className="whd-sim-empty"><BedDouble size={28} /></span>}
+                {x.photo ? <img {...cardPhoto(x.photo)} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <span className="whd-sim-empty"><BedDouble size={28} /></span>}
                 <b>{x.name}</b>
                 <span className="whd-sim-meta"><Stars n={x.stars} />{x.rating > 0 && <em>{x.rating.toFixed(1)}</em>}</span>
                 <span className="whd-sim-price">{x.from ? <>{money(x.from.total / nights, x.from.currency)} <small>per night</small></> : null}</span>

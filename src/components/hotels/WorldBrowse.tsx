@@ -1,3 +1,4 @@
+import { cardPhoto } from '../../utils/hotelPhoto';
 import React, { useEffect, useRef, useState } from 'react';
 import { BedDouble, ChevronLeft, ChevronRight, List, Map as MapIcon, MapPin, Search, SlidersHorizontal, Star, X } from 'lucide-react';
 import { stayApi } from '../../services/cabApi';
@@ -298,7 +299,7 @@ export const WorldBrowse: React.FC<Props> = ({ countries, byCountry, worldTotal,
               return (
                 <article className={`hc wr-card${prices && !p ? ' is-full' : ''}`} key={h.id} data-testid="wb-card">
                   <button type="button" className="hc-img" onClick={() => onOpen(h.id)} disabled={busy} aria-label={`See rooms at ${h.name}`}>
-                    {h.photo ? <img src={h.photo} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <BedDouble size={36} />}
+                    {h.photo ? <img {...cardPhoto(h.photo)} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <BedDouble size={36} />}
                   </button>
                   <div className="hc-body">
                     <div className="hc-top">

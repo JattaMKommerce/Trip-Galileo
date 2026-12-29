@@ -186,3 +186,5 @@
 .b2b-dom { margin-top: 24px; } .b2b-dom ol { display: grid; gap: 22px; margin: 0; padding-left: 22px; } .b2b-dom li::marker { font-weight: 700; } .b2b-dom li b, .b2b-dom li span { display: block; } .b2b-dom li span { margin-top: 4px; color: var(--sm-text-2); } .b2b-dom .b2b-copy { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; } .b2b-copy code { padding: 10px 14px; border-radius: 10px; background: #F3F4F7; color: var(--sm-navy); font-size: 14px; overflow-wrap: anywhere; } .b2b-wait { padding: 13px 16px; border-radius: 10px; background: #FEF3BB; }
 @media (max-width: 700px) { .b2b-red { flex-direction: column; align-items: flex-start; gap: 16px; padding: 20px; } .b2b-locked .b2b-red { padding: 26px 22px; } .b2b-steps3 { padding: 22px 20px; } .b2b-steps3 li { gap: 12px; } }
 .b2b-login h3 { margin: 14px 0 0; font-size: 18px; } .b2b-login p { margin: 0; } .b2b-terms p { margin: 8px 0 0; color: var(--sm-text-2); font-size: 13px; line-height: 1.45; }
+.b2b-already { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; } .b2b-already .is-line { background: #fff; }
+@media (max-width: 700px) { .b2b-already > * { flex: 1 1 100%; } }

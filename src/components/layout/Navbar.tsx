@@ -173,6 +173,12 @@ export const Navbar: React.FC<NavbarProps> = ({
           )}
         </div>
 
+        {/* phones: currency and Sign in stay in the bar, like on a computer */}
+        <div className="nav-phone">
+          <LocaleSettings className={isWhiteNav ? 'is-white' : ''} />
+          <button type="button" className={`nav-text ${isWhiteNav ? 'is-white' : ''}`} onClick={() => (client ? navigate('/account') : openSignIn())} data-testid="nav-phone-account">{client ? <span className="nav-avatar" aria-label="My account">{firstName.charAt(0).toUpperCase()}</span> : 'Sign in'}</button>
+        </div>
+
         {/* Mobile holiday cart */}
         {showCart && (
           <button type="button" className={`nav-wish nav-wish-m d-mobile-show ${isWhiteNav ? 'is-white' : ''}`} onClick={() => navigate('/trip')} aria-label={`Holiday cart, ${cart.length} part${cart.length === 1 ? '' : 's'}`}>

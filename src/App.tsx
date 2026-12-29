@@ -32,7 +32,8 @@ import { NotFoundPage } from './pages/NotFoundPage';
 
 import { IS_APP } from './services/apiBase';
 import { MARKETPLACE_LIVE } from './services/marketplace';
-import { b2bOptions } from './services/b2b';
+import { b2bOptions, b2bSend } from './services/b2b';
+import { enterAccount, leaveAccount } from './services/accountData';
 import { claimTester, testerOff } from './services/tester';
 import { AppTopBar, AppTabBar, appHidesTabs } from './app/AppChrome';
 import { AppOffline, preloadOfflineDog } from './app/AppOffline';
@@ -348,6 +349,10 @@ export const App: React.FC = () => {
   }, []);
   // the app's first screens on a new phone: welcome (ways to sign in, or look around as a guest), then location
   const [onboard, setOnboard] = useState<'welcome' | 'location' | null>(null);
+  // signing in brings the customer's saved trips, cart and activity; signing out puts them away (accountData.ts)
+  const [visitor, setVisitor] = useState(0);
+  const left = useCallback(() => { if (leaveAccount()) setVisitor((n) => n + 1); }, []);
+  useEffect(() => { if (client) enterAccount(client); }, [client]);
   const [authToast, setAuthToast] = useState<string | null>(null);
   // after sign up: "Hi Aishwarya, welcome to TripGalileo"
   const [welcome, setWelcome] = useState<{ firstName: string; needsDetails: boolean; onDone?: () => void } | null>(null);
@@ -355,6 +360,7 @@ export const App: React.FC = () => {
     clientAuth.session().then((r) => {
       const signedInNow = r.status === 'success' && r.authenticated && r.client;
       if (signedInNow) setClient(r.client as Client);
+      else if (r.status === 'success' && r.authenticated === false) left();
       setClientReady(true);
       // someone the owner added, already signed in: tester mode each time the site opens (customers: no change)
       if (signedInNow) claimTester().then((on) => on && window.location.reload());
@@ -396,7 +402,7 @@ export const App: React.FC = () => {
     const keep = window.setInterval(() => {
       if (Date.now() - last > 8 * 60 * 1000 || document.visibilityState !== 'visible') return;
       clientAuth.session().then((r) => {
-        if (r.status === 'success' && r.authenticated === false) setClient(null);
+        if (r.status === 'success' && r.authenticated === false) { setClient(null); left(); }
       }).catch(() => { /* offline: try again next time */ });
     }, 4 * 60 * 1000);
     return () => {
@@ -417,7 +423,10 @@ export const App: React.FC = () => {
     await clientAuth.logout();
     await testerOff();
     void googleNativeSignOut();
+    // the business portal in this browser is signed out too, so the next person never lands inside it
+    if (!IS_APP) await b2bSend('/logout').catch(() => undefined);
     setClient(null);
+    left();
     if (window.location.pathname.startsWith('/account')) navigate('/');
     setAuthToast('You signed out of TripGalileo.');
     setTimeout(() => setAuthToast(null), 4000);
@@ -558,7 +567,7 @@ export const App: React.FC = () => {
           setActiveFilter={() => undefined}
         />}
 
-        <main key={onB2b ? '/b2b' : HOLDS_INPUT.test(route.path) ? route.path : `${route.path}#${catalogVersion}`} className="page-root"><Suspense fallback={<PageLoading />}>{page}</Suspense></main>
+        <main key={onB2b ? '/b2b' : HOLDS_INPUT.test(route.path) ? `${route.path}#${visitor}` : `${route.path}#${catalogVersion}#${visitor}`} className="page-root"><Suspense fallback={<PageLoading />}>{page}</Suspense></main>
         <RouteLoader path={route.path} />
 
         {IS_APP && !appHidesTabs(route.path) && <AppTabBar path={route.path} />}
@@ -582,7 +591,7 @@ export const App: React.FC = () => {
 
         {/* Hannah's product tour is a page of its own: no other floating helpers there */}
         {/* in the app, Lexi opens from the top bar instead of a floating button */}
-        <ContactDock tenant={siteTenant} launcher={!IS_APP && !onB2b && route.path !== '/hannah'} />
+        <ContactDock key={visitor} tenant={siteTenant} launcher={!IS_APP && !onB2b && route.path !== '/hannah'} />
         {/* Ask Lexi: select text on any customer page to ask Lexi about it (one listener for the whole site) */}
         {!/^\/(business|crm|interactive-demo|hannah|dev-portal|driver|b2b|w)(\/|$)/.test(route.path) && <AskLexi />}
         {!IS_APP && !onB2b && route.path !== '/hannah' && <TripBoardDock />}

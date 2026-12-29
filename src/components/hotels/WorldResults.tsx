@@ -1,3 +1,4 @@
+import { cardPhoto } from '../../utils/hotelPhoto';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { BedDouble, CheckCircle2, ChevronRight, Coffee, List, Map as MapIcon, MapPin, Search, SlidersHorizontal, Star, X } from 'lucide-react';
@@ -484,7 +485,7 @@ export const WorldResults: React.FC<Props> = ({ stay, hotels, busy, onOpen, more
               return (
                 <article className={`hc wr-card${of ? '' : ' is-full'}`} key={h.id} data-testid="world-hotel-card">
                   <button type="button" className="hc-img" onClick={() => onOpen(h.id)} disabled={busy} aria-label={`See rooms at ${h.name}`}>
-                    {h.photo ? <img src={h.photo} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <BedDouble size={36} />}
+                    {h.photo ? <img {...cardPhoto(h.photo)} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <BedDouble size={36} />}
                   </button>
                   <div className="hc-body">
                     <div className="hc-top">

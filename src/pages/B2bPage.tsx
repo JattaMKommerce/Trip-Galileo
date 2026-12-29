@@ -398,6 +398,16 @@ const Portal: React.FC<{ a: B2bAccount; groups?: Record<string, string>; fresh: 
   );
 };
 
+/** the sign-up page for someone who is signed in to a business already */
+const Already: React.FC<{ a: B2bAccount; another: () => void }> = ({ a, another }) => (
+  <div className="b2b-wrap b2b-body" data-testid="b2b-already">
+    <div className="b2b-hero"><div><h1>List your business on TripGalileo</h1><p>You are signed in as {a.businessName}.</p>
+      <div className="b2b-already"><Link to="/b2b" className="b2b-btn" data-testid="b2b-open-portal">Open my portal <ArrowRight size={17} /></Link>
+        <button type="button" className="b2b-btn is-line" onClick={another} data-testid="b2b-another">Sign up another business</button></div></div>
+      <img src="/images/home/bundle-trip-yellow-wide.webp" alt="" width={1200} height={675} /></div>
+  </div>
+);
+
 export const B2bPage: React.FC<{ view: 'home' | 'join' | 'login' | 'confirm' }> = ({ view }) => {
   usePageTitle(view === 'join' ? 'List your business | TripGalileo' : 'TripGalileo for Business');
   const [o, setO] = useState<B2bOptions | null>(null);
@@ -408,6 +418,8 @@ export const B2bPage: React.FC<{ view: 'home' | 'join' | 'login' | 'confirm' }> 
   const { query } = useRoute();
   const at = PAGES.find((p) => p === query.get('step')) || 'type';
   const tab = [...TABS.map(([k]) => k), 'account', 'domain'].find((k) => k === query.get('tab')) || 'home';
+  // "List your business" always opens the sign-up, also for someone who already has a business here
+  const listing = view === 'join' && at === 'type';
   const load = () => { setFailed(false); b2bOptions().then(async (r) => { if (r.on) setA(await b2bMe()); setO(r); }).catch(() => setFailed(true)); };
   useEffect(load, []);
   useEffect(() => {
@@ -416,13 +428,13 @@ export const B2bPage: React.FC<{ view: 'home' | 'join' | 'login' | 'confirm' }> 
     // the link in the email works signed in or not; the details are there before the order too
     else if (view === 'confirm' || (a && view === 'home' && tab === 'account')) return;
     // signed in: its own portal, or the checkout until that is finished
-    else if (a?.order && view !== 'home') navigate('/b2b', { replace: true });
+    else if (a?.order && view !== 'home' && !listing) navigate('/b2b', { replace: true });
     else if (a && !a.order && view !== 'join') navigate(pageUrl('trial'), { replace: true });
     else if (!a && view === 'home') navigate('/b2b/login', { replace: true });
   }, [o, a, view, tab]);
   const done = (x: B2bAccount, isNew = false) => { setFresh(isNew); setA(x); navigate(x.order ? '/b2b' : pageUrl('trial'), { replace: view === 'join' }); };
-  const signOut = () => void b2bSend('/logout').then(() => { try { sessionStorage.removeItem(DRAFT); } catch { /* private mode */ } setFresh(false); setA(null); navigate('/b2b/login'); }).catch(() => undefined);
-  const right = a ? <BusinessMenu a={a} signOut={signOut} />
+  const signOut = (to = '/b2b/login') => void b2bSend('/logout').then(() => { try { sessionStorage.removeItem(DRAFT); } catch { /* private mode */ } setFresh(false); setA(null); navigate(to); }).catch(() => undefined);
+  const right = a ? <BusinessMenu a={a} signOut={() => signOut()} />
     : view === 'join' ? <Link to="/b2b/login" className="nav-text is-white">Sign in</Link> : <Link to="/b2b/join" className="nav-text is-white">List your business</Link>;
   return (
     <div className="b2b">
@@ -430,7 +442,7 @@ export const B2bPage: React.FC<{ view: 'home' | 'join' | 'login' | 'confirm' }> 
       {failed ? <div className="b2b-wrap b2b-body"><h1>This page could not load</h1><p className="b2b-sub"><button type="button" className="b2b-link" onClick={load}>Try again</button></p></div>
         : !o || !o.on ? <p className="b2b-wrap b2b-body b2b-sub">Loading…</p>
         : view === 'confirm' ? <ConfirmEmail token={query.get('t') || ''} signedIn={!!a} done={() => void b2bMe().then(setA).catch(() => undefined)} />
-        : a && view === 'home' && (a.order || tab === 'account') ? <Portal a={a} groups={o.groups} fresh={fresh} tab={tab} step={query.get('step') || ''} set={setA} /> : !a?.order && view === 'join' ? <Join o={o} a={a} at={at} set={setA} done={done} /> : !a && view === 'login' ? <Login done={done} /> : null}
+        : a && view === 'home' && (a.order || tab === 'account') ? <Portal a={a} groups={o.groups} fresh={fresh} tab={tab} step={query.get('step') || ''} set={setA} /> : a?.order && listing ? <Already a={a} another={() => signOut('/b2b/join')} /> : !a?.order && view === 'join' ? <Join o={o} a={a} at={at} set={setA} done={done} /> : !a && view === 'login' ? <Login done={done} /> : null}
     </div>
   );
 };

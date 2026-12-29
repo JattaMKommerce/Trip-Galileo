@@ -1,3 +1,4 @@
+import { ACCOUNT_DATA } from './accountData';
 import { useEffect, useState } from 'react';
 import { cabApi, CabApiError } from './cabApi';
 
@@ -55,6 +56,8 @@ function write(next: CartItem[]) {
   }
   listeners.forEach((l) => l(next));
 }
+
+if (typeof window !== 'undefined') window.addEventListener(ACCOUNT_DATA, () => { saved = read(); listeners.forEach((l) => l(saved)); });
 
 export const holidayCart = {
   items: () => saved,

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { ACCOUNT_DATA } from '../../services/accountData';
 
 /**
  * "Trip board" — the visitor's saved journeys (wishlist), kept in localStorage
@@ -27,6 +28,9 @@ function write(next: string[]) {
   }
   listeners.forEach((l) => l(next));
 }
+
+// signed in or out: another person's list, or none
+if (typeof window !== 'undefined') window.addEventListener(ACCOUNT_DATA, () => { saved = read(); listeners.forEach((l) => l(saved)); });
 
 export const tripBoard = {
   ids: () => saved,

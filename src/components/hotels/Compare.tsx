@@ -1,3 +1,4 @@
+import { cardPhoto } from '../../utils/hotelPhoto';
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { BedDouble, Check, MapPin, Minus, Scale, Star, X } from 'lucide-react';
@@ -56,7 +57,7 @@ export const CompareBar: React.FC<Props> = ({ list, onRemove, onClear, onOpen })
           <b className="cmp-bar-t"><Scale size={16} /> Compare hotels</b>
           <ul>
             {list.map((h) => (
-              <li key={h.id}>{h.photo ? <img src={h.photo} alt="" referrerPolicy="no-referrer" /> : <BedDouble size={18} />}<span>{h.name}</span>
+              <li key={h.id}>{h.photo ? <img {...cardPhoto(h.photo)} alt="" referrerPolicy="no-referrer" /> : <BedDouble size={18} />}<span>{h.name}</span>
                 <button type="button" onClick={() => onRemove(h.id)} aria-label={`Remove ${h.name}`}><X size={13} /></button></li>
             ))}
             {Array.from({ length: COMPARE_MAX - list.length }, (_, i) => <li key={`e${i}`} className="is-empty">Add a hotel</li>)}
@@ -74,7 +75,7 @@ export const CompareBar: React.FC<Props> = ({ list, onRemove, onClear, onOpen })
                 <thead>
                   <tr><th />{list.map((h) => (
                     <th key={h.id} scope="col">
-                      <div className="cmp-photo">{h.photo ? <img src={h.photo} alt="" referrerPolicy="no-referrer" /> : <BedDouble size={30} />}</div>
+                      <div className="cmp-photo">{h.photo ? <img {...cardPhoto(h.photo)} alt="" referrerPolicy="no-referrer" /> : <BedDouble size={30} />}</div>
                       <b>{h.name}</b>
                       <button type="button" className="cmp-x" onClick={() => onRemove(h.id)}>Remove</button>
                     </th>

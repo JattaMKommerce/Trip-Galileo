@@ -3,6 +3,7 @@
  * today's real lowest price for a two-night stay. Data: the live hotel catalogue (/stay-api/world/browse)
  * and live rates (/world/browse-prices). Nothing here is made up: no score, no price, no card.
  */
+import { cardPhoto } from '../../utils/hotelPhoto';
 import React, { useEffect, useRef, useState } from 'react';
 import { stayApi } from '../../services/cabApi';
 import { navigate } from '../../router';
@@ -64,7 +65,7 @@ export const TopStays: React.FC<{ wrap: (rail: React.ReactNode, chips: React.Rea
         const open = () => navigate(`/hotels?${new URLSearchParams({ city: c.city, country: c.country, in: stay.check_in, out: stay.check_out, rooms: '1', adults: '2', hotel: h.id })}`);
         return (
           <article key={h.id} className="ts-card" role="link" tabIndex={0} onClick={open} onKeyDown={(e) => e.key === 'Enter' && open()} data-testid="top-stay">
-            <img src={h.photo} alt="" loading="lazy" referrerPolicy="no-referrer" />
+            <img {...cardPhoto(h.photo)} alt="" loading="lazy" referrerPolicy="no-referrer" />
             <div className="ts-b">
               <b>{h.name}</b>
               <small>{h.city || c.city}{h.stars ? ` · ${h.stars}-star` : ''}</small>

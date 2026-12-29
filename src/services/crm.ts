@@ -24,7 +24,15 @@ interface CrmList<T = Row> {
 
 async function crmGet<T = Row>(params: Record<string, string | number>): Promise<T> {
   const qs = new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)]));
-  const res = await fetch(`${PROXY}?${qs}`, { headers: { Accept: 'application/json' } });
+  // a dropped connection (mobile data) or a busy server: two more tries before giving up
+  let res: Response | null = null;
+  for (let turn = 0; ; turn++) {
+    try { res = await fetch(`${PROXY}?${qs}`, { headers: { Accept: 'application/json' } }); } catch (e) { res = null; if (turn >= 2) throw e; }
+    if (res && res.status < 500 && res.status !== 429) break;
+    if (turn >= 2) break;
+    await new Promise((r) => setTimeout(r, 600 * (turn + 1)));
+  }
+  if (!res) throw new Error('CRM not reached');
   const json = await res.json().catch(() => ({ status: 'error', message: 'Bad response' }));
   if (!res.ok || json.status === 'error') throw new Error(json.message || `CRM error ${res.status}`);
   return json as T;
@@ -227,7 +235,9 @@ export async function fetchCrmPackages(): Promise<CrmPackage[]> {
   const themes = await themeNames();
   const all: CrmPackage[] = [];
   for (let page = 1; page <= 10; page++) {
-    const r = await crmGet<CrmList>({ endpoint: 'packages', limit: 50, page });
+    let r: CrmList;
+    // a later page that still does not arrive never empties the whole list
+    try { r = await crmGet<CrmList>({ endpoint: 'packages', limit: 50, page }); } catch (e) { if (all.length) break; throw e; }
     const rows = r.data || [];
     all.push(...rows.map((row) => mapPackageSummary(row, themes)));
     if (rows.length < 50 || (r.total && all.length >= r.total)) break;
