@@ -155,7 +155,8 @@ const Join: React.FC<{ o: On; a: B2bAccount | null; set: (a: B2bAccount) => void
   useEffect(() => { if (page === 'code' && mobile) { setCode(''); void sendCode(); } }, [page, mobile]);
   useEffect(() => { if (!again) return; const t = window.setTimeout(() => setAgain(again - 1), 1000); return () => window.clearTimeout(t); }, [again]);
 
-  const tool = (k: string) => o.tools.find((t) => t.key === k)!;
+  // the CRM says what it holds for this kind of business
+  const tool = (k: string) => { const t = o.tools.find((x) => x.key === k)!; return k === 'crm' && type?.crm ? { ...t, text: type.crm } : t; };
   const site = siteOf(d, type), use = type?.ask.find((q) => q.key === 'site_use');
   const connect = !use || d.answers.site_use !== use.options?.[1];
   // what was answered; what to do with the website is only a question when there is one

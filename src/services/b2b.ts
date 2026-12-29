@@ -7,7 +7,7 @@ import { TESTER_EVENT } from './tester';
 /** TripGalileo for Business (TripGalileo_Platform src/b2b): kinds of business, their tools, the account. */
 export interface Tool { key: string; name: string; text: string; group?: string; parts?: string[]; price?: number }
 export interface Question { key: string; label: string; kind: 'text' | 'long' | 'number' | 'one' | 'many' | 'site'; options?: string[]; required?: boolean; hint?: string; later?: boolean }
-export interface BusinessType { key: string; name: string; text: string; group: string; extras: string[]; best: number; ask: Question[] }
+export interface BusinessType { key: string; name: string; text: string; group: string; extras: string[]; best: number; ask: Question[]; /** what its own CRM holds */ crm?: string }
 export type B2bOptions = { on: false } | { on: true; payments: boolean; trialDays: number; graceDays?: number; samplePrices: boolean; gst: number; payWith: { key: string; name: string; text: string }[]; included: string[]; types: BusinessType[]; tools: Tool[]; groups?: Record<string, string> };
 /** a business's own website, read by our server; found: false when it did not answer */
 export interface SitePreview { url: string; host: string; found: boolean; title: string; text: string; image: string; icon: string }
