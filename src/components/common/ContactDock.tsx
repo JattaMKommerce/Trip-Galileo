@@ -312,7 +312,8 @@ export const ContactDock: React.FC<{ tenant: TenantConfig; launcher?: boolean }>
     return () => { window.removeEventListener('pagehide', flushLog); document.removeEventListener('visibilitychange', hidden); };
   }, [flushLog]);
   useEffect(() => { log.current?.scrollTo({ top: log.current.scrollHeight, behavior: 'smooth' }); }, [msgs, busy, open, enquiry]);
-  useEffect(() => { if (open) setTimeout(() => field.current?.focus(), 250); }, [open]);
+  // on a phone the keyboard would cover half the chat and WhatsApp: it opens when the visitor taps the field
+  useEffect(() => { if (open && window.matchMedia('(hover: hover)').matches) setTimeout(() => field.current?.focus(), 250); }, [open]);
 
   // a small "ask our AI" note, once per visit (not on the business page, where Hannah greets)
   useEffect(() => {
@@ -595,8 +596,8 @@ export const ContactDock: React.FC<{ tenant: TenantConfig; launcher?: boolean }>
           {open ? <X size={24} /> : <Sparkles size={24} />}
           <span className="cdock-tip">{open ? 'Close chat' : 'Chat with Lexi · drag to move'}</span>
         </button>
-        {/* comes out when the cursor (or keyboard focus) is on Lexi; on touch screens it is in the chat's footer */}
-        {!open && <span className="cdock-wa">
+        {/* comes out when the cursor (or keyboard focus) is on Lexi; on touch screens a tap on Lexi brings it out beside her */}
+        {<span className={`cdock-wa ${open ? 'is-open' : ''}`}>
           <a className="cdock-btn is-wa" href={wa} target="_blank" rel="noopener noreferrer" aria-label={`Chat with us on WhatsApp, ${phone}`} data-testid="lexi-whatsapp">
             <WhatsAppIcon size={26} />
             <span className="cdock-tip">WhatsApp · {phone}</span>

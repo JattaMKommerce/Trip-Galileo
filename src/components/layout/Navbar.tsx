@@ -43,7 +43,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [tripsOpen, setTripsOpen] = useState(false);
-  const { client, openSignIn, signOut, openAgencyPortal } = useSite();
+  const { client, openSignIn, signOut } = useSite();
   // people the owner added (Developer Portal): the test shortcuts, in the account menu
   const tester = useTester();
   const wishlist = useTripBoard();
@@ -52,10 +52,10 @@ export const Navbar: React.FC<NavbarProps> = ({
   const firstName = clientDisplayName(client).split(' ')[0];
   // TripGalileo Rewards (testers until the owner says ready): the tier under the name, cash in the menu
   const { data: rewards } = useRewards(client ? String(client.id || client.email || client.mobile || '') : '');
-  // List your business: the B2B sign-up; until it is open to everyone, the business site with the partner request form
+  // List your business opens the B2B website; the sign-up starts there, never on the travel site (owner 2026-12-29)
   const b2bOpen = useB2bOpen();
   const listLabel = b2bOpen ? 'List your business' : 'List your property';
-  const listProperty = () => { if (b2bOpen) { navigate('/b2b/join'); return; } navigate('/business'); window.setTimeout(() => openAgencyPortal('signup'), 60); };
+  const listProperty = () => navigate('/business');
   // Trips: the saved trips (wishlist) and the bookings, in one place
   const openBookings = () => (client ? navigate('/account') : openSignIn(() => navigate('/account')));
   const saved = wishlist.ids.length;

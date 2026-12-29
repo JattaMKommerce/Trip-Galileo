@@ -163,7 +163,7 @@ const Join: React.FC<{ o: On; a: B2bAccount | null; set: (a: B2bAccount) => void
   const extras = (type?.extras || []).filter((k) => d.tools.includes(k)).map(tool);
   const go = (p: Page, replace = false) => navigate(pageUrl(p), { replace });
   // from the account pages, Back is the package: the sign-up itself is not undone
-  const back = () => (page === 'type' ? navigate('/') : go(page === 'code' || page === 'trial' || page === 'signup' ? 'addons' : PAGES[PAGES.indexOf(page) - 1]));
+  const back = () => (page === 'type' ? navigate('/business') : go(page === 'code' || page === 'trial' || page === 'signup' ? 'addons' : PAGES[PAGES.indexOf(page) - 1]));
   // an answered question loses its red mark at once
   const fixed = (k: string) => { setErr(''); setErrs((x) => { const { [k]: _, ...rest } = x; return rest; }); };
   const pick = (t: BusinessType) => { setErr(''); setD((x) => (x.type === t.key ? x : { ...x, type: t.key, tools: [], answers: {} })); };
@@ -438,7 +438,7 @@ export const B2bPage: React.FC<{ view: 'home' | 'join' | 'login' | 'confirm' }> 
     : view === 'join' ? <Link to="/b2b/login" className="nav-text is-white">Sign in</Link> : <Link to="/b2b/join" className="nav-text is-white">List your business</Link>;
   return (
     <div className="b2b">
-      <header className="b2b-top"><ShiningLogo to="/" height={52} /><span className="b2b-for">for Business</span><div className="b2b-right"><Link to="/contact" className="nav-text is-white is-support">Support</Link>{o?.on ? right : null}</div></header>
+      <header className="b2b-top"><ShiningLogo to="/business" height={52} /><span className="b2b-for">for Business</span><div className="b2b-right"><Link to="/contact" className="nav-text is-white is-support">Support</Link>{o?.on ? right : null}</div></header>
       {failed ? <div className="b2b-wrap b2b-body"><h1>This page could not load</h1><p className="b2b-sub"><button type="button" className="b2b-link" onClick={load}>Try again</button></p></div>
         : !o || !o.on ? <p className="b2b-wrap b2b-body b2b-sub">Loading…</p>
         : view === 'confirm' ? <ConfirmEmail token={query.get('t') || ''} signedIn={!!a} done={() => void b2bMe().then(setA).catch(() => undefined)} />
