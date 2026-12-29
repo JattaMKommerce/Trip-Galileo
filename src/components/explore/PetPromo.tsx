@@ -1,8 +1,8 @@
 /**
  * Home: pet-friendly travel card, right under "Loved by guests" (owner 2026-12-24: "very important, eye-catching").
  * Yellow like the "Asked often" cards: the owner's husky (Whisky) on the left, the beagle (Bugs) on the right,
- * the slogan and a button in between, soft paw prints behind. Pet-friendly booking is still tester-only,
- * so the button says "Launching soon" (it opens /pet-friendly, which shows "coming soon" to everyone else).
+ * the slogan and a button in between, soft paw prints behind. The button opens
+ * the pet travel form (/pet-friendly), which goes to the CRM.
  */
 import React from 'react';
 import { ArrowRight, BedDouble, Car, PawPrint, Plane } from 'lucide-react';
@@ -25,13 +25,13 @@ export const PetPromo: React.FC = () => (
     <div className="pp2-txt">
       <h2 id="pp2-title">Travel hassle-free with your <mark>paw partner</mark></h2>
       <p><PawPrint size={15} aria-hidden="true" className="pp2-paw" /> Stays, flights and rides that welcome pets. Only with TripGalileo.</p>
-      <ul className="pp2-chips" aria-label="What is coming">
+      <ul className="pp2-chips" aria-label="What we arrange">
         <li><BedDouble size={15} aria-hidden="true" /> Pet-friendly stays</li>
         <li><Plane size={15} aria-hidden="true" /> Flights with pets</li>
         <li><Car size={15} aria-hidden="true" /> Rides that welcome pets</li>
       </ul>
       <button type="button" className="pp2-go" onClick={() => navigate('/pet-friendly')} data-testid="pet-promo-go">
-        Launching soon <ArrowRight size={16} aria-hidden="true" />
+        Plan our trip <ArrowRight size={16} aria-hidden="true" />
       </button>
     </div>
     <picture className="pp2-dog is-beagle">

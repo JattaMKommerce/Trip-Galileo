@@ -5,12 +5,12 @@ import { DOMESTIC_DESTINATIONS, INTERNATIONAL_DESTINATIONS } from '../../data/na
 import { THEMES } from '../../data/catalog';
 import { PROMO } from '../../data/promo';
 import { navigate } from '../../router';
-import { useCruises, usePets } from '../../services/tester';
+import { useCruises } from '../../services/tester';
 
 /**
  * The traveller site's "Shop travel" menu, the only menu in the bar. Each thing is in one place only:
  *  - All services: Stays, Flights, Cars, Holiday Packages, Things to Do, Plan with AI, Visa, Group tours
- *    (and pet-friendly travel for testers), with the illustrated icons (NavIcons.tsx);
+ *    and pet-friendly travel, with the illustrated icons (NavIcons.tsx);
  *  - Holiday ideas: every holiday type; India / International: every state and country we have holidays for.
  * The desktop menu opens on hover or click (Esc or a click elsewhere closes it); the phone drawer shows the
  * same sections as accordions (MobileMenuSections). The voice guide can open a section ('tg:guide-menu').
@@ -18,7 +18,7 @@ import { useCruises, usePets } from '../../services/tester';
 export type MenuKey = 'holidays' | 'india' | 'intl' | 'book';
 type Tab = 'services' | 'holidays' | 'india' | 'intl';
 
-interface Service { label: string; sub: string; to: string; icon: React.ElementType; art?: boolean; pets?: boolean; cruises?: boolean }
+interface Service { label: string; sub: string; to: string; icon: React.ElementType; art?: boolean; cruises?: boolean }
 /** every service, once (art: an illustrated icon from NavIcons.tsx, otherwise a line icon) */
 export const SERVICES: Service[] = [
   { label: 'Stays', sub: 'Hotels worldwide and homestays', to: '/hotels', icon: StaysIcon, art: true },
@@ -30,10 +30,9 @@ export const SERVICES: Service[] = [
   { label: 'Plan with AI', sub: 'Your trip in your own words', to: '/make-your-own-package', icon: PlanAiIcon, art: true },
   { label: 'Visa', sub: 'Visa help for 100+ countries', to: '/visa', icon: Stamp },
   { label: 'Group tours', sub: 'Fixed dates, like-minded people', to: '/group-tours', icon: Users },
-  // testers only until the owner turns pet-friendly travel on (services/tester.ts)
-  { label: 'Pet-friendly travel', sub: 'Stays, food, rides and flights with your pet', to: '/pet-friendly', icon: Dog, pets: true }
+  { label: 'Pet-friendly travel', sub: 'Flights, stays, rides and papers for your pet', to: '/pet-friendly', icon: Dog }
 ];
-const useServices = () => { const pets = usePets(), cruises = useCruises(); return SERVICES.filter((m) => (!m.pets || pets) && (!m.cruises || cruises)); };
+const useServices = () => { const cruises = useCruises(); return SERVICES.filter((m) => (!m.cruises || cruises)); };
 const HOLIDAY_TYPES = [{ key: '', label: 'All holidays', blurb: 'Every package, cheapest first' }, ...THEMES.map((t) => ({ key: t.key, label: t.label, blurb: t.blurb }))];
 const holidayLink = (key: string) => (key ? `/packages?theme=${key}` : '/packages');
 const TABS: Array<{ key: Tab; label: string; sub: string; icon: React.ElementType }> = [

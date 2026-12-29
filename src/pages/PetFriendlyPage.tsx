@@ -4,6 +4,8 @@ import { navigate, usePageTitle } from '../router';
 import { useSite } from '../context/SiteContext';
 import { useTester } from '../services/tester';
 import { PageLoader } from '../components/common/PageLoader';
+import { PawForm, PawPapers } from '../components/paws/PawForm';
+import { MARKETPLACE_LIVE } from '../services/marketplace';
 import '../styles/pets.css';
 
 /**
@@ -11,7 +13,8 @@ import '../styles/pets.css';
  * restaurants where pets are welcome (OpenStreetMap's dog=yes), rides in pet-friendly cars, flights with a
  * pet (a request our team makes to the airline), and holidays planned around a pet.
  * Nothing here is promised: hotels, airlines and restaurants have the last word, and our team checks.
- * Testers only until the owner turns pet-friendly travel on (services/tester.ts).
+ * The request form (PawForm, saved in the CRM under Paws) is for everyone; the rest is for testers only until the
+ * owner turns pet-friendly travel on (services/tester.ts). #papers=… is the private link to add a pet's papers later.
  */
 
 interface Eat { name: string; cuisine?: string; veg?: boolean; pets?: boolean; km?: number | null; url?: string }
@@ -28,6 +31,7 @@ export const PetFriendlyPage: React.FC = () => {
   const { tenant } = useSite();
   usePageTitle(`Pet-friendly travel: stays, food, rides and flights | ${tenant.agencyName}`, 'Travel with your pet: pet-friendly hotels, restaurants where pets are welcome, pet-friendly cabs and flights with a pet.');
   const tester = useTester();
+  const [papers] = useState(() => /^#papers=([a-f0-9]{48})$/.exec(window.location.hash)?.[1] || '');
   const [city, setCity] = useState(() => (new URLSearchParams(window.location.search).get('city') || '').slice(0, 60));
   const [asked, setAsked] = useState(city);
   const [food, setFood] = useState<{ place: string; list: Eat[] } | null>(null);
@@ -50,14 +54,10 @@ export const PetFriendlyPage: React.FC = () => {
     return () => { gone = true; };
   }, [asked]);
 
-  if (tester === null) return <PageLoader path="/pet-friendly" />;
+  if (tester === null && MARKETPLACE_LIVE) return <PageLoader path="/pet-friendly" />;
+  const form = papers ? <PawPapers token={papers} /> : <PawForm />;
   if (!tester)
-    return (
-      <div className="site-content-white"><section className="section-wrapper"><div className="container pf-soon">
-        <Dog size={40} /><h2>Pet-friendly travel is coming soon</h2><p>Stays, restaurants, rides and flights for you and your pet, in one place.</p>
-        <button type="button" className="btn btn-primary" onClick={() => navigate('/')}>Back to TripGalileo</button>
-      </div></section></div>
-    );
+    return <div className="site-content-white"><h1 className="sr-only">Travel with your pet</h1><section className="section-wrapper pf-wrap"><div className="container">{form}</div></section></div>;
 
   const place = asked.trim();
   const go = (to: string) => navigate(to);
@@ -66,6 +66,8 @@ export const PetFriendlyPage: React.FC = () => {
     <div className="site-content-white">
       <section className="section-wrapper pf-wrap">
         <div className="container">
+          <h1 className="sr-only">Travel with your pet</h1>
+          <div className="pf-first">{form}</div>
           <form className="pf-search" onSubmit={(e) => { e.preventDefault(); setAsked(city); }} data-testid="pf-search">
             <span className="pf-search-ico"><Dog size={22} /></span>
             <div className="pf-search-main">
