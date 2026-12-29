@@ -1,3 +1,4 @@
+import { fitPhones } from './utils/phoneFit';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { App } from './App';
@@ -27,7 +28,7 @@ import { startLanguage } from './utils/language';
 if (IS_APP) {
   document.documentElement.classList.add('is-app');
   document.querySelector('meta[name="viewport"]')?.setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover');
-}
+} else fitPhones();
 
 // The visitor's chosen language (if not English) is switched on before the first screen is drawn.
 startLanguage();
