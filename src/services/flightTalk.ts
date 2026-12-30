@@ -10,7 +10,7 @@ export interface TalkLeg { from: string; to: string; dep: string; arr: string; m
 export interface TalkFlight { key: string; legs: TalkLeg[]; minutes: number; airlines: string[]; fares: TalkFare[] }
 export interface FlightTrip { from: string; to: string; date: string; ret: string; adults: number; children: number; infants: number }
 export interface FlightWant { stops: 'any' | '0' | '1'; dep: string[]; airlines: string[]; maxPrice: number; refundable: boolean; bag: boolean }
-export interface FlightFacts { flights: TalkFlight[]; trip: FlightTrip; /** lowest fare on the days around */ days: () => Record<string, number | null> }
+export interface FlightFacts { flights: TalkFlight[]; trip: FlightTrip; /** lowest fare on the days around */ days: () => Record<string, number | null>; /** the days around are still being searched (15 to 30 seconds) */ waiting: () => boolean }
 export interface FlightAnswer { text: string; flight: TalkFlight | null; fare: TalkFare | null; /** filters understood */ want: FlightWant; count: number; team?: boolean }
 
 const B = String.raw`(?:^|[^\p{L}\p{M}])`, E = String.raw`(?![\p{L}\p{M}])`;
@@ -116,6 +116,7 @@ export function flightAnswer(q: string, facts: FlightFacts, last: string): Fligh
   if (DAYS.test(q)) {
     const near = Object.entries(facts.days()).filter((e): e is [string, number] => e[1] != null).sort((a, b) => a[1] - b[1])[0];
     const now = Math.min(...flights.map((f) => Math.min(...f.fares.map((x) => x.total)))), cur = flights[0].fares[0].currency;
+    if (!near && facts.waiting()) return { ...none, text: t('I am still checking the days around your date with the airlines. Please ask me again in about half a minute.', 'Main aas paas ke dino ke price abhi airlines se check kar rahi hoon. Aadhe minute baad phir poochiye.', 'मैं आसपास के दिनों की कीमत अभी एयरलाइनों से देख रही हूँ। आधे मिनट बाद फिर पूछिए।') };
     if (!near) return { ...none, text: t(`These fares are for ${day(trip.date)}. Change the date above to see other days.`, `Yeh fares ${day(trip.date)} ke hain. Doosre din ke liye upar date badal dijiye.`, `ये किराए ${day(trip.date)} के हैं। दूसरे दिन के लिए ऊपर तारीख बदलिए।`) };
     return { ...none, text: near[1] < now ? t(`Yes: ${day(near[0])} is cheaper, from ${cash(near[1], cur)}. On ${day(trip.date)} it starts at ${cash(now, cur)}. Change the date above to see it.`, `Haan, ${day(near[0])} ko sasta hai: ${cash(near[1], cur)} se. ${day(trip.date)} ko ${cash(now, cur)} se shuru hai. Upar date badal ke dekhiye.`, `हाँ, ${day(near[0])} को सस्ता है: ${cash(near[1], cur)} से। ${day(trip.date)} को ${cash(now, cur)} से शुरू है। ऊपर तारीख बदलकर देखिए।`)
       : t(`Your date is already the cheapest of the days around it: from ${cash(now, cur)} on ${day(trip.date)}.`, `Aas paas ke dino mein aapki date hi sabse sasti hai: ${day(trip.date)} ko ${cash(now, cur)} se.`, `आसपास के दिनों में आपकी तारीख ही सबसे सस्ती है: ${day(trip.date)} को ${cash(now, cur)} से।`) };

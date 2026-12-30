@@ -193,7 +193,7 @@ const FlightBooker: React.FC<{ opts: FlightOptions }> = ({ opts }) => {
   const [detailsKey, setDetailsKey] = useState('');
   // the lowest fare on the days around the search (real searches on the server; null = no flight that day)
   const [days, setDays] = useState<Record<string, number | null>>({});
-  const searchNo = useRef(0);
+  const searchNo = useRef(0), daysWait = useRef(false);
   const [smart, setSmart] = useState('');
   const [smartGot, setSmartGot] = useState<string[] | null>(null);
   const [airQ, setAirQ] = useState('');
@@ -238,10 +238,12 @@ const FlightBooker: React.FC<{ opts: FlightOptions }> = ({ opts }) => {
       setSmartGot(null);
       setDays({});
       const no = ++searchNo.current;
+      daysWait.current = r.flights.length > 0;
       if (r.flights.length) {
         stayApi<{ days: Array<{ date: string; price: number | null }> }>('/flights/days', { from: r.trip.from, to: r.trip.to, date: r.trip.date, return_date: r.trip.ret, ...pax, cabin })
           .then((x) => { if (no === searchNo.current) setDays(Object.fromEntries(x.days.map((d) => [d.date, d.price]))); })
-          .catch(() => undefined);
+          .catch(() => undefined)
+          .finally(() => { if (no === searchNo.current) daysWait.current = false; });
       }
       const u = new URLSearchParams({ from: r.trip.from, to: r.trip.to, date: r.trip.date, ...(r.trip.ret ? { ret: r.trip.ret } : {}), a: String(pax.adults), c: String(pax.children), i: String(pax.infants), cabin });
       if (from?.city) u.set('fromName', from.city);
@@ -376,7 +378,7 @@ const FlightBooker: React.FC<{ opts: FlightOptions }> = ({ opts }) => {
   }, [results, days, all, cur]);
   // "Ask about these flights", and Hannah's call while the results are open
   const daysNow = useRef(days); daysNow.current = days;
-  const talk = useMemo(() => (results?.flights.length ? flightPage({ flights: results.flights, trip: results.trip, days: () => daysNow.current }, {
+  const talk = useMemo(() => (results?.flights.length ? flightPage({ flights: results.flights, trip: results.trip, days: () => daysNow.current, waiting: () => daysWait.current }, {
     open: (key) => { setFilt(NO_FILT); setSmartGot(null); setOpenKey(key); window.setTimeout(() => document.querySelector(`[data-flight="${key}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80); },
     filter: (w) => { setFilt({ ...NO_FILT, stops: w.stops, dep: w.dep as Slot[], airlines: w.airlines, maxPrice: w.maxPrice, refundable: w.refundable, bag: w.bag }); setSort('price'); window.setTimeout(() => document.querySelector('.fl-bar')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80); }
   }) : null), [results]);
