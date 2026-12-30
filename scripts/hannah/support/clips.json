@@ -1,0 +1,772 @@
+[
+ {
+  "id": "c501",
+  "key": "Signing up is free. Tap Sign in at the top right, enter your mobile number, and type the six digit code we send you. If you're new, add your name and email, and your account is ready.",
+  "say": "Signing up is free. Tap Sign in at the top right, enter your mobile number, and type the six digit code we send you. If you're new, add your name and email, and your account is ready."
+ },
+ {
+  "id": "c502",
+  "key": "Tap Sign in at the top right. You can use your mobile number with a six digit code, your email and password, or your Google account.",
+  "say": "Tap Sign in at the top right. You can use your mobile number with a six digit code, your email and password, or your Google account."
+ },
+ {
+  "id": "c503",
+  "key": "Yes, a TripGalileo account is completely free. There's no joining fee, and you only pay for the trips you book.",
+  "say": "Yes, a TripGalileo account is completely free. There's no joining fee, and you only pay for the trips you book."
+ },
+ {
+  "id": "c504",
+  "key": "You can look at everything without an account. Sign in when you book, so your bookings, vouchers and invoices stay safely in one place.",
+  "say": "You can look at everything without an account. Sign in when you book, so your bookings, vouchers and invoices stay safely in one place."
+ },
+ {
+  "id": "c505",
+  "key": "Please check the mobile number is right and your phone has network. Wait for the timer to finish, then tap Resend code. If it still doesn't come, sign in with your email or Google instead.",
+  "say": "Please check the mobile number is right and your phone has network. Wait for the timer to finish, then tap Resend code. If it still doesn't come, sign in with your email or Google instead."
+ },
+ {
+  "id": "c506",
+  "key": "Use only the newest code, because older ones stop working. If it still says invalid, tap Resend code and type the new six digits carefully.",
+  "say": "Use only the newest code, because older ones stop working. If it still says invalid, tap Resend code and type the new six digits carefully."
+ },
+ {
+  "id": "c507",
+  "key": "On the sign in window choose email, then tap Forgot password. We'll email you a six digit code, and you can set a new password right there.",
+  "say": "On the sign in window choose email, then tap Forgot password. We'll email you a six digit code, and you can set a new password right there."
+ },
+ {
+  "id": "c508",
+  "key": "If Google sign in doesn't open, allow pop-ups for our site and try once more. You can always use your mobile number or email instead.",
+  "say": "If Google sign in doesn't open, allow pop-ups for our site and try once more. You can always use your mobile number or email instead."
+ },
+ {
+  "id": "c509",
+  "key": "Sorry about that. Refresh the page, check your internet, and try another way to sign in: mobile, email or Google. If it still fails, tell me and I'll send this to our team.",
+  "say": "Sorry about that. Refresh the page, check your internet, and try another way to sign in: mobile, email or Google. If it still fails, tell me and I'll send this to our team."
+ },
+ {
+  "id": "c510",
+  "key": "Your sign in number protects your account, so our team changes it for you. Please email support.tripgalileo@gmail.com from your registered email, with your old and new numbers.",
+  "say": "Your sign in number protects your account, so our team changes it for you. Please email support dot tripgalileo at gmail dot com from your registered email, with your old and new numbers."
+ },
+ {
+  "id": "c511",
+  "key": "Open the menu under your name at the top right and tap Sign out. On a shared computer, always sign out when you finish.",
+  "say": "Open the menu under your name at the top right and tap Sign out. On a shared computer, always sign out when you finish."
+ },
+ {
+  "id": "c512",
+  "key": "Yes. We never show your password to anyone, and we never ask for your code or password on a call or in a chat. Please don't share them with anyone, even someone who says they're from TripGalileo.",
+  "say": "Yes. We never show your password to anyone, and we never ask for your code or password on a call or in a chat. Please don't share them with anyone, even someone who says they're from TripGalileo."
+ },
+ {
+  "id": "c513",
+  "key": "You can ask us to delete your account and your data. Please email support.tripgalileo@gmail.com from your registered email, and our team will take care of it.",
+  "say": "You can ask us to delete your account and your data. Please email support dot tripgalileo at gmail dot com from your registered email, and our team will take care of it."
+ },
+ {
+  "id": "c514",
+  "key": "Sign in and open My Bookings. Trips you book while signed in show there straight away. A trip booked with our team appears once it's linked to your account.",
+  "say": "Sign in and open My Bookings. Trips you book while signed in show there straight away. A trip booked with our team appears once it's linked to your account."
+ },
+ {
+  "id": "c515",
+  "key": "Please check you're signed in with the same mobile number or email you used to book. If it's still missing, send me your booking reference and our team will link it for you.",
+  "say": "Please check you're signed in with the same mobile number or email you used to book. If it's still missing, send me your booking reference and our team will link it for you."
+ },
+ {
+  "id": "c516",
+  "key": "Open My Bookings and choose your trip: it shows the latest status. We also send you a WhatsApp message when your booking is confirmed.",
+  "say": "Open My Bookings and choose your trip: it shows the latest status. We also send you a WhatsApp message when your booking is confirmed."
+ },
+ {
+  "id": "c517",
+  "key": "Waiting for confirmation means we have your request, but it isn't booked yet and nothing has been charged. Our team checks it with the hotel, airline or partner, then messages you on WhatsApp.",
+  "say": "Waiting for confirmation means we have your request, but it isn't booked yet and nothing has been charged. Our team checks it with the hotel, airline or partner, then messages you on WhatsApp."
+ },
+ {
+  "id": "c518",
+  "key": "Your voucher is in My Bookings once the trip is confirmed. Open the booking and tap Download voucher. Keep it on your phone, and carry a photo ID for every guest.",
+  "say": "Your voucher is in My Bookings once the trip is confirmed. Open the booking and tap Download voucher. Keep it on your phone, and carry a photo ID for every guest."
+ },
+ {
+  "id": "c519",
+  "key": "Open the booking in My Bookings and tap Download invoice. If the invoice isn't there yet, tell me and our team will send it.",
+  "say": "Open the booking in My Bookings and tap Download invoice. If the invoice isn't there yet, tell me and our team will send it."
+ },
+ {
+  "id": "c520",
+  "key": "Open My Account, then Profile. You can change your name, contact details, address, photo and passport details there. Remember to tap Save Changes.",
+  "say": "Open My Account, then Profile. You can change your name, contact details, address, photo and passport details there. Remember to tap Save Changes."
+ },
+ {
+  "id": "c521",
+  "key": "You can save your passport details in your profile, so bookings are filled in for you. It's optional, and we use them only for your bookings and visas.",
+  "say": "You can save your passport details in your profile, so bookings are filled in for you. It's optional, and we use them only for your bookings and visas."
+ },
+ {
+  "id": "c522",
+  "key": "Tap the heart on any holiday or hotel to save it. You'll find everything you saved under Trips, in Saved trips.",
+  "say": "Tap the heart on any holiday or hotel to save it. You'll find everything you saved under Trips, in Saved trips."
+ },
+ {
+  "id": "c523",
+  "key": "Open My Account and choose Rewards. It shows what's ready for you now and what's still coming. Points and offers not marked as live can't be used yet.",
+  "say": "Open My Account and choose Rewards. It shows what's ready for you now and what's still coming. Points and offers not marked as live can't be used yet."
+ },
+ {
+  "id": "c524",
+  "key": "Your quotations are in My Account. Open one to read it, then message your travel advisor on WhatsApp to approve it or ask for changes.",
+  "say": "Your quotations are in My Account. Open one to read it, then message your travel advisor on WhatsApp to approve it or ask for changes."
+ },
+ {
+  "id": "c525",
+  "key": "Open Holiday packages and choose a trip you like. Pick your date, hotel category and travellers, then tap Choose date and book. Nothing is charged now, and our team confirms everything with you.",
+  "say": "Open Holiday packages and choose a trip you like. Pick your date, hotel category and travellers, then tap Choose date and book. Nothing is charged now, and our team confirms everything with you."
+ },
+ {
+  "id": "c526",
+  "key": "Every package page lists what's included and what's not, with the day by day plan. Please read both lists before you book, and ask me about anything unclear.",
+  "say": "Every package page lists what's included and what's not, with the day by day plan. Please read both lists before you book, and ask me about anything unclear."
+ },
+ {
+  "id": "c527",
+  "key": "The price on a package is a starting price per person, for two people sharing a room. The final price depends on your dates, hotel and travellers, and our team confirms it before you pay.",
+  "say": "The price on a package is a starting price per person, for two people sharing a room. The final price depends on your dates, hotel and travellers, and our team confirms it before you pay."
+ },
+ {
+  "id": "c528",
+  "key": "Yes, you can change almost everything: the hotel, days, meals, cabs and activities. Do it in the day by day plan on the package page, and our team confirms the new price.",
+  "say": "Yes, you can change almost everything: the hotel, days, meals, cabs and activities. Do it in the day by day plan on the package page, and our team confirms the new price."
+ },
+ {
+  "id": "c529",
+  "key": "Tap Lock this price on a holiday to hold today's price without paying. The page shows how many hours it's held. Our team calls you to confirm the hotels and how to pay.",
+  "say": "Tap Lock this price on a holiday to hold today's price without paying. The page shows how many hours it's held. Our team calls you to confirm the hotels and how to pay."
+ },
+ {
+  "id": "c530",
+  "key": "Use Make your own package. Tell our AI where, when and how you like to travel, and it drafts a day by day plan with a price estimate. Then our travel experts confirm it.",
+  "say": "Use Make your own package. Tell our AI where, when and how you like to travel, and it drafts a day by day plan with a price estimate. Then our travel experts confirm it."
+ },
+ {
+  "id": "c531",
+  "key": "Our group tours have fixed dates, a tour manager and one price. Open Group tours to see dates and seats left. For your own group of ten or more, ask for a private group quote.",
+  "say": "Our group tours have fixed dates, a tour manager and one price. Open Group tours to see dates and seats left. For your own group of ten or more, ask for a private group quote."
+ },
+ {
+  "id": "c532",
+  "key": "Congratulations! Open our honeymoon packages, choose a place, and tell us about any special touches you'd like. Our team will confirm what can be arranged.",
+  "say": "Congratulations! Open our honeymoon packages, choose a place, and tell us about any special touches you'd like. Our team will confirm what can be arranged."
+ },
+ {
+  "id": "c533",
+  "key": "Of course. Tell us the ages of the children and any needs for older travellers, like a slower pace or fewer stairs. Our team plans the hotels and days around that.",
+  "say": "Of course. Tell us the ages of the children and any needs for older travellers, like a slower pace or fewer stairs. Our team plans the hotels and days around that."
+ },
+ {
+  "id": "c534",
+  "key": "Please tell us what you need, such as a wheelchair, a ground floor room or a step free car. Our team checks with every hotel and partner before you book, so there are no surprises.",
+  "say": "Please tell us what you need, such as a wheelchair, a ground floor room or a step free car. Our team checks with every hotel and partner before you book, so there are no surprises."
+ },
+ {
+  "id": "c535",
+  "key": "It depends on the place. Kerala and Goa are lovely from October to March, Ladakh from June to September, and Kashmir is beautiful for most of the year. Tell our team your dates and they'll guide you.",
+  "say": "It depends on the place. Kerala and Goa are lovely from October to March, Ladakh from June to September, and Kashmir is beautiful for most of the year. Tell our team your dates and they'll guide you."
+ },
+ {
+  "id": "c536",
+  "key": "The holiday cart keeps your stay, cabs and tours together, so you book them all at once. Each part is confirmed by its own partner, and can be cancelled on its own.",
+  "say": "The holiday cart keeps your stay, cabs and tours together, so you book them all at once. Each part is confirmed by its own partner, and can be cancelled on its own."
+ },
+ {
+  "id": "c537",
+  "key": "Open Stays, type your city, dates and guests, and choose a hotel. Pick a room, enter the guest details, check everything once, and submit. Nothing is charged now. Our team confirms it with you.",
+  "say": "Open Stays, type your city, dates and guests, and choose a hotel. Pick a room, enter the guest details, check everything once, and submit. Nothing is charged now. Our team confirms it with you."
+ },
+ {
+  "id": "c538",
+  "key": "Check the spelling of the place first, then try nearby dates or a nearby city. Clearing the filters also helps. If you still find nothing, send us the details and we'll look for you.",
+  "say": "Check the spelling of the place first, then try nearby dates or a nearby city. Clearing the filters also helps. If you still find nothing, send us the details and we'll look for you."
+ },
+ {
+  "id": "c539",
+  "key": "Every room shows its own cancellation rule before you book. Open the booking in My Bookings and tap Cancel. You'll see any charge first, so you can decide.",
+  "say": "Every room shows its own cancellation rule before you book. Open the booking in My Bookings and tap Cancel. You'll see any charge first, so you can decide."
+ },
+ {
+  "id": "c540",
+  "key": "Check in and check out times are on the hotel's page and your voucher. For an early check in or late check out, ask us in advance. The hotel decides, and may charge for it.",
+  "say": "Check in and check out times are on the hotel's page and your voucher. For an early check in or late check out, ask us in advance. The hotel decides, and may charge for it."
+ },
+ {
+  "id": "c541",
+  "key": "Every guest needs a government photo ID, such as Aadhaar, a driving licence or a passport. The main guest's name should match the booking.",
+  "say": "Every guest needs a government photo ID, such as Aadhaar, a driving licence or a passport. The main guest's name should match the booking."
+ },
+ {
+  "id": "c542",
+  "key": "I'm sorry about that. Please show your voucher to the hotel's front desk first. If they can't fix it, call us on +91 88847 00008 or message us on WhatsApp, and our team will speak to the hotel.",
+  "say": "I'm sorry about that. Please show your voucher to the hotel's front desk first. If they can't fix it, call us on eight eight eight four seven, zero zero zero zero eight or message us on WhatsApp, and our team will speak to the hotel."
+ },
+ {
+  "id": "c543",
+  "key": "Add every guest and each child's age when you search, so the price is right. To add someone later, tell our team, because the hotel must agree and may charge extra.",
+  "say": "Add every guest and each child's age when you search, so the price is right. To add someone later, tell our team, because the hotel must agree and may charge extra."
+ },
+ {
+  "id": "c544",
+  "key": "Open Flights, enter where you're flying from and to, and your dates. Choose a fare and enter the travellers' names. We check the fare and message you on WhatsApp before any ticket is made. Nothing is charged now.",
+  "say": "Open Flights, enter where you're flying from and to, and your dates. Choose a fare and enter the travellers' names. We check the fare and message you on WhatsApp before any ticket is made. Nothing is charged now."
+ },
+ {
+  "id": "c545",
+  "key": "Your ticket is ready only when you see the airline's booking code, called the PNR. It appears in My Bookings, and we send it on WhatsApp once the airline issues the ticket.",
+  "say": "Your ticket is ready only when you see the airline's booking code, called the PNR. It appears in My Bookings, and we send it on WhatsApp once the airline issues the ticket."
+ },
+ {
+  "id": "c546",
+  "key": "Names must match the passport or ID exactly. Airlines rarely allow big changes, so if you see a mistake, tell us straight away. The airline decides what's possible, and may charge for it.",
+  "say": "Names must match the passport or ID exactly. Airlines rarely allow big changes, so if you see a mistake, tell us straight away. The airline decides what's possible, and may charge for it."
+ },
+ {
+  "id": "c547",
+  "key": "Changing a flight depends on the fare rules, and the airline may charge a fee plus any fare difference. Send me your booking reference and the new date, and our team will check it.",
+  "say": "Changing a flight depends on the fare rules, and the airline may charge a fee plus any fare difference. Send me your booking reference and the new date, and our team will check it."
+ },
+ {
+  "id": "c548",
+  "key": "Open the flight in My Bookings and tap Cancel. You'll see what the airline gives back before you confirm. Some fares give no money back.",
+  "say": "Open the flight in My Bookings and tap Cancel. You'll see what the airline gives back before you confirm. Some fares give no money back."
+ },
+ {
+  "id": "c549",
+  "key": "Please check the airline's app or the airport screens first, because they're the most up to date. If the airline cancels your flight, tell us, and we'll help you with a refund or another flight, by the airline's rules.",
+  "say": "Please check the airline's app or the airport screens first, because they're the most up to date. If the airline cancels your flight, tell us, and we'll help you with a refund or another flight, by the airline's rules."
+ },
+ {
+  "id": "c550",
+  "key": "Baggage depends on the airline and the fare. You'll see the check in bag with each fare, and on your booking. Extra bags can be bought from the airline.",
+  "say": "Baggage depends on the airline and the fare. You'll see the check in bag with each fare, and on your booking. Extra bags can be bought from the airline."
+ },
+ {
+  "id": "c551",
+  "key": "You check in on the airline's own website or app, using your PNR and last name. It usually opens one or two days before the flight. Seats and meals can often be chosen there too.",
+  "say": "You check in on the airline's own website or app, using your PNR and last name. It usually opens one or two days before the flight. Seats and meals can often be chosen there too."
+ },
+ {
+  "id": "c552",
+  "key": "Reach the airport at least two hours before a flight within India, and three hours before an international flight.",
+  "say": "Reach the airport at least two hours before a flight within India, and three hours before an international flight."
+ },
+ {
+  "id": "c553",
+  "key": "Open Cars, choose airport transfer, local, or outstation, and enter your pickup and time. Pick a car and tap Book now, pay later. You see the price before you book.",
+  "say": "Open Cars, choose airport transfer, local, or outstation, and enter your pickup and time. Pick a car and tap Book now, pay later. You see the price before you book."
+ },
+ {
+  "id": "c554",
+  "key": "The driver's name, car number and your trip code come to your WhatsApp before the trip. You can also see the driver on the map from your booking page.",
+  "say": "The driver's name, car number and your trip code come to your WhatsApp before the trip. You can also see the driver on the map from your booking page."
+ },
+ {
+  "id": "c555",
+  "key": "I'm sorry. Open your booking page to see the driver on the map. If the driver isn't there or isn't answering, call us now on +91 88847 00008 and our team will sort it out.",
+  "say": "I'm sorry. Open your booking page to see the driver on the map. If the driver isn't there or isn't answering, call us now on eight eight eight four seven, zero zero zero zero eight and our team will sort it out."
+ },
+ {
+  "id": "c556",
+  "key": "Give the trip code to your driver only when you're in the right car. Check the car number first. That code starts your trip.",
+  "say": "Give the trip code to your driver only when you're in the right car. Check the car number first. That code starts your trip."
+ },
+ {
+  "id": "c557",
+  "key": "Open the cab booking from your WhatsApp link or My Bookings and tap Cancel. It's free until the time shown on the booking.",
+  "say": "Open the cab booking from your WhatsApp link or My Bookings and tap Cancel. It's free until the time shown on the booking."
+ },
+ {
+  "id": "c558",
+  "key": "Your booking shows what the fare covers. On trips priced by distance, tolls, parking and extra kilometres are added at the end. If a driver asks for more than that, don't pay it, and tell us.",
+  "say": "Your booking shows what the fare covers. On trips priced by distance, tolls, parking and extra kilometres are added at the end. If a driver asks for more than that, don't pay it, and tell us."
+ },
+ {
+  "id": "c559",
+  "key": "Tell us quickly, with your booking reference and what you left behind. Our team will contact the cab partner and let you know on WhatsApp.",
+  "say": "Tell us quickly, with your booking reference and what you left behind. Our team will contact the cab partner and let you know on WhatsApp."
+ },
+ {
+  "id": "c560",
+  "key": "For a trip of several days, a wedding or many cars, ask for quotes. Up to five verified cab partners send you their price, and you choose the one you like.",
+  "say": "For a trip of several days, a wedding or many cars, ask for quotes. Up to five verified cab partners send you their price, and you choose the one you like."
+ },
+ {
+  "id": "c561",
+  "key": "Open Cruises, choose where you sail from and where you want to go, and pick one you like. Send your details, and our team confirms the date and price before you pay.",
+  "say": "Open Cruises, choose where you sail from and where you want to go, and pick one you like. Send your details, and our team confirms the date and price before you pay."
+ },
+ {
+  "id": "c562",
+  "key": "Open Things to do and choose a place and date. Reserve it with your details, and nothing is charged now. We check with the operator, then send you your confirmation.",
+  "say": "Open Things to do and choose a place and date. Reserve it with your details, and nothing is charged now. We check with the operator, then send you your confirmation."
+ },
+ {
+  "id": "c563",
+  "key": "Your meeting point and time are on your voucher. Please arrive about fifteen minutes early, and message us on WhatsApp if you can't find it.",
+  "say": "Your meeting point and time are on your voucher. Please arrive about fifteen minutes early, and message us on WhatsApp if you can't find it."
+ },
+ {
+  "id": "c564",
+  "key": "Our visa team helps you apply. Open Visa, choose the country, and send your dates. They'll call you with the documents you need and the fee.",
+  "say": "Our visa team helps you apply. Open Visa, choose the country, and send your dates. They'll call you with the documents you need and the fee."
+ },
+ {
+  "id": "c565",
+  "key": "It depends on the country and your passport. Most ask for a passport valid for at least six months, photos, bank statements and your travel plan. Our visa team gives you the exact list.",
+  "say": "It depends on the country and your passport. Most ask for a passport valid for at least six months, photos, bank statements and your travel plan. Our visa team gives you the exact list."
+ },
+ {
+  "id": "c566",
+  "key": "The embassy decides how long it takes and whether to approve. For the latest on yours, share your reference and our visa team will message you on WhatsApp.",
+  "say": "The embassy decides how long it takes and whether to approve. For the latest on yours, share your reference and our visa team will message you on WhatsApp."
+ },
+ {
+  "id": "c567",
+  "key": "I'm sorry to hear that. The embassy makes that decision, and visa fees aren't returned. Our visa team can look at the reason with you, and tell you if you can apply again.",
+  "say": "I'm sorry to hear that. The embassy makes that decision, and visa fees aren't returned. Our visa team can look at the reason with you, and tell you if you can apply again."
+ },
+ {
+  "id": "c568",
+  "key": "Most countries want your passport to be valid for at least six months after you return, with blank pages for stamps. Please check this before you book.",
+  "say": "Most countries want your passport to be valid for at least six months after you return, with blank pages for stamps. Please check this before you book."
+ },
+ {
+  "id": "c569",
+  "key": "Yes, many trips can include your pet. Open Travel with your pet, and fill in your trip, your pet's details, photos and papers. Our team checks the rules and confirms. Sending it isn't a confirmed booking.",
+  "say": "Yes, many trips can include your pet. Open Travel with your pet, and fill in your trip, your pet's details, photos and papers. Our team checks the rules and confirms. Sending it isn't a confirmed booking."
+ },
+ {
+  "id": "c570",
+  "key": "Keep your pet's vaccination record and a recent health certificate from a vet. Flying abroad may also need a microchip and an import permit. The airline or train decides the final rule.",
+  "say": "Keep your pet's vaccination record and a recent health certificate from a vet. Flying abroad may also need a microchip and an import permit. The airline or train decides the final rule."
+ },
+ {
+  "id": "c571",
+  "key": "You can ask for travel insurance when you book a hotel. Our team sends you the plans and prices on WhatsApp, and you choose before paying.",
+  "say": "You can ask for travel insurance when you book a hotel. Our team sends you the plans and prices on WhatsApp, and you choose before paying."
+ },
+ {
+  "id": "c572",
+  "key": "For offsites, conferences and company trips, open Corporate and MICE and send a short brief. Our team replies with options within forty eight hours.",
+  "say": "For offsites, conferences and company trips, open Corporate and MICE and send a short brief. Our team replies with options within forty eight hours."
+ },
+ {
+  "id": "c573",
+  "key": "Right now, nothing is charged on our website. You send your booking, our team confirms it, and then shares how to pay. Please pay only with the details we send you from TripGalileo.",
+  "say": "Right now, nothing is charged on our website. You send your booking, our team confirms it, and then shares how to pay. Please pay only with the details we send you from TripGalileo."
+ },
+ {
+  "id": "c574",
+  "key": "For holidays, an advance of normally twenty five percent confirms the booking. The balance is due fifteen days before travel, unless your quote says something else.",
+  "say": "For holidays, an advance of normally twenty five percent confirms the booking. The balance is due fifteen days before travel, unless your quote says something else."
+ },
+ {
+  "id": "c575",
+  "key": "Our team sends it after your booking is confirmed. If you're expecting one and it hasn't come, share your booking reference and I'll ask the team to send it again.",
+  "say": "Our team sends it after your booking is confirmed. If you're expecting one and it hasn't come, share your booking reference and I'll ask the team to send it again."
+ },
+ {
+  "id": "c576",
+  "key": "Please don't pay again straight away. Check your bank messages first. If money has left your account, share your booking reference and the bank's transaction number, and our team will trace it.",
+  "say": "Please don't pay again straight away. Check your bank messages first. If money has left your account, share your booking reference and the bank's transaction number, and our team will trace it."
+ },
+ {
+  "id": "c577",
+  "key": "I'm sorry, let's get that checked. Share your booking reference and both transaction numbers. Our team will confirm it, and any extra payment goes back the way it came.",
+  "say": "I'm sorry, let's get that checked. Share your booking reference and both transaction numbers. Our team will confirm it, and any extra payment goes back the way it came."
+ },
+ {
+  "id": "c578",
+  "key": "Share your booking reference and the transaction number with our team on WhatsApp. They'll match your payment and send your receipt.",
+  "say": "Share your booking reference and the transaction number with our team on WhatsApp. They'll match your payment and send your receipt."
+ },
+ {
+  "id": "c579",
+  "key": "Monthly instalments aren't available on our website right now. Holidays can usually be paid as an advance and then the balance, and our team will explain your dates.",
+  "say": "Monthly instalments aren't available on our website right now. Holidays can usually be paid as an advance and then the balance, and our team will explain your dates."
+ },
+ {
+  "id": "c580",
+  "key": "Use the code HELLO500 for five hundred rupees off your first holiday, hotel or cab booking. It's for new customers, once per person, and our team takes it off your final price.",
+  "say": "Use the code hello five hundred for five hundred rupees off your first holiday, hotel or cab booking. It's for new customers, once per person, and our team takes it off your final price."
+ },
+ {
+  "id": "c581",
+  "key": "Check the spelling of the code first. HELLO500 works once, on your first booking, in rupees. If that's you and it still fails, tell us your booking reference and our team will check it.",
+  "say": "Check the spelling of the code first. hello five hundred works once, on your first booking, in rupees. If that's you and it still fails, tell us your booking reference and our team will check it."
+ },
+ {
+  "id": "c582",
+  "key": "Hotel and airline prices move all day. We check the price again just before booking, and we always show you the new total first. You never pay more without agreeing.",
+  "say": "Hotel and airline prices move all day. We check the price again just before booking, and we always show you the new total first. You never pay more without agreeing."
+ },
+ {
+  "id": "c583",
+  "key": "The price details on each booking show taxes and fees. Some hotels also collect a small local tax at the hotel, and we show that separately.",
+  "say": "The price details on each booking show taxes and fees. Some hotels also collect a small local tax at the hotel, and we show that separately."
+ },
+ {
+  "id": "c584",
+  "key": "Yes. When you book a hotel, open billing details and tick that you have a GST number. Enter it with your company name, and it will be on your invoice.",
+  "say": "Yes. When you book a hotel, open billing details and tick that you have a GST number. Enter it with your company name, and it will be on your invoice."
+ },
+ {
+  "id": "c585",
+  "key": "Tap the flag at the top to choose your country, language and currency. Prices in other currencies are a guide, and your final bill shows the exact amount.",
+  "say": "Tap the flag at the top to choose your country, language and currency. Prices in other currencies are a guide, and your final bill shows the exact amount."
+ },
+ {
+  "id": "c586",
+  "key": "Prices are often lower on weekdays and outside holidays, and when you book early. If you've seen a better price somewhere, share it with our team and they'll see what they can do.",
+  "say": "Prices are often lower on weekdays and outside holidays, and when you book early. If you've seen a better price somewhere, share it with our team and they'll see what they can do."
+ },
+ {
+  "id": "c587",
+  "key": "Open My Bookings, choose the trip, and tap Cancel. You'll see any charge before you confirm. For a holiday package, please write to your trip manager on WhatsApp or email.",
+  "say": "Open My Bookings, choose the trip, and tap Cancel. You'll see any charge before you confirm. For a holiday package, please write to your trip manager on WhatsApp or email."
+ },
+ {
+  "id": "c588",
+  "key": "For packages, cancelling thirty days or more before travel costs ten percent. From fifteen to twenty nine days it's fifty percent. In the last fifteen days there's no refund, unless your quote says otherwise.",
+  "say": "For packages, cancelling thirty days or more before travel costs ten percent. From fifteen to twenty nine days it's fifty percent. In the last fifteen days there's no refund, unless your quote says otherwise."
+ },
+ {
+  "id": "c589",
+  "key": "Once a refund is approved, it goes back the way you paid. It usually takes seven to fourteen working days after we receive the money from the hotel, airline or partner.",
+  "say": "Once a refund is approved, it goes back the way you paid. It usually takes seven to fourteen working days after we receive the money from the hotel, airline or partner."
+ },
+ {
+  "id": "c590",
+  "key": "Cancel the booking first, then the refund follows its cancellation rule. If you think you should get more, share your booking reference and the reason, and our team will review it.",
+  "say": "Cancel the booking first, then the refund follows its cancellation rule. If you think you should get more, share your booking reference and the reason, and our team will review it."
+ },
+ {
+  "id": "c591",
+  "key": "The refund is what's left after the cancellation charge and anything that can't be refunded, like some flight tickets and visa fees. Share your reference, and our team will send you the exact breakup.",
+  "say": "The refund is what's left after the cancellation charge and anything that can't be refunded, like some flight tickets and visa fees. Share your reference, and our team will send you the exact breakup."
+ },
+ {
+  "id": "c592",
+  "key": "Yes, dates can often be changed if the hotel, airline and partners allow it. There may be a charge. Share your booking reference and your new dates, and our team will check.",
+  "say": "Yes, dates can often be changed if the hotel, airline and partners allow it. There may be a charge. Share your booking reference and your new dates, and our team will check."
+ },
+ {
+  "id": "c593",
+  "key": "Tell us as early as you can, with the names and ages. Our team checks with the hotel, airline and cab, and tells you the new price before anything changes.",
+  "say": "Tell us as early as you can, with the names and ages. Our team checks with the hotel, airline and cab, and tells you the new price before anything changes."
+ },
+ {
+  "id": "c594",
+  "key": "Flight and train tickets, visa fees, permits and some peak season hotels follow the supplier's own rules, so they may not be refundable. We show this before you book.",
+  "say": "Flight and train tickets, visa fees, permits and some peak season hotels follow the supplier's own rules, so they may not be refundable. We show this before you book."
+ },
+ {
+  "id": "c595",
+  "key": "Weather, road closures or government orders can change a trip. If that happens, our team contacts you with other plans, and explains your options clearly.",
+  "say": "Weather, road closures or government orders can change a trip. If that happens, our team contacts you with other plans, and explains your options clearly."
+ },
+ {
+  "id": "c596",
+  "key": "I'm so sorry. Please message our team with your booking reference and any medical or official paper you have. They'll ask the hotel and airline to help, though each one decides for itself.",
+  "say": "I'm so sorry. Please message our team with your booking reference and any medical or official paper you have. They'll ask the hotel and airline to help, though each one decides for itself."
+ },
+ {
+  "id": "c597",
+  "key": "If anyone is in danger, call the local emergency number first. In India, that's one one two. Then call us on +91 88847 00008, and our team will help you with the trip.",
+  "say": "If anyone is in danger, call the local emergency number first. In India, that's one one two. Then call us on eight eight eight four seven, zero zero zero zero eight, and our team will help you with the trip."
+ },
+ {
+  "id": "c598",
+  "key": "I'm sorry your trip isn't going smoothly. Message your trip manager on WhatsApp, or call +91 88847 00008, with your booking reference and what's wrong. That's the fastest way to fix it while you're there.",
+  "say": "I'm sorry your trip isn't going smoothly. Message your trip manager on WhatsApp, or call eight eight eight four seven, zero zero zero zero eight, with your booking reference and what's wrong. That's the fastest way to fix it while you're there."
+ },
+ {
+  "id": "c599",
+  "key": "I'm sorry we let you down. Tell me what happened, with your booking reference. I'll send it to our team as a complaint, and they'll reply to you personally.",
+  "say": "I'm sorry we let you down. Tell me what happened, with your booking reference. I'll send it to our team as a complaint, and they'll reply to you personally."
+ },
+ {
+  "id": "c600",
+  "key": "I'm sorry you've been waiting. Give me your booking reference and mobile number, and I'll send a reminder to the team right now.",
+  "say": "I'm sorry you've been waiting. Give me your booking reference and mobile number, and I'll send a reminder to the team right now."
+ },
+ {
+  "id": "c601",
+  "key": "Report it to the local police and get a copy of the report. Then contact your country's nearest embassy. Call us too on +91 88847 00008, so we can help with hotels and flights while you wait.",
+  "say": "Report it to the local police and get a copy of the report. Then contact your country's nearest embassy. Call us too on eight eight eight four seven, zero zero zero zero eight, so we can help with hotels and flights while you wait."
+ },
+ {
+  "id": "c602",
+  "key": "Please don't pay, and don't share any code. TripGalileo never asks for your password or code. Send us a screenshot at support.tripgalileo@gmail.com, and our team will check it.",
+  "say": "Please don't pay, and don't share any code. TripGalileo never asks for your password or code. Send us a screenshot at support dot tripgalileo at gmail dot com, and our team will check it."
+ },
+ {
+  "id": "c603",
+  "key": "TripGalileo is a travel company based in Bangalore, powered by Jatta M Kommerce. Your prices, what's included and the cancellation rules are written down before you pay.",
+  "say": "TripGalileo is a travel company based in Bangalore, powered by Jatta M Kommerce. Your prices, what's included and the cancellation rules are written down before you pay."
+ },
+ {
+  "id": "c604",
+  "key": "Thank you, we'd love to hear it. Open the menu under your name and choose the feedback option. Your message goes straight to our team.",
+  "say": "Thank you, we'd love to hear it. Open the menu under your name and choose the feedback option. Your message goes straight to our team."
+ },
+ {
+  "id": "c605",
+  "key": "You can call or WhatsApp us on +91 88847 00008, or email support.tripgalileo@gmail.com. We usually reply within two working hours.",
+  "say": "You can call or WhatsApp us on eight eight eight four seven, zero zero zero zero eight, or email support dot tripgalileo at gmail dot com. We usually reply within two working hours."
+ },
+ {
+  "id": "c606",
+  "key": "Our office is open Monday to Saturday, from nine thirty in the morning to seven thirty in the evening, Indian time. WhatsApp is open all seven days, and I'm here any time.",
+  "say": "Our office is open Monday to Saturday, from nine thirty in the morning to seven thirty in the evening, Indian time. WhatsApp is open all seven days, and I'm here any time."
+ },
+ {
+  "id": "c607",
+  "key": "Our office is in Bangalore, at the World Trade Center in Malleswaram West. The full address and directions are on our Contact page.",
+  "say": "Our office is in Bangalore, at the World Trade Center in Malleswaram West. The full address and directions are on our Contact page."
+ },
+ {
+  "id": "c608",
+  "key": "Of course. I'm an AI, so let me pass you to our team. Tell me your booking reference, if you have one, and what you need. They'll message you on WhatsApp.",
+  "say": "Of course. I'm an AI, so let me pass you to our team. Tell me your booking reference, if you have one, and what you need. They'll message you on WhatsApp."
+ },
+ {
+  "id": "c609",
+  "key": "I can help you sign up, find a booking, understand a price, cancel, get a refund, or sort out a problem on your trip. Just ask me in your own words.",
+  "say": "I can help you sign up, find a booking, understand a price, cancel, get a refund, or sort out a problem on your trip. Just ask me in your own words."
+ },
+ {
+  "id": "c610",
+  "key": "Sorry about that. Please refresh the page, or close it and open it again. If it still doesn't work, tell me which page it was and what you saw, and I'll report it.",
+  "say": "Sorry about that. Please refresh the page, or close it and open it again. If it still doesn't work, tell me which page it was and what you saw, and I'll report it."
+ },
+ {
+  "id": "c611",
+  "key": "Tap the flag at the top of the page and choose your language. Our website works in more than two hundred languages.",
+  "say": "Tap the flag at the top of the page and choose your language. Our website works in more than two hundred languages."
+ },
+ {
+  "id": "c612",
+  "key": "Yes, we have an Android app. Open the app page on your phone and tap Download. On an iPhone, just use our website. Everything works there too.",
+  "say": "Yes, we have an Android app. Open the app page on your phone and tap Download. On an iPhone, just use our website. Everything works there too."
+ },
+ {
+  "id": "c613",
+  "key": "Your phone warns about any app that isn't from the Play Store. Tap Download anyway, then allow the install in Settings when it asks. The app page shows each step.",
+  "say": "Your phone warns about any app that isn't from the Play Store. Tap Download anyway, then allow the install in Settings when it asks. The app page shows each step."
+ },
+ {
+  "id": "c614",
+  "key": "Lexi is our chat assistant. Tap the round button at the bottom right, or select any words on a page and tap Ask Lexi. I'm here for support on video.",
+  "say": "Lexi is our chat assistant. Tap the round button at the bottom right, or select any words on a page and tap Ask Lexi. I'm here for support on video."
+ },
+ {
+  "id": "c615",
+  "key": "We use your details only for your bookings and to help you, and we never sell them. You can read exactly what we keep on our Privacy page.",
+  "say": "We use your details only for your bookings and to help you, and we never sell them. You can read exactly what we keep on our Privacy page."
+ },
+ {
+  "id": "c616",
+  "key": "You'll find our terms, and our cancellation and refund policy, at the bottom of every page. Ask me about any part that isn't clear.",
+  "say": "You'll find our terms, and our cancellation and refund policy, at the bottom of every page. Ask me about any part that isn't clear."
+ },
+ {
+  "id": "c617",
+  "key": "Thank you for your interest! Open Careers at the bottom of our website to see the jobs open now.",
+  "say": "Thank you for your interest! Open Careers at the bottom of our website to see the jobs open now."
+ },
+ {
+  "id": "c618",
+  "key": "Tap List your business at the top. Choose your kind of business, pick your package, and create your account. We check your details, then your free trial starts.",
+  "say": "Tap List your business at the top. Choose your kind of business, pick your package, and create your account. We check your details, then your free trial starts."
+ },
+ {
+  "id": "c619",
+  "key": "Every business gets a website with themes, its own CRM, and WhatsApp integration. If you already have a website, choose something else in its place. You can add more tools any time.",
+  "say": "Every business gets a website with themes, its own CRM, and WhatsApp integration. If you already have a website, choose something else in its place. You can add more tools any time."
+ },
+ {
+  "id": "c620",
+  "key": "The free trial is thirty days, and we don't ask for a card. After it ends you have seven more days to activate. Then the account locks, but your data stays safe.",
+  "say": "The free trial is thirty days, and we don't ask for a card. After it ends you have seven more days to activate. Then the account locks, but your data stays safe."
+ },
+ {
+  "id": "c621",
+  "key": "Open your portal and tap Send a new code for WhatsApp, or Send the email again. Confirming one of them is enough. Check your spam folder for the email.",
+  "say": "Open your portal and tap Send a new code for WhatsApp, or Send the email again. Confirming one of them is enough. Check your spam folder for the email."
+ },
+ {
+  "id": "c622",
+  "key": "Our team checks every new business before the trial starts. There's nothing for you to do. We email you as soon as you're approved.",
+  "say": "Our team checks every new business before the trial starts. There's nothing for you to do. We email you as soon as you're approved."
+ },
+ {
+  "id": "c623",
+  "key": "Sign in to your business portal and tap Open my CRM. One click and you're in. You can also change your CRM email or password there.",
+  "say": "Sign in to your business portal and tap Open my CRM. One click and you're in. You can also change your CRM email or password there."
+ },
+ {
+  "id": "c624",
+  "key": "In your CRM, open your team settings and add each person with their email. They get an invite, set their own password, and see only what you allow. Ask them to check spam too.",
+  "say": "In your CRM, open your team settings and add each person with their email. They get an invite, set their own password, and see only what you allow. Ask them to check spam too."
+ },
+ {
+  "id": "c625",
+  "key": "In your portal, tap Make my website. Pick a theme, add your name, logo and colours, and it's ready. It opens to visitors when your trial starts.",
+  "say": "In your portal, tap Make my website. Pick a theme, add your name, logo and colours, and it's ready. It opens to visitors when your trial starts."
+ },
+ {
+  "id": "c626",
+  "key": "Yes. In your portal, open Use your own web address and follow the steps. If you already have a website, keep it, and we'll help you bring its enquiries into your CRM.",
+  "say": "Yes. In your portal, open Use your own web address and follow the steps. If you already have a website, keep it, and we'll help you bring its enquiries into your CRM."
+ },
+ {
+  "id": "c627",
+  "key": "Open your portal and tap Activate now. Our team sends you the payment details, and your account opens as soon as it's paid. Your data is kept safe.",
+  "say": "Open your portal and tap Activate now. Our team sends you the payment details, and your account opens as soon as it's paid. Your data is kept safe."
+ },
+ {
+  "id": "c628",
+  "key": "The price of each tool is shown while you choose your package, and our team confirms the final price before you pay anything.",
+  "say": "The price of each tool is shown while you choose your package, and our team confirms the final price before you pay anything."
+ },
+ {
+  "id": "c629",
+  "key": "On the business sign in page, tap Forgot your password. We send a six digit code to your business WhatsApp number, and you can set a new password.",
+  "say": "On the business sign in page, tap Forgot your password. We send a six digit code to your business WhatsApp number, and you can set a new password."
+ },
+ {
+  "id": "c630",
+  "key": "Drivers sign in from Driver sign in at the bottom of the page. If a trip or your login isn't showing, ask your cab company first, then message us.",
+  "say": "Drivers sign in from Driver sign in at the bottom of the page. If a trip or your login isn't showing, ask your cab company first, then message us."
+ },
+ {
+  "id": "c631",
+  "key": "Hi, I'm Hannah, TripGalileo's AI support assistant. What can I help you with today?",
+  "say": "Hi, I'm Hannah, TripGalileo's AI support assistant. What can I help you with today?"
+ },
+ {
+  "id": "c632",
+  "key": "Welcome back! Hannah here, from TripGalileo support. What can I help you with?",
+  "say": "Welcome back! Hannah here, from TripGalileo support. What can I help you with?"
+ },
+ {
+  "id": "c633",
+  "key": "Is there anything else I can help you with?",
+  "say": "Is there anything else I can help you with?"
+ },
+ {
+  "id": "c634",
+  "key": "Did that solve it for you?",
+  "say": "Did that solve it for you?"
+ },
+ {
+  "id": "c635",
+  "key": "Wonderful, I'm glad that's sorted!",
+  "say": "Wonderful, I'm glad that's sorted!"
+ },
+ {
+  "id": "c636",
+  "key": "Sorry, I didn't catch that. Could you say it in a few simple words?",
+  "say": "Sorry, I didn't catch that. Could you say it in a few simple words?"
+ },
+ {
+  "id": "c637",
+  "key": "I want to get this right. Which one of these is closest to what you need?",
+  "say": "I want to get this right. Which one of these is closest to what you need?"
+ },
+ {
+  "id": "c638",
+  "key": "Good question. I've written the answer for you here.",
+  "say": "Good question. I've written the answer for you here."
+ },
+ {
+  "id": "c639",
+  "key": "Of course, I'm opening it for you now.",
+  "say": "Of course, I'm opening it for you now."
+ },
+ {
+  "id": "c640",
+  "key": "Could you type your booking reference? If you don't have one, just say no.",
+  "say": "Could you type your booking reference? If you don't have one, just say no."
+ },
+ {
+  "id": "c641",
+  "key": "Which mobile number should our team message you on?",
+  "say": "Which mobile number should our team message you on?"
+ },
+ {
+  "id": "c642",
+  "key": "Please tell me what happened, in your own words.",
+  "say": "Please tell me what happened, in your own words."
+ },
+ {
+  "id": "c643",
+  "key": "That number doesn't look right. Could you type it again, with ten digits?",
+  "say": "That number doesn't look right. Could you type it again, with ten digits?"
+ },
+ {
+  "id": "c644",
+  "key": "Thank you. I've sent this to our team with everything you told me. They'll message you on WhatsApp.",
+  "say": "Thank you. I've sent this to our team with everything you told me. They'll message you on WhatsApp."
+ },
+ {
+  "id": "c645",
+  "key": "I couldn't send that just now. Please message us on WhatsApp, on +91 88847 00008.",
+  "say": "I couldn't send that just now. Please message us on WhatsApp, on eight eight eight four seven, zero zero zero zero eight."
+ },
+ {
+  "id": "c646",
+  "key": "I'm really sorry about that. Let's sort it out together.",
+  "say": "I'm really sorry about that. Let's sort it out together."
+ },
+ {
+  "id": "c647",
+  "key": "One moment, let me check that for you.",
+  "say": "One moment, let me check that for you."
+ },
+ {
+  "id": "c648",
+  "key": "I don't want to guess on that one. Shall I send it to our team, so they can answer you properly?",
+  "say": "I don't want to guess on that one. Shall I send it to our team, so they can answer you properly?"
+ },
+ {
+  "id": "c649",
+  "key": "I'm here for TripGalileo support, so I may not be the best one for that. Is there something about your trip or account I can help with?",
+  "say": "I'm here for TripGalileo support, so I may not be the best one for that. Is there something about your trip or account I can help with?"
+ },
+ {
+  "id": "c650",
+  "key": "Yes, I'm an AI. My face and voice are made by a computer, and I answer from what TripGalileo has taught me. If I can't help, our team will.",
+  "say": "Yes, I'm an AI. My face and voice are made by a computer, and I answer from what TripGalileo has taught me. If I can't help, our team will."
+ },
+ {
+  "id": "c651",
+  "key": "You're very welcome!",
+  "say": "You're very welcome!"
+ },
+ {
+  "id": "c652",
+  "key": "Thank you for calling TripGalileo support. Have a wonderful day!",
+  "say": "Thank you for calling TripGalileo support. Have a wonderful day!"
+ },
+ {
+  "id": "c653",
+  "key": "Are you still there? Take your time, I'm listening.",
+  "say": "Are you still there? Take your time, I'm listening."
+ },
+ {
+  "id": "c654",
+  "key": "I'll write my answers in your language, right here beside me.",
+  "say": "I'll write my answers in your language, right here beside me."
+ }
+]
