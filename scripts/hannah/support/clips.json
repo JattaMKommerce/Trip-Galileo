@@ -525,6 +525,11 @@
   "say": "You can call or WhatsApp us on eight eight eight four seven, zero zero zero zero eight, or email support dot tripgalileo at gmail dot com. We usually reply within two working hours."
  },
  {
+  "id": "c659",
+  "key": "Please email us with your details at support.tripgalileo@gmail.com. Write your name, your mobile number, your booking reference and what you need, and our team will reply to you there.",
+  "say": "Please email us with your details at support dot tripgalileo at gmail dot com. Write your name, your mobile number, your booking reference and what you need, and our team will reply to you there."
+ },
+ {
   "id": "c606",
   "key": "Our office is open Monday to Saturday, from nine thirty in the morning to seven thirty in the evening, Indian time. WhatsApp is open all seven days, and I'm here any time.",
   "say": "Our office is open Monday to Saturday, from nine thirty in the morning to seven thirty in the evening, Indian time. WhatsApp is open all seven days, and I'm here any time."
@@ -648,6 +653,26 @@
   "id": "c630",
   "key": "Drivers sign in from Driver sign in at the bottom of the page. If a trip or your login isn't showing, ask your cab company first, then message us.",
   "say": "Drivers sign in from Driver sign in at the bottom of the page. If a trip or your login isn't showing, ask your cab company first, then message us."
+ },
+ {
+  "id": "c655",
+  "key": "Hello, welcome to TripGalileo video call support! I'm Hannah. How can I help you?",
+  "say": "Hello, welcome to TripGalileo video call support! I'm Hannah. How can I help you?"
+ },
+ {
+  "id": "c656",
+  "key": "Hello! It's so lovely to meet you. How can I help you today?",
+  "say": "Hello! It's so lovely to meet you. How can I help you today?"
+ },
+ {
+  "id": "c657",
+  "key": "I'm doing great, thank you for asking! I hope you're having a lovely day too. How can I help you?",
+  "say": "I'm doing great, thank you for asking! I hope you're having a lovely day too. How can I help you?"
+ },
+ {
+  "id": "c658",
+  "key": "Aww, thank you, that's so kind of you! Is there anything else I can help you with?",
+  "say": "Aww, thank you, that's so kind of you! Is there anything else I can help you with?"
  },
  {
   "id": "c631",

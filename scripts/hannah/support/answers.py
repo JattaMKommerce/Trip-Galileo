@@ -40,7 +40,7 @@ A('google-fail', 'might', "If Google sign in doesn't open, allow pop-ups for our
 A('signin-trouble', 'will', "Sorry about that. Refresh the page, check your internet, and try another way to sign in: mobile, email or Google. If it still fails, tell me and I'll send this to our team.", None,
   'i cannot sign in|unable to login|cannot login|login problem|login error|cannot access my account|account is not opening|sign in failed')
 A('change-number', 'might', "Your sign in number protects your account, so our team changes it for you. Please email support.tripgalileo@gmail.com from your registered email, with your old and new numbers.", None,
-  'change my mobile number|i lost my number|new phone number|update registered mobile|i changed my sim|old number not working')
+  'change my mobile number|i lost my number|new phone number|update registered mobile|i changed my sim|old number not working|can i change my number|change my number')
 A('signout', 'can', "Open the menu under your name at the top right and tap Sign out. On a shared computer, always sign out when you finish.", None,
   'how do i sign out|log out|logout|sign out of my account')
 A('account-safe', 'might', "Yes. We never show your password to anyone, and we never ask for your code or password on a call or in a chat. Please don't share them with anyone, even someone who says they're from TripGalileo.", None,
@@ -145,7 +145,7 @@ A('book-cab', 'will', "Open Cars, choose airport transfer, local, or outstation,
 A('driver-details', 'will', "The driver's name, car number and your trip code come to your WhatsApp before the trip. You can also see the driver on the map from your booking page.", '/account',
   'who is my driver|driver details|driver number|car number|driver not assigned|when will i get driver details|track my cab|where is my driver')
 A('driver-late', 'will', "I'm sorry. Open your booking page to see the driver on the map. If the driver isn't there or isn't answering, call us now on +91 88847 00008 and our team will sort it out.", '/account',
-  'driver has not come|cab is late|driver not answering|driver not picking up|cab did not arrive|driver cancelled|waiting for cab')
+  'driver has not come|cab is late|driver not answering|driver not picking up|cab did not arrive|driver cancelled|waiting for cab|my driver is late|driver is late')
 A('cab-otp', 'might', "Give the trip code to your driver only when you're in the right car. Check the car number first. That code starts your trip.", None,
   'what is trip otp|cab otp|start trip code|give otp to driver|ride code')
 A('cab-cancel', 'might', "Open the cab booking from your WhatsApp link or My Bookings and tap Cancel. It's free until the time shown on the booking.", '/account',
@@ -261,6 +261,8 @@ A('review', 'can', "Thank you, we'd love to hear it. Open the menu under your na
 group('Talking to our team')
 A('contact', 'will', "You can call or WhatsApp us on +91 88847 00008, or email support.tripgalileo@gmail.com. We usually reply within two working hours.", '/contact',
   'contact number|customer care number|phone number|email address|how can i contact you|whatsapp number|support email|helpline|reach you')
+A('email-us', 'will', "Please email us with your details at support.tripgalileo@gmail.com. Write your name, your mobile number, your booking reference and what you need, and our team will reply to you there.", '/contact',
+  'what is your email|support email|email id|email address of tripgalileo|can i email you|where do i email|mail id|send you an email|email support')
 A('hours', 'might', "Our office is open Monday to Saturday, from nine thirty in the morning to seven thirty in the evening, Indian time. WhatsApp is open all seven days, and I'm here any time.", '/contact',
   'working hours|when are you open|office timings|are you open on sunday|support timing|24 hours')
 A('office', 'can', "Our office is in Bangalore, at the World Trade Center in Malleswaram West. The full address and directions are on our Contact page.", '/contact',
@@ -320,6 +322,10 @@ A('partner-driver', 'can', "Drivers sign in from Driver sign in at the bottom of
 
 # ------------------------------------------------------------------------------------------------ what she says in the conversation itself (not questions)
 SAY = {
+    'welcome': "Hello, welcome to TripGalileo video call support! I'm Hannah. How can I help you?",
+    'hi': "Hello! It's so lovely to meet you. How can I help you today?",
+    'how-are-you': "I'm doing great, thank you for asking! I hope you're having a lovely day too. How can I help you?",
+    'kind': "Aww, thank you, that's so kind of you! Is there anything else I can help you with?",
     'hello': "Hi, I'm Hannah, TripGalileo's AI support assistant. What can I help you with today?",
     'hello-back': "Welcome back! Hannah here, from TripGalileo support. What can I help you with?",
     'more': "Is there anything else I can help you with?",

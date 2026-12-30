@@ -1,4 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { supportMail } from '../../services/supportEmail';
+import { startRing, stopRing } from '../../services/ringtone';
 import { ArrowUpRight, Check, LifeBuoy, List, Maximize2, Mic, MicOff, Minimize2, Minus, PhoneOff, Send, Sparkles, Volume2, VolumeX, X } from 'lucide-react';
 import { useSite } from '../../context/SiteContext';
 import { navigate } from '../../router';
@@ -24,7 +26,12 @@ import '../../styles/support-call.css';
  */
 const BASE = '/hannah-ai/';
 /** raised by scripts/hannah/support/install.py when new clips are installed */
-const CLIPS = '2';
+const CLIPS = '3';
+/** it rings this long before she picks up */
+const RING_MS = 6500;
+/** where the caller moved the window (distance from the right and bottom edges), remembered like Lexi's spot */
+const POS = 'tg.hannah.pos';
+interface Spot { r: number; b: number }
 export const SUPPORT_CALL_EVENT = 'tg:support-call';
 
 interface Player {
@@ -51,7 +58,9 @@ const ask = (i: SupportItem) => { const q = i.q[0]; return q.charAt(0).toUpperCa
 const TEAM_NOW = new Set(['human', 'complaint', 'no-reply']);
 const TEAM_OFFER = new Set(['booking-not-showing', 'signin-trouble', 'invoice', 'flight-names', 'flight-change', 'left-in-cab', 'visa-status', 'pay-link', 'pay-failed', 'charged-twice', 'pay-proof', 'change-dates', 'change-travellers', 'refund-howto', 'refund-less', 'emergency-cancel', 'site-problem', 'hotel-problem', 'driver-late', 'trip-problem', 'cab-extra', 'coupon-fail', 'biz-crm-login']);
 const TALK: [RegExp, string][] = [
-  [/^(hi+|hello|hey|hii+|good (morning|afternoon|evening)|namaste|hi hannah|hello hannah)$/, 'more'],
+  [/^(hi+|hello|hey|hii+|good (morning|afternoon|evening)|namaste|hi hannah|hello hannah|hey hannah|hi there|hello there)$/, 'hi'],
+  [/^(hi |hello |hey )?(hannah )?(how are you|how are you doing|how r u|how do you do|whats up|how is it going)( today| hannah)?$/, 'how-are-you'],
+  [/^(you are|youre|ur|u are) (so |very |really )?(nice|great|good|sweet|kind|lovely|amazing|awesome|beautiful|cute|the best|helpful)( hannah)?$|^(nice to meet you|good job|well done|i love you|love you)( hannah)?$/, 'kind'],
   [/^(thanks?|thank you|thank you so much|thx|ty|great|perfect|awesome|ok thanks|okay thank you|solved|it worked|that worked)\b/, 'thanks'],
   [/^(bye|goodbye|good bye|see you|end call|that is all|thats all|nothing else)\b/, 'bye'],
   [/\b(are you (an? )?(ai|robot|bot|real|human|machine|person))\b/, 'are-you-ai']
@@ -69,7 +78,7 @@ export const SupportCall: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const [failed, setFailed] = useState(false);
   const [lines, setLines] = useState<Line[]>([]);
   const [input, setInput] = useState('');
-  const [state, setState] = useState<'connecting' | 'ready' | 'talking' | 'listening' | 'thinking'>('connecting');
+  const [state, setState] = useState<'ringing' | 'ready' | 'talking' | 'listening' | 'thinking'>('ringing');
   const [muted, setMuted] = useState(false);
   const [mini, setMini] = useState(false);
   const [full, setFull] = useState(false);
@@ -82,6 +91,41 @@ export const SupportCall: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const stage = useRef<Stage>(null), offer = useRef(false), issue = useRef(''), about = useRef(''), refNo = useRef(''), dead = useRef(false), mutedNow = useRef(false);
   const all = useRef<Line[]>([]), sent = useRef(0), call = useRef(`support-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`), part = useRef(1);
   const english = chosenLanguage() === 'en';
+
+  // hold her picture and move: the window follows. A press that hardly moves is still a tap. The CSS keeps it on screen.
+  const [spot, setSpot] = useState<Spot | null>(() => {
+    try { const p = JSON.parse(localStorage.getItem(POS) || 'null') as Spot | null; return p && Number.isFinite(p.r) && Number.isFinite(p.b) ? p : null; } catch { return null; }
+  });
+  const box = useRef<HTMLElement>(null), dragged = useRef(false);
+  const drag = useRef<{ id: number; x: number; y: number; r: number; b: number; w: number; h: number; to: Spot | null; off: () => void } | null>(null);
+  useEffect(() => () => drag.current?.off(), []);
+  const dragStart = (e: React.PointerEvent<HTMLDivElement>) => {
+    dragged.current = false;
+    if (e.button !== 0 || drag.current || (!mini && (full || window.innerWidth <= 760 || (e.target as HTMLElement).closest('button')))) return;
+    const q = box.current!.getBoundingClientRect(), root = document.documentElement;
+    const off = () => { window.removeEventListener('pointermove', dragMove); window.removeEventListener('pointerup', dragEnd); window.removeEventListener('pointercancel', dragEnd); };
+    window.addEventListener('pointermove', dragMove); window.addEventListener('pointerup', dragEnd); window.addEventListener('pointercancel', dragEnd);
+    drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, r: root.clientWidth - q.right, b: window.innerHeight - q.bottom, w: q.width, h: q.height, to: null, off };
+  };
+  // the whole window is watched while the button is down: a quick pull leaves her picture before it has caught up
+  const dragMove = (e: PointerEvent) => {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    const dx = e.clientX - d.x, dy = e.clientY - d.y;
+    if (!d.to && Math.hypot(dx, dy) < 6) return;
+    const keep = (v: number, room: number) => Math.round(Math.max(8, Math.min(v, room - 8)));
+    d.to = { r: keep(d.r - dx, document.documentElement.clientWidth - d.w), b: keep(d.b - dy, window.innerHeight - d.h) };
+    setSpot(d.to);
+  };
+  const dragEnd = (e: PointerEvent) => {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    drag.current = null; d.off();
+    if (!d.to) return;
+    dragged.current = true;   // the click that follows the drag at once is not a tap
+    window.setTimeout(() => { dragged.current = false; }, 60);
+    try { localStorage.setItem(POS, JSON.stringify(d.to)); } catch { /* private mode */ }
+  };
 
   const add = useCallback((l: Omit<Line, 'at'>) => { all.current = [...all.current, { ...l, at: now() }]; setLines(all.current); }, []);
 
@@ -119,18 +163,26 @@ export const SupportCall: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   useEffect(() => {
     dead.current = false;
     let p: Player | null = null, gone = false;
+    // it rings first; she appears once her videos are here too
+    const rung = new Promise<void>((ok) => { window.setTimeout(ok, RING_MS); });
+    startRing();
     load().then((d) => {
       if (gone || !video.current || !win.NexoraHannahVideo) return;
       brain.current = supportBrain(d);
       setData(d);
       p = win.NexoraHannahVideo(video.current, { base: `${BASE}video/`, version: `5s${CLIPS}`, manifestUrl: `${BASE}video/manifest.json?v=5s${CLIPS}`, poster: `${BASE}video/poster.jpg?v=5` });
       player.current = p;
-      void p.ready.then(() => { if (!gone) say(d.say.hello); });
-    }).catch(() => { if (!gone) { setFailed(true); setState('ready'); } });
+      const first = () => [d.say.welcome, d.say.hello].find((x) => p!.has(x)) || d.say.welcome;
+      void p.ready.then(() => { if (!gone) p!.preload(first()); return rung; }).then(() => {
+        if (gone) return;
+        stopRing(true); setSecs(0); setState('ready');
+        say(first());
+      });
+    }).catch(() => { if (!gone) { stopRing(); setFailed(true); setState('ready'); } });
     const hidden = () => { if (document.visibilityState === 'hidden') flushNow.current(); };
     document.addEventListener('visibilitychange', hidden);
     const t = window.setInterval(() => setSecs((s) => s + 1), 1000);
-    return () => { gone = dead.current = true; flushNow.current(); window.clearInterval(t); document.removeEventListener('visibilitychange', hidden); mic.current?.abort(); stopSpeaking(); p?.destroy(); player.current = null; if (video.current) video.current.innerHTML = ''; };
+    return () => { gone = dead.current = true; stopRing(); flushNow.current(); window.clearInterval(t); document.removeEventListener('visibilitychange', hidden); mic.current?.abort(); stopSpeaking(); p?.destroy(); player.current = null; if (video.current) video.current.innerHTML = ''; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => { log.current?.scrollTo({ top: log.current.scrollHeight, behavior: 'smooth' }); }, [lines, state, topics]);
@@ -208,8 +260,11 @@ export const SupportCall: React.FC<{ onClose: () => void }> = ({ onClose }) => {
       if (YES.test(t)) return toTeam();
       if (NO.test(t)) { offer.current = false; return say(data.say.more); }
     }
+    // a greeting without its own clip yet: the nearest one she can say aloud
+    const near: Record<string, string> = { hi: data.say.hello, 'how-are-you': "I'm doing very well, thank you! How can I help you today?", kind: data.say.thanks };
+    const spoken = (k: string) => (english && near[k] && !player.current?.has(data.say[k]) ? near[k] : data.say[k]);
     const talk = few <= 6 ? TALK.find(([re]) => re.test(t)) : undefined;
-    if (talk) { say(data.say[talk[1]]); if (talk[1] === 'bye') window.setTimeout(() => { if (!dead.current) finish(); }, 5500); return; }
+    if (talk) { say(spoken(talk[1])); if (talk[1] === 'bye') window.setTimeout(() => { if (!dead.current) finish(); }, 5500); return; }
     if (few <= 3 && NO.test(t)) return say(data.say.more);
     issue.current = text;
     if (found.item) return answer(found.item);
@@ -246,30 +301,33 @@ export const SupportCall: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const open = (page: string) => { navigate(page); setFull(false); if (window.innerWidth < 760) setMini(true); };
 
   const wa = generateWhatsAppLink(tenant.whatsappNumber || tenant.contactPhone, 'Hi TripGalileo, I need help with my booking or account.');
-  const status = failed ? 'Not connected' : { connecting: 'Connecting…', ready: 'Ready to help', talking: 'Speaking', listening: 'Listening…', thinking: 'One moment…' }[state];
+  const status = failed ? 'Not connected' : { ringing: 'Calling…', ready: 'Ready to help', talking: 'Speaking', listening: 'Listening…', thinking: 'One moment…' }[state];
   const last = lines.length - 1;
+  const asked = [...lines].reverse().find((l) => l.who === 'user')?.text || '';
+  const ringing = state === 'ringing';
   return (
-    <section className={`sc${mini ? ' is-mini' : ''}${full && !mini ? ' is-full' : ''}`} role="dialog" aria-label="Video call support with Hannah" data-testid="support-call">
-      <div className={`sc-video is-${state}`}>
+    <section className={`sc${mini ? ' is-mini' : ''}${full && !mini ? ' is-full' : ''}`} ref={box} style={spot ? { '--sc-r': `${spot.r}px`, '--sc-b': `${spot.b}px` } as React.CSSProperties : undefined} role="dialog" aria-label="Video call support with Hannah" data-testid="support-call">
+      <div className={`sc-video is-${state}`} onPointerDown={dragStart} onDragStart={(e) => e.preventDefault()}>
         <div className="sc-face" ref={video} />
+        {state === 'ringing' && <div className="sc-ring" data-testid="sc-ring"><span><img src="/hannah-ai/video/profile.jpg" alt="" draggable={false} /></span><b>Hannah</b><small>TripGalileo support is ringing…</small></div>}
         <header className="sc-top">
           <div><b>Hannah</b><small className={failed ? 'is-off' : ''}><i />{status}</small></div>
-          <time>{`${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`}</time>
+          <time hidden={ringing}>{`${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`}</time>
           <button type="button" onClick={() => setFull(!full)} className="sc-fullbtn" aria-label={full ? 'Smaller window' : 'Full screen'} title={full ? 'Smaller window' : 'Full screen'}>{full ? <Minimize2 size={16} /> : <Maximize2 size={16} />}</button>
           <button type="button" onClick={() => setMini(true)} aria-label="Keep the call in a small window" title="Small window" data-testid="sc-mini"><Minus size={18} /></button>
         </header>
         {blocked && !muted && <button type="button" className="sc-tap" onClick={() => { player.current?.unblock(); setBlocked(false); }}><Volume2 size={16} /> Tap to hear Hannah</button>}
         <div className="sc-btns">
-          <button type="button" onClick={() => setMuted(!muted)} aria-pressed={muted} aria-label={muted ? 'Turn her sound on' : 'Mute Hannah'} title={muted ? 'Sound on' : 'Mute'}>{muted ? <VolumeX size={19} /> : <Volume2 size={19} />}</button>
-          <button type="button" className={state === 'listening' ? 'is-on' : ''} onClick={listen} disabled={!data || state === 'thinking'} aria-label={state === 'listening' ? 'Stop and send' : 'Talk to Hannah'} title={state === 'listening' ? 'Stop and send' : 'Talk'} data-testid="sc-mic">{Rec ? <Mic size={21} /> : <MicOff size={21} />}</button>
+          <button type="button" onClick={() => setMuted(!muted)} disabled={ringing} aria-pressed={muted} aria-label={muted ? 'Turn her sound on' : 'Mute Hannah'} title={muted ? 'Sound on' : 'Mute'}>{muted ? <VolumeX size={19} /> : <Volume2 size={19} />}</button>
+          <button type="button" className={state === 'listening' ? 'is-on' : ''} onClick={listen} disabled={!data || ringing || state === 'thinking'} aria-label={state === 'listening' ? 'Stop and send' : 'Talk to Hannah'} title={state === 'listening' ? 'Stop and send' : 'Talk'} data-testid="sc-mic">{Rec ? <Mic size={21} /> : <MicOff size={21} />}</button>
           <button type="button" className="is-end" onClick={finish} aria-label="End call" title="End call" data-testid="sc-end"><PhoneOff size={20} /></button>
         </div>
-        {mini && <button type="button" className="sc-back" onClick={() => setMini(false)} aria-label="Open the call again" data-testid="sc-back" />}
+        {mini && <button type="button" className="sc-back" onClick={() => { if (dragged.current) { dragged.current = false; return; } setMini(false); }} aria-label="Open the call again (drag to move)" title="Tap to open, drag to move" data-testid="sc-back" />}
       </div>
 
       <div className="sc-side">
         <div className="sc-log" ref={log} aria-live="polite">
-          {failed && <div className="sc-line is-bot"><p className="sc-words">I could not connect just now. Please check your internet and call again, or message our team on WhatsApp.</p><span className="sc-acts"><a href={wa} target="_blank" rel="noopener noreferrer">WhatsApp <ArrowUpRight size={14} /></a></span></div>}
+          {failed && <div className="sc-line is-bot"><p className="sc-words">I could not connect just now. Please check your internet and call again, or message our team on WhatsApp.</p><span className="sc-acts"><a href={wa} target="_blank" rel="noopener noreferrer">WhatsApp <ArrowUpRight size={14} /></a><a href={supportMail(asked)}>Email us <ArrowUpRight size={14} /></a></span></div>}
           {lines.map((l, i) => (
             <div key={i} className={`sc-line is-${l.who}`}>
               <p className="sc-words">{l.text}</p>
@@ -280,10 +338,11 @@ export const SupportCall: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                   {i === last && l.help && !stage.current && <>
                     {!offer.current && !(l.item && TEAM_OFFER.has(l.item.id)) && <button type="button" onClick={() => { issue.current = ''; add({ who: 'user', text: 'That solved it' }); say(data!.say.glad); }} data-testid="sc-solved"><Check size={14} /> Solved</button>}
                     <button type="button" onClick={toTeam} data-testid="sc-team"><LifeBuoy size={14} /> {offer.current || (l.item && TEAM_OFFER.has(l.item.id)) ? 'Send to our team' : 'I still need help'}</button>
+                    {(offer.current || !!l.item && (TEAM_NOW.has(l.item.id) || TEAM_OFFER.has(l.item.id) || ['contact', 'email-us'].includes(l.item.id))) && <a href={supportMail(asked)} data-testid="sc-email">Email us <ArrowUpRight size={14} /></a>}
                   </>}
                 </span>
               )}
-              {l.done && i === last && <span className="sc-acts"><a href={wa} target="_blank" rel="noopener noreferrer">WhatsApp <ArrowUpRight size={14} /></a></span>}
+              {l.done && i === last && <span className="sc-acts"><a href={wa} target="_blank" rel="noopener noreferrer">WhatsApp <ArrowUpRight size={14} /></a><a href={supportMail(asked)}>Email us <ArrowUpRight size={14} /></a></span>}
             </div>
           ))}
           {state === 'thinking' && <div className="sc-line is-bot sc-dots"><i /><i /><i /></div>}
@@ -298,8 +357,8 @@ export const SupportCall: React.FC<{ onClose: () => void }> = ({ onClose }) => {
         )}
         {note && <p className="sc-note" role="alert">{note}</p>}
         <form className="sc-in" onSubmit={(e) => { e.preventDefault(); const t = input; setInput(''); void heard(t); }}>
-          <button type="button" onClick={() => setTopics(!topics)} disabled={!data} aria-expanded={topics} aria-label="All support topics" title="All topics" data-testid="sc-all"><List size={18} /></button>
-          <input ref={field} value={input} onChange={(e) => setInput(e.target.value)} maxLength={400} disabled={!data} placeholder={state === 'listening' ? 'Listening…' : 'Type your question'} aria-label="Your question" enterKeyHint="send" autoComplete="off" />
+          <button type="button" onClick={() => setTopics(!topics)} disabled={!data || ringing} aria-expanded={topics} aria-label="All support topics" title="All topics" data-testid="sc-all"><List size={18} /></button>
+          <input ref={field} value={input} onChange={(e) => setInput(e.target.value)} maxLength={400} disabled={!data || ringing} placeholder={state === 'listening' ? 'Listening…' : 'Type your question'} aria-label="Your question" enterKeyHint="send" autoComplete="off" />
           <button type="submit" disabled={!input.trim() || !data || state === 'thinking' || state === 'listening'} aria-label="Send"><Send size={17} /></button>
         </form>
         <small className="sc-ai"><Sparkles size={11} /> Hannah is an AI. Never share a password or a code here.</small>

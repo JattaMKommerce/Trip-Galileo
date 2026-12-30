@@ -14,6 +14,9 @@ import { flightOptions } from '../../services/flights';
 import { chosenLanguage, languageName } from '../../utils/language';
 import { askGuide, runActions, speak, stopSpeaking, canSpeak, langCode, record, Recording, GuideAction, GuideAsk } from '../../services/guide';
 import { holidaySummary, localTrip, openLabel } from '../../services/lexiTrips';
+import { lexiGreets, lexiKnows, type Known } from '../../services/lexiKnows';
+import { supportMail } from '../../services/supportEmail';
+import { startRing } from '../../services/ringtone';
 import { useSupportCall } from '../../services/tester';
 import { ASK_LEXI_EVENT, type AskLexiDetail } from './AskLexi';
 /**
@@ -35,7 +38,8 @@ const PAGE_NAME: Record<string, string> = {
   '/': 'Home', '/packages': 'Holiday packages', '/domestic': 'India holidays', '/international': 'International holidays', '/group-tours': 'Group tours',
   '/make-your-own-package': 'the AI trip planner', '/flights': 'Flights', '/hotels': 'Hotels', '/cabs': 'Cabs', '/sightseeing': 'Things to do', '/cruises': 'Cruises', '/visa': 'Visa help',
   '/trip': 'your holiday cart', '/account': 'My bookings', '/account/profile': 'your profile', '/saved': 'your wishlist', '/enquiry': 'Plan my trip',
-  '/contact': 'Contact us', '/about': 'About us', '/blog': 'the travel blog', '/refund': 'Cancellation & refunds', '/terms': 'Terms', '/privacy': 'Privacy policy', '/business': 'TripGalileo for Business'
+  '/contact': 'Contact us', '/about': 'About us', '/blog': 'the travel blog', '/refund': 'Cancellation & refunds', '/terms': 'Terms', '/privacy': 'Privacy policy', '/business': 'TripGalileo for Business',
+  '/b2b': 'your business portal', '/b2b/login': 'the business sign-in', '/account/rewards': 'your rewards', '/pet-friendly': 'Pet travel', '/corporate-mice': 'Company trips', '/app': 'the Android app', '/quotes/new': 'Cab quotes'
 };
 const words = (slug: string) => slug.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 /** the button text for one of the guide's actions */
@@ -76,8 +80,8 @@ const clampPos = (p: DockPos): DockPos => ({
   r: Math.round(Math.min(Math.max(8, p.r), Math.max(8, window.innerWidth - BTN - 8))),
   b: Math.round(Math.min(Math.max(8, p.b), Math.max(8, window.innerHeight - BTN - 8)))
 });
-const WELCOME = "Hi, I'm Lexi 👋 Ask me about trips, visas or TripGalileo.";
-const WELCOME_GUIDE = "Hi, I'm Lexi 👋 Tap the mic and just talk, in any language, or type. I can find trips, take you to the right page and walk you through signing up, booking and paying.";
+const WELCOME = "Hello and welcome! I'm Lexi 👋 I'm so happy you're here. Ask me anything about trips, visas or TripGalileo.";
+const WELCOME_GUIDE = "Hello and welcome! I'm Lexi 👋 So happy you're here. Tap the mic and just talk, in any language, or type. I can find trips, take you to the right page and walk you through signing up, booking and paying.";
 const newSid = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, '0')).join('');
 const sid = () => {
   try { let v = sessionStorage.getItem(SID); if (!v) { v = newSid(); sessionStorage.setItem(SID, v); } return v; } catch { return newSid(); }
@@ -357,6 +361,16 @@ export const ContactDock: React.FC<{ tenant: TenantConfig; launcher?: boolean }>
       await runActions([own], (start) => openSignIn(undefined, start));
       return true;
     };
+    // what she knows by heart: TripGalileo's own answers, at once and without the AI
+    const tell = (k: Known) => {
+      const go: GuideAction[] = k.page && k.page.split('?')[0] !== window.location.pathname ? [{ type: 'navigate', to: k.page }] : [];
+      setMsgs((m) => [...m, { role: 'assistant', content: k.answer, actions: go.length ? go : undefined, offer: k.team || undefined, at: new Date().toISOString() }]);
+      setBusy(false);
+      say(k.answer);
+      if (k.team && !savedLead()) setEnquiry(true);
+    };
+    const inEnglish = !spokeIn.current || spokeIn.current.startsWith('en');
+    if (!sel && inEnglish) { const k = lexiGreets(text, String(client?.display_name || client?.name || '')) || await lexiKnows(text, guideOn && !guideDown.current); if (k) return tell(k); }
     // 0. the voice guide: explains the platform and takes the next step with the visitor
     // (a selection always asks the guide: known words and saved answers come even when the AI is busy)
     if (guideOn && (!guideDown.current || sel)) {
@@ -385,6 +399,8 @@ export const ContactDock: React.FC<{ tenant: TenantConfig; launcher?: boolean }>
       }
     }
     if (guideDown.current && !sel && await openOwn('')) return;
+    // the guide was busy just now, or passed it on: her best match before the backup bot
+    if (!sel && inEnglish && guideOn) { const k = await lexiKnows(text, false); if (k) return tell(k); }
     let answer = '';
     let offer = false;
     let lexiOff = false;   // Lexi said it's not something she can answer
@@ -431,10 +447,10 @@ export const ContactDock: React.FC<{ tenant: TenantConfig; launcher?: boolean }>
       answer = sel
         ? 'So many travellers are asking me right now. Please select it again in a few minutes and I will explain it.'
         : lexiOff
-        ? 'Sorry, I can only help with questions about TripGalileo. For anything else, send us an enquiry and our team will get back to you.'
+        ? 'Sorry, I can only help with questions about TripGalileo. For anything else, email us with your details at support.tripgalileo@gmail.com and our team will get back to you.'
         : SHOW_CONTACT
           ? "I couldn't find a good answer to that right now. Our travel team will happily help on WhatsApp or by email."
-          : "I couldn't find a good answer to that right now. Send us an enquiry and our travel team will get back to you.";
+          : "I couldn't find a good answer to that right now. Please email us with your details at support.tripgalileo@gmail.com, or leave your number here, and our team will get back to you.";
       offer = true;
     }
     setMsgs((m) => [...m, { role: 'assistant', content: answer, offer, at: new Date().toISOString() }]);
@@ -494,7 +510,7 @@ export const ContactDock: React.FC<{ tenant: TenantConfig; launcher?: boolean }>
   }, [ask]);
 
   // video call support (SupportCall, opened in App)
-  const startCall = () => { stopSpeaking(); flushLog(); setOpen(false); setTease(false); window.dispatchEvent(new Event('tg:support-call')); };
+  const startCall = () => { startRing(); stopSpeaking(); flushLog(); setOpen(false); setTease(false); window.dispatchEvent(new Event('tg:support-call')); };
 
   if (path.startsWith('/interactive-demo') || path.startsWith('/crm')) return null;
   return (
@@ -533,7 +549,10 @@ export const ContactDock: React.FC<{ tenant: TenantConfig; launcher?: boolean }>
                         <a href={mailto} onClick={openMail}><Mail size={14} /> {email}</a>
                       </>
                     ) : (
-                      !savedLead() && <button type="button" onClick={() => setEnquiry(true)}>Request a call back <ArrowUpRight size={13} /></button>
+                      <>
+                        {!savedLead() && <button type="button" onClick={() => setEnquiry(true)}>Request a call back <ArrowUpRight size={13} /></button>}
+                        <a href={supportMail(msgs[i - 1]?.role === 'user' ? msgs[i - 1].content : '')}><Mail size={14} /> Email us</a>
+                      </>
                     )}
                   </span>
                 )}

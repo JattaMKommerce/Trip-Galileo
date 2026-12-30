@@ -6,7 +6,7 @@
  */
 export interface SupportItem { id: string; answer: string; page: string | null; q: string[] }
 export interface SupportData { groups: { title: string; items: SupportItem[] }[]; say: Record<string, string> }
-export interface Understood { item: SupportItem | null; options: SupportItem[]; score: number }
+export interface Understood { item: SupportItem | null; options: SupportItem[]; score: number; /** every word said is one her answers know */ whole: boolean }
 
 const FILLER = new Set('a an the is are am was were be been i me my mine we our you your u it its this that these those to of for in on at by with and or so do does did can could would will shall should may please pls plz kindly hi hello hey dear sir madam mam hannah there here want need like know tell say about just very really some any get got have has had how what when which who why im ive id ill if then from as up out also too now still yet me who won write match hai ka ki ke ko kya mujhe mera meri'.split(' '));
 /** one word for each idea, so "taxi" finds the cab answers */
@@ -59,7 +59,7 @@ export function supportBrain(data: SupportData) {
     items,
     byId: (id: string) => items.find((x) => x.id === id) || null,
     understand(said: string): Understood {
-      if (ELSEWHERE.test(said)) return { item: null, options: [], score: 0 };
+      if (ELSEWHERE.test(said)) return { item: null, options: [], score: 0, whole: false };
       const all = raw(said).map(fix);
       let asked = [...new Set(all.filter((w) => !FILLER.has(w)).map(same))];
       if (!asked.length) asked = [...new Set(all.map(same))];
@@ -82,7 +82,7 @@ export function supportBrain(data: SupportData) {
       const top = ranked[0]?.[1] || 0, next = ranked[1]?.[1] || 0;
       const options = ranked.filter(([, s]) => s >= 0.38 && s >= top - 0.25).slice(0, 3).map(([id]) => items.find((x) => x.id === id)!);
       const sure = top >= 0.72 || (top >= 0.52 && top - next >= 0.07);
-      return { item: sure ? options[0] : null, options, score: top };
+      return { item: sure ? options[0] : null, options, score: top, whole: asked.every((w) => under.has(w)) };
     }
   };
 }

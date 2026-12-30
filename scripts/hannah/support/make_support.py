@@ -57,7 +57,7 @@ put(0, f"""# Hannah, TripGalileo support: her video answers (Kaggle, free GPU)
 
 Makes **{len(jobs)} video clips** of Hannah answering support questions: {answers} answers and {len(SAY)} conversation lines. They
 cover {asked} ways customers can ask, from sign-up to payment, refunds and business accounts. Same Hannah: her picture and
-voice are already inside, so there is **nothing to upload**. Allow roughly **{minutes // 60} to {minutes // 60 + 2} hours**.
+voice are already inside, so there is **nothing to upload**. Allow roughly **{f'{minutes} to {minutes + 20} minutes' if minutes < 60 else f'{minutes // 60} to {minutes // 60 + 2} hours'}**.
 
 **How to run (it works in the background, you can close the tab):**
 1. On the right, **Session options**: **Accelerator → GPU T4 x2**, and **Internet → On**
