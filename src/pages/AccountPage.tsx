@@ -446,7 +446,7 @@ export const AccountPage: React.FC<{ tab?: 'bookings' | 'profile' | 'pets' }> = 
                 ) : crmList.length === 0 && tripsHere.length === 0 ? (
                   <div className="empty-state" data-testid="bookings-empty">
                     <CalendarX size={32} style={{ color: 'var(--text-muted)', margin: '0 auto 10px' }} />
-                    <h3>No {CATS.find((c) => c.key === cat)?.label.toLowerCase()} yet</h3>
+                    <h3>No {CATS.find((c) => c.key === cat)?.label.toLowerCase().replace('all ', '')} yet</h3>
                     <p>Hotels, flights and holidays you book while signed in show here straight away. Trips booked with our team appear once they are linked to your account.</p>
                     <button type="button" className="btn btn-primary btn-sm" onClick={() => navigate(cat === 'flight' ? '/flights' : cat === 'hotel' ? '/hotels' : '/packages')}>
                       {cat === 'flight' ? 'Search flights' : cat === 'hotel' ? 'Find a hotel' : 'Explore holidays'} <ArrowRight size={14} />

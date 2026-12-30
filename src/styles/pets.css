@@ -1,5 +1,7 @@
 /* Pet-friendly travel (pages/PetFriendlyPage) */
 .pf-wrap { padding-top: 20px; }
+/* the site's top bar lies over the page (72px) */
+html:not(.is-app) .site-content-white > .pf-wrap { padding-top: 92px; }
 .pf-first { margin-bottom: 16px; }
 .pf-search { display: flex; gap: 14px; align-items: center; background: #fff; border: 1px solid var(--sm-border); border-radius: 12px; padding: 14px 16px; box-shadow: 0 8px 28px rgba(25, 30, 59, .06); }
 .pf-search-ico { width: 46px; height: 46px; flex: none; border-radius: 12px; display: grid; place-items: center; background: var(--sm-green-soft); color: var(--sm-green); }
