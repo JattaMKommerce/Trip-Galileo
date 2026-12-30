@@ -151,26 +151,62 @@ export const langCode = (nameOrCode: string) => {
   const hit = LANGUAGES.find(([c, n]) => c.toLowerCase() === s || n.toLowerCase() === s);
   return hit ? hit[0] : 'en';
 };
-export function speak(text: string, lang: string, onEnd?: () => void) {
-  if (!canSpeak()) { onEnd?.(); return; }
-  const synth = window.speechSynthesis;
-  synth.cancel();
-  const clean = text.replace(/[*_#`>]/g, '').replace(/https?:\/\/\S+/g, '').replace(/\s+/g, ' ').trim();
-  if (!clean) { onEnd?.(); return; }
-  const u = new SpeechSynthesisUtterance(clean.slice(0, 900));
-  const code = lang || 'en';
-  const voices = synth.getVoices();
-  const base = code.split('-')[0].toLowerCase();
-  const pick = voices.filter((v) => v.lang.toLowerCase().startsWith(base));
-  const v = (base === 'en' ? pick.find((x) => /en-(IN|GB)/i.test(x.lang) && /female|samantha|veena|google/i.test(x.name)) : null) || pick.find((x) => /google|natural|premium|enhanced/i.test(x.name)) || pick[0];
-  if (v) u.voice = v;
-  u.lang = v?.lang || code;
-  u.rate = 1.02;
-  u.onend = () => onEnd?.();
-  u.onerror = () => onEnd?.();
-  synth.speak(u);
+/** the site's language codes where the speech service uses another one */
+const SPEECH: Record<string, string> = { iw: 'he', jw: 'jv', tl: 'fil', no: 'nb', 'zh-CN': 'zh-CN', 'zh-TW': 'zh-TW' };
+/** women's and men's voices, by the names Apple, Microsoft and Google give them */
+const WOMAN = /\b(female|lekha|kiyara|vani|geeta|soumya|ananya|piya|heera|kalpana|swara|neerja|samantha|karen|moira|tessa|veena|m[oó]nica|paulina|marisol|isabela|soledad|sabina|helena|laura|elvira|dalia|am[eé]lie|audrey|aur[eé]lie|marie|hortense|julie|denise|anna|petra|helena|hedda|katja|alice|federica|emma|elsa|isabella|luciana|joana|catarina|fernanda|maria|heloisa|francisca|kyoko|o-ren|haruka|ayumi|nanami|yuna|heami|sunhi|ting-?ting|li-?mu|mei-?jia|sin-?ji|huihui|yaoyao|xiaoxiao|hanhan|tracy|milena|katya|irina|svetlana|zosia|ewa|paulina|zofia|yelda|laila|mariam|salma|zariyah|hoda|carmit|kanya|premwadee|linh|hoaimy|damayanti|gadis|ellen|claire|colette|fenna|alva|klara|hedvig|sofie|nora|pernille|sara|satu|noora|melina|athina|ioana|alina|zuzana|vlasta|m[aá]ria|t[uü]nde|noemi|lesya|polina|montse|joana|dilara|flo|sandy|shelley|grandma)\b/i;
+const MAN = /\b(male|rishi|hemant|madhur|ravi|prabhat|jorge|juan|diego|pablo|raul|alvaro|carlos|enrique|thomas|nicolas|paul|henri|daniel|markus|yannick|viktor|stefan|conrad|luca|cosimo|rocco|giuseppe|felipe|joaquim|otoya|hattori|ichiro|keita|kangkang|yunyang|danny|yuri|pavel|dmitry|krzysztof|adam|marek|cem|tolga|maged|tarik|naayf|shakir|asaf|pattara|minsu|an|andika|xander|frank|maarten|oskar|bengt|henrik|magnus|jon|onni|nikos|stefanos|andrei|jakub|filip|szabolcs|ostap|alex|fred|aaron|arthur|gordon|eddy|reed|rocko|ralph|grandpa|albert|bahh|bells|boing|bubbles|cellos|jester|organ|trinoids|whisper|wobble|zarvox|superstar|good news|bad news)\b/i;
+
+/** the voices of this device; browsers load them a moment late */
+const deviceVoices = () => new Promise<SpeechSynthesisVoice[]>((ok) => {
+  const synth = window.speechSynthesis, now = synth.getVoices();
+  if (now.length) return ok(now);
+  const done = () => { window.clearTimeout(t); synth.removeEventListener?.('voiceschanged', done); ok(synth.getVoices()); };
+  const t = window.setTimeout(done, 1500);
+  synth.addEventListener?.('voiceschanged', done);
+});
+/** the best voice for a language: a woman's voice first, then a natural one; null when the device has none */
+export async function voiceFor(lang: string): Promise<{ voice: SpeechSynthesisVoice | null; code: string; none: boolean }> {
+  const code = SPEECH[lang] || lang || 'en';
+  if (!canSpeak()) return { voice: null, code, none: true };
+  const all = await deviceVoices(), low = (x: string) => x.toLowerCase().replace('_', '-'), base = low(code).split('-')[0];
+  const good = (v: SpeechSynthesisVoice) => (WOMAN.test(v.name) ? 40 : MAN.test(v.name) ? -40 : 0) + (/natural|premium|enhanced|neural/i.test(v.name) ? 12 : /google/i.test(v.name) ? 10 : 0)
+    + (low(v.lang) === low(code) ? 6 : 0) + (base === 'en' && /en-(in|gb)/.test(low(v.lang)) ? 8 : 0) + (v.default ? 1 : 0);
+  const voice = all.filter((v) => low(v.lang).split('-')[0] === base).sort((a, b) => good(b) - good(a))[0] || null;
+  return { voice, code: voice?.lang.replace('_', '-') || code, none: all.length > 0 && !voice };
 }
-export const stopSpeaking = () => { if (canSpeak()) window.speechSynthesis.cancel(); };
+/** call it in a tap: iPhones let a page speak later only when it has spoken in a tap once */
+export function allowSpeech() {
+  if (!canSpeak()) return;
+  try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; window.speechSynthesis.speak(u); } catch { /* not needed there */ }
+}
+
+let speaking = 0;
+/** reads a text aloud; onEnd(false) when this device could not */
+export function speak(text: string, lang: string, onEnd?: (ok: boolean) => void) {
+  if (!canSpeak()) { onEnd?.(false); return; }
+  const synth = window.speechSynthesis, mine = ++speaking;
+  synth.cancel();
+  const clean = text.replace(/[*_#`>]/g, '').replace(/https?:\/\/\S+/g, '').replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 900);
+  if (!clean) { onEnd?.(true); return; }
+  // sentence by sentence: Chrome's online voices stop in the middle of a long text
+  const parts = clean.replace(/([.!?؟।॥])\s+/g, '$1\n').replace(/([。！？])/g, '$1\n').split('\n').flatMap((p) => (p.length > 180 ? p.replace(/([,;،、，])\s*/g, '$1\n').split('\n') : [p])).map((p) => p.trim()).filter(Boolean);
+  void voiceFor(lang).then(({ voice, code, none }) => {
+    if (mine !== speaking) return;
+    if (none) { onEnd?.(false); return; }
+    let over = false;
+    const end = (ok: boolean) => { if (!over && mine === speaking) { over = true; onEnd?.(ok); } };
+    parts.forEach((p, i) => {
+      const u = new SpeechSynthesisUtterance(p);
+      if (voice) u.voice = voice;
+      u.lang = code; u.rate = 1.02;
+      if (i === parts.length - 1) u.onend = () => end(true);
+      u.onerror = (e) => { if (e.error !== 'canceled' && e.error !== 'interrupted') end(false); };
+      synth.speak(u);
+    });
+  });
+}
+export const stopSpeaking = () => { speaking++; if (canSpeak()) window.speechSynthesis.cancel(); };
 
 /* ───── listening: record, then /api/voice.php turns it into text (any language) ───── */
 export interface Recording { stop: () => void }

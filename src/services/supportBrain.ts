@@ -59,6 +59,8 @@ export function supportBrain(data: SupportData) {
     items,
     byId: (id: string) => items.find((x) => x.id === id) || null,
     understand(said: string): Understood {
+      // Hindi, Arabic, Chinese …: she reads only the few Latin words in it ("OTP"), which is not enough to be sure
+      if ((said.match(/[^\u0000-\u024f\u2000-\u206f]/g) || []).length > 2) return { item: null, options: [], score: 0, whole: false };
       if (ELSEWHERE.test(said)) return { item: null, options: [], score: 0, whole: false };
       const all = raw(said).map(fix);
       let asked = [...new Set(all.filter((w) => !FILLER.has(w)).map(same))];

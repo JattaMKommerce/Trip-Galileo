@@ -1,14 +1,14 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { supportMail } from '../../services/supportEmail';
 import { startRing, stopRing } from '../../services/ringtone';
-import { ArrowUpRight, Check, LifeBuoy, List, Maximize2, Mic, MicOff, Minimize2, Minus, PhoneOff, Send, Sparkles, Volume2, VolumeX, X } from 'lucide-react';
+import { ArrowUpRight, Check, Headphones, LifeBuoy, List, Maximize2, Mic, MicOff, Minimize2, Minus, PhoneOff, Send, Sparkles, Video, Volume2, VolumeX, X } from 'lucide-react';
 import { useSite } from '../../context/SiteContext';
 import { navigate } from '../../router';
 import { askGuide, speak, stopSpeaking } from '../../services/guide';
 import { submitLead } from '../../services/leads';
 import { sendChatLog } from '../../services/chatLog';
 import { apiUrl } from '../../services/apiBase';
-import { chosenLanguage, languageName } from '../../utils/language';
+import { chosenLanguage, languageName, useLanguage } from '../../utils/language';
 import { supportBrain, type SupportData, type SupportItem } from '../../services/supportBrain';
 import { generateWhatsAppLink } from '../../utils/whatsapp';
 import '../../styles/support-call.css';
@@ -29,6 +29,8 @@ const BASE = '/hannah-ai/';
 const CLIPS = '3';
 /** it rings this long before she picks up */
 const RING_MS = 6500;
+/** other languages: an audio call, read by the device's voice (her videos are in English) */
+const AUDIO_HELLO = 'Hello! This is TripGalileo audio support. How can I help you?';
 /** where the caller moved the window (distance from the right and bottom edges), remembered like Lexi's spot */
 const POS = 'tg.hannah.pos';
 interface Spot { r: number; b: number }
@@ -67,6 +69,9 @@ const TALK: [RegExp, string][] = [
 ];
 const YES = /^(yes|yeah|yep|yup|ya|sure|ok|okay|please|yes please|haan|ha|do it|send it)\b/, NO = /^(no|nope|nah|none|dont have|do not have|i dont have|not now|skip|nahi)\b/;
 const plain = (s: string) => s.toLowerCase().replace(/['’]/g, '').replace(/[^\p{L}\p{N} ]+/gu, ' ').replace(/\s+/g, ' ').trim();
+/** the same in other languages, as the whole answer */
+const YES_ELSE = /^(हाँ|हां|हा|जी|जी हाँ|s[ií]|oui|sim|ja|da|да|evet|tak|نعم|ہاں|はい|是|好|네|예|ஆம்|అవును|ಹೌದು|അതെ|হ্যাঁ|હા|होय|ਹਾਂ|ya|có|ใช่)[\s.!।]*$/i, NO_ELSE = /^(नहीं|नही|ना|non|n[aã]o|nein|nee|нет|hay[ıi]r|nie|لا|نہیں|いいえ|不|没有|아니요|இல்லை|లేదు|ಇಲ್ಲ|ഇല്ല|না|ના|नाही|ਨਹੀਂ|tidak|kh[oô]ng|ไม่)[\s.!।]*$/i;
+const isYes = (s: string) => YES.test(plain(s)) || YES_ELSE.test(s.trim()), isNo = (s: string) => NO.test(plain(s)) || NO_ELSE.test(s.trim());
 const phoneOf = (s: string) => { const t = s.replace(/[\s().-]/g, '').match(/\+?\d{7,15}/)?.[0] || ''; return /^(\+?91|0)?[6-9]\d{9}$/.test(t) ? t.slice(-10) : /^\+\d{8,15}$/.test(t) ? t : ''; };
 /** a booking reference inside a sentence: letters followed by at least three digits, as in TG-2026-0012 */
 const refOf = (s: string) => s.match(/\b[a-z]{2,8}[-\s]?\d[\d-]{2,}\b/i)?.[0] || '';
@@ -90,7 +95,12 @@ export const SupportCall: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const player = useRef<Player | null>(null), brain = useRef<ReturnType<typeof supportBrain> | null>(null), mic = useRef<Recognizer | null>(null);
   const stage = useRef<Stage>(null), offer = useRef(false), issue = useRef(''), about = useRef(''), refNo = useRef(''), dead = useRef(false), mutedNow = useRef(false);
   const all = useRef<Line[]>([]), sent = useRef(0), call = useRef(`support-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`), part = useRef(1);
-  const english = chosenLanguage() === 'en';
+  const language = useLanguage();
+  const [videoAnyway, setVideoAnyway] = useState(false);   // another language, but the customer asked for Hannah in English
+  const english = language === 'en' || videoAnyway;
+  const [live, setLive] = useState(false);                 // she has picked up
+  const [audio, setAudio] = useState(false);               // the audio call has taken over
+  const [noVoice, setNoVoice] = useState(false);
 
   // hold her picture and move: the window follows. A press that hardly moves is still a tap. The CSS keeps it on screen.
   const [spot, setSpot] = useState<Spot | null>(() => {
@@ -142,11 +152,18 @@ export const SupportCall: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     }
     p?.cancel();
     setState('ready');
+    if (english || mutedNow.current) return;
     // the page translator rewrites the words on screen a moment later: read those
-    if (!english && !mutedNow.current) window.setTimeout(() => {
-      const el = [...(log.current?.querySelectorAll<HTMLElement>('.sc-line.is-bot .sc-words') || [])].pop();
-      if (el && !dead.current && !mutedNow.current) speak(el.innerText, chosenLanguage());
-    }, 1500);
+    const since = Date.now(), count = all.current.length;
+    const read = () => {
+      if (dead.current || mutedNow.current || all.current.length !== count) return;
+      const el = [...(log.current?.querySelectorAll<HTMLElement>('.sc-line.is-bot .sc-words') || [])].pop(), words = el?.innerText || '';
+      if (words.trim() === text.trim() && /^[\x20-\x7e’]*$/.test(text) && Date.now() - since < 3500) { window.setTimeout(read, 200); return; }
+      if (!words) return;
+      setState((s) => (s === 'ready' ? 'talking' : s));
+      speak(words, chosenLanguage(), (ok) => { if (dead.current) return; setNoVoice(!ok); setState((s) => (s === 'talking' ? 'ready' : s)); });
+    };
+    window.setTimeout(read, 250);
   }, [add, english]);
 
   const flush = useCallback(() => {
@@ -172,11 +189,9 @@ export const SupportCall: React.FC<{ onClose: () => void }> = ({ onClose }) => {
       setData(d);
       p = win.NexoraHannahVideo(video.current, { base: `${BASE}video/`, version: `5s${CLIPS}`, manifestUrl: `${BASE}video/manifest.json?v=5s${CLIPS}`, poster: `${BASE}video/poster.jpg?v=5` });
       player.current = p;
-      const first = () => [d.say.welcome, d.say.hello].find((x) => p!.has(x)) || d.say.welcome;
-      void p.ready.then(() => { if (!gone) p!.preload(first()); return rung; }).then(() => {
+      void p.ready.then(() => { if (!gone) p!.preload([d.say.welcome, d.say.hello].find((x) => p!.has(x)) || ''); return rung; }).then(() => {
         if (gone) return;
-        stopRing(true); setSecs(0); setState('ready');
-        say(first());
+        stopRing(true); setSecs(0); setState('ready'); setLive(true);
       });
     }).catch(() => { if (!gone) { stopRing(); setFailed(true); setState('ready'); } });
     const hidden = () => { if (document.visibilityState === 'hidden') flushNow.current(); };
@@ -185,6 +200,24 @@ export const SupportCall: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     return () => { gone = dead.current = true; stopRing(); flushNow.current(); window.clearInterval(t); document.removeEventListener('visibilitychange', hidden); mic.current?.abort(); stopSpeaking(); p?.destroy(); player.current = null; if (video.current) video.current.innerHTML = ''; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  // she picks up, or the language changes during the call: English is Hannah on video, any other language goes on as an audio call
+  const sayNow = useRef(say); sayNow.current = say;
+  useEffect(() => {
+    if (!live || !data) return;
+    const p = player.current;
+    if (english) {
+      setAudio(false); setNoVoice(false);
+      sayNow.current(all.current.length ? data.say.more : [data.say.welcome, data.say.hello].find((x) => p?.has(x)) || data.say.welcome);
+      return;
+    }
+    let left = false;
+    const over = () => { if (left || dead.current) return; left = true; window.clearTimeout(t); player.current?.cancel(); setBlocked(false); setAudio(true); sayNow.current(AUDIO_HELLO); };
+    const own = !!p?.has(data.say.handover), t = window.setTimeout(over, own ? 9000 : 4200);
+    stopSpeaking(); p?.cancel();
+    add({ who: 'bot', text: data.say.handover });
+    if (own) { setState('talking'); void p!.speak(data.say.handover, { onBlocked: () => { /* shown in writing */ }, onEnd: () => window.setTimeout(over, 500) }); }
+    return () => { left = true; window.clearTimeout(t); };
+  }, [live, english, data, add]);
   useEffect(() => { log.current?.scrollTo({ top: log.current.scrollHeight, behavior: 'smooth' }); }, [lines, state, topics]);
   useEffect(() => { mutedNow.current = muted; player.current?.setMuted(muted); if (muted) stopSpeaking(); }, [muted]);
 
@@ -239,11 +272,11 @@ export const SupportCall: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     if (stage.current === 'phone') {
       const n = phoneOf(text);
       if (n) return void send(n);
-      if (NO.test(t)) { stage.current = null; return say(data.say.more); }
+      if (isNo(text)) { stage.current = null; return say(data.say.more); }
       if (/\d/.test(t) || !found.item) return say(data.say['bad-phone']);
     } else if (stage.current === 'ref') {
-      if (!found.item || /\d/.test(t) || NO.test(t)) {
-        refNo.current = NO.test(t) ? '' : text.slice(0, 80);
+      if (!found.item || /\d/.test(t) || isNo(text)) {
+        refNo.current = isNo(text) ? '' : text.slice(0, 80);
         return askPhone();
       }
     } else if (stage.current === 'issue') {
@@ -257,15 +290,15 @@ export const SupportCall: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     stage.current = null;
 
     if (offer.current && few <= 4) {
-      if (YES.test(t)) return toTeam();
-      if (NO.test(t)) { offer.current = false; return say(data.say.more); }
+      if (isYes(text)) return toTeam();
+      if (isNo(text)) { offer.current = false; return say(data.say.more); }
     }
     // a greeting without its own clip yet: the nearest one she can say aloud
     const near: Record<string, string> = { hi: data.say.hello, 'how-are-you': "I'm doing very well, thank you! How can I help you today?", kind: data.say.thanks };
     const spoken = (k: string) => (english && near[k] && !player.current?.has(data.say[k]) ? near[k] : data.say[k]);
     const talk = few <= 6 ? TALK.find(([re]) => re.test(t)) : undefined;
     if (talk) { say(spoken(talk[1])); if (talk[1] === 'bye') window.setTimeout(() => { if (!dead.current) finish(); }, 5500); return; }
-    if (few <= 3 && NO.test(t)) return say(data.say.more);
+    if (few <= 3 && isNo(text)) return say(data.say.more);
     issue.current = text;
     if (found.item) return answer(found.item);
     if (found.options.length > 1) return say(data.say.pick, { options: found.options });
@@ -303,22 +336,25 @@ export const SupportCall: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const wa = generateWhatsAppLink(tenant.whatsappNumber || tenant.contactPhone, 'Hi TripGalileo, I need help with my booking or account.');
   const status = failed ? 'Not connected' : { ringing: 'Calling…', ready: 'Ready to help', talking: 'Speaking', listening: 'Listening…', thinking: 'One moment…' }[state];
   const last = lines.length - 1;
+  const greeted = live && (english || audio) && !lines.some((l) => l.who === 'user');
   const asked = [...lines].reverse().find((l) => l.who === 'user')?.text || '';
   const ringing = state === 'ringing';
   return (
-    <section className={`sc${mini ? ' is-mini' : ''}${full && !mini ? ' is-full' : ''}`} ref={box} style={spot ? { '--sc-r': `${spot.r}px`, '--sc-b': `${spot.b}px` } as React.CSSProperties : undefined} role="dialog" aria-label="Video call support with Hannah" data-testid="support-call">
-      <div className={`sc-video is-${state}`} onPointerDown={dragStart} onDragStart={(e) => e.preventDefault()}>
+    <section className={`sc${mini ? ' is-mini' : ''}${full && !mini ? ' is-full' : ''}`} ref={box} style={spot ? { '--sc-r': `${spot.r}px`, '--sc-b': `${spot.b}px` } as React.CSSProperties : undefined} role="dialog" aria-label={audio ? 'TripGalileo audio support' : 'Video call support with Hannah'} data-testid="support-call">
+      <div className={`sc-video is-${state}${audio ? ' is-audio' : ''}`} onPointerDown={dragStart} onDragStart={(e) => e.preventDefault()}>
         <div className="sc-face" ref={video} />
+        {audio && <div className={`sc-ring sc-audio${state === 'talking' ? ' is-on' : ''}`} data-testid="sc-audio"><span><Headphones size={34} /></span><b>TripGalileo audio support</b><div className="sc-wave" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /></div>
+          {!mini && <button type="button" onClick={() => { stopSpeaking(); setVideoAnyway(true); }} data-testid="sc-to-video"><Video size={14} /> English video with Hannah</button>}</div>}
         {state === 'ringing' && <div className="sc-ring" data-testid="sc-ring"><span><img src="/hannah-ai/video/profile.jpg" alt="" draggable={false} /></span><b>Hannah</b><small>TripGalileo support is ringing…</small></div>}
         <header className="sc-top">
-          <div><b>Hannah</b><small className={failed ? 'is-off' : ''}><i />{status}</small></div>
+          <div><b>{audio ? 'Audio support' : 'Hannah'}</b><small className={failed ? 'is-off' : ''}><i />{status}</small></div>
           <time hidden={ringing}>{`${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`}</time>
           <button type="button" onClick={() => setFull(!full)} className="sc-fullbtn" aria-label={full ? 'Smaller window' : 'Full screen'} title={full ? 'Smaller window' : 'Full screen'}>{full ? <Minimize2 size={16} /> : <Maximize2 size={16} />}</button>
           <button type="button" onClick={() => setMini(true)} aria-label="Keep the call in a small window" title="Small window" data-testid="sc-mini"><Minus size={18} /></button>
         </header>
         {blocked && !muted && <button type="button" className="sc-tap" onClick={() => { player.current?.unblock(); setBlocked(false); }}><Volume2 size={16} /> Tap to hear Hannah</button>}
         <div className="sc-btns">
-          <button type="button" onClick={() => setMuted(!muted)} disabled={ringing} aria-pressed={muted} aria-label={muted ? 'Turn her sound on' : 'Mute Hannah'} title={muted ? 'Sound on' : 'Mute'}>{muted ? <VolumeX size={19} /> : <Volume2 size={19} />}</button>
+          <button type="button" onClick={() => setMuted(!muted)} disabled={ringing} aria-pressed={muted} aria-label={muted ? 'Turn the sound on' : 'Mute'} title={muted ? 'Sound on' : 'Mute'}>{muted ? <VolumeX size={19} /> : <Volume2 size={19} />}</button>
           <button type="button" className={state === 'listening' ? 'is-on' : ''} onClick={listen} disabled={!data || ringing || state === 'thinking'} aria-label={state === 'listening' ? 'Stop and send' : 'Talk to Hannah'} title={state === 'listening' ? 'Stop and send' : 'Talk'} data-testid="sc-mic">{Rec ? <Mic size={21} /> : <MicOff size={21} />}</button>
           <button type="button" className="is-end" onClick={finish} aria-label="End call" title="End call" data-testid="sc-end"><PhoneOff size={20} /></button>
         </div>
@@ -346,7 +382,7 @@ export const SupportCall: React.FC<{ onClose: () => void }> = ({ onClose }) => {
             </div>
           ))}
           {state === 'thinking' && <div className="sc-line is-bot sc-dots"><i /><i /><i /></div>}
-          {data && lines.length === 1 && <span className="sc-opts">{FIRST.map((id) => brain.current?.byId(id)).filter((x): x is SupportItem => !!x).map((o) => <button key={o.id} type="button" onClick={() => { add({ who: 'user', text: ask(o) }); answer(o); }} data-testid="sc-first">{ask(o)}</button>)}</span>}
+          {data && greeted && <span className="sc-opts">{FIRST.map((id) => brain.current?.byId(id)).filter((x): x is SupportItem => !!x).map((o) => <button key={o.id} type="button" onClick={() => { add({ who: 'user', text: ask(o) }); answer(o); }} data-testid="sc-first">{ask(o)}</button>)}</span>}
         </div>
 
         {topics && data && (
@@ -355,13 +391,14 @@ export const SupportCall: React.FC<{ onClose: () => void }> = ({ onClose }) => {
             {data.groups.map((g) => <details key={g.title}><summary>{g.title}</summary>{g.items.map((o) => <button key={o.id} type="button" onClick={() => { setTopics(false); add({ who: 'user', text: ask(o) }); answer(o); }}>{ask(o)}</button>)}</details>)}
           </div>
         )}
+        {audio && noVoice && !muted && <p className="sc-note is-info" data-testid="sc-novoice">This device has no voice for your language, so the answers are in writing.</p>}
         {note && <p className="sc-note" role="alert">{note}</p>}
         <form className="sc-in" onSubmit={(e) => { e.preventDefault(); const t = input; setInput(''); void heard(t); }}>
           <button type="button" onClick={() => setTopics(!topics)} disabled={!data || ringing} aria-expanded={topics} aria-label="All support topics" title="All topics" data-testid="sc-all"><List size={18} /></button>
           <input ref={field} value={input} onChange={(e) => setInput(e.target.value)} maxLength={400} disabled={!data || ringing} placeholder={state === 'listening' ? 'Listening…' : 'Type your question'} aria-label="Your question" enterKeyHint="send" autoComplete="off" />
           <button type="submit" disabled={!input.trim() || !data || state === 'thinking' || state === 'listening'} aria-label="Send"><Send size={17} /></button>
         </form>
-        <small className="sc-ai"><Sparkles size={11} /> Hannah is an AI. Never share a password or a code here.</small>
+        <small className="sc-ai"><Sparkles size={11} /> {audio ? 'You are talking to an AI.' : 'Hannah is an AI.'} Never share a password or a code here.</small>
       </div>
     </section>
   );

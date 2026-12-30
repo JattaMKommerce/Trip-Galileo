@@ -65,6 +65,22 @@
 .sc.is-mini .sc-ring { padding: 0; } .sc.is-mini .sc-ring b, .sc.is-mini .sc-ring small { display: none; } .sc.is-mini .sc-ring span { width: 58px; height: 58px; margin: 0; }
 @keyframes sc-ring { from { transform: scale(1); opacity: 0.9; } to { transform: scale(1.75); opacity: 0; } }
 .sc-video.is-ringing .sc-top b, .sc-video.is-ringing .sc-top small { visibility: hidden; }
+/* the audio call, for languages other than English */
+.sc-audio { z-index: 1; }
+.sc-audio span { display: grid; place-items: center; width: 68px; height: 68px; margin-bottom: 7px; border-radius: 50%; background: rgba(255, 255, 255, 0.16); }
+.sc-audio:not(.is-on) span::before, .sc-audio:not(.is-on) span::after { animation: none; opacity: 0; }
+.sc-wave { display: flex; align-items: center; gap: 4px; height: 20px; }
+.sc-wave i { width: 4px; height: 5px; border-radius: 3px; background: #fff; opacity: 0.8; }
+.sc-audio.is-on .sc-wave i { animation: sc-wave 0.9s ease-in-out infinite; }
+.sc-wave i:nth-child(2n) { animation-delay: 0.15s !important; } .sc-wave i:nth-child(3n) { animation-delay: 0.32s !important; } .sc-wave i:nth-child(4) { animation-delay: 0.45s !important; }
+@keyframes sc-wave { 50% { height: 19px; } }
+.sc-audio button { position: absolute; z-index: 3; left: 12px; top: 58px; display: none; }
+.sc-video.is-audio { aspect-ratio: 16 / 11; }
+.sc-video.is-audio .sc-ring { padding: 14px 0 64px; }
+.sc-video.is-audio .sc-audio button { position: static; display: inline-flex; align-items: center; gap: 6px; margin-top: 5px; padding: 5px 12px; border: 1px solid rgba(255, 255, 255, 0.55); border-radius: 999px; background: rgba(255, 255, 255, 0.12); color: #fff; font-size: 12.5px; font-weight: 600; }
+.sc-video.is-audio::after { display: none; }
+.sc.is-mini .sc-video.is-audio { aspect-ratio: auto; } .sc.is-mini .sc-video.is-audio .sc-ring { padding: 0; gap: 8px; }
+.sc-note.is-info { color: var(--sm-text-2); }
 /* full screen: her on the left, the words on the right */
 .sc.is-full { inset: 0; width: auto; height: auto; border-radius: 0; flex-direction: row; }
 .sc.is-full .sc-video { flex: 1; aspect-ratio: auto; }

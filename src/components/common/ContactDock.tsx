@@ -12,7 +12,7 @@ import { useHolidayCart } from '../../services/holidayCart';
 import { MARKETPLACE_LIVE } from '../../services/marketplace';
 import { flightOptions } from '../../services/flights';
 import { chosenLanguage, languageName } from '../../utils/language';
-import { askGuide, runActions, speak, stopSpeaking, canSpeak, langCode, record, Recording, GuideAction, GuideAsk } from '../../services/guide';
+import { askGuide, runActions, speak, stopSpeaking, canSpeak, allowSpeech, langCode, record, Recording, GuideAction, GuideAsk } from '../../services/guide';
 import { holidaySummary, localTrip, openLabel } from '../../services/lexiTrips';
 import { lexiGreets, lexiKnows, type Known } from '../../services/lexiKnows';
 import { supportMail } from '../../services/supportEmail';
@@ -510,7 +510,7 @@ export const ContactDock: React.FC<{ tenant: TenantConfig; launcher?: boolean }>
   }, [ask]);
 
   // video call support (SupportCall, opened in App)
-  const startCall = () => { startRing(); stopSpeaking(); flushLog(); setOpen(false); setTease(false); window.dispatchEvent(new Event('tg:support-call')); };
+  const startCall = () => { startRing(); stopSpeaking(); if (chosenLanguage() !== 'en') allowSpeech(); flushLog(); setOpen(false); setTease(false); window.dispatchEvent(new Event('tg:support-call')); };
 
   if (path.startsWith('/interactive-demo') || path.startsWith('/crm')) return null;
   return (

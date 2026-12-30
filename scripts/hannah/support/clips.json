@@ -660,6 +660,11 @@
   "say": "Hello, welcome to TripGalileo video call support! I'm Hannah. How can I help you?"
  },
  {
+  "id": "c660",
+  "key": "Our audio support will assist you further in your language. One moment, please.",
+  "say": "Our audio support will assist you further in your language. One moment, please."
+ },
+ {
   "id": "c656",
   "key": "Hello! It's so lovely to meet you. How can I help you today?",
   "say": "Hello! It's so lovely to meet you. How can I help you today?"

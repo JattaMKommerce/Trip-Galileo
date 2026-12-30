@@ -323,6 +323,7 @@ A('partner-driver', 'can', "Drivers sign in from Driver sign in at the bottom of
 # ------------------------------------------------------------------------------------------------ what she says in the conversation itself (not questions)
 SAY = {
     'welcome': "Hello, welcome to TripGalileo video call support! I'm Hannah. How can I help you?",
+    'handover': "Our audio support will assist you further in your language. One moment, please.",
     'hi': "Hello! It's so lovely to meet you. How can I help you today?",
     'how-are-you': "I'm doing great, thank you for asking! I hope you're having a lovely day too. How can I help you?",
     'kind': "Aww, thank you, that's so kind of you! Is there anything else I can help you with?",
