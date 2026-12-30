@@ -216,6 +216,17 @@ html.whd-locked { overflow: hidden; }
 .whd-mini-map-foot span { display: flex; gap: 6px; align-items: flex-start; }
 .whd-mini-map-foot svg { flex: none; margin-top: 2px; }
 .whd-mini-map-foot .whd-link-btn { align-self: flex-start; }
+/* laptop: the chat sits under the overview, beside the price and the map; phone: price, chat, map */
+@media (min-width: 981px) {
+  .whd-top { grid-template-rows: auto 1fr; row-gap: 20px; }
+  .whd-top > .whd-rail { grid-column: 2; grid-row: 1 / span 2; }
+  .whd-top > .whd-ask { grid-column: 1; grid-row: 2; }
+}
+@media (max-width: 980px) {
+  .whd-top > .whd-rail { display: contents; }
+  .whd-top > .whd-ask { order: 1; }
+  .whd-rail > .whd-mini-map { order: 2; }
+}
 .whd-ask { border: 1px solid var(--sm-blue-line); border-radius: 12px; padding: 16px; background: linear-gradient(180deg, var(--sm-surface), #fff); }
 .whd-ask h3 { display: flex; align-items: center; gap: 7px; margin: 0 0 4px; font-size: 1rem; color: var(--hd-plum); }
 .whd-ask h3 svg { color: var(--hd-coral); }
