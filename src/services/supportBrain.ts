@@ -8,7 +8,7 @@ export interface SupportItem { id: string; answer: string; page: string | null; 
 export interface SupportData { groups: { title: string; items: SupportItem[] }[]; say: Record<string, string> }
 export interface Understood { item: SupportItem | null; options: SupportItem[]; score: number }
 
-const FILLER = new Set('a an the is are am was were be been i me my mine we our you your u it its this that these those to of for in on at by with and or so do does did can could would will shall should may please pls plz kindly hi hello hey dear sir madam mam hannah there here want need like know tell say about just very really some any get got have has had how what when which who why im ive id ill if then from as up out also too now still yet hai ka ki ke ko kya mujhe mera meri'.split(' '));
+const FILLER = new Set('a an the is are am was were be been i me my mine we our you your u it its this that these those to of for in on at by with and or so do does did can could would will shall should may please pls plz kindly hi hello hey dear sir madam mam hannah there here want need like know tell say about just very really some any get got have has had how what when which who why im ive id ill if then from as up out also too now still yet me who won write match hai ka ki ke ko kya mujhe mera meri'.split(' '));
 /** one word for each idea, so "taxi" finds the cab answers */
 const SAME: Record<string, string> = {};
 for (const line of [
@@ -22,7 +22,7 @@ const stem = (w: string) => (w.length > 5 && w.endsWith('ing') ? w.slice(0, -3) 
 /** something went wrong: such a question is not a "how do I" question */
 const TROUBLE = new Set(['cannot', 'not', 'problem', 'error', 'fail', 'wrong', 'invalid', 'stuck', 'bad', 'refus', 'deni', 'missing', 'nobody', 'issue', 'unable']);
 const SHORT: Record<string, string> = { cant: 'cannot', unable: 'cannot', failed: 'fail', failing: 'fail', failure: 'fail', missed: 'miss', saying: 'say', says: 'say', issue: 'problem', trouble: 'problem', why: 'why', dont: 'not', didnt: 'not', doesnt: 'not', isnt: 'not', wasnt: 'not', havent: 'not', hasnt: 'not', wont: 'not', arent: 'not', nt: 'not', never: 'not', nobody: 'nobody', msg: 'message', acc: 'account', pwd: 'password', pass: 'password', tkt: 'ticket', amt: 'amount' };
-const raw = (s: string) => s.toLowerCase().replace(/[’‘']/g, '').replace(/\b(sign|log)\s*(in|up)\b/g, (_, a, b) => (b === 'up' ? ' signup ' : ' signin ')).replace(/\be[\s-]?mail/g, 'email').replace(/\bcheck[\s-]?(in|out)\b/g, 'check$1').replace(/web[\s-]?site/g, 'website').replace(/\b(not able|no able|unable) to\b/g, 'cannot').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean);
+const raw = (s: string) => s.toLowerCase().replace(/[’‘']/g, '').replace(/\b(sign|log)\s*(in|up)\b/g, (_, _a, b) => (b === 'up' ? ' signup ' : ' signin ')).replace(/\be[\s-]?mail/g, 'email').replace(/\bcheck[\s-]?(in|out)\b/g, 'check$1').replace(/web[\s-]?site/g, 'website').replace(/\b(not able|no able|unable) to\b/g, 'cannot').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean);
 const same = (w: string) => { const x = SHORT[w] || w; return SAME[x] || SAME[stem(x)] || SHORT[stem(x)] || stem(x); };
 
 /** typing slips: one letter wrong, missing, extra or swapped (two in long words) */
@@ -70,7 +70,7 @@ export function supportBrain(data: SupportData) {
         // how much of her question was said, and how much of what was said it explains
         let s = (got / need) * 0.5 + (got / total) * 0.5;
         if (trouble !== way.w.some((w) => TROUBLE.has(w))) s -= 0.12;
-        if (got / total < 0.55) s = Math.min(s, 0.5);
+        if (got / total < 0.46) s = Math.min(s, 0.5);
         if (way.w.length > 1 && text.includes(` ${way.text} `)) s += 0.12;
         if (s > (best.get(way.item.id) || 0)) best.set(way.item.id, s);
       }
