@@ -272,7 +272,7 @@ const Join: React.FC<{ o: On; a: B2bAccount | null; set: (a: B2bAccount) => void
               <Text label="Email" type="email" auto="username" mode="email" {...field('email')} />
               <Text name="password" label="Password" must type="password" auto={have ? 'current-password' : 'new-password'} hint={have ? undefined : '8 or more, with a letter and a number'} value={password} on={(v) => { fixed('password'); setPassword(v); }} err={errs.password} />
               <button type="button" className="b2b-link" onClick={() => { setHave(!have); setErr(''); setErrs({}); }} data-testid="b2b-have">{have ? 'I am new, create an account' : 'I already have an account'}</button>
-              {have && <Link to="/b2b/login?forgot=1" className="b2b-link">Forgot your password?</Link>}
+              {have && <Link to="/b2b/login?forgot=1" className="b2b-link" onClick={() => { typedEmail = d.f.email; }}>Forgot your password?</Link>}
             </div>}
             {page === 'code' && <div className="b2b-fields">
               {edit ? <Text name={edit.what} label={edit.what === 'mobile' ? 'WhatsApp number' : 'Email'} must type={edit.what === 'mobile' ? 'text' : 'email'} auto={edit.what === 'mobile' ? 'tel' : 'email'} mode={edit.what === 'mobile' ? 'tel' : 'email'} value={edit.value} on={(value) => { fixed(edit.what); setEdit({ what: edit.what, value }); }} err={errs[edit.what]} />
@@ -296,17 +296,21 @@ const Join: React.FC<{ o: On; a: B2bAccount | null; set: (a: B2bAccount) => void
   );
 };
 
-// ------------------------------------------------------------------ sign in, and a new password by WhatsApp code
+// ------------------------------------------------------------------ sign in, and a new password by a code (WhatsApp, and the email once it is confirmed)
+/** the email typed at the checkout's sign-in, so "Forgot your password?" does not ask for it again */
+let typedEmail = '';
 const Login: React.FC<{ done: (a: B2bAccount) => void }> = ({ done }) => {
   const [mode, setMode] = useState<'in' | 'forgot' | 'reset'>(() => (/[?&]forgot=1/.test(window.location.search) ? 'forgot' : 'in'));
-  const [f, setF] = useState({ email: '', password: '', code: '' });
+  const [f, setF] = useState({ email: typedEmail, password: '', code: '' });
   const [errs, setErrs] = useState<Record<string, string>>({});
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   const field = (k: keyof typeof f) => ({ name: k, value: f[k], err: errs[k], on: (v: string) => setF((x) => ({ ...x, [k]: v })) });
   const to = (m: typeof mode) => { setErr(''); setErrs({}); setF((x) => ({ ...x, password: '', code: '' })); setMode(m); };
   const submit = async (e: React.FormEvent) => {
-    e.preventDefault(); setBusy(true); setErr(''); setErrs({});
+    e.preventDefault();
+    if (mode === 'forgot' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) return setErrs({ email: 'Enter a valid email.' });
+    setBusy(true); setErr(''); setErrs({});
     try {
       if (mode === 'forgot') { await b2bSend('/forgot', { email: f.email }); to('reset'); } else done(await b2bPost(mode === 'in' ? '/login' : '/reset', f));
     } catch (x) { setErr((x as Error).message); setErrs(x instanceof CabApiError ? x.fields : {}); } finally { setBusy(false); }
@@ -316,12 +320,13 @@ const Login: React.FC<{ done: (a: B2bAccount) => void }> = ({ done }) => {
       <div className="b2b-wrap b2b-body has-photo">
         <div className="b2b-main">
           <h1>{mode === 'in' ? 'Sign in to your business' : mode === 'forgot' ? 'Forgot your password?' : 'Choose a new password'}</h1>
-          <p className="b2b-sub">{mode === 'in' ? 'Use the email you joined with.' : mode === 'forgot' ? 'We send a 6-digit code to your WhatsApp number.' : 'If this email has an account, a code is on its way to its WhatsApp number.'}</p>
+          <p className="b2b-sub">{mode === 'in' ? 'Use the email and password you joined with. Your CRM has its own password.' : mode === 'forgot' ? 'Enter the email you joined with. We send a 6-digit code to the WhatsApp number of that account.' : <>If <b>{f.email.trim()}</b> has a business account, a 6-digit code is on its way to its WhatsApp number.</>}</p>
           <div className="b2b-fields">
             {mode !== 'reset' && <Text label="Email" type="email" auto="username" mode="email" {...field('email')} />}
             {mode === 'reset' && <CodeBox value={f.code} bad={!!errs.code} on={(v) => setF((x) => ({ ...x, code: v }))} />}
             {mode !== 'forgot' && <Text label={mode === 'in' ? 'Password' : 'New password'} hint={mode === 'reset' ? '8 or more, with a letter and a number' : undefined} type="password" auto={mode === 'in' ? 'current-password' : 'new-password'} {...field('password')} />}
             {mode === 'in' && <button type="button" className="b2b-link" onClick={() => to('forgot')}>Forgot your password?</button>}
+            {mode === 'reset' && <p className="b2b-sub" data-testid="b2b-nocode">No code after a minute? You may have joined with a different email. <button type="button" className="b2b-link" onClick={() => to('forgot')}>Try another email</button></p>}
           </div>
           {err && <p className="b2b-alert" role="alert">{err}</p>}
         </div>
