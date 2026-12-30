@@ -128,7 +128,8 @@ html:has([aria-modal="true"]:not(.cdock-panel), .modal-backdrop, .tb-backdrop) .
 @media (prefers-reduced-motion: reduce) { .tg-guide-spot, .cdock-in button.cdock-mic.is-on { animation: none; } }
 
 /* Ask Lexi: the small button beside selected text, and the "About: …" chip in the chat */
-.ask-lexi { position: fixed; z-index: 4500; transform: translate(-50%, 0); display: inline-flex; align-items: center; gap: 9px; padding: 6px 18px 6px 6px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.45); border-radius: 999px;
+/* above pop-ups (hotel pictures, filters, price lock), whose text can be asked about too */
+.ask-lexi { position: fixed; z-index: 9500; transform: translate(-50%, 0); display: inline-flex; align-items: center; gap: 9px; padding: 6px 18px 6px 6px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.45); border-radius: 999px;
   background: linear-gradient(115deg, #4B1FD6 0%, #9B22D8 38%, #E0388F 70%, #FF8A3D 100%); background-size: 220% 100%; color: #fff; font: 700 15px/1 'Plus Jakarta Sans', system-ui, sans-serif; letter-spacing: 0.01em;
   box-shadow: 0 12px 30px rgba(110, 34, 220, 0.36), 0 2px 6px rgba(25, 30, 59, 0.18), 0 0 0 5px rgba(155, 34, 216, 0.12); cursor: pointer; white-space: nowrap;
   animation: ask-lexi-in 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.2), ask-lexi-flow 5s ease-in-out infinite alternate; -webkit-user-select: none; user-select: none; transition: box-shadow 0.15s, filter 0.15s; }

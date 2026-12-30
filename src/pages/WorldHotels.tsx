@@ -859,10 +859,10 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
                 <section className="rb-card" data-testid="ck-review">
                   <h3 className="cab-step-title">Check everything once</h3>
                   <dl className="ck-rev">
-                    <div><dt>Main guest</dt><dd>{who.first_name} {who.last_name}<small>{who.email} · {who.mobile}</small></dd><button type="button" onClick={() => setCk(0)}>Edit</button></div>
-                    {others.some((x) => x.trim()) && <div><dt>Other guests</dt><dd>{others.filter((x) => x.trim()).join(', ')}</dd><button type="button" onClick={() => setCk(0)}>Edit</button></div>}
-                    {who.special_requests && <div><dt>Requests</dt><dd>{who.special_requests}</dd><button type="button" onClick={() => setCk(0)}>Edit</button></div>}
-                    <div><dt>Billing</dt><dd>{bill.name || `${who.first_name} ${who.last_name}`}<small>{[bill.address, bill.city, bill.state, bill.pincode].filter(Boolean).join(', ')}{bill.gst ? ` · GSTIN ${bill.gstin} (${bill.company})` : ''}</small></dd><button type="button" onClick={() => setCk(1)}>Edit</button></div>
+                    <div data-no-ask><dt>Main guest</dt><dd>{who.first_name} {who.last_name}<small>{who.email} · {who.mobile}</small></dd><button type="button" onClick={() => setCk(0)}>Edit</button></div>
+                    {others.some((x) => x.trim()) && <div data-no-ask><dt>Other guests</dt><dd>{others.filter((x) => x.trim()).join(', ')}</dd><button type="button" onClick={() => setCk(0)}>Edit</button></div>}
+                    {who.special_requests && <div data-no-ask><dt>Requests</dt><dd>{who.special_requests}</dd><button type="button" onClick={() => setCk(0)}>Edit</button></div>}
+                    <div data-no-ask><dt>Billing</dt><dd>{bill.name || `${who.first_name} ${who.last_name}`}<small>{[bill.address, bill.city, bill.state, bill.pincode].filter(Boolean).join(', ')}{bill.gst ? ` · GSTIN ${bill.gstin} (${bill.company})` : ''}</small></dd><button type="button" onClick={() => setCk(1)}>Edit</button></div>
                     <div><dt>Room</dt><dd>{offer.name}<small>{offer.board || 'Room only'} · <CancelLine o={offer} /></small></dd><button type="button" onClick={() => setCk(2)}>Change</button></div>
                     <div><dt>Add-ons</dt><dd>{[prefs.meal_pref && `${prefs.meal_pref} food`, prefs.allergies && `allergies: ${prefs.allergies}`, prefs.arrival_time && `arriving ${prefs.arrival_time}`, prefs.pickup && (tester ? `pick-up (${transferName(carOf())})` : 'pick-up'), prefs.drop && (tester ? `drop (${transferName(carOf())})` : 'drop'), prefs.pet && 'with a pet', ...acts].filter(Boolean).join(' · ') || 'None'}</dd><button type="button" onClick={() => setCk(2)}>Edit</button></div>
                     <div><dt>Insurance</dt><dd>{insurance === 'yes' ? 'Yes: our team sends the plans' : 'No'}</dd><button type="button" onClick={() => setCk(2)}>Edit</button></div>
