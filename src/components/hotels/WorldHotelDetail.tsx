@@ -4,7 +4,8 @@ import { createPortal } from 'react-dom';
 import { PriceDates } from './PriceDates';
 import { HotelMap } from './HotelMap';
 import { ThingsToDo } from './ThingsToDo';
-import { BedDouble, Camera, CheckCircle2, ChevronLeft, ChevronRight, Coffee, Eye, MapPin, Maximize2, Navigation, Plane, Send, Sparkles, Star, ThumbsDown, ThumbsUp, Users, X, XCircle } from 'lucide-react';
+import { HotelAssistant, type HotelPart } from './HotelAssistant';
+import { BedDouble, Camera, CheckCircle2, ChevronLeft, ChevronRight, Coffee, Eye, MapPin, Maximize2, Navigation, Plane, Star, ThumbsDown, ThumbsUp, Users, X, XCircle } from 'lucide-react';
 import type { WorldHotelCard } from './WorldResults';
 import '../../styles/hotel-detail.css';
 
@@ -223,29 +224,6 @@ const Reviews: React.FC<{ r: DetailReviews | null | undefined; rating: number; c
 
 type Tab = 'rooms' | 'amenities' | 'reviews' | 'rules' | 'location' | 'similar' | 'todo';
 
-/** "Questions? Just ask": opens Lexi, the site's AI assistant, already asking about this hotel */
-const ASK_STARTERS = ['Is breakfast included?', 'How far is the airport?', 'Is there parking?', 'Is it good for families?'];
-const AskLexi: React.FC<{ hotel: string; city: string }> = ({ hotel, city }) => {
-  const [q, setQ] = useState('');
-  const ask = (text: string) => {
-    const t = text.trim();
-    if (!t) return;
-    window.dispatchEvent(new CustomEvent('tg:open-chat', { detail: { question: `About ${hotel}${city ? `, ${city}` : ''}: ${t}` } }));
-    setQ('');
-  };
-  return (
-    <section className="whd-ask" aria-label="Ask about this hotel" data-testid="whd-ask">
-      <h3><Sparkles size={16} /> Questions? Just ask</h3>
-      <p>Lexi, our AI assistant, answers about this hotel, the area and your stay.</p>
-      <form onSubmit={(e) => { e.preventDefault(); ask(q); }}>
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ask about this hotel" maxLength={200} aria-label="Your question about this hotel" data-testid="whd-ask-input" />
-        <button type="submit" aria-label="Ask Lexi" disabled={!q.trim()}><Send size={15} /></button>
-      </form>
-      <div className="whd-ask-chips">{ASK_STARTERS.map((x) => <button type="button" key={x} onClick={() => ask(x)}>{x}</button>)}</div>
-    </section>
-  );
-};
-
 export const WorldHotelDetail: React.FC<Props> = ({ view, canBook, busy, similar, onChoose, onAsk, onOpenHotel, onBack, onDay, childrenAges = '' }) => {
   const h = view.hotel;
   const stay = view.stay;
@@ -343,6 +321,14 @@ export const WorldHotelDetail: React.FC<Props> = ({ view, canBook, busy, similar
   const go = (t: Tab) => {
     setActive(t);
     refs[t].current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  /** the assistant shows a part of the page; false when this hotel does not have it */
+  const goPart = (p: HotelPart) => {
+    if (p === 'photos') { if (groups.length) openGroup('All photos'); return groups.length > 0; }
+    const there = tabs.some(([k, , on]) => k === p && on);
+    if (there) go(p);
+    return there;
   };
 
   const tiles = groups[0]?.photos || [];
@@ -455,7 +441,8 @@ export const WorldHotelDetail: React.FC<Props> = ({ view, canBook, busy, similar
             </div>
           )}
 
-          <AskLexi hotel={h.name} city={h.city} />
+          <HotelAssistant key={h.id} hotelId={h.id} hotel={h.name} offers={view.offers} stay={stay} money={money} canBook={canBook} busy={busy} onTeam={onAsk} onGo={goPart}
+            onBook={(id) => { const o = view.offers.find((x) => x.offerId === id); if (o) onChoose(o); }} />
         </div>
       </div>
 
