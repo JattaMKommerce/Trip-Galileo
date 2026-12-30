@@ -250,6 +250,9 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
   /** the city found from the visitor's location ("Stays near you"), or a note when it could not be found */
   const [near, setNear] = useState<{ city?: string; note?: string; busy?: boolean }>({});
   /** the newest search: an older one that answers late must not replace it */
+  // the visitor went to another page while a search ran: its answer must not touch the address any more
+  const left = useRef(false);
+  useEffect(() => { left.current = false; return () => { left.current = true; }; }, []);
   const searchNo = useRef(0);
   /** every hotel our partner lists, with filters ("All hotels"), instead of a destination search */
   const [all, setAll] = useState(q.get('all') === '1');
@@ -397,7 +400,7 @@ export const WorldHotels: React.FC<{ opts: WorldOptions }> = ({ opts }) => {
       setMoreError('');
       const no = ++searchNo.current;
       const found = withListed(await stayApi<SearchResult>('/world/search', q));
-      if (no !== searchNo.current) return;
+      if (no !== searchNo.current || left.current) return;
       setResults(found);
       setAsked(q);
       // the search stays in the address (refresh or share it) and is offered again next visit

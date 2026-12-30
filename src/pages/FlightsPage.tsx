@@ -193,6 +193,9 @@ const FlightBooker: React.FC<{ opts: FlightOptions }> = ({ opts }) => {
   const [detailsKey, setDetailsKey] = useState('');
   // the lowest fare on the days around the search (real searches on the server; null = no flight that day)
   const [days, setDays] = useState<Record<string, number | null>>({});
+  // the visitor went to another page while a search ran: its answer must not touch the address any more
+  const left = useRef(false);
+  useEffect(() => { left.current = false; return () => { left.current = true; }; }, []);
   const searchNo = useRef(0), daysWait = useRef(false);
   const [smart, setSmart] = useState('');
   const [smartGot, setSmartGot] = useState<string[] | null>(null);
@@ -232,6 +235,7 @@ const FlightBooker: React.FC<{ opts: FlightOptions }> = ({ opts }) => {
     setOpenKey('');
     try {
       const r = await stayApi<{ flights: Flight[]; trip: Trip }>('/flights/search', { from: from?.code || '', to: to?.code || '', date: day, return_date: back, ...pax, cabin });
+      if (left.current) return;
       setResults(r);
       setFilt(NO_FILT);
       setSmart('');
