@@ -443,7 +443,7 @@ export const WorldHotelDetail: React.FC<Props> = ({ view, canBook, busy, similar
           )}
         </div>
 
-        <HotelAssistant key={h.id} hotelId={h.id} hotel={h.name} offers={view.offers} stay={stay} money={money} canBook={canBook} busy={busy} onTeam={onAsk} onGo={goPart}
+        <HotelAssistant key={h.id} hotelId={h.id} hotel={h.name} offers={view.offers} stay={stay} canBook={canBook} busy={busy} onTeam={onAsk} onGo={goPart}
           onBook={(id) => { const o = view.offers.find((x) => x.offerId === id); if (o) onChoose(o); }} />
       </div>
 

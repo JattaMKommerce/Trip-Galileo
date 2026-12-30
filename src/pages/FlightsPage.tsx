@@ -7,6 +7,8 @@ import { navigate, usePageTitle } from '../router';
 import { BookingProgress, IndicativeNote, PayLaterNote, StatusChips } from '../components/booking/PayPending';
 import { stayApi, CabApiError as ApiError, type Fields } from '../services/cabApi';
 import { loadPayScript, money } from './WorldHotels';
+import { PageAssistant } from '../components/common/PageAssistant';
+import { flightPage } from '../services/flightTalk';
 import { flightOptions, type FlightOptions } from '../services/flights';
 import '../styles/flights.css';
 import { recordRecent, shortDay } from '../services/recent';
@@ -372,6 +374,12 @@ const FlightBooker: React.FC<{ opts: FlightOptions }> = ({ opts }) => {
     }
     return m;
   }, [results, days, all, cur]);
+  // "Ask about these flights", and Hannah's call while the results are open
+  const daysNow = useRef(days); daysNow.current = days;
+  const talk = useMemo(() => (results?.flights.length ? flightPage({ flights: results.flights, trip: results.trip, days: () => daysNow.current }, {
+    open: (key) => { setFilt(NO_FILT); setSmartGot(null); setOpenKey(key); window.setTimeout(() => document.querySelector(`[data-flight="${key}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80); },
+    filter: (w) => { setFilt({ ...NO_FILT, stops: w.stops, dep: w.dep as Slot[], airlines: w.airlines, maxPrice: w.maxPrice, refundable: w.refundable, bag: w.bag }); setSort('price'); window.setTimeout(() => document.querySelector('.fl-bar')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80); }
+  }) : null), [results]);
   const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
   const nFilt = filterCount(filt);
   const setP = (i: number, k: keyof Pax) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setPeople((ps) => ps.map((p, n) => (n === i ? { ...p, [k]: k === 'doc_number' ? e.target.value.toUpperCase() : e.target.value } : p)));
@@ -634,6 +642,7 @@ const FlightBooker: React.FC<{ opts: FlightOptions }> = ({ opts }) => {
               </aside>
 
               <div className="fl-main">
+                {talk && <PageAssistant key={talk.key} page={talk} className="is-flights" onTeam={() => navigate('/enquiry')} />}
                 <div className="fl-bar">
                   <b>{plural(passing.length, 'flight')}{passing.length !== all.length ? ` of ${all.length}` : ''}</b>
                   <button type="button" className="btn btn-outline btn-sm fl-f-open" onClick={() => setShowFilters(true)}><SlidersHorizontal size={14} /> Filters{nFilt ? ` · ${nFilt}` : ''}</button>
@@ -669,7 +678,7 @@ const FlightBooker: React.FC<{ opts: FlightOptions }> = ({ opts }) => {
                     const fares = fareList(f, filt);
                     const details = detailsKey === f.key;
                     return (
-                      <article key={f.key} className={`fl-card${open ? ' is-open' : ''}`}>
+                      <article key={f.key} data-flight={f.key} className={`fl-card${open ? ' is-open' : ''}`}>
                         <div className="fl-card-main">
                           <Carrier f={f} />
                           <div className="fl-legs">{f.legs.map((l) => <LegLine key={l.dir} l={l} />)}</div>

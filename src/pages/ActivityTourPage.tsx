@@ -1,7 +1,9 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Check, Clock, Globe2, Info, MapPin, Star, Ticket, Users, X } from 'lucide-react';
 import { navigate, usePageTitle } from '../router';
 import { PageHero } from '../components/site/PageHero';
+import { PageAssistant } from '../components/common/PageAssistant';
+import { tourPage, type TourPart } from '../services/tourTalk';
 import { TourCheckout } from '../components/activities/TourCheckout';
 import { Counter, RangeField } from '../components/explore/SuperSearch';
 import { formatInr, formatPrice } from '../utils/currency';
@@ -98,6 +100,14 @@ export const ActivityTourPage: React.FC<{ query: URLSearchParams; sandbox: boole
   // a new date or group needs a new check
   useEffect(() => { setCheck(null); setSlot(null); setCheckErr(''); }, [date, pax]);
 
+  // "Ask about this cruise / activity", and Hannah's call while it is open
+  const checkNow = useRef(check); checkNow.current = check;
+  const talk = useMemo(() => (tour ? tourPage({ tour, cruise, guide: sandbox || cruise, check: () => checkNow.current, money: (n) => formatPrice(n), time: time12 }, (p: TourPart) => {
+    const el = document.querySelector<HTMLElement>(p === 'book' ? '[data-testid=act-book]' : `[data-part~=${p}]`);
+    el?.scrollIntoView({ behavior: 'smooth', block: p === 'book' ? 'center' : 'start' });
+    return !!el;
+  }) : null), [tour, cruise, sandbox]);
+
   if (error) return (
     <>
       <PageHero title={cruise ? 'Cruises' : 'Things to do'} />
@@ -171,14 +181,16 @@ export const ActivityTourPage: React.FC<{ query: URLSearchParams; sandbox: boole
                   {tour.languages.length > 0 && <span><Globe2 size={15} /> {[...tour.languages].sort((x, y) => Number(y === 'English') - Number(x === 'English')).slice(0, 4).join(', ')}{tour.languages.length > 4 ? ` +${tour.languages.length - 4}` : ''}</span>}
                 </div>
 
-                <section className="act-sec">
+                {talk && <PageAssistant key={talk.key} page={talk} className="is-tour" onTeam={() => navigate('/enquiry')} />}
+
+                <section className="act-sec" data-part="top">
                   <h2>Overview</h2>
                   {(more ? desc : desc.slice(0, 2)).map((p, i) => <p key={i}>{p}</p>)}
                   {desc.length > 2 && <button type="button" className="act-more" onClick={() => setMore(!more)}>{more ? 'Show less' : 'Read more'}</button>}
                 </section>
 
                 {(tour.included.length > 0 || tour.excluded.length > 0) && (
-                  <section className="act-sec act-inc">
+                  <section className="act-sec act-inc" data-part="included">
                     <h2>What's included</h2>
                     <ul>
                       {tour.included.map((x, i) => <li key={`i${i}`}><Check size={16} className="is-good" />{x}</li>)}
@@ -188,7 +200,7 @@ export const ActivityTourPage: React.FC<{ query: URLSearchParams; sandbox: boole
                 )}
 
                 {(tour.itinerary.stops.length > 0 || tour.itinerary.days.length > 0 || tour.itinerary.text) && (
-                  <section className="act-sec">
+                  <section className="act-sec" data-part="plan">
                     <h2>What to expect</h2>
                     {tour.itinerary.text && paras(tour.itinerary.text).map((p, i) => <p key={i}>{p}</p>)}
                     {tour.itinerary.stops.length > 0 && <Stops stops={tour.itinerary.stops} />}
@@ -199,7 +211,7 @@ export const ActivityTourPage: React.FC<{ query: URLSearchParams; sandbox: boole
                 )}
 
                 {(tour.meeting.start.length > 0 || tour.meeting.pickup || tour.meeting.pickupNote || tour.meeting.end.length > 0) && (
-                  <section className="act-sec">
+                  <section className="act-sec" data-part="meeting">
                     <h2>Meeting and pickup</h2>
                     {tour.meeting.pickup && <p><b>{tour.meeting.pickup}</b></p>}
                     {tour.meeting.pickupNote && <p>{tour.meeting.pickupNote}</p>}
@@ -210,15 +222,15 @@ export const ActivityTourPage: React.FC<{ query: URLSearchParams; sandbox: boole
                 )}
 
                 {tour.cancellation && (
-                  <section className="act-sec"><h2>Cancellation policy</h2><p>{tour.cancellation}</p></section>
+                  <section className="act-sec" data-part="cancel"><h2>Cancellation policy</h2><p>{tour.cancellation}</p></section>
                 )}
 
                 {tour.info.length > 0 && (
-                  <section className="act-sec"><h2>Good to know</h2><ul className="act-info">{tour.info.map((x, i) => <li key={i}><Info size={15} />{x}</li>)}</ul></section>
+                  <section className="act-sec" data-part="info"><h2>Good to know</h2><ul className="act-info">{tour.info.map((x, i) => <li key={i}><Info size={15} />{x}</li>)}</ul></section>
                 )}
 
                 {tour.reviews.length > 0 && (
-                  <section className="act-sec" data-testid="act-reviews">
+                  <section className="act-sec" data-part="reviews" data-testid="act-reviews">
                     <h2>Reviews</h2>
                     <p className="act-rev-sum"><b>{tour.rating.toFixed(1)}</b> out of 5 · {tour.reviewCount.toLocaleString('en-IN')} reviews from Viator and Tripadvisor travellers</p>
                     <div className="act-revs">

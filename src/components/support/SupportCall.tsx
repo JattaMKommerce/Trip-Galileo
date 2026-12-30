@@ -7,7 +7,7 @@ import { navigate } from '../../router';
 import { askGuide } from '../../services/guide';
 import { canHear, codeOfLetters, hearCaller, hush, sayIn, sayLine, sayWoman, type Heard, type Listening } from '../../services/supportVoice';
 import { sayOf } from '../../services/hotelPrices';
-import { aboutHotel, askHotelHere, partLabel, useHotelHere, type HotelHere, type HotelPart, type HotelReply } from '../../services/hotelTalk';
+import { useTalkHere, type TalkButton, type TalkReply } from '../../services/pageTalk';
 import { submitLead } from '../../services/leads';
 import { sendChatLog } from '../../services/chatLog';
 import { apiUrl } from '../../services/apiBase';
@@ -22,7 +22,7 @@ import '../../styles/support-call.css';
  * Her answers are ready-made clips (scripts/hannah/support), so any number of customers can call at once.
  *   known question   → her clip, the words beside her, and a button to the right page
  *   not sure         → up to three questions to choose from
- *   a hotel is open  → questions about it: its live prices and its own information (services/hotelTalk.ts), said by the
+ *   a hotel, flights or a tour is open → questions about it from its live data (services/pageTalk.ts), said by the
  *                      device's woman's voice over her picture, because no clip can know today's price
  *   something else   → the AI guide answers in writing (it has a daily limit); if it cannot, she offers the team
  *   not solved       → what happened + booking reference + mobile number go to the CRM as a support request
@@ -47,7 +47,7 @@ interface Player {
 }
 type Win = Window & { NexoraHannahVideo?: (el: HTMLElement, o: Record<string, unknown>) => Player };
 const win = window as unknown as Win;
-interface Line { who: 'user' | 'bot'; text: string; own?: boolean; item?: SupportItem; options?: SupportItem[]; help?: boolean; done?: boolean; hotel?: HotelReply & { of: HotelHere }; at: string }
+interface Line { who: 'user' | 'bot'; text: string; own?: boolean; item?: SupportItem; options?: SupportItem[]; help?: boolean; done?: boolean; page?: { key: string; card?: TalkReply['card']; go?: TalkButton }; at: string }
 type Stage = null | 'issue' | 'ref' | 'phone';
 
 let files: Promise<SupportData> | null = null;
@@ -58,8 +58,6 @@ const load = () => (files ??= Promise.all([
 
 /** questions a first-time caller sees */
 const FIRST = ['find-booking', 'otp-missing', 'cancel', 'refund-time', 'how-to-pay', 'human'];
-/** the same when a hotel is open on the page */
-const HOTEL_FIRST = ['What is the cheapest room?', 'Is breakfast included?', 'Can I cancel for free?', 'Is there a pool?', 'What do guests say in reviews?', 'Show me the photos'];
 /** the short name of an answer, for its button */
 const ask = (i: SupportItem) => { const q = i.q[0]; return q.charAt(0).toUpperCase() + q.slice(1).replace(/\bi\b/g, 'I').replace(/\b(otp|pnr|gst|crm|ai|id)\b/g, (x) => x.toUpperCase()).replace('tripgalileo', 'TripGalileo') + (/^(how|what|where|when|why|who|is|are|can|do|does|will)\b/.test(q) ? '?' : ''); };
 /** these need our team's hands: she asks for the details straight away, or offers to send them */
@@ -108,8 +106,8 @@ export const SupportCall: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const [audio, setAudio] = useState(false);               // the audio call has taken over
   const [noVoice, setNoVoice] = useState(false);
   const [own, setOwn] = useState(false);                   // she says a new sentence, over her picture
-  const hotel = useHotelHere(), hotelNow = useRef(hotel), hotelBefore = useRef(''); hotelNow.current = hotel;
-  useEffect(() => { hotelBefore.current = ''; }, [hotel?.id]);
+  const page = useTalkHere(), pageNow = useRef(page), before = useRef(''); pageNow.current = page;
+  useEffect(() => { before.current = ''; }, [page?.key]);
 
   // hold her picture and move: the window follows. A press that hardly moves is still a tap. The CSS keeps it on screen.
   const [spot, setSpot] = useState<Spot | null>(() => {
@@ -161,7 +159,7 @@ export const SupportCall: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     }
     p?.cancel();
     setState('ready'); setOwn(false);
-    if (english && extra.hotel && !mutedNow.current) {
+    if (english && extra.page && !mutedNow.current) {
       const count = all.current.length;
       setOwn(true); setState('talking');
       void sayWoman(text, sayOf(text) === 'en' ? 'en' : 'hi').then(() => { if (!dead.current && all.current.length === count) { setOwn(false); setState((s) => (s === 'talking' ? 'ready' : s)); } });
@@ -334,23 +332,23 @@ export const SupportCall: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     if (talk) { say(spoken(talk[1])); if (talk[1] === 'bye') window.setTimeout(() => { if (!dead.current) finish(); }, 5500); return; }
     if (few <= 3 && (isNo(text) || isNo(meant))) return say(data.say.more);
     issue.current = meant === text ? text : `${meant} (said: ${text})`;
-    // about the hotel on the page: its live prices and its own information
-    const h = hotelNow.current, fits = h ? aboutHotel(meant, h) : 'no';
+    // about the hotel, flights or tour on the page: from its own live data
+    const h = pageNow.current, fits = h ? h.fits(meant) : 'no';
     if (h && (fits === 'yes' || (fits === 'maybe' && !found.item && !found.options.length))) {
       setState('thinking');
-      const got: HotelReply[] = [];
-      await askHotelHere(h, meant, hotelBefore.current, (r) => got.push(r));
+      const got: TalkReply[] = [], small = window.innerWidth <= 760;
+      await h.ask(meant, before.current, (r) => got.push(r), () => { /* she is thinking already */ });
       if (dead.current) return;
-      hotelBefore.current = meant;
-      const team = got.some((r) => r.team), good = got.filter((r) => !r.team);
-      if (good.length || fits === 'yes') {
-        const part = got.find((r) => r.part)?.part, small = window.innerWidth <= 760;
-        about.current = `hotel ${h.name} (${h.id}), ${h.stay.checkIn} to ${h.stay.checkOut}`;
+      before.current = meant;
+      const team = got.some((r) => r.team);
+      if (got.some((r) => !r.team) || fits === 'yes') {
+        const go = got.find((r) => r.go)?.go;
+        about.current = h.record;
         offer.current = team;
         // the page moves along while she talks; on a phone the call covers it, so there it takes a tap
-        if (part && part !== 'photos' && !small && !full) h.go(part);
+        if (go?.auto && !small && !full) go.run();
         if (got.some((r) => r.went)) { setFull(false); if (small) setMini(true); }
-        return say(got.map((r) => r.text).join(' '), { help: team || undefined, hotel: { of: h, text: '', team, part, offer: got.find((r) => r.offer)?.offer } });
+        return say(got.map((r) => r.text).join(' '), { help: team || undefined, page: { key: h.key, go, card: got.find((r) => r.card)?.card } });
       }
     }
     if (found.item) return answer(found.item);
@@ -392,9 +390,9 @@ export const SupportCall: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   };
   const open = (page: string) => { navigate(page); setFull(false); if (window.innerWidth < 760) setMini(true); };
 
-  /** to a part of the hotel's page, or its checkout: the call steps aside when it covers the page */
+  /** to a part of the page, or its checkout: the call steps aside when it covers the page */
   const aside = () => { setFull(false); if (window.innerWidth <= 760) setMini(true); };
-  const goHotel = (h: HotelHere, p: HotelPart) => { aside(); window.setTimeout(() => h.go(p), 60); };
+  const goPage = (b: TalkButton) => { aside(); window.setTimeout(b.run, 60); };
 
   const wa = generateWhatsAppLink(tenant.whatsappNumber || tenant.contactPhone, 'Hi TripGalileo, I need help with my booking or account.');
   const status = failed ? 'Not connected' : { ringing: 'Calling…', ready: 'Ready to help', talking: 'Speaking', listening: 'Listening…', thinking: 'One moment…' }[state];
@@ -431,10 +429,10 @@ export const SupportCall: React.FC<{ onClose: () => void }> = ({ onClose }) => {
           {lines.map((l, i) => (
             <div key={i} className={`sc-line is-${l.who}`}>
               <p className={`sc-words${l.who === 'user' && l.own ? ' notranslate' : ''}`} translate={l.who === 'user' && l.own ? 'no' : undefined}>{l.text}</p>
-              {l.hotel && hotel?.id === l.hotel.of.id && (l.hotel.offer || l.hotel.part) && (
+              {l.page && page?.key === l.page.key && (l.page.card || l.page.go) && (
                 <span className="sc-acts" data-testid="sc-hotel">
-                  {l.hotel.offer && hotel.canBook && hotel.offers.some((o) => o.offerId === l.hotel!.offer!.offerId) && <button type="button" className="is-go" onClick={() => { aside(); hotel.book(l.hotel!.offer!.offerId); }} data-testid="sc-room">Select this room, {hotel.money(l.hotel.offer.total / Math.max(1, hotel.stay.nights), l.hotel.offer.currency)} a night</button>}
-                  {l.hotel.part && <button type="button" onClick={() => goHotel(hotel, l.hotel!.part!)}>{partLabel(l.hotel.part)} <ArrowUpRight size={14} /></button>}
+                  {l.page.card?.act && (l.page.card.act.alive?.() ?? true) && <button type="button" className="is-go" onClick={() => goPage(l.page!.card!.act!)} data-testid="sc-room">{l.page.card.act.label}, {l.page.card.price} {l.page.card.per}</button>}
+                  {l.page.go && <button type="button" onClick={() => goPage(l.page!.go!)}>{l.page.go.label} <ArrowUpRight size={14} /></button>}
                 </span>
               )}
               {l.options && <span className="sc-opts">{l.options.map((o) => <button key={o.id} type="button" onClick={() => { add({ who: 'user', text: ask(o) }); answer(o); }} data-testid="sc-option">{ask(o)}</button>)}{i === last && <button type="button" onClick={toTeam}>None of these</button>}</span>}
@@ -452,8 +450,8 @@ export const SupportCall: React.FC<{ onClose: () => void }> = ({ onClose }) => {
             </div>
           ))}
           {state === 'thinking' && <div className="sc-line is-bot sc-dots"><i /><i /><i /></div>}
-          {data && greeted && hotel && <><p className="sc-about" data-testid="sc-about">Ask me about {hotel.name}, or anything about TripGalileo:</p><span className="sc-opts">{HOTEL_FIRST.map((q) => <button key={q} type="button" onClick={() => void heard(q)} data-testid="sc-hotel-first">{q}</button>)}</span></>}
-          {data && greeted && <span className="sc-opts">{(hotel ? FIRST.slice(0, 2) : FIRST).map((id) => brain.current?.byId(id)).filter((x): x is SupportItem => !!x).map((o) => <button key={o.id} type="button" onClick={() => { add({ who: 'user', text: ask(o) }); answer(o); }} data-testid="sc-first">{ask(o)}</button>)}</span>}
+          {data && greeted && page && <><p className="sc-about" data-testid="sc-about">Ask me about {page.name}, or anything about TripGalileo:</p><span className="sc-opts">{page.starters.map((q) => <button key={q} type="button" onClick={() => void heard(q)} data-testid="sc-hotel-first">{q}</button>)}</span></>}
+          {data && greeted && <span className="sc-opts">{(page ? FIRST.slice(0, 2) : FIRST).map((id) => brain.current?.byId(id)).filter((x): x is SupportItem => !!x).map((o) => <button key={o.id} type="button" onClick={() => { add({ who: 'user', text: ask(o) }); answer(o); }} data-testid="sc-first">{ask(o)}</button>)}</span>}
         </div>
 
         {topics && data && (

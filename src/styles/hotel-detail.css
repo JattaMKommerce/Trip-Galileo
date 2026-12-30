@@ -227,40 +227,6 @@ html.whd-locked { overflow: hidden; }
   .whd-top > .whd-ask { order: 1; }
   .whd-rail > .whd-mini-map { order: 2; }
 }
-.whd-ask { border: 1px solid var(--sm-blue-line); border-radius: 12px; padding: 16px; background: linear-gradient(180deg, var(--sm-surface), #fff); }
-.whd-ask h3 { display: flex; align-items: center; gap: 7px; margin: 0 0 4px; font-size: 1rem; color: var(--hd-plum); }
-.whd-ask > header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
-.whd-ask > header h3 { margin: 0; }
-.whd-ask-call { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 5px 13px; border: 1px solid var(--hd-coral); border-radius: 999px; background: #fff; color: var(--hd-coral); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
-.whd-ask-call:hover { background: var(--hd-coral); color: #fff; }
-.whd-ask h3 svg { color: var(--hd-coral); }
-.whd-ask p { margin: 0 0 10px; font-size: 13px; color: var(--hd-muted); }
-.whd-ask form { display: flex; gap: 6px; }
-.whd-ask input { flex: 1; min-width: 0; height: 42px; border: 1px solid var(--hd-line); border-radius: 999px; padding: 0 14px; font: inherit; font-size: 14px; background: #fff; }
-.whd-ask input:focus { outline: none; border-color: var(--hd-coral); box-shadow: 0 0 0 3px rgba(22, 104, 227, .15); }
-.whd-ask form button { flex: none; width: 42px; height: 42px; border: 0; border-radius: 50%; background: var(--hd-coral); color: #fff; display: grid; place-items: center; cursor: pointer; }
-.whd-ask form button:disabled { opacity: .45; cursor: default; }
-.whd-ask form button.is-mic { background: #fff; color: var(--hd-coral); border: 1px solid var(--hd-line); }
-.whd-ask form button.is-mic.is-on { background: #d92d20; border-color: #d92d20; color: #fff; animation: whd-mic 1.2s ease-in-out infinite; }
-@keyframes whd-mic { 50% { box-shadow: 0 0 0 6px rgba(217, 45, 32, .18); } }
-.whd-ask p.whd-ask-note { margin: 8px 0 0; }
-.whd-talk { display: flex; flex-direction: column; gap: 8px; max-height: 340px; overflow-y: auto; overscroll-behavior: contain; margin: 8px 0 12px; padding-right: 2px; }
-.whd-say { align-self: flex-start; max-width: 94%; background: #fff; border: 1px solid var(--hd-line); border-radius: 12px 12px 12px 3px; padding: 9px 12px; font-size: 13.5px; line-height: 1.5; overflow-wrap: anywhere; }
-.whd-say-text { white-space: pre-line; }
-.whd-say.is-me { align-self: flex-end; background: var(--hd-coral); border-color: var(--hd-coral); color: #fff; border-radius: 12px 12px 3px 12px; }
-.whd-say-room { margin-top: 8px; border: 1px solid var(--hd-line); border-radius: 10px; padding: 9px 10px; background: var(--hd-ivory); display: grid; gap: 2px; }
-.whd-say-room b { display: flex; gap: 6px; font-size: 13px; color: var(--hd-plum); } .whd-say-room b svg { flex: none; margin-top: 3px; }
-.whd-say-room small { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--hd-muted); } .whd-say-room small.ok { color: var(--sm-green); } .whd-say-room small.no { color: #b4464b; }
-.whd-say-room div { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; margin-top: 4px; } .whd-say-room strong { font-size: 16px; color: var(--hd-plum); }
-.whd-say-room button { margin-left: auto; border: 0; border-radius: 8px; background: var(--sm-blue); color: #fff; font-weight: 700; font-size: 12.5px; padding: 8px 12px; cursor: pointer; }
-.whd-say-go { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; } .whd-say-go button { display: inline-flex; align-items: center; gap: 2px; border: 0; background: none; padding: 2px 0; color: var(--sm-blue); font-weight: 600; font-size: 12.5px; cursor: pointer; }
-.whd-say.is-wait { display: flex; gap: 4px; padding: 13px 14px; } .whd-say.is-wait i { width: 6px; height: 6px; border-radius: 50%; background: var(--hd-muted); animation: whd-dot 1s ease-in-out infinite; } .whd-say.is-wait i:nth-child(2) { animation-delay: .15s; } .whd-say.is-wait i:nth-child(3) { animation-delay: .3s; }
-@keyframes whd-dot { 50% { opacity: .25; } }
-@media (prefers-reduced-motion: reduce) { .whd-say.is-wait i, .whd-ask form button.is-mic.is-on { animation: none; } }
-.whd-ask-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.whd-ask-chips button { border: 1px solid var(--hd-line); background: #fff; border-radius: 999px; padding: 6px 11px; font-size: 12.5px; font-weight: 600; color: var(--hd-ink); cursor: pointer; }
-.whd-ask-chips button:hover { border-color: var(--hd-coral); color: var(--hd-coral); }
-
 @media (max-width: 980px) {
   .whd-top { grid-template-columns: 1fr; gap: 18px; }
   .whd-rail { position: static; }
