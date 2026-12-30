@@ -65,8 +65,8 @@ export function usePets(): boolean {
   return PETS_FOR_EVERYONE || t === true;
 }
 
-/** video call support with Hannah: testers only until her support clips are installed and the owner turns it on */
-export const SUPPORT_CALL_FOR_EVERYONE = false;
+/** video call support with Hannah: open to everyone since her support clips were installed (2026-12-30) */
+export const SUPPORT_CALL_FOR_EVERYONE = true;
 export function useSupportCall(): boolean {
   const t = useTester();
   return SUPPORT_CALL_FOR_EVERYONE || t === true || import.meta.env.DEV;

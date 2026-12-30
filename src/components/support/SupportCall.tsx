@@ -24,7 +24,7 @@ import '../../styles/support-call.css';
  */
 const BASE = '/hannah-ai/';
 /** raised by scripts/hannah/support/install.py when new clips are installed */
-const CLIPS = '1';
+const CLIPS = '2';
 export const SUPPORT_CALL_EVENT = 'tg:support-call';
 
 interface Player {
