@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>Signing you in | TripGalileo</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;font:16px/1.5 system-ui,sans-serif;color:#191E3B;background:#fff;text-align:center}p{padding:24px}a{color:#1668E3}</style>
+</head>
+<body>
+<p id="m">Signing you in…</p>
+<script>
+/* Microsoft comes back here after its sign-in; the answer goes to the TripGalileo page that opened this window
+   (services/socialSignIn.ts), which checks it is the sign-in it started. */
+(function () {
+  var q = new URLSearchParams(location.hash.slice(1) || location.search.slice(1));
+  history.replaceState(null, '', location.pathname);
+  try {
+    var c = new BroadcastChannel('tg-microsoft');
+    c.postMessage({ state: q.get('state'), code: q.get('code') || undefined, error: q.get('error') || undefined });
+  } catch (e) {}
+  setTimeout(function () { window.close(); }, 150);
+  setTimeout(function () { document.getElementById('m').innerHTML = 'You can close this window and go back to TripGalileo.<br><a href="/">Open TripGalileo</a>'; }, 1500);
+})();
+</script>
+</body>
+</html>

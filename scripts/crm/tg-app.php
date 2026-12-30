@@ -16,6 +16,7 @@
  *   POST ?a=ping              the app opened / installed / shared its location / a customer signed in
  *   POST ?a=google            a Google account the website has already verified → the CRM customer
  *                             with that email (created if new); one customer per email and mobile
+ *   POST ?a=social            the same for a Microsoft or Apple account (provider, sub, email, name)
  *   POST ?a=set_mobile        the mobile number for an account made with Google (refused when the
  *                             number already belongs to another customer: one account per number)
  *   POST ?a=remember_issue    "stay signed in" token for a customer (only its hash is stored)
@@ -28,7 +29,7 @@ const TGA_MAX_BODY = 16384;
 const TGA_EVENTS_KEEP_DAYS = 365;
 
 $tgaAction = isset($_GET['a']) ? preg_replace('/[^a-z_]/', '', (string) $_GET['a']) : '';
-$tgaApi = in_array($tgaAction, ['ping', 'google', 'set_mobile', 'remember_issue', 'remember_check', 'remember_revoke'], true);
+$tgaApi = in_array($tgaAction, ['ping', 'google', 'social', 'set_mobile', 'remember_issue', 'remember_check', 'remember_revoke'], true);
 
 include __DIR__ . '/inc.php';
 if ($tgaApi)
@@ -92,7 +93,7 @@ function tga_schema(): void
     if ($done)
         return;
     $done = true;
-    $mark = sys_get_temp_dir() . '/tg-app-schema-v1-' . md5(__DIR__);
+    $mark = sys_get_temp_dir() . '/tg-app-schema-v2-' . md5(__DIR__);
     if (is_file($mark))
         return;
     $db = tga_db();
@@ -143,6 +144,11 @@ function tga_schema(): void
         google_sub VARCHAR(64) NOT NULL PRIMARY KEY, client_id INT UNSIGNED NOT NULL,
         email VARCHAR(190) NOT NULL DEFAULT '', created_at DATETIME NOT NULL, last_login DATETIME NOT NULL,
         KEY client_id (client_id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci") && $ok;
+    $ok = $db->query("CREATE TABLE IF NOT EXISTS tg_app_social (
+        provider VARCHAR(20) NOT NULL, sub VARCHAR(160) CHARACTER SET ascii COLLATE ascii_bin NOT NULL, client_id INT UNSIGNED NOT NULL,
+        email VARCHAR(190) NOT NULL DEFAULT '', created_at DATETIME NOT NULL, last_login DATETIME NOT NULL,
+        PRIMARY KEY (provider, sub), KEY client_id (client_id)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci") && $ok;
     if ($ok)
         @touch($mark);
@@ -221,8 +227,8 @@ function tga_has_col(string $t, string $c): bool
     return function_exists('hasColumn') ? (bool) hasColumn($t, $c) : false;
 }
 
-/** a new CRM customer from a Google account: name and email (the mobile number is asked for next) */
-function tga_client_create(string $name, string $email): array
+/** a new CRM customer from a Google, Microsoft or Apple account: name and email (the mobile number is asked for next) */
+function tga_client_create(string $name, string $email, string $method = 'google'): array
 {
     $name = trim(preg_replace('/\s+/', ' ', $name) ?? '');
     if ($name === '')
@@ -233,10 +239,24 @@ function tga_client_create(string $name, string $email): array
     if (tga_has_col('clients', 'client_code') && function_exists('crmClientCreateCode'))
         $cols = ['client_code' => (string) crmClientCreateCode()] + $cols;
     if (tga_has_col('clients', 'website_signup_method'))
-        $cols['website_signup_method'] = 'google';
+        $cols['website_signup_method'] = $method;
     $names = implode(',', array_map(fn($k) => "`$k`", array_keys($cols)));
     $marks = implode(',', array_fill(0, count($cols), '?'));
-    $ok = tga_q("insert into clients ($names) values ($marks)", str_repeat('s', count($cols)), array_values(array_map('strval', $cols)));
+    // the CRM's customer codes are made from the second: when two people sign up at the same moment, the next one gets extra digits
+    $code = $cols['client_code'] ?? '';
+    for ($try = 0, $ok = false; $ok === false && $try < 4; $try++) {
+        if ($try > 0) {
+            if ($code === '')
+                return [];
+            $cols['client_code'] = $code . random_int(10, 99);
+        }
+        try {
+            $ok = tga_q("insert into clients ($names) values ($marks)", str_repeat('s', count($cols)), array_values(array_map('strval', $cols)));
+        } catch (mysqli_sql_exception $e) {
+            if ($e->getCode() !== 1062)
+                throw $e;
+        }
+    }
     if ($ok === false)
         return [];
     return tga_client_row((int) tga_db()->insert_id);
@@ -338,32 +358,42 @@ if ($tgaApi) {
         tga_json(200, ['status' => 'success', 'new' => $isNew]);
     }
 
-    if ($tgaAction === 'google') {
-        // the website has checked the Google ID token (signature, audience, expiry, verified email)
-        $sub = preg_replace('/[^0-9]/', '', (string) ($in['sub'] ?? '')) ?? '';
+    if ($tgaAction === 'google' || $tgaAction === 'social') {
+        // the website has checked the ID token (signature, audience, expiry, confirmed email)
+        $by = $tgaAction === 'google' ? 'google' : (string) ($in['provider'] ?? '');
+        if (!in_array($by, ['google', 'microsoft', 'apple'], true))
+            tga_json(400, ['status' => 'error', 'message' => 'Unknown sign-in']);
+        $byName = ucfirst($by);
+        $sub = preg_replace($by === 'google' ? '/[^0-9]/' : '/[^A-Za-z0-9._:\-]/', '', (string) ($in['sub'] ?? '')) ?? '';
+        if (strlen($sub) > 160)
+            $sub = '';
         $email = strtolower(trim((string) ($in['email'] ?? '')));
         $name = tga_str($in['name'] ?? '', 120);
         if ($sub === '' || !filter_var($email, FILTER_VALIDATE_EMAIL))
-            tga_json(400, ['status' => 'error', 'message' => 'Google account details missing']);
+            tga_json(400, ['status' => 'error', 'message' => $byName . ' account details missing']);
         $client = [];
-        $link = tga_one('select client_id from tg_app_google where google_sub=? limit 1', 's', [$sub]);
+        $link = $by === 'google' ? tga_one('select client_id from tg_app_google where google_sub=? limit 1', 's', [$sub])
+            : tga_one('select client_id from tg_app_social where provider=? and sub=? limit 1', 'ss', [$by, $sub]);
         if ($link)
             $client = tga_client_row((int) $link['client_id']);
-        // one customer per email: a Google account with the email of an existing customer signs in to that customer
+        // one customer per email: an account with the email of an existing customer signs in to that customer
         if (!$client)
             $client = tga_one('select * from clients where lower(email)=? and (deleted_at is null or deleted_at="0000-00-00 00:00:00") order by id desc limit 1', 's', [$email]);
         $isNew = false;
         if (!$client) {
-            $client = tga_client_create($name, $email);
+            $client = tga_client_create($name, $email, $by);
             $isNew = true;
         }
         if (!$client)
             tga_json(500, ['status' => 'error', 'message' => 'Could not create your account. Please try again.']);
         $cid = (int) $client['id'];
-        tga_q('insert into tg_app_google (google_sub, client_id, email, created_at, last_login) values (?, ?, ?, ?, ?) on duplicate key update client_id=values(client_id), email=values(email), last_login=values(last_login)', 'sisss', [$sub, $cid, $email, $now, $now]);
+        if ($by !== 'google')
+            tga_q('insert into tg_app_social (provider, sub, client_id, email, created_at, last_login) values (?, ?, ?, ?, ?, ?) on duplicate key update client_id=values(client_id), email=values(email), last_login=values(last_login)', 'ssisss', [$by, $sub, $cid, $email, $now, $now]);
+        else
+            tga_q('insert into tg_app_google (google_sub, client_id, email, created_at, last_login) values (?, ?, ?, ?, ?) on duplicate key update client_id=values(client_id), email=values(email), last_login=values(last_login)', 'sisss', [$sub, $cid, $email, $now, $now]);
         if (tga_has_col('clients', 'website_last_login_at'))
             tga_q('update clients set website_last_login_at=? where id=?', 'si', [$now, $cid]);
-        tga_note($cid, ($isNew ? 'Signed up with Google' : 'Logged in with Google') . ' — ' . $email);
+        tga_note($cid, ($isNew ? 'Signed up with ' : 'Logged in with ') . $byName . ' — ' . $email);
         $client = tga_client_row($cid);
         tga_json(200, ['status' => 'success', 'client' => tga_client_public($client), 'token' => tga_crm_token($cid), 'is_new' => $isNew,
             'needs_mobile' => trim((string) ($client['mobile'] ?? '')) === '']);

@@ -12,6 +12,7 @@
  *    or sprayed (a locked email waits 15 minutes);
  *  - stronger passwords for new accounts (8+ characters with a letter and a number);
  *  - Google sign-in ("google": a Google ID token, checked with Google; one account per email);
+ *  - Microsoft and Apple sign-in ("social": their ID token, checked here against their public keys);
  *  - "stay signed in": after any sign-in, a 180-day token in an HttpOnly cookie (only its hash is
  *    kept, in the CRM); a later visit with an expired session signs the customer back in;
  *  - "set_mobile": the mobile number for an account made with Google (one account per number);
@@ -33,7 +34,7 @@ $UPSTREAM = getenv('CLIENT_AUTH_UPSTREAM') ?: 'https://tripgalileo.com/ajax/clie
 $FORWARD = ['session', 'request_otp', 'verify_otp', 'email_login', 'signup_password', 'forgot_password',
             'reset_password', 'profile', 'update_profile', 'bookings', 'logout'];
 // answered here
-$LOCAL = ['config', 'challenge', 'google', 'set_mobile'];
+$LOCAL = ['config', 'challenge', 'google', 'social', 'set_mobile'];
 // a successful one of these signs the customer in
 $SIGN_IN = ['verify_otp', 'email_login', 'signup_password', 'reset_password'];
 
@@ -83,7 +84,8 @@ function tgca_remember(int $clientId, string $method, string $installId, string 
 
 if ($action === 'config') {
     $ids = tgs_google_client_ids();
-    tgca_out(200, ['status' => 'success', 'google_client_id' => $ids[0] ?? '', 'human_check' => true]);
+    tgca_out(200, ['status' => 'success', 'google_client_id' => $ids[0] ?? '',
+        'microsoft_client_id' => tgs_social_client_id('microsoft'), 'apple_client_id' => tgs_social_client_id('apple'), 'human_check' => true]);
 }
 
 if ($action === 'challenge') {
@@ -92,20 +94,34 @@ if ($action === 'challenge') {
     tgca_out(200, ['status' => 'success'] + tgs_hc_issue());
 }
 
-if ($action === 'google') {
+if ($action === 'google' || $action === 'social') {
     if (!tgs_rate("google-ip:$ip", 20, 600))
         tgca_slow();
-    $g = tgs_google_verify((string) ($in['credential'] ?? ''));
+    if ($action === 'google') {
+        $provider = 'google';
+        $g = tgs_google_verify((string) ($in['credential'] ?? ''));
+        $why = '';
+    } else {
+        $provider = (string) ($in['provider'] ?? '');
+        if (!in_array($provider, ['microsoft', 'apple'], true))
+            tgca_out(400, ['status' => 'error', 'message' => 'Invalid request']);
+        [$g, $why] = tgs_social_verify($provider, (string) ($in['credential'] ?? ''), (string) ($in['nonce'] ?? ''));
+        // Apple gives the name to the browser, and only the first time
+        if ($g && $g['name'] === '' && is_string($in['name'] ?? null))
+            $g['name'] = trim(mb_substr(preg_replace('/[^\p{L}\p{M}\p{N} .\'\-]+/u', '', $in['name']) ?? '', 0, 120));
+    }
+    if (!$g && $why === 'email')
+        tgca_out(403, ['status' => 'error', 'message' => 'Your ' . ucfirst($provider) . ' account did not share a confirmed email address. Please sign in with your mobile number or email instead.']);
     if (!$g)
-        tgca_out(401, ['status' => 'error', 'message' => 'Google sign-in could not be confirmed. Please try again.']);
-    [$code, $r] = tg_crm_app('google', $g);
+        tgca_out(401, ['status' => 'error', 'message' => ucfirst($provider) . ' sign-in could not be confirmed. Please try again.']);
+    [$code, $r] = tg_crm_app($action, $provider === 'google' ? $g : ['provider' => $provider] + $g);
     if ($code !== 200 || !is_array($r) || ($r['status'] ?? '') !== 'success' || empty($r['client']['id']))
         tgca_out(502, ['status' => 'error', 'message' => (string) ($r['message'] ?? 'Sign-in is not available right now. Please try again shortly.')]);
     if (!tgs_session_open())
         tgca_out(500, ['status' => 'error', 'message' => 'Sign-in is not available right now. Please try again shortly.']);
     tgs_session_store($r['client'], (string) $r['token']);
     session_write_close();
-    tgca_remember((int) $r['client']['id'], 'google', $installId, $ua);
+    tgca_remember((int) $r['client']['id'], $provider, $installId, $ua);
     tgca_out(200, ['status' => 'success', 'authenticated' => true, 'client' => $r['client'], 'is_new' => !empty($r['is_new']), 'needs_mobile' => !empty($r['needs_mobile'])]);
 }
 

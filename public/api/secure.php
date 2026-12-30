@@ -254,4 +254,108 @@ if (!function_exists('tgs_private_dir')) {
             return null;
         return ['sub' => (string) $t['sub'], 'email' => strtolower((string) $t['email']), 'name' => (string) ($t['name'] ?? ''), 'picture' => (string) ($t['picture'] ?? '')];
     }
+
+    /* ---- Microsoft and Apple sign-in ---------------------------------------------------------- */
+
+    /** Microsoft's "Application (client) ID" / Apple's "Services ID": env, or crm-config.php; '' = that button is off */
+    function tgs_social_client_id(string $provider): string
+    {
+        $v = (string) (getenv(strtoupper($provider) . '_CLIENT_ID') ?: '');
+        if ($v === '') {
+            $file = dirname((string) ($_SERVER['DOCUMENT_ROOT'] ?? '')) . '/crm-config.php';
+            $cfg = is_file($file) ? include $file : null;
+            $v = is_array($cfg) ? trim((string) ($cfg[$provider . '_client_id'] ?? '')) : '';
+        }
+        $ok = $provider === 'microsoft' ? '/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i' : '/^[A-Za-z0-9\-]+(\.[A-Za-z0-9\-]+)+$/';
+        return preg_match($ok, $v) ? $v : '';
+    }
+
+    function tgs_b64u(string $s): string
+    {
+        return (string) base64_decode(strtr($s, '-_', '+/') . str_repeat('=', (4 - strlen($s) % 4) % 4), true);
+    }
+
+    /** an RSA public key as they publish it (modulus, exponent) → PEM */
+    function tgs_rsa_pem(string $n, string $e): string
+    {
+        $len = function (string $s): string {
+            $l = strlen($s);
+            if ($l < 128)
+                return chr($l) . $s;
+            $b = ltrim(pack('N', $l), "\0");
+            return chr(0x80 | strlen($b)) . $b . $s;
+        };
+        $int = fn(string $s): string => "\x02" . $len((ord($s[0]) & 0x80 ? "\0" : '') . $s);
+        $key = "\x30" . $len($int(ltrim($n, "\0")) . $int(ltrim($e, "\0")));
+        $all = "\x30" . $len("\x30\x0d\x06\x09\x2a\x86\x48\x86\xf7\x0d\x01\x01\x01\x05\x00" . "\x03" . $len("\0" . $key));
+        return "-----BEGIN PUBLIC KEY-----\n" . chunk_split(base64_encode($all), 64, "\n") . "-----END PUBLIC KEY-----\n";
+    }
+
+    /** their public signing key with this id (kept for a day; asked again when they start using a new one) */
+    function tgs_social_key(string $provider, string $kid): ?array
+    {
+        $url = $provider === 'microsoft' ? 'https://login.microsoftonline.com/common/discovery/v2.0/keys' : 'https://appleid.apple.com/auth/keys';
+        $file = tgs_private_dir('keys') . '/' . $provider . '.json';
+        $find = function ($set) use ($kid): ?array {
+            foreach (is_array($set) && is_array($set['keys'] ?? null) ? $set['keys'] : [] as $k)
+                if (is_array($k) && ($k['kid'] ?? '') === $kid && ($k['kty'] ?? '') === 'RSA' && !empty($k['n']) && !empty($k['e']))
+                    return $k;
+            return null;
+        };
+        $have = is_file($file) ? json_decode((string) file_get_contents($file), true) : null;
+        $k = $find($have);
+        if ($k && filemtime($file) > time() - 86400)
+            return $k;
+        // made-up key ids must not make us ask them all day
+        if (!tgs_rate("keys:$provider", 20, 600))
+            return $k;
+        $ch = curl_init($url);
+        curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 5, CURLOPT_TIMEOUT => 10]);
+        $res = curl_exec($ch);
+        $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+        $new = $code === 200 && is_string($res) ? json_decode($res, true) : null;
+        if (!is_array($new) || empty($new['keys']))
+            return $k;
+        file_put_contents($file, $res, LOCK_EX);
+        return $find($new);
+    }
+
+    /**
+     * A Microsoft or Apple ID token → [checked details or null, reason]. Reason 'email': the token is real,
+     * but the email is not confirmed. That matters: customers are matched by email, and a company that runs its
+     * own Microsoft directory can write any address on its accounts. So a work or school account counts only
+     * when Microsoft says the company owns the address (xms_edov); personal accounts are confirmed by Microsoft.
+     */
+    function tgs_social_verify(string $provider, string $idToken, string $nonce): array
+    {
+        $aud = tgs_social_client_id($provider);
+        $p = explode('.', $idToken);
+        if ($aud === '' || strlen($idToken) > 8192 || count($p) !== 3 || strlen($nonce) < 20)
+            return [null, 'token'];
+        $h = json_decode(tgs_b64u($p[0]), true);
+        $t = json_decode(tgs_b64u($p[1]), true);
+        if (!is_array($h) || !is_array($t) || ($h['alg'] ?? '') !== 'RS256' || !is_string($h['kid'] ?? null))
+            return [null, 'token'];
+        $k = tgs_social_key($provider, $h['kid']);
+        if (!$k || openssl_verify($p[0] . '.' . $p[1], tgs_b64u($p[2]), tgs_rsa_pem(tgs_b64u($k['n']), tgs_b64u($k['e'])), OPENSSL_ALGO_SHA256) !== 1)
+            return [null, 'token'];
+        $now = time();
+        $tid = (string) ($t['tid'] ?? '');
+        $iss = $provider === 'apple' ? 'https://appleid.apple.com' : "https://login.microsoftonline.com/$tid/v2.0";
+        if (($t['aud'] ?? null) !== $aud || ($t['iss'] ?? null) !== $iss || ($provider === 'microsoft' && !preg_match('/^[0-9a-f\-]{36}$/', $tid)))
+            return [null, 'token'];
+        // a sign-in that has just happened, started by this page, and used once
+        if ((int) ($t['exp'] ?? 0) < $now - 60 || abs($now - (int) ($t['iat'] ?? 0)) > 900 || !is_string($t['nonce'] ?? null) || !hash_equals($t['nonce'], $nonce))
+            return [null, 'token'];
+        if (empty($t['sub']) || !is_string($t['sub']) || !tgs_rate('idtoken:' . hash('sha256', $p[0] . '.' . $p[1]), 1, 1900))
+            return [null, 'token'];
+        $yes = fn($v): bool => in_array($v, [true, 1, '1', 'true'], true);
+        $confirmed = $provider === 'apple' ? $yes($t['email_verified'] ?? false)
+            : ($tid === '9188040d-6c67-4c5b-b112-36a304b66dad' || $yes($t['xms_edov'] ?? false));
+        $email = strtolower(trim((string) ($t['email'] ?? '')));
+        if (!$confirmed || !filter_var($email, FILTER_VALIDATE_EMAIL))
+            return [null, 'email'];
+        return [['sub' => $provider === 'microsoft' ? $tid . ':' . $t['sub'] : $t['sub'], 'email' => $email, 'name' => $provider === 'microsoft' ? (string) ($t['name'] ?? '') : ''], ''];
+    }
 }

@@ -3,6 +3,7 @@ import { X, ShieldCheck, Smartphone, Mail, ArrowLeft, Eye, EyeOff, Check, Loader
 import { clientAuth, humanCheck, Client, AuthResponse, passwordProblem, passwordStrength } from '../../services/clientAuth';
 import { HumanState } from '../../services/humanCheck';
 import { googleSignInMode, googleNativeToken, renderGoogleButton, GoogleMode } from '../../services/googleSignIn';
+import { socialSignInIds, socialToken, socialCancel, SOCIAL_NAME, SocialIds, SocialProvider } from '../../services/socialSignIn';
 import { navigate } from '../../router';
 import { IS_APP } from '../../services/apiBase';
 import { marketplaceUrl } from '../../services/marketplace';
@@ -125,6 +126,13 @@ const GoogleG = () => (
     <path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z" />
     <path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.5-5 2.3-8.2 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z" />
   </svg>
+);
+
+const MicrosoftLogo = () => (
+  <svg width="19" height="19" viewBox="0 0 21 21" aria-hidden="true"><path fill="#F25022" d="M0 0h10v10H0z" /><path fill="#7FBA00" d="M11 0h10v10H11z" /><path fill="#00A4EF" d="M0 11h10v10H0z" /><path fill="#FFB900" d="M11 11h10v10H11z" /></svg>
+);
+const AppleLogo = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701" /></svg>
 );
 
 /**
@@ -258,7 +266,9 @@ export const SignInModal: React.FC<Props> = ({ onClose, onSuccess, title, start 
   // Google
   const [google, setGoogle] = useState<{ mode: GoogleMode; clientId: string } | null>(null);
   const gBox = useRef<HTMLDivElement>(null);
-  // signed in with Google, the account has no mobile number yet
+  // Microsoft, Apple
+  const [social, setSocial] = useState<SocialIds>({});
+  // signed in with Google, Microsoft or Apple, the account has no mobile number yet
   const [addMobile, setAddMobile] = useState<{ client: Client; isNew: boolean } | null>(afterGoogle || null);
   const [numberTaken, setNumberTaken] = useState(false);
   const [vendor, setVendor] = useState<'' | 'signup' | 'login'>(startVendor?.mode || '');
@@ -270,7 +280,8 @@ export const SignInModal: React.FC<Props> = ({ onClose, onSuccess, title, start 
   useEffect(() => {
     let live = true;
     googleSignInMode().then((g) => live && setGoogle(g)).catch(() => undefined);
-    return () => { live = false; };
+    socialSignInIds().then((s) => live && setSocial(s)).catch(() => undefined);
+    return () => { live = false; socialCancel(); };
   }, []);
 
   useEffect(() => {
@@ -310,8 +321,8 @@ export const SignInModal: React.FC<Props> = ({ onClose, onSuccess, title, start 
     onSuccess(c, isNew);
   };
 
-  const googleDone = (r: AuthResponse) => {
-    if (r.status !== 'success' || !r.client) return setMsg({ kind: 'error', text: r.message || 'Google sign-in did not work. Please try again.' });
+  const googleDone = (r: AuthResponse, by = 'Google') => {
+    if (r.status !== 'success' || !r.client) return setMsg({ kind: 'error', text: r.message || `${by} sign-in did not work. Please try again.` });
     if (r.needs_mobile) {
       setAddMobile({ client: r.client, isNew: !!r.is_new });
       setMsg(null);
@@ -324,6 +335,22 @@ export const SignInModal: React.FC<Props> = ({ onClose, onSuccess, title, start 
     setBusy(true);
     setMsg(null);
     clientAuth.google(idToken).then((r) => { setBusy(false); googleDone(r); });
+  };
+
+  // Microsoft or Apple: their own window, then the same steps as Google
+  const socialStart = async (p: SocialProvider) => {
+    setMsg(null);
+    try {
+      const t = await socialToken(p, social[p] || '');
+      if (!t) return;
+      setBusy(true);
+      const r = await clientAuth.social(p, t.idToken, t.nonce, t.name);
+      setBusy(false);
+      googleDone(r, SOCIAL_NAME[p]);
+    } catch (e) {
+      setBusy(false);
+      setMsg({ kind: 'error', text: (e as Error)?.message === 'blocked' ? `Please allow pop-ups for TripGalileo and tap Continue with ${SOCIAL_NAME[p]} again.` : `${SOCIAL_NAME[p]} sign-in did not work. Please try again, or use your mobile number or email.` });
+    }
   };
 
   // the website: Google's own button
@@ -501,15 +528,17 @@ export const SignInModal: React.FC<Props> = ({ onClose, onSuccess, title, start 
               <h2 id="signin-title" className="signin-title">{heading}</h2>
               <p className="signin-sub">Your bookings, payments and travel documents, in one place.</p>
 
-              {google && (
+              {(google || social.microsoft || social.apple) && (
                 <>
-                  {google.mode === 'web' ? (
+                  {google && (google.mode === 'web' ? (
                     <div ref={gBox} className="g-web" />
                   ) : (
                     <button type="button" className="g-btn" onClick={() => void googleNative()} disabled={busy}>
                       <GoogleG /> Continue with Google
                     </button>
-                  )}
+                  ))}
+                  {social.microsoft && <button type="button" className="g-btn is-social" onClick={() => void socialStart('microsoft')} disabled={busy} data-testid="signin-microsoft"><MicrosoftLogo /> Continue with Microsoft</button>}
+                  {social.apple && <button type="button" className="g-btn is-social" onClick={() => void socialStart('apple')} disabled={busy} data-testid="signin-apple"><AppleLogo /> Continue with Apple</button>}
                   <div className="or-line"><span>or</span></div>
                 </>
               )}

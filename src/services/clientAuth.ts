@@ -37,6 +37,8 @@ export interface AuthResponse {
   human_failed?: boolean;
   rate_limited?: boolean;
   google_client_id?: string;
+  microsoft_client_id?: string;
+  apple_client_id?: string;
 }
 
 export interface Booking {
@@ -178,7 +180,9 @@ export const clientAuth = {
   logout: () => call('logout'),
   /** Google sign-in: the ID token from Google (checked on the server with Google) */
   google: (credential: string) => call('google', { credential }),
-  /** the mobile number for an account made with Google (one account per number) */
+  /** Microsoft or Apple sign-in: their ID token (checked on the server) */
+  social: (provider: 'microsoft' | 'apple', credential: string, nonce: string, name?: string) => call('social', { provider, credential, nonce, name }),
+  /** the mobile number for an account made with Google, Microsoft or Apple (one account per number) */
   setMobile: (country_code: string, mobile: string) => call('set_mobile', { country_code, mobile }),
   config: (() => {
     let p: Promise<AuthResponse> | null = null;

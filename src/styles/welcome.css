@@ -43,6 +43,9 @@
   font-size: 15px; font-weight: 600; cursor: pointer; transition: background 0.15s, transform 0.12s;
 }
 .g-btn:active { transform: scale(0.98); background: var(--sm-surface); }
+/* Microsoft and Apple: the same size as Google's own button */
+.g-btn.is-social { max-width: 400px; height: 40px; margin: 8px auto 0; font-size: 14px; font-weight: 500; }
+.g-btn.is-social:hover { background: var(--sm-surface); }
 .or-line { display: flex; align-items: center; gap: 12px; margin: 14px 0; color: var(--sm-text-3); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; }
 .or-line::before, .or-line::after { content: ''; flex: 1; border-top: 1px solid var(--sm-border); }
 
