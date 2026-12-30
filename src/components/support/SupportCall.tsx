@@ -4,10 +4,11 @@ import { startRing, stopRing } from '../../services/ringtone';
 import { ArrowUpRight, Check, Headphones, LifeBuoy, List, Maximize2, Mic, MicOff, Minimize2, Minus, PhoneOff, Send, Sparkles, Video, Volume2, VolumeX, X } from 'lucide-react';
 import { useSite } from '../../context/SiteContext';
 import { navigate } from '../../router';
-import { askGuide } from '../../services/guide';
+import { askGuide, runActions } from '../../services/guide';
 import { canHear, codeOfLetters, hearCaller, hush, sayIn, sayLine, sayWoman, type Heard, type Listening } from '../../services/supportVoice';
 import { sayOf } from '../../services/hotelPrices';
-import { useTalkHere, type TalkButton, type TalkReply } from '../../services/pageTalk';
+import { goWanted, leaves, wanted } from '../../services/openTalk';
+import { SHOW, useTalkHere, type TalkButton, type TalkReply } from '../../services/pageTalk';
 import { submitLead } from '../../services/leads';
 import { sendChatLog } from '../../services/chatLog';
 import { apiUrl } from '../../services/apiBase';
@@ -21,6 +22,7 @@ import '../../styles/support-call.css';
  *
  * Her answers are ready-made clips (scripts/hannah/support), so any number of customers can call at once.
  *   known question   → her clip, the words beside her, and a button to the right page
+ *   a page by name   → it opens, already searched ("hotels in Goa", "flights from Bangalore to Delhi": services/openTalk.ts)
  *   not sure         → up to three questions to choose from
  *   a hotel, flights or a tour is open → questions about it from its live data (services/pageTalk.ts), said by the
  *                      device's woman's voice over her picture, because no clip can know today's price
@@ -47,7 +49,7 @@ interface Player {
 }
 type Win = Window & { NexoraHannahVideo?: (el: HTMLElement, o: Record<string, unknown>) => Player };
 const win = window as unknown as Win;
-interface Line { who: 'user' | 'bot'; text: string; own?: boolean; item?: SupportItem; options?: SupportItem[]; help?: boolean; done?: boolean; page?: { key: string; card?: TalkReply['card']; go?: TalkButton }; at: string }
+interface Line { who: 'user' | 'bot'; text: string; own?: boolean; item?: SupportItem; options?: SupportItem[]; help?: boolean; done?: boolean; page?: { key: string; card?: TalkReply['card']; go?: TalkButton }; /** a new sentence she says with the device's voice */ aloud?: boolean; at: string }
 type Stage = null | 'issue' | 'ref' | 'phone';
 
 let files: Promise<SupportData> | null = null;
@@ -58,6 +60,8 @@ const load = () => (files ??= Promise.all([
 
 /** questions a first-time caller sees */
 const FIRST = ['find-booking', 'otp-missing', 'cancel', 'refund-time', 'how-to-pay', 'human'];
+/** she opens these, already searched */
+const OPEN_FIRST = ['Show me hotels in Goa', 'Flights from Mumbai to Delhi', 'Maldives packages', 'Open my bookings'];
 /** the short name of an answer, for its button */
 const ask = (i: SupportItem) => { const q = i.q[0]; return q.charAt(0).toUpperCase() + q.slice(1).replace(/\bi\b/g, 'I').replace(/\b(otp|pnr|gst|crm|ai|id)\b/g, (x) => x.toUpperCase()).replace('tripgalileo', 'TripGalileo') + (/^(how|what|where|when|why|who|is|are|can|do|does|will)\b/.test(q) ? '?' : ''); };
 /** these need our team's hands: she asks for the details straight away, or offers to send them */
@@ -82,7 +86,7 @@ const refOf = (s: string) => s.match(/\b[a-z]{2,8}[-\s]?\d[\d-]{2,}\b/i)?.[0] ||
 const now = () => new Date().toISOString();
 
 export const SupportCall: React.FC<{ onClose: () => void }> = ({ onClose }) => {
-  const { client, tenant } = useSite();
+  const { client, tenant, openSignIn } = useSite();
   const [data, setData] = useState<SupportData | null>(null);
   const [failed, setFailed] = useState(false);
   const [lines, setLines] = useState<Line[]>([]);
@@ -159,7 +163,7 @@ export const SupportCall: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     }
     p?.cancel();
     setState('ready'); setOwn(false);
-    if (english && extra.page && !mutedNow.current) {
+    if (english && (extra.page || extra.aloud) && !mutedNow.current) {
       const count = all.current.length;
       setOwn(true); setState('talking');
       void sayWoman(text, sayOf(text) === 'en' ? 'en' : 'hi').then(() => { if (!dead.current && all.current.length === count) { setOwn(false); setState((s) => (s === 'talking' ? 'ready' : s)); } });
@@ -289,6 +293,7 @@ export const SupportCall: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     if (code === 'en') setVideoAnyway(true); else { setVideoAnyway(false); setLanguage(code); }
     return true;
   };
+  const signIn = useRef<(start: 'signup' | 'otp') => void>(() => undefined); signIn.current = (start) => openSignIn(undefined, start);
   const heard = useCallback(async (words: string, english = '') => {
     const text = words.trim().slice(0, 400), b = brain.current;
     if (!text || !b || !data) return;
@@ -334,6 +339,14 @@ export const SupportCall: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     issue.current = meant === text ? text : `${meant} (said: ${text})`;
     // about the hotel, flights or tour on the page: from its own live data
     const h = pageNow.current, fits = h ? h.fits(meant) : 'no';
+    // another page, by name: it opens while she says so; on a phone the call makes room for it
+    const w = wanted(meant);
+    if (leaves(w, fits)) {
+      issue.current = ''; before.current = '';
+      say(w.say, { aloud: true });
+      setFull(false); if (window.innerWidth <= 760) setMini(true);
+      return void goWanted(w, signIn.current);
+    }
     if (h && (fits === 'yes' || (fits === 'maybe' && !found.item && !found.options.length))) {
       setState('thinking');
       const got: TalkReply[] = [], small = window.innerWidth <= 760;
@@ -351,7 +364,12 @@ export const SupportCall: React.FC<{ onClose: () => void }> = ({ onClose }) => {
         return say(got.map((r) => r.text).join(' '), { help: team || undefined, page: { key: h.key, go, card: got.find((r) => r.card)?.card } });
       }
     }
-    if (found.item) return answer(found.item);
+    if (found.item) {
+      answer(found.item);
+      // "open", "show me": there at once, not only a button
+      if (found.item.page && SHOW.test(meant)) { setFull(false); if (window.innerWidth <= 760) setMini(true); navigate(found.item.page); }
+      return;
+    }
     if (found.options.length > 1) return say(data.say.pick, { options: found.options });
 
     // not in her answers: the AI guide, in writing
@@ -360,7 +378,8 @@ export const SupportCall: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     if (dead.current) return;
     if (g?.reply && !g.handoff) {
       const to = g.actions.find((a) => a.type === 'navigate');
-      return say(g.reply, { help: true, item: to && to.type === 'navigate' ? { id: 'ai', answer: g.reply, page: to.to, q: [text] } : undefined });
+      if (g.actions.length) { setFull(false); if (window.innerWidth <= 760) setMini(true); void runActions(g.actions, signIn.current); }
+      return say(g.reply, { help: true, aloud: true, item: to && to.type === 'navigate' ? { id: 'ai', answer: g.reply, page: to.to, q: [text] } : undefined });
     }
     if (found.options.length) return say(data.say.pick, { options: found.options });
     offer.current = true;
@@ -451,6 +470,7 @@ export const SupportCall: React.FC<{ onClose: () => void }> = ({ onClose }) => {
           ))}
           {state === 'thinking' && <div className="sc-line is-bot sc-dots"><i /><i /><i /></div>}
           {data && greeted && page && <><p className="sc-about" data-testid="sc-about">Ask me about {page.name}, or anything about TripGalileo:</p><span className="sc-opts">{page.starters.map((q) => <button key={q} type="button" onClick={() => void heard(q)} data-testid="sc-hotel-first">{q}</button>)}</span></>}
+          {data && greeted && !page && <><p className="sc-about">I can open any page for you:</p><span className="sc-opts">{OPEN_FIRST.map((q) => <button key={q} type="button" onClick={() => void heard(q)} data-testid="sc-open-first">{q}</button>)}</span><p className="sc-about">Or ask for help:</p></>}
           {data && greeted && <span className="sc-opts">{(page ? FIRST.slice(0, 2) : FIRST).map((id) => brain.current?.byId(id)).filter((x): x is SupportItem => !!x).map((o) => <button key={o.id} type="button" onClick={() => { add({ who: 'user', text: ask(o) }); answer(o); }} data-testid="sc-first">{ask(o)}</button>)}</span>}
         </div>
 

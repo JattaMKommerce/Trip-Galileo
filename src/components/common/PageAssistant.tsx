@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { BedDouble, CheckCircle2, ChevronRight, Mic, Plane, Send, Sparkles, Ticket, Video, XCircle } from 'lucide-react';
 import { useTalkPage, type TalkPage, type TalkReply } from '../../services/pageTalk';
+import { goWanted, leaves, wanted } from '../../services/openTalk';
+import { useSite } from '../../context/SiteContext';
 import { stopSpeaking } from '../../services/guide';
 import { startRing } from '../../services/ringtone';
 import { useSupportCall } from '../../services/tester';
@@ -27,6 +29,7 @@ export const PageAssistant: React.FC<{ page: TalkPage; onTeam: () => void; busy?
   // Hannah's support call answers about this page too, as long as it is open
   useTalkPage(page);
   const canCall = useSupportCall();
+  const { openSignIn } = useSite();
   const call = () => {
     const open = document.querySelector<HTMLElement>('.sc');
     if (open) { open.querySelector<HTMLElement>('.sc-back')?.click(); return; }
@@ -40,6 +43,9 @@ export const PageAssistant: React.FC<{ page: TalkPage; onTeam: () => void; busy?
     setQ(''); setNote('');
     const add = (m: Msg) => { if (!gone.current) setList((x) => [...x, m]); };
     add({ me: true, text });
+    // another page by name ("hotels in Dubai"): there it goes
+    const w = wanted(text);
+    if (leaves(w, page.fits(text))) { add({ text: w.say }); window.setTimeout(() => void goWanted(w, (start) => openSignIn(undefined, start)), 700); return; }
     running.current = true;
     await page.ask(text, before.current, add, () => setWait(true));
     before.current = text; running.current = false;

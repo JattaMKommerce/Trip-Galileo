@@ -122,6 +122,8 @@ async function flightsUrl(a: OpenAction): Promise<string> {
     return byCode || (name ? searchAirports(name)[0] : undefined);
   };
   const from = at(a.from, a.fromName), to = at(a.to, a.place);
+  // only where to: the page has it filled in, the visitor picks where from
+  if (!from && to) return url('/flights', { to: to.code, toName: to.city, date: future(a.checkin), a: a.adults, c: a.children });
   if (!from || !to || from.code === to.code) return '/flights';
   const date = future(a.checkin) || addDays(today(), 14);
   const ret = future(a.checkout) > date ? a.checkout : a.nights ? addDays(date, a.nights) : '';
