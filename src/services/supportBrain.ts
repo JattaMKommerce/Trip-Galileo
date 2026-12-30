@@ -40,6 +40,9 @@ function near(a: string, b: string): boolean {
   return c[b.length] <= max;
 }
 
+/** general knowledge, not support: never answered with a support clip */
+const ELSEWHERE = /\b(prime minister|president|chief minister|capital of|cricket|football|ipl|movie|song|joke|recipe|homework|stock market|bitcoin)\b/i;
+
 export function supportBrain(data: SupportData) {
   const items = data.groups.flatMap((g) => g.items);
   const known = new Set<string>();
@@ -56,6 +59,7 @@ export function supportBrain(data: SupportData) {
     items,
     byId: (id: string) => items.find((x) => x.id === id) || null,
     understand(said: string): Understood {
+      if (ELSEWHERE.test(said)) return { item: null, options: [], score: 0 };
       const all = raw(said).map(fix);
       let asked = [...new Set(all.filter((w) => !FILLER.has(w)).map(same))];
       if (!asked.length) asked = [...new Set(all.map(same))];

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { MessageCircle, Mail, Phone, Sparkles, X, Send, ArrowUpRight, RotateCcw, Mic, Square, Volume2, VolumeX } from 'lucide-react';
+import { MessageCircle, Mail, Phone, Sparkles, X, Send, ArrowUpRight, RotateCcw, Mic, Square, Video, Volume2, VolumeX } from 'lucide-react';
 import { TenantConfig } from '../../types/travel';
 import { generateWhatsAppLink } from '../../utils/whatsapp';
 import { useRoute } from '../../router';
@@ -14,6 +14,7 @@ import { flightOptions } from '../../services/flights';
 import { chosenLanguage, languageName } from '../../utils/language';
 import { askGuide, runActions, speak, stopSpeaking, canSpeak, langCode, record, Recording, GuideAction, GuideAsk } from '../../services/guide';
 import { holidaySummary, localTrip, openLabel } from '../../services/lexiTrips';
+import { useSupportCall } from '../../services/tester';
 import { ASK_LEXI_EVENT, type AskLexiDetail } from './AskLexi';
 /**
  * Bottom-right contact stack: Lexi, TripGalileo's AI chat assistant (plus WhatsApp, call and Gmail when SHOW_CONTACT is on).
@@ -166,6 +167,7 @@ const WhatsAppIcon: React.FC<{ size: number }> = ({ size }) => (
 
 /** launcher={false}: no floating button or greeting; the chat opens only when Hannah hands a question over (her tour page). */
 export const ContactDock: React.FC<{ tenant: TenantConfig; launcher?: boolean }> = ({ tenant, launcher = true }) => {
+  const supportCall = useSupportCall();
   const { path } = useRoute();
   const page = path === '/business' && !IS_APP ? 'business' : path.startsWith('/account') ? 'customer' : 'marketplace';
   const [open, setOpen] = useState(false);
@@ -491,6 +493,9 @@ export const ContactDock: React.FC<{ tenant: TenantConfig; launcher?: boolean }>
     return () => window.removeEventListener('tg:open-chat', on);
   }, [ask]);
 
+  // video call support (SupportCall, opened in App)
+  const startCall = () => { stopSpeaking(); flushLog(); setOpen(false); setTease(false); window.dispatchEvent(new Event('tg:support-call')); };
+
   if (path.startsWith('/interactive-demo') || path.startsWith('/crm')) return null;
   return (
     <div className={`cdock ${open ? 'is-open' : ''} ${pos ? 'is-moved' : ''} ${onLeft ? 'is-left' : ''} ${onTop ? 'is-top' : ''}`} style={dockStyle}>
@@ -569,6 +574,7 @@ export const ContactDock: React.FC<{ tenant: TenantConfig; launcher?: boolean }>
             )}
           </form>
           <footer className="cdock-foot">
+            {supportCall && <button type="button" className="cdock-foot-call" onClick={startCall} data-testid="lexi-video-call-chat"><Video size={15} /> Video call support <ArrowUpRight size={13} /></button>}
             <a className="is-wa" href={wa} target="_blank" rel="noopener noreferrer" data-testid="lexi-whatsapp-chat"><WhatsAppIcon size={15} /> Chat with our team on WhatsApp <ArrowUpRight size={13} /></a>
             <small>AI can make mistakes. Check important details with our team.</small>
           </footer>
@@ -602,6 +608,10 @@ export const ContactDock: React.FC<{ tenant: TenantConfig; launcher?: boolean }>
         </button>
         {/* comes out when the cursor (or keyboard focus) is on Lexi; on touch screens a tap on Lexi brings it out beside her */}
         {<span className={`cdock-wa ${open ? 'is-open' : ''}`}>
+          {supportCall && <button type="button" className="cdock-btn is-video" onClick={startCall} aria-label="Video call support with Hannah" data-testid="lexi-video-call">
+            <Video size={22} />
+            <span className="cdock-tip">Video call support</span>
+          </button>}
           <a className="cdock-btn is-wa" href={wa} target="_blank" rel="noopener noreferrer" aria-label={`Chat with us on WhatsApp, ${phone}`} data-testid="lexi-whatsapp">
             <WhatsAppIcon size={26} />
             <span className="cdock-tip">WhatsApp · {phone}</span>

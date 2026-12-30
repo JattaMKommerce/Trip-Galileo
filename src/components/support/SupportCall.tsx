@@ -1,0 +1,310 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { ArrowUpRight, Check, LifeBuoy, List, Maximize2, Mic, MicOff, Minimize2, Minus, PhoneOff, Send, Sparkles, Volume2, VolumeX, X } from 'lucide-react';
+import { useSite } from '../../context/SiteContext';
+import { navigate } from '../../router';
+import { askGuide, speak, stopSpeaking } from '../../services/guide';
+import { submitLead } from '../../services/leads';
+import { sendChatLog } from '../../services/chatLog';
+import { apiUrl } from '../../services/apiBase';
+import { chosenLanguage, languageName } from '../../utils/language';
+import { supportBrain, type SupportData, type SupportItem } from '../../services/supportBrain';
+import { generateWhatsAppLink } from '../../utils/whatsapp';
+import '../../styles/support-call.css';
+
+/**
+ * Video call support: Hannah on video, answering customers' questions from sign-up to payment.
+ *
+ * Her answers are ready-made clips (scripts/hannah/support), so any number of customers can call at once.
+ *   known question   → her clip, the words beside her, and a button to the right page
+ *   not sure         → up to three questions to choose from
+ *   something else   → the AI guide answers in writing (it has a daily limit); if it cannot, she offers the team
+ *   not solved       → what happened + booking reference + mobile number go to the CRM as a support request
+ * A sentence with no clip yet, or any language but English, is shown in writing; in other languages the
+ * device reads it aloud when it has that voice. Opened with window event 'tg:support-call'.
+ */
+const BASE = '/hannah-ai/';
+/** raised by scripts/hannah/support/install.py when new clips are installed */
+const CLIPS = '1';
+export const SUPPORT_CALL_EVENT = 'tg:support-call';
+
+interface Player {
+  ready: Promise<boolean>; has(s: string): boolean; preload(s: string): void; cancel(): void; destroy(): void; setMuted(m: boolean): void; unblock(): boolean;
+  speak(s: string, cb?: { onStart?: () => void; onEnd?: (ok: boolean) => void; onBlocked?: () => void }): Promise<boolean>;
+}
+type Recognizer = { lang: string; interimResults: boolean; continuous: boolean; start(): void; abort(): void; stop(): void; onresult: ((e: { results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }> }) => void) | null; onend: (() => void) | null; onerror: ((e: { error: string }) => void) | null };
+type Win = Window & { NexoraHannahVideo?: (el: HTMLElement, o: Record<string, unknown>) => Player; SpeechRecognition?: new () => Recognizer; webkitSpeechRecognition?: new () => Recognizer };
+const win = window as unknown as Win;
+interface Line { who: 'user' | 'bot'; text: string; item?: SupportItem; options?: SupportItem[]; help?: boolean; done?: boolean; at: string }
+type Stage = null | 'issue' | 'ref' | 'phone';
+
+let files: Promise<SupportData> | null = null;
+const load = () => (files ??= Promise.all([
+  fetch(`${BASE}support.json?v=${CLIPS}`).then((r) => { if (!r.ok) throw new Error('support.json'); return r.json() as Promise<SupportData>; }),
+  win.NexoraHannahVideo ? null : new Promise<void>((ok, no) => { const s = document.createElement('script'); s.src = `${BASE}hannah-video.js?v=2`; s.onload = () => ok(); s.onerror = () => no(new Error('hannah-video.js')); document.head.appendChild(s); })
+]).then(([d]) => d).catch((e) => { files = null; throw e; }));
+
+/** questions a first-time caller sees */
+const FIRST = ['find-booking', 'otp-missing', 'cancel', 'refund-time', 'how-to-pay', 'human'];
+/** the short name of an answer, for its button */
+const ask = (i: SupportItem) => { const q = i.q[0]; return q.charAt(0).toUpperCase() + q.slice(1).replace(/\bi\b/g, 'I').replace(/\b(otp|pnr|gst|crm|ai|id)\b/g, (x) => x.toUpperCase()).replace('tripgalileo', 'TripGalileo') + (/^(how|what|where|when|why|who|is|are|can|do|does|will)\b/.test(q) ? '?' : ''); };
+/** these need our team's hands: she asks for the details straight away, or offers to send them */
+const TEAM_NOW = new Set(['human', 'complaint', 'no-reply']);
+const TEAM_OFFER = new Set(['booking-not-showing', 'signin-trouble', 'invoice', 'flight-names', 'flight-change', 'left-in-cab', 'visa-status', 'pay-link', 'pay-failed', 'charged-twice', 'pay-proof', 'change-dates', 'change-travellers', 'refund-howto', 'refund-less', 'emergency-cancel', 'site-problem', 'hotel-problem', 'driver-late', 'trip-problem', 'cab-extra', 'coupon-fail', 'biz-crm-login']);
+const TALK: [RegExp, string][] = [
+  [/^(hi+|hello|hey|hii+|good (morning|afternoon|evening)|namaste|hi hannah|hello hannah)$/, 'more'],
+  [/^(thanks?|thank you|thank you so much|thx|ty|great|perfect|awesome|ok thanks|okay thank you|solved|it worked|that worked)\b/, 'thanks'],
+  [/^(bye|goodbye|good bye|see you|end call|that is all|thats all|nothing else)\b/, 'bye'],
+  [/\b(are you (an? )?(ai|robot|bot|real|human|machine|person))\b/, 'are-you-ai']
+];
+const YES = /^(yes|yeah|yep|yup|ya|sure|ok|okay|please|yes please|haan|ha|do it|send it)\b/, NO = /^(no|nope|nah|none|dont have|do not have|i dont have|not now|skip|nahi)\b/;
+const plain = (s: string) => s.toLowerCase().replace(/['’]/g, '').replace(/[^\p{L}\p{N} ]+/gu, ' ').replace(/\s+/g, ' ').trim();
+const phoneOf = (s: string) => { const t = s.replace(/[\s().-]/g, '').match(/\+?\d{7,15}/)?.[0] || ''; return /^(\+?91|0)?[6-9]\d{9}$/.test(t) ? t.slice(-10) : /^\+\d{8,15}$/.test(t) ? t : ''; };
+/** a booking reference inside a sentence: letters followed by at least three digits, as in TG-2026-0012 */
+const refOf = (s: string) => s.match(/\b[a-z]{2,8}[-\s]?\d[\d-]{2,}\b/i)?.[0] || '';
+const now = () => new Date().toISOString();
+
+export const SupportCall: React.FC<{ onClose: () => void }> = ({ onClose }) => {
+  const { client, tenant } = useSite();
+  const [data, setData] = useState<SupportData | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [lines, setLines] = useState<Line[]>([]);
+  const [input, setInput] = useState('');
+  const [state, setState] = useState<'connecting' | 'ready' | 'talking' | 'listening' | 'thinking'>('connecting');
+  const [muted, setMuted] = useState(false);
+  const [mini, setMini] = useState(false);
+  const [full, setFull] = useState(false);
+  const [topics, setTopics] = useState(false);
+  const [blocked, setBlocked] = useState(false);
+  const [note, setNote] = useState('');
+  const [secs, setSecs] = useState(0);
+  const video = useRef<HTMLDivElement>(null), log = useRef<HTMLDivElement>(null), field = useRef<HTMLInputElement>(null);
+  const player = useRef<Player | null>(null), brain = useRef<ReturnType<typeof supportBrain> | null>(null), mic = useRef<Recognizer | null>(null);
+  const stage = useRef<Stage>(null), offer = useRef(false), issue = useRef(''), about = useRef(''), refNo = useRef(''), dead = useRef(false), mutedNow = useRef(false);
+  const all = useRef<Line[]>([]), sent = useRef(0), call = useRef(`support-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`), part = useRef(1);
+  const english = chosenLanguage() === 'en';
+
+  const add = useCallback((l: Omit<Line, 'at'>) => { all.current = [...all.current, { ...l, at: now() }]; setLines(all.current); }, []);
+
+  /** she says a line: her clip when there is one, else in writing (read by the device in other languages) */
+  const say = useCallback((text: string, extra: Partial<Line> = {}) => {
+    if (dead.current) return;
+    add({ who: 'bot', text, ...extra });
+    const p = player.current;
+    stopSpeaking();
+    if (english && p?.has(text)) {
+      setState('talking');
+      void p.speak(text, { onBlocked: () => setBlocked(true), onEnd: () => { if (!dead.current) setState((s) => (s === 'talking' ? 'ready' : s)); } });
+      return;
+    }
+    p?.cancel();
+    setState('ready');
+    // the page translator rewrites the words on screen a moment later: read those
+    if (!english && !mutedNow.current) window.setTimeout(() => {
+      const el = [...(log.current?.querySelectorAll<HTMLElement>('.sc-line.is-bot .sc-words') || [])].pop();
+      if (el && !dead.current && !mutedNow.current) speak(el.innerText, chosenLanguage());
+    }, 1500);
+  }, [add, english]);
+
+  const flush = useCallback(() => {
+    const fresh = all.current.slice(sent.current);
+    if (!fresh.some((l) => l.who === 'user')) return;
+    sent.current = all.current.length;
+    sendChatLog(apiUrl('/api/chat-log.php'), { bot: 'hannah', id: call.current, part: part.current++, page: `${window.location.pathname} (video support)`,
+      lead: client ? { name: String(client.display_name || client.name || '') || undefined, phone: String(client.mobile || '') || undefined, email: client.email ? String(client.email) : undefined } : undefined,
+      turns: fresh.map((l) => ({ who: l.who, text: l.text, at: l.at })) });
+  }, [client]);
+  const flushNow = useRef(flush); flushNow.current = flush;
+
+  // the call starts
+  useEffect(() => {
+    dead.current = false;
+    let p: Player | null = null, gone = false;
+    load().then((d) => {
+      if (gone || !video.current || !win.NexoraHannahVideo) return;
+      brain.current = supportBrain(d);
+      setData(d);
+      p = win.NexoraHannahVideo(video.current, { base: `${BASE}video/`, version: `5s${CLIPS}`, manifestUrl: `${BASE}video/manifest.json?v=5s${CLIPS}`, poster: `${BASE}video/poster.jpg?v=5` });
+      player.current = p;
+      void p.ready.then(() => { if (!gone) say(d.say.hello); });
+    }).catch(() => { if (!gone) { setFailed(true); setState('ready'); } });
+    const hidden = () => { if (document.visibilityState === 'hidden') flushNow.current(); };
+    document.addEventListener('visibilitychange', hidden);
+    const t = window.setInterval(() => setSecs((s) => s + 1), 1000);
+    return () => { gone = dead.current = true; flushNow.current(); window.clearInterval(t); document.removeEventListener('visibilitychange', hidden); mic.current?.abort(); stopSpeaking(); p?.destroy(); player.current = null; if (video.current) video.current.innerHTML = ''; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => { log.current?.scrollTo({ top: log.current.scrollHeight, behavior: 'smooth' }); }, [lines, state, topics]);
+  useEffect(() => { mutedNow.current = muted; player.current?.setMuted(muted); if (muted) stopSpeaking(); }, [muted]);
+
+  const finish = useCallback(() => { mic.current?.abort(); onClose(); }, [onClose]);
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.querySelector('.modal-backdrop')) { if (topics) setTopics(false); else if (full) setFull(false); else setMini(true); } };
+    document.addEventListener('keydown', key);
+    return () => document.removeEventListener('keydown', key);
+  }, [topics, full]);
+
+  /* ---- a request for our team: what happened, booking reference, mobile number ---- */
+  const toTeam = useCallback(() => {
+    if (!data) return;
+    offer.current = false;
+    if (!issue.current) { stage.current = 'issue'; return say(data.say['ask-issue']); }
+    stage.current = 'ref';
+    say(data.say['ask-ref']);
+  }, [data, say]);
+
+  const send = useCallback(async (mobile: string) => {
+    if (!data) return;
+    stage.current = null;
+    setState('thinking');
+    const talk = all.current.slice(-24).map((l) => `${l.who === 'user' ? 'Customer' : 'Hannah'}: ${l.text}`).join('\n');
+    try {
+      await submitLead({ source: 'contact', name: String(client?.display_name || client?.name || '').trim() || 'Website customer', mobile, email: client?.email ? String(client.email) : undefined,
+        notes: `SUPPORT REQUEST from the video call with Hannah\nProblem: ${issue.current}\nAbout: ${about.current || 'not known'}\nBooking reference: ${refNo.current || 'not given'}\nPage: ${window.location.pathname}\n\nThe call:\n${talk}`.slice(0, 6000) });
+      sent.current = all.current.length;   // the whole call is in the request already
+      say(data.say.sent, { done: true });
+    } catch { say(data.say['send-fail'], { done: true }); }
+    issue.current = ''; refNo.current = '';
+  }, [client, data, say]);
+
+  const answer = useCallback((item: SupportItem) => {
+    about.current = item.q[0];
+    stage.current = TEAM_NOW.has(item.id) ? 'issue' : null;
+    offer.current = false;
+    say(item.answer, { item, help: true });
+  }, [say]);
+
+  const heard = useCallback(async (words: string) => {
+    const text = words.trim().slice(0, 400), b = brain.current;
+    if (!text || !b || !data) return;
+    setTopics(false); setNote('');
+    add({ who: 'user', text });
+    const t = plain(text), few = t.split(' ').length;
+    const found = b.understand(text);
+
+    // signed in: we have the number already
+    const askPhone = () => { const own = phoneOf(String(client?.mobile || '')); if (own) return void send(own); stage.current = 'phone'; say(data.say['ask-phone']); };
+
+    if (stage.current === 'phone') {
+      const n = phoneOf(text);
+      if (n) return void send(n);
+      if (NO.test(t)) { stage.current = null; return say(data.say.more); }
+      if (/\d/.test(t) || !found.item) return say(data.say['bad-phone']);
+    } else if (stage.current === 'ref') {
+      if (!found.item || /\d/.test(t) || NO.test(t)) {
+        refNo.current = NO.test(t) ? '' : text.slice(0, 80);
+        return askPhone();
+      }
+    } else if (stage.current === 'issue') {
+      const code = refOf(text), more = plain(code ? text.replace(code, '') : text).split(' ').filter(Boolean);
+      if (code) refNo.current = code;
+      // only the reference so far: what happened is still missing
+      if (code && more.length < 3) return say(data.say['ask-issue']);
+      issue.current = text;
+      return refNo.current ? askPhone() : (stage.current = 'ref', say(data.say['ask-ref']));
+    }
+    stage.current = null;
+
+    if (offer.current && few <= 4) {
+      if (YES.test(t)) return toTeam();
+      if (NO.test(t)) { offer.current = false; return say(data.say.more); }
+    }
+    const talk = few <= 6 ? TALK.find(([re]) => re.test(t)) : undefined;
+    if (talk) { say(data.say[talk[1]]); if (talk[1] === 'bye') window.setTimeout(() => { if (!dead.current) finish(); }, 5500); return; }
+    if (few <= 3 && NO.test(t)) return say(data.say.more);
+    issue.current = text;
+    if (found.item) return answer(found.item);
+    if (found.options.length > 1) return say(data.say.pick, { options: found.options });
+
+    // not in her answers: the AI guide, in writing
+    setState('thinking');
+    const g = await askGuide(text, all.current.slice(-6).map((l) => ({ role: l.who === 'user' ? 'user' : 'assistant', content: l.text })), { path: window.location.pathname, title: 'Customer support', signed_in: !!client, cart: 0, flights_live: true }, languageName());
+    if (dead.current) return;
+    if (g?.reply && !g.handoff) {
+      const to = g.actions.find((a) => a.type === 'navigate');
+      return say(g.reply, { help: true, item: to && to.type === 'navigate' ? { id: 'ai', answer: g.reply, page: to.to, q: [text] } : undefined });
+    }
+    if (found.options.length) return say(data.say.pick, { options: found.options });
+    offer.current = true;
+    say(data.say.cannot, { help: true });
+  }, [add, answer, client, data, finish, say, send, toTeam]);
+
+  /* ---- listening ---- */
+  const Rec = win.SpeechRecognition || win.webkitSpeechRecognition;
+  const listen = () => {
+    if (state === 'listening') { mic.current?.stop(); return; }
+    if (!Rec) { setNote('This browser cannot listen. Please type your question.'); field.current?.focus(); return; }
+    player.current?.cancel(); stopSpeaking(); setNote('');
+    const r = new Rec();
+    r.lang = english ? 'en-IN' : chosenLanguage(); r.interimResults = true; r.continuous = false;
+    let words = '';
+    r.onresult = (e) => { words = Array.from(e.results).map((x) => x[0].transcript).join(' '); setInput(words); };
+    r.onerror = (e) => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') setNote('Please allow the microphone in your browser, or type your question.'); else if (e.error === 'no-speech') setNote('I could not hear anything. Tap the microphone and try again.'); };
+    r.onend = () => { mic.current = null; if (dead.current) return; setState('ready'); setInput(''); if (words.trim()) void heard(words); };
+    mic.current = r;
+    try { r.start(); setState('listening'); } catch { setState('ready'); }
+  };
+  const open = (page: string) => { navigate(page); setFull(false); if (window.innerWidth < 760) setMini(true); };
+
+  const wa = generateWhatsAppLink(tenant.whatsappNumber || tenant.contactPhone, 'Hi TripGalileo, I need help with my booking or account.');
+  const status = failed ? 'Not connected' : { connecting: 'Connecting…', ready: 'Ready to help', talking: 'Speaking', listening: 'Listening…', thinking: 'One moment…' }[state];
+  const last = lines.length - 1;
+  return (
+    <section className={`sc${mini ? ' is-mini' : ''}${full && !mini ? ' is-full' : ''}`} role="dialog" aria-label="Video call support with Hannah" data-testid="support-call">
+      <div className={`sc-video is-${state}`}>
+        <div className="sc-face" ref={video} />
+        <header className="sc-top">
+          <div><b>Hannah</b><small className={failed ? 'is-off' : ''}><i />{status}</small></div>
+          <time>{`${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`}</time>
+          <button type="button" onClick={() => setFull(!full)} className="sc-fullbtn" aria-label={full ? 'Smaller window' : 'Full screen'} title={full ? 'Smaller window' : 'Full screen'}>{full ? <Minimize2 size={16} /> : <Maximize2 size={16} />}</button>
+          <button type="button" onClick={() => setMini(true)} aria-label="Keep the call in a small window" title="Small window" data-testid="sc-mini"><Minus size={18} /></button>
+        </header>
+        {blocked && !muted && <button type="button" className="sc-tap" onClick={() => { player.current?.unblock(); setBlocked(false); }}><Volume2 size={16} /> Tap to hear Hannah</button>}
+        <div className="sc-btns">
+          <button type="button" onClick={() => setMuted(!muted)} aria-pressed={muted} aria-label={muted ? 'Turn her sound on' : 'Mute Hannah'} title={muted ? 'Sound on' : 'Mute'}>{muted ? <VolumeX size={19} /> : <Volume2 size={19} />}</button>
+          <button type="button" className={state === 'listening' ? 'is-on' : ''} onClick={listen} disabled={!data || state === 'thinking'} aria-label={state === 'listening' ? 'Stop and send' : 'Talk to Hannah'} title={state === 'listening' ? 'Stop and send' : 'Talk'} data-testid="sc-mic">{Rec ? <Mic size={21} /> : <MicOff size={21} />}</button>
+          <button type="button" className="is-end" onClick={finish} aria-label="End call" title="End call" data-testid="sc-end"><PhoneOff size={20} /></button>
+        </div>
+        {mini && <button type="button" className="sc-back" onClick={() => setMini(false)} aria-label="Open the call again" data-testid="sc-back" />}
+      </div>
+
+      <div className="sc-side">
+        <div className="sc-log" ref={log} aria-live="polite">
+          {failed && <div className="sc-line is-bot"><p className="sc-words">I could not connect just now. Please check your internet and call again, or message our team on WhatsApp.</p><span className="sc-acts"><a href={wa} target="_blank" rel="noopener noreferrer">WhatsApp <ArrowUpRight size={14} /></a></span></div>}
+          {lines.map((l, i) => (
+            <div key={i} className={`sc-line is-${l.who}`}>
+              <p className="sc-words">{l.text}</p>
+              {l.options && <span className="sc-opts">{l.options.map((o) => <button key={o.id} type="button" onClick={() => { add({ who: 'user', text: ask(o) }); answer(o); }} data-testid="sc-option">{ask(o)}</button>)}{i === last && <button type="button" onClick={toTeam}>None of these</button>}</span>}
+              {(l.item?.page || (i === last && l.help && !stage.current)) && (
+                <span className="sc-acts">
+                  {l.item?.page && <button type="button" className="is-go" onClick={() => open(l.item!.page!)} data-testid="sc-open">Open the page <ArrowUpRight size={14} /></button>}
+                  {i === last && l.help && !stage.current && <>
+                    {!offer.current && !(l.item && TEAM_OFFER.has(l.item.id)) && <button type="button" onClick={() => { issue.current = ''; add({ who: 'user', text: 'That solved it' }); say(data!.say.glad); }} data-testid="sc-solved"><Check size={14} /> Solved</button>}
+                    <button type="button" onClick={toTeam} data-testid="sc-team"><LifeBuoy size={14} /> {offer.current || (l.item && TEAM_OFFER.has(l.item.id)) ? 'Send to our team' : 'I still need help'}</button>
+                  </>}
+                </span>
+              )}
+              {l.done && i === last && <span className="sc-acts"><a href={wa} target="_blank" rel="noopener noreferrer">WhatsApp <ArrowUpRight size={14} /></a></span>}
+            </div>
+          ))}
+          {state === 'thinking' && <div className="sc-line is-bot sc-dots"><i /><i /><i /></div>}
+          {data && lines.length === 1 && <span className="sc-opts">{FIRST.map((id) => brain.current?.byId(id)).filter((x): x is SupportItem => !!x).map((o) => <button key={o.id} type="button" onClick={() => { add({ who: 'user', text: ask(o) }); answer(o); }} data-testid="sc-first">{ask(o)}</button>)}</span>}
+        </div>
+
+        {topics && data && (
+          <div className="sc-topics" data-testid="sc-topics">
+            <header><b>What do you need help with?</b><button type="button" onClick={() => setTopics(false)} aria-label="Close the list"><X size={17} /></button></header>
+            {data.groups.map((g) => <details key={g.title}><summary>{g.title}</summary>{g.items.map((o) => <button key={o.id} type="button" onClick={() => { setTopics(false); add({ who: 'user', text: ask(o) }); answer(o); }}>{ask(o)}</button>)}</details>)}
+          </div>
+        )}
+        {note && <p className="sc-note" role="alert">{note}</p>}
+        <form className="sc-in" onSubmit={(e) => { e.preventDefault(); const t = input; setInput(''); void heard(t); }}>
+          <button type="button" onClick={() => setTopics(!topics)} disabled={!data} aria-expanded={topics} aria-label="All support topics" title="All topics" data-testid="sc-all"><List size={18} /></button>
+          <input ref={field} value={input} onChange={(e) => setInput(e.target.value)} maxLength={400} disabled={!data} placeholder={state === 'listening' ? 'Listening…' : 'Type your question'} aria-label="Your question" enterKeyHint="send" autoComplete="off" />
+          <button type="submit" disabled={!input.trim() || !data || state === 'thinking' || state === 'listening'} aria-label="Send"><Send size={17} /></button>
+        </form>
+        <small className="sc-ai"><Sparkles size={11} /> Hannah is an AI. Never share a password or a code here.</small>
+      </div>
+    </section>
+  );
+};
+export default SupportCall;

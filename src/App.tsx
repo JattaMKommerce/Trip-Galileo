@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback, lazy, Suspense } from 'react';
+import { useSupportCall } from './services/tester';
 import { PageWait, RouteLoader } from './components/common/PageLoader';
 import { useCurrency } from './utils/currency';
 import { trackPage, trackSignup } from './services/analytics';
@@ -41,6 +42,7 @@ import { reportOpen, reportSignIn } from './services/appTelemetry';
 import { googleNativeSignOut } from './services/googleSignIn';
 import { onboardingDone, markOnboarded, locationAsked } from './app/onboardingFlags';
 // Loaded on demand so first-time visitors download less.
+const SupportCall = lazy(() => import('./components/support/SupportCall'));
 const BookDemo = lazy(() => import('./components/biz/BookDemo').then((m) => ({ default: m.BookDemo })));
 const AgencyPortalModal = lazy(() => import('./components/saas/AgencyPortalModal').then((m) => ({ default: m.AgencyPortalModal })));
 const AccountPage = lazy(() => import('./pages/AccountPage').then((m) => ({ default: m.AccountPage })));
@@ -89,6 +91,19 @@ const AppTrips = lazy(() => import('./app/AppTrips').then((m) => ({ default: m.A
 const appOnboarding = () => import('./app/AppOnboarding');
 const AppWelcomeScreen = lazy(() => appOnboarding().then((m) => ({ default: m.AppWelcomeScreen })));
 const AppLocationAsk = lazy(() => appOnboarding().then((m) => ({ default: m.AppLocationAsk })));
+
+/** Video call support: mounted once so a call goes on while the customer moves between pages. */
+const SupportCallHost: React.FC = () => {
+  const allowed = useSupportCall();
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const start = () => setOn(true);
+    window.addEventListener('tg:support-call', start);
+    return () => window.removeEventListener('tg:support-call', start);
+  }, []);
+  return allowed && on ? <Suspense fallback={null}><SupportCall onClose={() => setOn(false)} /></Suspense> : null;
+};
+
 
 /** the phone can ask for location (app 1.4 and later have the location permission) */
 async function canAskLocation() {
@@ -595,6 +610,7 @@ export const App: React.FC = () => {
         {/* Hannah's product tour is a page of its own: no other floating helpers there */}
         {/* in the app, Lexi opens from the top bar instead of a floating button */}
         <ContactDock key={visitor} tenant={siteTenant} launcher={!IS_APP && !onB2b && route.path !== '/hannah'} />
+        {!onB2b && route.path !== '/hannah' && <SupportCallHost />}
         {/* Ask Lexi: select text on any customer page to ask Lexi about it (one listener for the whole site) */}
         {!/^\/(business|crm|interactive-demo|hannah|dev-portal|driver|b2b|w)(\/|$)/.test(route.path) && <AskLexi />}
         {!IS_APP && !onB2b && route.path !== '/hannah' && <TripBoardDock />}

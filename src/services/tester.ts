@@ -65,6 +65,13 @@ export function usePets(): boolean {
   return PETS_FOR_EVERYONE || t === true;
 }
 
+/** video call support with Hannah: testers only until her support clips are installed and the owner turns it on */
+export const SUPPORT_CALL_FOR_EVERYONE = false;
+export function useSupportCall(): boolean {
+  const t = useTester();
+  return SUPPORT_CALL_FOR_EVERYONE || t === true || import.meta.env.DEV;
+}
+
 /** Ask Lexi (select text anywhere, ask Lexi about it): on for everyone since 2026-12-30 (owner OK) */
 export const ASK_LEXI_FOR_EVERYONE = true;
 export function useAskLexi(): boolean {
