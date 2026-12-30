@@ -3,6 +3,11 @@
  * A woman's voice for support calls in Indian languages (Sarvam Bulbul v3), where phones and laptops often have none.
  *
  *   POST /api/speak.php {"text":"...","lang":"kn"}  ->  audio/mpeg, or {"error":"..."} (the page then uses the device's voice)
+ *   POST {"en":"<Hannah's English line>","lang":"es"} -> the recording of that line in her voice (404 when there is none)
+ *   POST {"list":true}                                -> {"languages":["es",...]} that have recordings
+ *
+ * The recordings are put there by scripts/hannah/languages/install_all.py: <lang>/<sha1 of the English line>.mp3, outside
+ * the website, so a new version of the site never removes them.
  *
  * Every sentence is bought once: the sound is kept outside the website and played again for everybody.
  * The key is SARVAM_API_KEY in ~/tripgalileo-secrets.php, never sent to the browser. Same-site requests only, with limits
@@ -51,6 +56,21 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST')
 
 $req = json_decode((string) file_get_contents('php://input', false, null, 0, 8192), true) ?: [];
 $lang = (string) ($req['lang'] ?? '');
+$recorded = dirname(rtrim((string) ($_SERVER['DOCUMENT_ROOT'] ?? ''), '/')) . '/.tripgalileo-hannah-voices';
+if (!empty($req['list'])) {
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode(['languages' => array_map('basename', glob($recorded . '/*', GLOB_ONLYDIR) ?: [])]);
+    exit;
+}
+if (isset($req['en'])) {
+    $file = $recorded . '/' . $lang . '/' . sha1(trim((string) $req['en'])) . '.mp3';
+    if (!preg_match('/^[a-z]{2,3}$/D', $lang) || !is_file($file))
+        fail(404, 'no_recording');
+    header('Content-Type: audio/mpeg');
+    header('Content-Length: ' . filesize($file));
+    readfile($file);
+    exit;
+}
 $text = trim((string) preg_replace('/\s+/u', ' ', strip_tags((string) ($req['text'] ?? ''))));
 if (!isset(LANGS[$lang]))
     fail(404, 'no_voice');

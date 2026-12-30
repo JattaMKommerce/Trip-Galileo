@@ -2,6 +2,7 @@
  * The support call's ears and voice.
  * hearCaller(): records one question, stops by itself when the caller stops talking, and comes back with the words, the
  *   language that was spoken and what it means in English (api/voice.php?for=support).
+ * sayLine(): plays Hannah's own recording of one of her lines in another language, when there is one.
  * sayIn(): says a text in a language: a real woman's voice from our server for Indian languages (api/speak.php), else the
  *   device's own voice. false = nothing could say it.
  */
@@ -76,33 +77,51 @@ export async function hearCaller(on: { ready: () => void; busy: () => void; text
 
 const SERVER = new Set(['kn', 'hi', 'ta', 'te', 'ml', 'mr', 'bn', 'gu', 'pa', 'or']);
 const SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
-let line: HTMLAudioElement | null = null, turn = 0, serverOff = false;
+let line: HTMLAudioElement | null = null, turn = 0, serverOff = false, stopped: (() => void) | null = null;
 /** in the tap that starts the call: phones let a page make sound later only through something started in a tap */
 export function openLine() {
   allowSpeech();
   try { line ||= new Audio(); line.src = SILENCE; void line.play().catch(() => { /* asked again at the next tap */ }); } catch { /* the device's voice then */ }
 }
-export function hush() { turn++; stopSpeaking(); if (line) { line.onended = line.onerror = null; line.pause(); } }
+export function hush() { turn++; stopSpeaking(); if (line) { line.onended = line.onerror = null; line.pause(); } stopped?.(); }
+/** plays a sound to its end; false = it could not be played */
+const play = (sound: Blob) => new Promise<boolean>((ok) => {
+  const url = URL.createObjectURL(sound), a = (line ||= new Audio());
+  const end = (good: boolean) => { URL.revokeObjectURL(url); a.onended = a.onerror = stopped = null; ok(good); };
+  stopped = () => end(true);
+  a.onended = () => end(true); a.onerror = () => end(false);
+  a.src = url; a.play().catch(() => end(false));
+});
+const ask = async (body: object, ms: number) => {
+  const ctrl = new AbortController(), t = window.setTimeout(() => ctrl.abort(), ms);
+  try { const r = await fetch(apiUrl('/api/speak.php'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctrl.signal }); return { r, blob: r.ok ? await r.blob() : null }; }
+  finally { window.clearTimeout(t); }
+};
+let recorded: Promise<Set<string>> | null = null;
+const RECORDED: Record<string, string> = { iw: 'he', 'zh-CN': 'zh', 'zh-TW': 'zh' };
+/** false = there is no recording of this line in this language: use sayIn */
+export async function sayLine(english: string, lang: string, started: () => void): Promise<boolean> {
+  hush();
+  const mine = turn, code = RECORDED[lang] || lang;
+  try {
+    recorded ||= ask({ list: true }, 6000).then(async ({ blob }) => new Set<string>(blob ? JSON.parse(await blob.text()).languages : [])).catch(() => { recorded = null; return new Set<string>(); });
+    if (!(await recorded).has(code)) return mine !== turn;
+    const { blob } = await ask({ en: english, lang: code }, 12000);
+    if (mine !== turn) return true;
+    if (!blob || !blob.type.startsWith('audio')) return false;
+    started();
+    return (await play(blob)) || mine !== turn;
+  } catch { return mine !== turn; }
+}
 export async function sayIn(text: string, lang: string): Promise<boolean> {
   hush();
   const mine = turn, words = text.replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 880);
   const device = () => new Promise<boolean>((ok) => { speak(text, lang, ok); });
   if (!SERVER.has(lang) || serverOff) return device();
   try {
-    const ctrl = new AbortController(), t = window.setTimeout(() => ctrl.abort(), 26000);
-    const r = await fetch(apiUrl('/api/speak.php'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: words, lang }), signal: ctrl.signal });
-    window.clearTimeout(t);
+    const { r, blob } = await ask({ text: words, lang }, 26000);
     if (mine !== turn) return true;
-    if (!r.ok) { if (r.status === 404 || r.status === 402) serverOff = true; return device(); }
-    const url = URL.createObjectURL(await r.blob());
-    if (mine !== turn) return true;
-    line ||= new Audio();
-    const a = line;
-    const played = await new Promise<boolean>((ok) => {
-      const end = (good: boolean) => { URL.revokeObjectURL(url); a.onended = a.onerror = null; ok(good); };
-      a.onended = () => end(true); a.onerror = () => end(false);
-      a.src = url; a.play().catch(() => end(false));
-    });
-    return played || mine !== turn ? true : await device();
+    if (!blob) { if (r.status === 404 || r.status === 402) serverOff = true; return device(); }
+    return (await play(blob)) || mine !== turn ? true : await device();
   } catch { return mine === turn ? device() : true; }
 }

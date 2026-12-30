@@ -5,7 +5,7 @@ import { ArrowUpRight, Check, Headphones, LifeBuoy, List, Maximize2, Mic, MicOff
 import { useSite } from '../../context/SiteContext';
 import { navigate } from '../../router';
 import { askGuide } from '../../services/guide';
-import { canHear, codeOfLetters, hearCaller, hush, sayIn, type Heard, type Listening } from '../../services/supportVoice';
+import { canHear, codeOfLetters, hearCaller, hush, sayIn, sayLine, type Heard, type Listening } from '../../services/supportVoice';
 import { submitLead } from '../../services/leads';
 import { sendChatLog } from '../../services/chatLog';
 import { apiUrl } from '../../services/apiBase';
@@ -165,7 +165,13 @@ export const SupportCall: React.FC<{ onClose: () => void }> = ({ onClose }) => {
       const lang = words.trim() === text.trim() && /^[\x20-\x7e’]*$/.test(text) ? 'en' : chosenLanguage();
       void sayIn(words, lang).then((ok) => { if (dead.current || all.current.length !== count) return; setNoVoice(!ok); setState((s) => (s === 'talking' ? 'ready' : s)); });
     };
-    window.setTimeout(read, 250);
+    // her own recording of this line first; anything else is read from the screen
+    const gone = () => dead.current || all.current.length !== count;
+    void sayLine(text, chosenLanguage(), () => setState((s) => (s === 'ready' ? 'talking' : s))).then((ok) => {
+      if (gone()) return;
+      if (!ok) { window.setTimeout(read, 250); return; }
+      setNoVoice(false); setState((s) => (s === 'talking' ? 'ready' : s));
+    });
   }, [add, english]);
 
   const flush = useCallback(() => {
