@@ -431,6 +431,9 @@ export const WorldHotelDetail: React.FC<Props> = ({ view, canBook, busy, similar
             )}
           </aside>
 
+          <HotelAssistant key={h.id} hotelId={h.id} hotel={h.name} offers={view.offers} stay={stay} money={money} canBook={canBook} busy={busy} onTeam={onAsk} onGo={goPart}
+            onBook={(id) => { const o = view.offers.find((x) => x.offerId === id); if (o) onChoose(o); }} />
+
           {hasMap && (
             <div className="whd-mini-map" data-testid="whd-mini-map">
               <HotelMap height={150} pins={[{ id: h.id, lat, lng, label: h.name.slice(0, 22), title: h.name, sub: place(h.address, h.city) }]} onOpen={() => go('location')} openText="View map" />
@@ -440,9 +443,6 @@ export const WorldHotelDetail: React.FC<Props> = ({ view, canBook, busy, similar
               </div>
             </div>
           )}
-
-          <HotelAssistant key={h.id} hotelId={h.id} hotel={h.name} offers={view.offers} stay={stay} money={money} canBook={canBook} busy={busy} onTeam={onAsk} onGo={goPart}
-            onBook={(id) => { const o = view.offers.find((x) => x.offerId === id); if (o) onChoose(o); }} />
         </div>
       </div>
 
