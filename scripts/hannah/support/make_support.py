@@ -97,6 +97,9 @@ put(I['/content/venv/bin/python /content/videos.py'], """# 7. Make the clips: tw
 import subprocess, os
 gpus = max(1, subprocess.run(['nvidia-smi', '-L'], capture_output=True, text=True).stdout.count('GPU '))
 print('GPUs:', gpus, flush=True)
+# build Ditto's small helper once first: two GPUs building it at the same moment break each other
+built = subprocess.run(['/content/venv/bin/python', '-c', 'import core.utils.blend'], cwd='/content/ditto', capture_output=True, text=True)
+print('HELPER OK' if built.returncode == 0 else 'HELPER FAILED ' + built.stderr[-600:], flush=True)
 def make(part, of, gpu):
     env = dict(os.environ, PART='%d/%d' % (part, of), CUDA_VISIBLE_DEVICES=str(gpu))
     return subprocess.Popen("/content/venv/bin/python -u /content/videos.py 2>&1 | grep --line-buffered -E 'ok$|OK|FAILED|Error|error'", shell=True, env=env)
