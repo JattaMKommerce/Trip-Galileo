@@ -236,6 +236,8 @@ footer {
 .detail-subnav a.is-active { color: var(--primary); border-bottom-color: var(--accent); }
 .detail-layout { display: grid; grid-template-columns: 1fr 370px; gap: 48px; align-items: start; padding-top: 40px; padding-bottom: 80px; }
 .detail-layout > * { min-width: 0; } /* wide rows inside (day plan photos, galleries) scroll in place, not stretch the page */
+/* whatever the page scrolls to stays below the top bar (:where = any rule of its own still wins) */
+:where(html:not(.is-app) .page-root *) { scroll-margin-top: 92px; }
 .detail-section { scroll-margin-top: 140px; padding: 28px 0; border-bottom: 1px solid var(--bg-muted); }
 .detail-section:last-child { border-bottom: none; }
 .detail-section h2 { font-size: 1.6rem; letter-spacing: -0.025em; margin-bottom: 16px; }
@@ -442,7 +444,7 @@ footer {
 .account-banner h1 { margin: 0 0 6px; font-size: 1.85rem; font-weight: 800; letter-spacing: -0.02em; color: var(--text-dark); }
 .account-banner p { margin: 0; color: var(--text-muted); font-size: 0.96rem; }
 .account-shell { background: var(--sm-bg); min-height: 70vh; padding: 24px 0 56px; }
-.account-layout { display: grid; grid-template-columns: 270px 1fr; gap: 24px; align-items: start; position: relative; z-index: 2; }
+.account-layout { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 24px; align-items: start; position: relative; z-index: 2; }
 .account-sidebar { display: flex; flex-direction: column; gap: 16px; position: sticky; top: 88px; }
 .account-nav { padding: 0 0 14px; display: flex; flex-direction: column; gap: 4px; overflow: hidden; border-radius: 12px; border: 1px solid var(--sm-border); box-shadow: 0 10px 28px rgba(25, 30, 59, 0.06); }
 .account-nav:hover { transform: none; }
@@ -543,7 +545,7 @@ footer {
 
 @media (max-width: 980px) {
   /* phones and tablets: the page's own content comes first; the menu is a compact strip above it */
-  .account-layout { grid-template-columns: 1fr; gap: 16px; margin-top: 16px; }
+  .account-layout { grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 16px; }
   .account-sidebar { position: static; gap: 0; }
   .account-promo, .account-cover { display: none; }
   .account-nav { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px; padding: 12px; }

@@ -92,7 +92,7 @@ export const PetRequest: React.FC = () => {
     if (step === 1) void run(async () => { await store(chosen); const few = home!.pets.find((p) => chosen.includes(p.id) && home!.docs.filter((d) => d.kind === 'photo' && d.pet === p.id).length < opt.minPhotos); if (few) { setError(`Please add at least ${opt.minPhotos} photos of ${few.name}.`); return; } go(2); });
     if (step === 2) void run(async () => { const h = await saveOwner(owner); setHome(h); setOwner({ ...h.owner }); setReq(await getRequest(req!.id)); go(3); });
     if (step === 3) void run(async () => { setReq(await getRequest(req!.id)); setSign({ ...sign, name: '' }); go(4); });
-    if (step === 4) void run(async () => { const r = await submitRequest(req!.id, sign); setSent(true); setReq(r); window.setTimeout(() => top.current?.scrollIntoView({ block: 'center' }), 30); });
+    if (step === 4) void run(async () => { const r = await submitRequest(req!.id, sign); setSent(true); setReq(r); window.setTimeout(() => top.current?.scrollIntoView({ block: 'start' }), 30); });
   };
   const jb = (key: string, label: string, type: Field['type'] = 'text', o: Partial<Field> & { list?: string[]; min?: string } = {}) => { const { list, min, ...f } = o; return <Box f={{ key, label, type, ...f }} id={`trip-${key}`} value={J[key] as string} bad={bad[key]} list={list} min={min} onChange={(v) => change(key, v)} />; };
   const ob = (key: string, label: string, o: Partial<Field> = {}) => <Box f={{ key, label, type: 'text', must: true, ...o }} id={`own-${key}`} value={owner[key]} bad={bad[key]} onChange={(v) => { setBad(without(bad, key)); setOwner({ ...owner, [key]: v }); }} />;

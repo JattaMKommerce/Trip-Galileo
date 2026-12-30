@@ -80,7 +80,7 @@ header('Cache-Control: private, no-store');
 .tgw-table small{display:block;color:#6B6880;font-size:12.5px;margin-top:1px}
 .tgw-pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;background:#F1F0F7;color:#4B4866;white-space:nowrap}
 .tgw-pill.new{background:#FFF1D6;color:#7A4B00}.tgw-pill.papers{background:#E6F0FF;color:#1C4B8F}.tgw-pill.booked,.tgw-pill.in{background:#E2F5EA;color:#17653A}.tgw-pill.need{background:#FDE9E7;color:#9B231B}
-.tgw-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-bottom:12px}
+.tgw-two{columns:330px;column-gap:12px}.tgw-two>.tgw-card{break-inside:avoid;margin-bottom:12px}
 .tgw-card{background:#fff;border:1px solid #E8E6F2;border-radius:14px;padding:16px}.tgw-card h2{font-size:15px;font-weight:700;margin:0 0 12px}
 .tgw-dl{display:grid;grid-template-columns:110px 1fr;gap:7px 12px;font-size:14px;margin:0}.tgw-dl dt{color:#6B6880;font-weight:500}.tgw-dl dd{margin:0;font-weight:600;overflow-wrap:anywhere}
 .tgw-pet+.tgw-pet{border-top:1px solid #F1F0F7;margin-top:10px;padding-top:10px}
@@ -93,11 +93,14 @@ header('Cache-Control: private, no-store');
 .tgw input[type=text],.tgw input[type=date],.tgw input[type=number]{width:100%;height:38px;border:1px solid #DDD9EE;border-radius:10px;padding:0 10px;font-size:14px;background:#fff;color:#26233A}
 .tgw-form textarea{margin:0;min-height:60px}.tgw .is-bad{border-color:#D92D20!important;outline:1px solid #D92D20}
 .tgw-tools select,.tgw-tools input[type=date]{width:auto;height:38px}.tgw-tick{display:flex!important;gap:8px;align-items:flex-start;color:#26233A!important}
-.tgw-say.is-err{background:#FDE9E7;color:#9B231B}.tgw-say:empty{display:none}
+.tgw-red{color:#B3261E!important}.tgw-say.is-err{background:#FDE9E7;color:#9B231B}.tgw-say:empty{display:none}
 .tgw-pill.docs_pending,.tgw-pill.rejected,.tgw-pill.replace,.tgw-pill.expired,.tgw-pill.missing,.tgw-pill.stop{background:#FDE9E7;color:#9B231B}.tgw-pill.submitted,.tgw-pill.uploaded,.tgw-pill.review,.tgw-pill.verifying,.tgw-pill.awaiting{background:#FFF1D6;color:#7A4B00}.tgw-pill.verified,.tgw-pill.docs_verified,.tgw-pill.approved,.tgw-pill.confirmed,.tgw-pill.completed,.tgw-pill.ok{background:#E2F5EA;color:#17653A}
-.tgw-photos{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.tgw-photos button{border:0;padding:0;background:#F1F0F7;border-radius:10px;width:84px;height:84px;overflow:hidden;cursor:pointer}.tgw-photos img{width:100%;height:100%;object-fit:cover;display:block;border-radius:10px!important}
+.tgw-photos{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.tgw-photos button{border:0;padding:0!important;background:#F1F0F7;border-radius:10px!important;width:84px;height:84px;overflow:hidden;cursor:pointer}.tgw-photos img{width:100%;height:100%;object-fit:cover;display:block;border-radius:10px!important}
 .tgw-doc{padding:10px 0;border-bottom:1px solid #F1F0F7;font-size:14px}.tgw-doc:last-child{border:0}.tgw-doc small,.tgw-log small{display:block;color:#6B6880;font-size:12.5px;margin-top:2px}.tgw-log>div{padding:7px 0;border-bottom:1px solid #F1F0F7;font-size:13.5px;overflow-wrap:anywhere}
 .tgw-lnk{background:none;border:0;padding:0;color:#5D5699;text-decoration:underline;cursor:pointer;font-size:13.5px;text-align:left;overflow-wrap:anywhere}.tgw-span{grid-column:1/-1}
+.tgw-next{border:2px solid #5D5699;margin-bottom:14px}.tgw-next h2{font-size:18px;margin:0 0 4px}.tgw-next>p{margin:0 0 10px;color:#6B6880;font-size:14px}
+.tgw-task{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:10px 0;border-top:1px solid #F1F0F7;font-size:14px}.tgw-task>div:first-child{flex:1;min-width:220px}.tgw-task [data-form]{flex-basis:100%}.tgw-task .tgw-photos{margin-top:6px}
+.tgw-btn.is-ok{background:#17653A;border-color:#17653A;color:#fff!important}.tgw-foot{border-top:1px solid #F1F0F7;padding-top:12px;margin-top:4px}
 </style>
 </head>
 <body class="<?php echo tgw_h(function_exists('crmThemeBodyClass') ? crmThemeBodyClass() : ''); ?>">
@@ -156,7 +159,7 @@ function inp(name, label, value, type, extra) { return '<label>' + h(label) + '<
 function options(map, on) { return Object.keys(map).map(function (k) { return '<option value="' + h(k) + '"' + (k === on ? ' selected' : '') + '>' + h(map[k]) + '</option>'; }).join(''); }
 function dl(rows) { return '<dl class="tgw-dl">' + rows.filter(function (r) { return r && r[1] !== '' && r[1] !== null && r[1] !== undefined; }).map(function (r) { return '<dt>' + h(r[0]) + '</dt><dd>' + (r[2] ? r[1] : h(r[1])) + '</dd>'; }).join('') + '</dl>'; }
 function method(k) { return opt.methods.filter(function (m) { return m.key === k; })[0] || {label: k, subs: [], fields: []}; }
-function paper(k) { return k === 'confirmation' ? 'Booking confirmation' : (opt.papers.filter(function (p) { return p.key === k; })[0] || {label: k}).label; }
+function paper(k) { return k === 'confirmation' ? 'Booking confirmation' : (opt.papers.filter(function (p) { return p.key === k; })[0] || {label: k}).label.replace(/^Your (.)/, function (m, c) { return c.toUpperCase(); }); }
 function wa(m) { var d = String(m).replace(/\D/g, ''); return d.length === 10 ? '91' + d : d; }
 
 // ---------------------------------------------------------------- the list
@@ -168,7 +171,7 @@ function list() {
     var ms = {'': 'All ways to travel'}; opt.methods.forEach(function (m) { ms[m.key] = m.label; });
     main.innerHTML = '<div class="tgw-head"><div><h1>' + PAW + 'Paws</h1><p>People who want to travel with their pet, from the form on the website.</p></div><div class="tgw-row"><button class="tgw-btn" data-csv><i class="bi bi-download"></i> Download list</button><a class="tgw-btn" href="#rules"><i class="bi bi-list-check"></i> Travel rules</a><a class="tgw-btn" href="/pet-friendly" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> Open the form</a></div></div>'
       + '<div class="tgw-tools"><div class="tgw-chips"><a href="#" data-st="" class="' + (F.status ? '' : 'on') + '">All ' + all + '</a>' + Object.keys(st).filter(function (k) { return d.counts[k] || k === F.status; }).map(function (k) { return '<a href="#" data-st="' + k + '" class="' + (F.status === k ? 'on' : '') + '">' + h(st[k]) + ' ' + (d.counts[k] || 0) + '</a>'; }).join('') + '</div></div>'
-      + '<form class="tgw-tools" id="tgw-find" style="justify-content:flex-start"><input type="text" name="q" value="' + h(F.q) + '" placeholder="Name, number, city, pet or PAT number" aria-label="Search" style="width:290px;max-width:100%"><select name="method" aria-label="Way to travel">' + options(ms, F.method) + '</select><label>Travel from <input type="date" name="from" value="' + h(F.from) + '"></label><label>to <input type="date" name="to" value="' + h(F.to) + '"></label><button class="tgw-btn" type="submit"><i class="bi bi-search"></i> Search</button></form>'
+      + '<form class="tgw-tools" id="tgw-find" style="justify-content:flex-start"><input type="text" name="q" value="' + h(F.q) + '" placeholder="Name, number, city, pet or PAT number" aria-label="Search" style="width:290px;max-width:100%"><select name="method" aria-label="Way to travel">' + options(ms, F.method) + '</select><select name="status" aria-label="Status">' + options(Object.assign({'': 'All statuses'}, st), F.status) + '</select><label>Travel from <input type="date" name="from" value="' + h(F.from) + '"></label><label>to <input type="date" name="to" value="' + h(F.to) + '"></label><button class="tgw-btn" type="submit"><i class="bi bi-search"></i> Search</button></form>'
       + (d.items.length ? '<div class="tgw-wrap"><table class="tgw-table"><thead><tr><th>Owner</th><th>Pets</th><th>Trip</th><th>Travel date</th><th>Papers</th><th>Status</th><th>Sent</th></tr></thead><tbody>' + d.items.map(function (r) {
         return '<tr data-id="' + r.id + '"><td><a href="#' + r.id + '"><b>' + h(r.owner) + '</b></a><small>' + h(r.mobile) + '</small></td><td>' + h(r.pets.join(', ')) + '<small>' + h(r.breeds) + '</small></td><td>' + h(r.from) + ' to ' + h(r.to) + '<small>' + h(method(r.method).label) + '</small></td><td>' + day(r.depart) + '</td><td>' + (r.missing.length ? pill('missing', r.missing.length + ' missing') : r.waiting ? pill('review', r.waiting + ' to check') : pill('ok', 'All in')) + (r.stops ? '<small>Against a travel rule</small>' : '') + '</td><td>' + pill(r.status, r.statusLabel) + '</td><td>' + day(r.at) + '<small>' + h(r.ref) + '</small></td></tr>';
       }).join('') + '</tbody></table></div>' + (d.total > d.per ? '<div class="tgw-row" style="justify-content:flex-end;margin-top:12px">' + (d.page > 1 ? '<button class="tgw-btn" data-pg="' + (d.page - 1) + '">Previous</button>' : '') + 'page ' + d.page + ' of ' + Math.ceil(d.total / d.per) + (d.page * d.per < d.total ? '<button class="tgw-btn" data-pg="' + (d.page + 1) + '">Next</button>' : '') + '</div>' : '')
@@ -182,12 +185,70 @@ function list() {
 }
 
 // ---------------------------------------------------------------- one request
+function vetBoxes(d) { var c = d.cert; return inp('vet_name', "Vet's name", c && c.vet_name) + inp('reg_no', 'Vet registration number', c && c.reg_no) + inp('clinic', 'Clinic and address', c && c.clinic) + inp('exam_date', 'Pet seen on', c && String(c.exam_date).slice(0, 10), 'date') + inp('restrictions', 'Limits the vet wrote', c && c.restrictions) + '<label class="tgw-tick wide"><input type="checkbox" name="fit"> The vet says this pet is fit to travel</label><label class="tgw-tick wide"><input type="checkbox" name="signed"> It has the vet\'s own signature and stamp</label>'; }
+function pending(x) { return ['uploaded', 'review'].indexOf(x.status) >= 0 && x.kind !== 'confirmation'; }
+/** the box on top: what our team does now, with its buttons */
+function nextBox(d) {
+  var who = d.journey.provider || 'the transport company', jobs = [], t = '', p = '', body = '', foot = '';
+  var bad = function (ask) { return '<div data-form="bad" hidden><div class="tgw-form"><label class="wide">What is wrong? The customer gets this by email<input type="text" name="remarks" maxlength="500"></label></div><div class="tgw-row"><button class="tgw-btn is-main" data-do="replace">Ask for a new one</button>' + (ask ? '' : '<button class="tgw-btn is-red" data-do="rejected">Reject it</button>') + '</div></div>'; };
+  if (['submitted', 'docs_pending', 'verifying'].indexOf(d.status) >= 0) {
+    d.allPets.forEach(function (pet) {
+      var ph = d.docs.filter(function (x) { return x.kind === 'photo' && Number(x.pet) === Number(pet.id) && pending(x); });
+      if (ph.length) jobs.push({ids: ph.map(function (x) { return x.id; }), label: 'Photos of ' + pet.name, photos: ph});
+    });
+    d.docs.filter(function (x) { return x.kind !== 'photo' && pending(x); }).forEach(function (x) { var pet = d.allPets.filter(function (y) { return Number(y.id) === Number(x.pet); })[0]; jobs.push({ids: [x.id], label: paper(x.kind) + (pet ? ' of ' + pet.name : ''), doc: x}); });
+    var easy = jobs.filter(function (j) { return !j.doc || j.doc.kind !== 'health'; });
+    t = jobs.length ? 'Check the papers' : 'Waiting for the customer';
+    p = (jobs.length ? 'Open each one, then approve it or ask for a new one.' : 'Nothing to check now.') + (d.missing.length ? ' Still missing: ' + d.missing.map(function (x) { return x.label; }).join(', ') + '.' : ' When all are approved, you can approve the request.');
+    body = jobs.map(function (j) {
+      return '<div class="tgw-task" data-job="' + j.ids.join(',') + '"><div><b>' + h(j.label) + '</b>' + (j.doc ? '<br><button class="tgw-lnk" data-open="' + j.doc.id + '"><i class="bi bi-file-earmark-text"></i> Open ' + h(j.doc.name) + '</button>' : '<div class="tgw-photos">' + j.photos.map(function (x) { return '<button data-open="' + x.id + '" data-img="' + x.id + '" aria-label="Open this photo"></button>'; }).join('') + '</div>') + '</div>'
+        + (EDIT ? '<button class="tgw-btn is-ok" data-yes' + (j.doc && j.doc.kind === 'health' ? '="vet"' : '') + '><i class="bi bi-check-lg"></i> Approve</button><button class="tgw-btn is-red" data-no>Not OK</button>' + (j.doc && j.doc.kind === 'health' ? '<div data-form="vet" hidden><div class="tgw-form">' + inp('expiry_date', 'Valid until', j.doc.expiry, 'date') + vetBoxes(j.doc) + '</div><button class="tgw-btn is-ok" data-do="verified">Approve the certificate</button></div>' : '') + bad(!!j.photos) : '') + '</div>';
+    }).join('');
+    if (EDIT && easy.length > 1) foot += '<button class="tgw-btn is-ok" data-all="' + easy.map(function (j) { return j.ids.join(','); }).join(',') + '"><i class="bi bi-check-all"></i> Approve all' + (easy.length < jobs.length ? ' except the vet certificate' : '') + '</button>';
+    if (EDIT && d.missing.length) foot += '<button class="tgw-btn is-main" data-mail>Ask for the missing papers by email</button>';
+  } else if (d.status === 'docs_verified') {
+    t = 'All papers are fine. Approve the request?'; p = 'After you approve, ask ' + who + ' if they can take the pet.';
+    foot = '<button class="tgw-btn is-ok" data-st2="awaiting"><i class="bi bi-check-lg"></i> Approve request</button>';
+  } else if (d.status === 'awaiting') {
+    t = 'What did ' + who + ' say?'; p = 'Contact them, then save their answer here.';
+    body = '<div data-prov><div class="tgw-form">' + inp('provider', 'Company', d.journey.provider) + '<label>Note (needed if they said no; the customer sees it)<input type="text" name="note" maxlength="500"></label></div><div class="tgw-row"><button class="tgw-btn is-ok" data-ans="yes"><i class="bi bi-check-lg"></i> They approved</button><button class="tgw-btn is-red" data-ans="no">They refused</button></div></div>';
+  } else if (d.status === 'approved') {
+    t = 'Make the booking'; p = 'Enter the booking number. Only then the customer sees "Booking confirmed".';
+    body = '<div data-prov><div class="tgw-form">' + inp('provider', 'Company', (d.approvals.filter(function (x) { return x.decision === 'yes'; })[0] || {}).provider || d.journey.provider) + inp('reference', 'Booking number', '') + '</div><button class="tgw-btn is-ok" data-ans="yes"><i class="bi bi-check-lg"></i> Confirm booking</button></div>';
+  } else if (d.status === 'confirmed') { t = 'Booking confirmed'; p = 'After the journey, press the button to close the request.'; foot = '<button class="tgw-btn is-ok" data-st2="completed">Journey completed</button>';
+  } else { t = d.statusLabel; p = 'Nothing more to do.'; }
+  if (!EDIT) { body = body.indexOf('data-prov') >= 0 ? '' : body; foot = ''; p += ' You can look, but not change this.'; }
+  else if (d.next.indexOf('rejected') >= 0) foot += '<button class="tgw-btn is-red" data-rej>Reject request</button>';
+  return '<div class="tgw-card tgw-next" id="tgw-next"><h2>' + h(t) + '</h2><p>' + h(p) + '</p>' + body + (foot ? '<div class="tgw-row tgw-foot">' + foot + '</div>' : '') + '<div data-rejbox hidden><div class="tgw-form"><label class="wide">Why? The customer gets this by email<input type="text" name="note" maxlength="500"></label></div><button class="tgw-btn is-red" data-rejgo>Reject this request</button></div></div>';
+}
+function nextWire(d, base) {
+  var box = document.getElementById('tgw-next'), on = function (sel, fn) { box.querySelectorAll(sel).forEach(function (e) { e.onclick = function () { fn(e); }; }); };
+  var again = function () { one(d.id); };
+  /** the same answer for one paper or several, one after the other */
+  var answer = function (btn, ids, v, area) {
+    btn.disabled = true; var i = 0;
+    var step = function () { if (i >= ids.length) { say('Saved.'); again(); return; } call('/admin/docs/' + ids[i++], v).then(step, function (e) { btn.disabled = false; say(e.message, true); if (area) Object.keys(e.fields || {}).forEach(function (k) { var x = area.querySelector('[name="' + k + '"]'); if (x) { x.classList.add('is-bad'); if (x.type === 'checkbox') x.parentNode.classList.add('tgw-red'); } }); if (i > 1) again(); }); };
+    if (area) area.querySelectorAll('.is-bad,.tgw-red').forEach(function (x) { x.classList.remove('is-bad', 'tgw-red'); });
+    step();
+  };
+  var ids = function (e) { return e.closest('[data-job]').dataset.job.split(','); };
+  var open = function (e, k) { e.closest('[data-job]').querySelectorAll('[data-form]').forEach(function (f) { f.hidden = f.dataset.form !== k || !f.hidden; }); };
+  on('[data-yes]', function (e) { if (e.dataset.yes === 'vet') open(e, 'vet'); else answer(e, ids(e), {status: 'verified'}); });
+  on('[data-no]', function (e) { open(e, 'bad'); });
+  on('[data-do]', function (e) { var f = e.closest('[data-form]'), v = values(f); v.status = e.dataset.do; answer(e, ids(e), v, f); });
+  on('[data-all]', function (e) { answer(e, e.dataset.all.split(','), {status: 'verified'}); });
+  on('[data-mail]', function (e) { send(e, base + '/ask', {}, show); });
+  on('[data-st2]', function (e) { send(e, base + '/status', {status: e.dataset.st2}, show); });
+  on('[data-ans]', function (e) { var f = e.closest('[data-prov]'), v = values(f); v.step = d.status === 'awaiting' ? 'approval' : 'booking'; v.decision = e.dataset.ans; send(e, base + '/provider', v, show, f); });
+  on('[data-rej]', function () { var f = box.querySelector('[data-rejbox]'); f.hidden = !f.hidden; });
+  on('[data-rejgo]', function (e) { var f = box.querySelector('[data-rejbox]'), v = values(f); v.status = 'rejected'; send(e, base + '/status', v, show, f); });
+}
 function docHtml(d) {
   var c = d.cert;
   return '<div class="tgw-doc" data-doc="' + d.id + '"><div class="tgw-row" style="justify-content:space-between"><b>' + h(paper(d.kind)) + '</b>' + pill(d.status, opt.docStatus[d.status] || d.status) + '</div><button class="tgw-lnk" data-open="' + d.id + '"><i class="bi bi-file-earmark-text"></i> ' + h(d.name) + '</button><small>Sent ' + day(d.at, true) + (d.issue ? ' · issued ' + day(d.issue) : '') + (d.expiry ? ' · valid until ' + day(d.expiry) : '') + (d.checked_by ? ' · checked by ' + h(d.checked_by) : '') + '</small>' + (d.remarks ? '<small>' + h(d.remarks) + '</small>' : '') + (c ? '<small>Vet: ' + h(c.vet_name) + ', ' + h(c.reg_no) + ', ' + h(c.clinic) + ', seen ' + day(c.exam_date) + (c.restrictions ? '. ' + h(c.restrictions) : '') + '</small>' : '')
-    + (EDIT && d.kind !== 'confirmation' ? '<button class="tgw-lnk" data-check="' + d.id + '">Check this paper</button><div hidden data-box><div class="tgw-form">' + inp('issue_date', 'Issued on', d.issue, 'date') + inp('expiry_date', 'Valid until', d.expiry, 'date')
-      + (d.kind === 'health' ? inp('vet_name', "Vet's name", c && c.vet_name) + inp('reg_no', 'Vet registration number', c && c.reg_no) + inp('clinic', 'Clinic and address', c && c.clinic) + inp('exam_date', 'Pet seen on', c && String(c.exam_date).slice(0, 10), 'date') + inp('restrictions', 'Limits the vet wrote', c && c.restrictions) + '<label class="tgw-tick wide"><input type="checkbox" name="fit"> The vet says this pet is fit to travel</label><label class="tgw-tick wide"><input type="checkbox" name="signed"> It has the vet\'s own signature and stamp</label>' : '')
-      + '<label class="wide">Remarks (the customer sees them)<input type="text" name="remarks" maxlength="500"></label></div><div class="tgw-row"><button class="tgw-btn is-main" data-to="verified">Verified</button><button class="tgw-btn" data-to="review">Under review</button><button class="tgw-btn" data-to="replace">Ask for a new one</button><button class="tgw-btn is-red" data-to="rejected">Reject</button></div></div>' : '') + '</div>';
+    + (EDIT && d.kind !== 'confirmation' ? '<button class="tgw-lnk" data-check="' + d.id + '">Change dates or answer</button><div hidden data-box><div class="tgw-form">' + inp('issue_date', 'Issued on', d.issue, 'date') + inp('expiry_date', 'Valid until', d.expiry, 'date')
+      + (d.kind === 'health' ? vetBoxes(d) : '')
+      + '<label class="wide">Remarks (the customer sees them)<input type="text" name="remarks" maxlength="500"></label></div><div class="tgw-row"><button class="tgw-btn is-main" data-to="verified">Approve</button><button class="tgw-btn" data-to="review">Under review</button><button class="tgw-btn" data-to="replace">Ask for a new one</button><button class="tgw-btn is-red" data-to="rejected">Reject</button></div></div>' : '') + '</div>';
 }
 function one(id) {
   var t = ++turn;
@@ -200,7 +261,6 @@ function show(d) {
   var msg = 'Hi ' + first + ', this is TripGalileo about your pet travel request ' + d.ref + '.' + (miss.length ? '\n\nWe still need:\n- ' + miss.join('\n- ') + '\n\nPlease sign in and add them here:\n' + location.origin + '/account/pets?request=' + d.id : '');
   var next = d.next || [], work = '';
   if (EDIT) {
-    if (d.status === 'awaiting' || d.status === 'approved') work += '<h2>' + (d.status === 'awaiting' ? "The transport company's answer" : 'The booking') + '</h2><div data-prov><div class="tgw-form">' + inp('provider', 'Company', J.provider) + (d.status === 'awaiting' ? '<label>Can they take the pet?<select name="decision"><option value="">Choose</option><option value="yes">Yes, approved</option><option value="no">No, refused</option></select></label>' : inp('reference', 'Booking number', '')) + '<label class="wide">Note (the customer sees a refusal)<input type="text" name="note" maxlength="500"></label></div><button class="tgw-btn is-main" data-provgo>' + (d.status === 'awaiting' ? 'Save the answer' : 'Booking is confirmed') + '</button></div><hr>';
     if (next.length) work += '<h2>Change the status</h2><div data-stat><div class="tgw-form"><label>New status<select name="status">' + options(next.reduce(function (a, k) { a[k] = opt.status[k]; return a; }, {}), '') + '</select></label><label>Reason (the customer sees it)<input type="text" name="note" maxlength="500"></label></div><button class="tgw-btn" data-statgo>Change status</button></div><hr>';
     work += '<h2>Ask for papers by email</h2><div data-ask><input type="text" name="note" maxlength="500" placeholder="Anything else you need (optional)" aria-label="Anything else you need"><p></p><button class="tgw-btn" data-askgo>Send the email</button></div><hr><h2>Booking confirmation</h2><label class="tgw-btn"><i class="bi bi-upload"></i> Add the file<input type="file" data-conf accept="application/pdf,image/jpeg,image/png" hidden></label><hr><h2>Notes for the team</h2><div data-note><textarea name="note" maxlength="2000" aria-label="Notes" placeholder="The customer does not see them">' + h(d.staff_note) + '</textarea><button class="tgw-btn" data-notego>Save note</button></div>';
   }
@@ -211,7 +271,7 @@ function show(d) {
   };
   var other = d.docs.filter(function (x) { return !x.pet; });
   main.innerHTML = '<div class="tgw-head"><div><h1>' + PAW + h(o.name) + '</h1><p>' + h(d.ref) + ' · signed ' + day(d.signedAt, true) + ' · ' + pill(d.status, d.statusLabel) + '</p></div><div class="tgw-row"><a class="tgw-btn" href="#"><i class="bi bi-arrow-left"></i> All requests</a><button class="tgw-btn" data-pdf="summary"><i class="bi bi-download"></i> Summary</button><button class="tgw-btn" data-pdf="declaration"><i class="bi bi-download"></i> Declaration</button><a class="tgw-btn is-main" target="_blank" rel="noopener" href="https://wa.me/' + wa(o.mobile) + '?text=' + encodeURIComponent(msg) + '"><i class="bi bi-whatsapp"></i> ' + (miss.length ? 'Ask for missing papers' : 'WhatsApp') + '</a></div></div>'
-    + '<div class="tgw-two"><div class="tgw-card"><h2>Trip</h2>' + dl([['Travel by', m.label + (sub ? ', ' + sub : '')], ['From', place('from')], ['To', place('to')], ['Travel date', day(J.depart_date)], ['Return', J.return_date ? day(J.return_date) : 'One way'], ['People', J.passengers], ['Reason', J.purpose], ['Company', J.provider || 'Not decided'], ['Number', J.service_no], ['PNR', J.pnr], ['On the way', J.transit]].concat(m.fields.map(function (f) { return [f.label, d.details[f.key]]; })))
+    + nextBox(d) + '<div class="tgw-two"><div class="tgw-card"><h2>Trip</h2>' + dl([['Travel by', m.label + (sub ? ', ' + sub : '')], ['From', place('from')], ['To', place('to')], ['Travel date', day(J.depart_date)], ['Return', J.return_date ? day(J.return_date) : 'One way'], ['People', J.passengers], ['Reason', J.purpose], ['Company', J.provider || 'Not decided'], ['Number', J.service_no], ['PNR', J.pnr], ['On the way', J.transit]].concat(m.fields.map(function (f) { return [f.label, d.details[f.key]]; })))
     + (d.booking ? '<p style="margin:12px 0 0">Booked with <b>' + h(d.booking.provider) + '</b>, number <b>' + h(d.booking.reference) + '</b></p>' : '') + '</div>'
     + '<div class="tgw-card"><h2>Owner</h2>' + dl([['Name', o.name], ['Mobile', '<a href="tel:' + h(o.mobile) + '">' + h(o.mobile) + '</a>', 1], ['Email', '<a href="mailto:' + h(o.email) + '">' + h(o.email) + '</a>', 1], ['Address', o.address], ['ID', [o.id_type, o.id_number].filter(Boolean).join(', ')], ['Emergency', [o.emergency_name, o.emergency_phone].filter(Boolean).join(', ')]]) + '</div>'
     + '<div class="tgw-card"><h2>Travel rules</h2>' + (d.checks.map(function (c) { return '<div class="tgw-doc">' + pill(c.level === 'ask' ? 'review' : c.level, c.level === 'ok' ? 'Fine' : c.level === 'stop' ? 'Not allowed' : 'Please confirm') + ' ' + (c.pet ? '<b>' + h(c.pet) + ': </b>' : '') + h(c.text) + '</div>'; }).join('') || 'Nothing to check.') + '</div>'
@@ -222,10 +282,11 @@ function show(d) {
   var on = function (sel, fn) { main.querySelectorAll(sel).forEach(function (e) { e.onclick = function () { fn(e); }; }); };
   on('[data-open]', function (b) { openFile('/admin/docs/' + b.dataset.open); });
   on('[data-pdf]', function (b) { openFile(base + '/' + b.dataset.pdf + '.pdf', d.ref + '-' + b.dataset.pdf + '.pdf'); });
+  nextWire(d, base);
   on('[data-check]', function (b) { var x = b.parentNode.querySelector('[data-box]'); x.hidden = !x.hidden; });
   on('[data-to]', function (b) { var doc = b.closest('[data-doc]'), v = values(doc); v.status = b.dataset.to; send(b, '/admin/docs/' + doc.dataset.doc, v, function () { one(d.id); }, doc); });
   var go = function (box, path, extra) { on('[data-' + box + 'go]', function (b) { var x = main.querySelector('[data-' + box + ']'); send(b, base + '/' + path, Object.assign(values(x), extra || {}), show, x); }); };
-  go('prov', 'provider', {step: d.status === 'awaiting' ? 'approval' : 'booking'}); go('stat', 'status'); go('ask', 'ask'); go('note', 'note');
+  go('stat', 'status'); go('ask', 'ask'); go('note', 'note');
   var conf = main.querySelector('[data-conf]'); if (conf) conf.onchange = function () { if (!conf.files[0]) return; var f = new FormData(); f.append('file', conf.files[0]); send(conf, base + '/confirmation', f, show); };
   main.querySelectorAll('[data-img]').forEach(function (b) { blob('/admin/docs/' + b.dataset.img).then(function (x) { var i = new Image(); i.alt = ''; i.onload = function () { URL.revokeObjectURL(i.src); }; i.src = URL.createObjectURL(x); b.appendChild(i); }, function () {}); });
 }

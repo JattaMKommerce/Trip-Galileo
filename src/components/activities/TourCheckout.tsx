@@ -23,7 +23,7 @@ export const TourCheckout: React.FC<{
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState<{ id: string } | null>(null);
   const top = useRef<HTMLDivElement>(null);
-  useEffect(() => { top.current?.scrollIntoView({ block: 'start' }); window.scrollBy(0, -90); }, [done]);
+  useEffect(() => { top.current?.scrollIntoView({ block: 'start' }); }, [done]);
   const set = (k: keyof typeof who) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setWho({ ...who, [k]: e.target.value });
   const name = `${who.first.trim()} ${who.last.trim()}`.trim();
   const pic = tour.images[0]?.src || '';
