@@ -27,3 +27,17 @@
 .gt-back, .gt-skip { border: 0; background: none; color: var(--sm-text-2); padding: 0 6px !important; }
 .gt-back:hover, .gt-skip:hover { color: var(--sm-navy); }
 @media (prefers-reduced-motion: reduce) { .gt-ring, .gt-card { animation: none; transition: none; } }
+
+/* the Ask Lexi step, acted out: the words get selected, the button comes, Lexi answers (then again) */
+.gt-demo { position: relative; margin: 12px 0 0; padding: 12px 12px 10px; border-radius: 12px; background: var(--sm-pale); display: grid; justify-items: start; gap: 8px; }
+.gt-demo-line { font-weight: 600; color: var(--sm-navy); }
+.gt-demo mark { color: inherit; background: linear-gradient(#A8D8F0, #A8D8F0) no-repeat 0 0 / 100% 100%; animation: gt-pick 7s ease-in-out infinite; }
+.gt-demo-btn { display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px 3px 3px; border-radius: 999px; color: #fff; font-size: 0.78rem; font-weight: 700; background: linear-gradient(115deg, #4B1FD6 0%, #9B22D8 38%, #E0388F 70%, #FF8A3D 100%); animation: gt-pop 7s ease-in-out infinite; }
+.gt-demo-btn i { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #fff; }
+.gt-demo-btn svg { fill: #FCDB32; stroke: #9B22D8; }
+.gt-demo-say { padding: 7px 11px; border-radius: 4px 12px 12px 12px; background: #fff; color: var(--sm-navy); font-size: 0.82rem; line-height: 1.4; animation: gt-say 7s ease-in-out infinite; }
+.gt-demo + .gt-btns { margin-top: 12px; }
+@keyframes gt-pick { 0%, 8% { background-size: 0% 100%; } 22%, 94% { background-size: 100% 100%; } 100% { background-size: 0% 100%; } }
+@keyframes gt-pop { 0%, 24% { opacity: 0; transform: scale(0.8); } 30%, 38% { opacity: 1; transform: none; } 42% { transform: scale(0.93); } 46%, 94% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@keyframes gt-say { 0%, 46% { opacity: 0; transform: translateY(4px); } 54%, 94% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .gt-demo mark, .gt-demo-btn, .gt-demo-say { animation: none; } }

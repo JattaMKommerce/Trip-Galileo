@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Sparkles } from 'lucide-react';
-import { useTester, ASK_LEXI_FOR_EVERYONE } from '../../services/tester';
+import { useAskLexi } from '../../services/tester';
 
 /**
  * Ask Lexi: select text anywhere on the site and a small "Ask Lexi" button appears next to it. Tapping it
@@ -28,7 +28,8 @@ const tidy = (s: string) => s.replace(/\s+/g, ' ').trim();
 const redact = (s: string) => s
   .replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, '[email]')
   .replace(/(?:\+?\d[\s-]?){9,}/g, '[number]');
-const meaningful = (s: string) => s.length >= 2 && /[\p{L}\p{N}]/u.test(s);
+/** one letter or a sign like ₹ is enough to ask about */
+const meaningful = (s: string) => /[\p{L}\p{N}\p{S}]/u.test(s);
 const elOf = (n: Node | null): Element | null => (!n ? null : n.nodeType === 1 ? (n as Element) : n.parentElement);
 const skipped = (n: Node | null) => { const e = elOf(n); return !e || !!e.closest(SKIP); };
 
@@ -95,8 +96,7 @@ function contextOf(range: Range): { context: string; heading: string } {
 type Spot = { x: number; y: number; below: boolean };
 
 export const AskLexi: React.FC = () => {
-  const tester = useTester();
-  const on = ASK_LEXI_FOR_EVERYONE || tester === true || import.meta.env.DEV;
+  const on = useAskLexi();
   const [spot, setSpot] = useState<Spot | null>(null);
   const picked = useRef<{ text: string; range: Range } | null>(null);
   const down = useRef(false);

@@ -356,7 +356,8 @@ export const ContactDock: React.FC<{ tenant: TenantConfig; launcher?: boolean }>
       return true;
     };
     // 0. the voice guide: explains the platform and takes the next step with the visitor
-    if (guideOn && !guideDown.current) {
+    // (a selection always asks the guide: known words and saved answers come even when the AI is busy)
+    if (guideOn && (!guideDown.current || sel)) {
       if (flightsLive.current === null) flightsLive.current = MARKETPLACE_LIVE ? await flightOptions().then((o) => !!o.on).catch(() => false) : false;
       const g = await askGuide(text, history, {
         path: window.location.pathname + window.location.search, title: document.title, signed_in: !!client, cart: cart.length, flights_live: !!flightsLive.current,
@@ -424,7 +425,10 @@ export const ContactDock: React.FC<{ tenant: TenantConfig; launcher?: boolean }>
       else offer = true;
     }
     if (!answer) {
-      answer = lexiOff
+      // a selection the guide could not explain just now (busy): never "I only answer about TripGalileo"
+      answer = sel
+        ? 'So many travellers are asking me right now. Please select it again in a few minutes and I will explain it.'
+        : lexiOff
         ? 'Sorry, I can only help with questions about TripGalileo. For anything else, send us an enquiry and our team will get back to you.'
         : SHOW_CONTACT
           ? "I couldn't find a good answer to that right now. Our travel team will happily help on WhatsApp or by email."
@@ -434,7 +438,7 @@ export const ContactDock: React.FC<{ tenant: TenantConfig; launcher?: boolean }>
     setMsgs((m) => [...m, { role: 'assistant', content: answer, offer, at: new Date().toISOString() }]);
     setBusy(false);
     say(answer);
-    if (!savedLead() && (offer || WANTS_TEAM.test(text))) setEnquiry(true);
+    if (!savedLead() && ((offer && !sel) || WANTS_TEAM.test(text))) setEnquiry(true);
   }, [busy, msgs, page, guideOn, client, cart.length, openSignIn, say, catalogStatus]);
 
   // the mic: tap to talk, tap again to send (stops by itself after 30 seconds)

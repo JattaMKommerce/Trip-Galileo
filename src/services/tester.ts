@@ -65,8 +65,12 @@ export function usePets(): boolean {
   return PETS_FOR_EVERYONE || t === true;
 }
 
-/** Ask Lexi (select text anywhere, ask Lexi about it): testers only until the owner turns it on */
-export const ASK_LEXI_FOR_EVERYONE = false;
+/** Ask Lexi (select text anywhere, ask Lexi about it): on for everyone since 2026-12-30 (owner OK) */
+export const ASK_LEXI_FOR_EVERYONE = true;
+export function useAskLexi(): boolean {
+  const t = useTester();
+  return ASK_LEXI_FOR_EVERYONE || t === true || import.meta.env.DEV;
+}
 
 /** cruises (search tab and /cruises): on for everyone since 2026-12-24 (owner OK) */
 export const CRUISES_FOR_EVERYONE = true;
