@@ -81,6 +81,9 @@
 .sc-video.is-audio::after { display: none; }
 .sc.is-mini .sc-video.is-audio { aspect-ratio: auto; } .sc.is-mini .sc-video.is-audio .sc-ring { padding: 0; gap: 8px; }
 .sc-note.is-info { color: var(--sm-text-2); }
+/* a new sentence (a hotel's live price): her picture and the sound, no video lips */
+.sc-own { padding-bottom: 56px; }
+.sc-about { margin: 2px 0 0; font-size: 13px; color: var(--sm-text-2); }
 /* full screen: her on the left, the words on the right */
 .sc.is-full { inset: 0; width: auto; height: auto; border-radius: 0; flex-direction: row; }
 .sc.is-full .sc-video { flex: 1; aspect-ratio: auto; }

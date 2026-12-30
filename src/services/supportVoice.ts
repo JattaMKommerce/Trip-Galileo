@@ -8,7 +8,7 @@
  */
 import { apiUrl } from './apiBase';
 import { LANGUAGES } from '../data/languages';
-import { allowSpeech, speak, stopSpeaking } from './guide';
+import { allowSpeech, isMan, speak, stopSpeaking, voiceFor } from './guide';
 
 export interface Heard { text: string; language: string; english: string }
 export interface Listening { stop: () => void; cancel: () => void }
@@ -124,4 +124,14 @@ export async function sayIn(text: string, lang: string): Promise<boolean> {
     if (!blob) { if (r.status === 404 || r.status === 402) serverOff = true; return device(); }
     return (await play(blob)) || mine !== turn ? true : await device();
   } catch { return mine === turn ? device() : true; }
+}
+/** Hannah's new sentences in the English call (a hotel's live prices): the device's voice, but never a man's. false = not said */
+export async function sayWoman(text: string, lang: string): Promise<boolean> {
+  hush();
+  const mine = turn;
+  let { voice, none } = await voiceFor(lang), say = lang;
+  if ((none || (voice && isMan(voice.name))) && lang !== 'en') { say = 'en'; ({ voice, none } = await voiceFor('en')); }
+  if (mine !== turn) return true;
+  if (none || (voice && isMan(voice.name))) return false;
+  return new Promise<boolean>((ok) => { stopped = () => { stopped = null; ok(true); }; speak(text, say, (good) => { stopped = null; ok(good); }); });
 }

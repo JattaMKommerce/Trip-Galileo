@@ -1,31 +1,19 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { BedDouble, CheckCircle2, ChevronRight, Mic, Send, Sparkles, XCircle } from 'lucide-react';
-import { stayApi } from '../../services/cabApi';
-import { priceAnswer, sayOf, type PriceOffer, type PriceStay, type Say } from '../../services/hotelPrices';
-import { canHear, hearCaller, type Listening } from '../../services/supportVoice';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { BedDouble, CheckCircle2, ChevronRight, Mic, Send, Sparkles, Video, XCircle } from 'lucide-react';
+import type { PriceOffer, PriceStay } from '../../services/hotelPrices';
+import { askHotelHere, partLabel, setHotelHere, type HotelHere, type HotelPart } from '../../services/hotelTalk';
+import { stopSpeaking } from '../../services/guide';
+import { startRing } from '../../services/ringtone';
+import { useSupportCall } from '../../services/tester';
+import { canHear, hearCaller, openLine, type Listening } from '../../services/supportVoice';
 
 /**
- * The hotel page's own assistant: everything about this one hotel. Prices, breakfast, cancelling and rooms are answered
- * from the live rates on the page (services/hotelPrices.ts, nothing is guessed); pool, parking, rules and the rest by
- * Nuitee's hotel assistant (/stay-api/world/ask). It can also take the guest to that part of the page.
+ * The hotel page's own assistant: everything about this one hotel (the answers: services/hotelTalk.ts). It can also take
+ * the guest to that part of the page, and call Hannah, who answers about this hotel in her support call.
  */
-export type HotelPart = 'rooms' | 'amenities' | 'reviews' | 'rules' | 'location' | 'similar' | 'todo' | 'photos';
 interface Msg { me: boolean; text: string; offer?: PriceOffer; part?: HotelPart; team?: boolean }
 
-const PARTS: [HotelPart, RegExp, string][] = [
-  ['photos', /\b(photos?|pics?|pictures?|images?|gallery)\b|फोटो|तस्वीर/i, 'See photos'],
-  ['reviews', /\b(reviews?|ratings?|complain\w*|guests? (say|think|like))\b|रिव्यू/i, 'See guest reviews'],
-  ['similar', /\b(similar|other hotels?|dusr[ae] hotels?)\b|दूसरे होटल/i, 'See similar hotels'],
-  ['todo', /\b(things to do|sight\s?seeing|activit\w+|ghumne|attractions?)\b|घूमने/i, 'See things to do'],
-  ['location', /\b(where|location|address|map|kahan|kaha|airport|station|beach|distance|far|door|near\w*|direction\w*)\b|कहाँ|कहां|पता|दूर/i, 'See location'],
-  ['rules', /\b(rules?|pets?|dogs?|smok\w*|check.?in|check.?out|extra bed|deposit|child\w*|couples?|id proof|polic\w+)\b|नियम|चेक/i, 'See house rules'],
-  ['amenities', /\b(amenit\w+|facilit\w+|pool|gym|spa|wi-?fi|internet|park\w*|restaurants?|bar|lift|elevator|laundry|ac|air condition\w*)\b|सुविधा|पूल|पार्किंग/i, 'See all amenities'],
-  ['rooms', /\b(rooms?|price\w*|suites?|beds?)\b|कमर/i, 'See all rooms']
-];
-const SHOW = /\b(show|scroll|open|go to|take me|dikha\w*|le chalo|kholo)\b|दिखा|खोल|स्क्रॉल/i;
-const partOf = (q: string) => PARTS.find(([, re]) => re.test(q));
 const STARTERS = ['What is the cheapest room?', 'Is breakfast included?', 'Can I cancel for free?', 'Is there a pool?', 'Is there parking?', 'Check-in time?'];
-const say = (l: Say, en: string, hin: string, hi: string) => (l === 'hi' ? hi : l === 'hin' ? hin : en);
 
 export const HotelAssistant: React.FC<{ hotelId: string; hotel: string; offers: PriceOffer[]; stay: PriceStay; money: (n: number, c: string) => string; canBook: boolean; busy: boolean; onBook: (offerId: string) => void; onTeam: () => void; onGo: (p: HotelPart) => boolean }> = ({ hotelId, hotel, offers, stay, money, canBook, busy, onBook, onTeam, onGo }) => {
   const [q, setQ] = useState('');
@@ -38,27 +26,30 @@ export const HotelAssistant: React.FC<{ hotelId: string; hotel: string; offers: 
   useEffect(() => { box.current?.scrollTo({ top: box.current.scrollHeight, behavior: 'smooth' }); }, [list, wait]);
   const nights = Math.max(1, stay.nights);
 
+  // Hannah's support call answers about this hotel too, as long as its page is open
+  const canCall = useSupportCall();
+  const now = useRef({ onBook, onGo }); now.current = { onBook, onGo };
+  const here = useMemo<HotelHere>(() => ({ id: hotelId, name: hotel, offers, stay, canBook, money, book: (id) => now.current.onBook(id), go: (p) => now.current.onGo(p) }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [hotelId, hotel, offers, stay.checkIn, stay.checkOut, stay.nights, stay.rooms, stay.adults, stay.children, canBook]);
+  useEffect(() => { setHotelHere(here); return () => setHotelHere(null); }, [here]);
+  const call = () => {
+    const open = document.querySelector<HTMLElement>('.sc');
+    if (open) { open.querySelector<HTMLElement>('.sc-back')?.click(); return; }
+    startRing(); stopSpeaking(); openLine(); hearing.current?.cancel(); hearing.current = null; setEars('');
+    window.dispatchEvent(new Event('tg:support-call'));
+  };
+
   const ask = async (raw: string) => {
     const text = raw.trim().slice(0, 300);
     if (!text || running.current) return;
     setQ(''); setNote('');
-    const l = sayOf(text), part = partOf(text), add = (m: Msg) => { if (!gone.current) setList((x) => [...x, m]); };
+    const add = (m: Msg) => { if (!gone.current) setList((x) => [...x, m]); };
     add({ me: true, text });
-    // "photos dikhao", "show reviews": straight there
-    if (SHOW.test(text) && part && text.split(/\s+/).length <= 7 && onGo(part[0])) return add({ me: false, text: say(l, 'Here it is.', 'Yeh dekhiye.', 'यह देखिए।'), part: part[0] });
-    const price = priceAnswer(text, offers, stay);
-    if (price) add({ me: false, text: price.text, offer: price.offer || undefined, part: price.offer ? 'rooms' : undefined });
-    const rest = price ? price.rest : text;
-    if (!rest) { before.current = text; return; }
-    running.current = true; setWait(true);
-    try {
-      const short = rest.split(/\s+/).length <= 6 ? before.current : '';   // "and its timing?" needs the question before it
-      const r = await stayApi<{ answer: string; known: boolean }>('/world/ask', { hotel_id: hotelId, question: rest, ...(short ? { before: short } : {}) });
-      if (r.known) add({ me: false, text: r.answer, part: partOf(rest)?.[0] });
-      else add({ me: false, team: true, part: partOf(rest)?.[0], text: say(l, 'The hotel has not given this information. Our team can find out for you.', 'Hotel ne yeh jaankari nahi di hai. Hamari team aapke liye pata kar sakti hai.', 'होटल ने यह जानकारी नहीं दी है। हमारी टीम आपके लिए पता कर सकती है।') });
-    } catch (e) {
-      add({ me: false, team: true, text: e instanceof Error && e.message ? e.message : 'I could not find out just now. Please try again.' });
-    } finally { before.current = text; running.current = false; if (!gone.current) setWait(false); }
+    running.current = true;
+    await askHotelHere(here, text, before.current, (r) => add({ me: false, text: r.text, offer: r.offer, part: r.part, team: r.team }), () => setWait(true));
+    before.current = text; running.current = false;
+    if (!gone.current) setWait(false);
   };
 
   const listen = () => {
@@ -75,7 +66,7 @@ export const HotelAssistant: React.FC<{ hotelId: string; hotel: string; offers: 
 
   return (
     <section className="whd-ask" aria-label="Ask about this hotel" data-testid="whd-ask">
-      <h3><Sparkles size={16} /> Ask about this hotel</h3>
+      <header><h3><Sparkles size={16} /> Ask about this hotel</h3>{canCall && <button type="button" className="whd-ask-call" onClick={call} data-testid="whd-call"><Video size={15} /> Video call Hannah</button>}</header>
       {!list.length && <p>Live prices, rooms, breakfast, pool, parking, house rules. Ask in English, Hindi or your own language.</p>}
       {(list.length > 0 || wait) && (
         <div className="whd-talk" ref={box} aria-live="polite" data-testid="whd-talk">
@@ -94,7 +85,7 @@ export const HotelAssistant: React.FC<{ hotelId: string; hotel: string; offers: 
               {!m.me && (m.part || m.team) && (
                 <span className="whd-say-go">
                   {m.team && <button type="button" onClick={onTeam}>Ask our team <ChevronRight size={13} /></button>}
-                  {m.part && <button type="button" onClick={() => onGo(m.part!)}>{PARTS.find(([p]) => p === m.part)![2]} <ChevronRight size={13} /></button>}
+                  {m.part && <button type="button" onClick={() => onGo(m.part!)}>{partLabel(m.part)} <ChevronRight size={13} /></button>}
                 </span>
               )}
             </div>

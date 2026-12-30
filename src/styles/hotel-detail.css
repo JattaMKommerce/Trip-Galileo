@@ -229,6 +229,10 @@ html.whd-locked { overflow: hidden; }
 }
 .whd-ask { border: 1px solid var(--sm-blue-line); border-radius: 12px; padding: 16px; background: linear-gradient(180deg, var(--sm-surface), #fff); }
 .whd-ask h3 { display: flex; align-items: center; gap: 7px; margin: 0 0 4px; font-size: 1rem; color: var(--hd-plum); }
+.whd-ask > header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.whd-ask > header h3 { margin: 0; }
+.whd-ask-call { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 5px 13px; border: 1px solid var(--hd-coral); border-radius: 999px; background: #fff; color: var(--hd-coral); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.whd-ask-call:hover { background: var(--hd-coral); color: #fff; }
 .whd-ask h3 svg { color: var(--hd-coral); }
 .whd-ask p { margin: 0 0 10px; font-size: 13px; color: var(--hd-muted); }
 .whd-ask form { display: flex; gap: 6px; }
