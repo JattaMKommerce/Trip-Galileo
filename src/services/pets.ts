@@ -11,7 +11,7 @@ export interface Pet { id: number; name: string; kind: string; breed: string; se
 export interface Doc { id: number; pet: number | null; request: number | null; kind: string; name: string; image: boolean; issue: string | null; expiry: string | null; status: string; remarks: string; at: string }
 export interface Brief { id: number; ref: string; method: string; sub: string; status: string; statusLabel: string; from: string; to: string; depart: string; back: string | null; pets: string[]; missing: { kind: string; pet: number | null; label: string; petName: string }[] }
 export type Journey = Record<string, string | number | boolean | null>;
-export interface Req extends Brief { journey: Journey; details: Record<string, string | number>; petIds: number[]; needs: { kind: string; pet: number | null; must: boolean }[]; checks: { pet: string; level: 'ok' | 'stop' | 'ask'; text: string; source?: string }[]; docs: Doc[]; canCancel: boolean; booking: { provider: string; reference: string } | null }
+export interface Req extends Brief { reason: string; journey: Journey; details: Record<string, string | number>; petIds: number[]; needs: { kind: string; pet: number | null; must: boolean }[]; checks: { pet: string; level: 'ok' | 'stop' | 'ask'; text: string; source?: string }[]; docs: Doc[]; canCancel: boolean; booking: { provider: string; reference: string } | null }
 export interface Home { owner: Owner; pets: Pet[]; docs: Doc[]; requests: Brief[]; pet?: number }
 
 const id = encodeURIComponent;

@@ -83,6 +83,7 @@ html:not(.is-app) .site-content-white > .pf-wrap { padding-top: 92px; }
 .pw-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
 .pw-link { display: inline-flex; align-items: center; gap: 5px; background: none; border: 0; padding: 6px 0; font-size: 14px; font-weight: 650; color: var(--sm-navy); cursor: pointer; text-decoration: underline; }
 .pw-link.is-red { color: #B91C1C; }
+.pw-link.is-last { margin-top: 14px; }
 .pw-nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-top: 1px solid var(--sm-border); margin-top: 18px; padding-top: 16px; }
 .pw-petcard, .pw-petform { border: 1px solid var(--sm-border); border-radius: 12px; padding: 14px; margin-bottom: 10px; }
 .pw-petcard.is-on { border-color: var(--sm-navy); }
@@ -126,9 +127,13 @@ html:not(.is-app) .site-content-white > .pf-wrap { padding-top: 92px; }
 .pw-track { list-style: none; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; margin: 14px 0; padding: 0; }
 .pw-track li { border-top: 3px solid var(--sm-border); padding-top: 6px; font-size: 12px; line-height: 1.3; color: var(--sm-text-2); }
 .pw-track .is-past { border-color: var(--sm-green); } .pw-track .is-now { border-color: var(--sm-navy); color: var(--sm-navy); font-weight: 700; }
+.pw-photos .is-refused img { opacity: .45; outline: 2px solid #DC2626; }
+.pw-hint.is-red { background: #FEF2F2; color: #7F1D1D; }
 .pw-hint.is-good { background: var(--sm-green-soft); }
 .pw-req { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: #fff; border: 1px solid var(--sm-border); border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; cursor: pointer; font: inherit; color: var(--sm-navy); }
 .pw-req small.pw-bad { color: #B91C1C; }
 .pw-req > span:first-child { flex: 1; min-width: 0; } .pw-req:hover { border-color: var(--sm-navy); }
+/* two columns: the country on its own line, then state and city side by side */
+@media (max-width: 900px) { .pw-grid.is-places > :nth-child(3n + 1) { grid-column: 1 / -1; } }
 @media (max-width: 900px) { .pw-grid, .pw-grid.is-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pw-papers { grid-template-columns: minmax(0, 1fr); } .pw-track { grid-template-columns: repeat(4, minmax(0, 1fr)); } .pw-gap { display: none; } }
 @media (max-width: 600px) { .pw-card { padding: 16px; } .pw-steps li:not(.is-now) { font-size: 0; flex: .4; } .pw-steps li:not(.is-now) button { width: 100%; height: 12px; } .pw-facts { grid-template-columns: 110px 1fr; } .pw-papers li { flex-wrap: wrap; } .pw-paper-main { flex-basis: 100%; } .pw-mine .account-card-head { flex-wrap: wrap; } }

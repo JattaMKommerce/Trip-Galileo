@@ -25,6 +25,8 @@ function countries(): string[] {
   out.delete('India');
   return ['India', ...[...out].sort((x, y) => x.localeCompare(y))];
 }
+/** nothing to weigh or measure yet */
+const noCarrier = (d: Trip['details']) => String(d.carrier || '').startsWith('I do not');
 const STATES = [...new Set(DOMESTIC_DESTINATIONS.map((d) => d.state))];
 
 /** the owner signs with a finger or the mouse */
@@ -70,12 +72,13 @@ export const PetRequest: React.FC = () => {
 
   const m = opt.methods.find((x) => x.key === trip.method), J = trip.journey, abroad = J.from_country !== J.to_country;
   const go = (n: number) => { setStep(n); setError(''); setBad({}); window.setTimeout(() => top.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 30); };
-  const change = (k: string, v: string | boolean) => { setBad(without(bad, k)); setTrip({ ...trip, journey: { ...J, [k]: v } }); };
-  const detail = (k: string, v: string) => { setBad(without(bad, k)); setTrip({ ...trip, details: { ...trip.details, [k]: v } }); };
+  const change = (k: string, v: string | boolean) => { setError(''); setBad(without(bad, k)); setTrip({ ...trip, journey: { ...J, [k]: v } }); };
+  const detail = (k: string, v: string) => { setError(''); setBad(without(bad, k)); setTrip({ ...trip, details: { ...trip.details, [k]: v } }); };
   const method = (k: string) => { const x = opt.methods.find((y) => y.key === k)!; setBad({}); setTrip({ ...trip, method: k, sub: x.subs[0].key, journey: { ...J, provider: '', service_no: '', pnr: '' }, details: {} }); };
   const run = async (fn: () => Promise<void>) => { setBusy(true); setError(''); setBad({}); try { await fn(); } catch (e) { setError(said(e)); setBad(fieldsOf(e)); } finally { setBusy(false); } };
   const store = async (pets?: number[]) => {
-    const r = await saveRequest({ ...trip, id: req?.id, ...(pets ? { pets } : {}) });
+    const details = noCarrier(trip.details) ? Object.fromEntries(Object.entries(trip.details).filter(([k]) => !/^carrier_/.test(k))) : trip.details;
+    const r = await saveRequest({ ...trip, details, id: req?.id, ...(pets ? { pets } : {}) });
     setReq(r); keep(null);
     window.history.replaceState(null, '', `${window.location.pathname}?request=${r.id}`);
     return r;
@@ -89,13 +92,13 @@ export const PetRequest: React.FC = () => {
       openSignIn(() => { void save(); }, 'otp');
       return;
     }
-    if (step === 1) void run(async () => { await store(chosen); const few = home!.pets.find((p) => chosen.includes(p.id) && home!.docs.filter((d) => d.kind === 'photo' && d.pet === p.id).length < opt.minPhotos); if (few) { setError(`Please add at least ${opt.minPhotos} photos of ${few.name}.`); return; } go(2); });
+    if (step === 1) void run(async () => { await store(chosen); const few = home!.pets.find((p) => chosen.includes(p.id) && home!.docs.filter((d) => d.kind === 'photo' && d.pet === p.id && ['uploaded', 'review', 'verified'].includes(d.status)).length < opt.minPhotos); if (few) { setError(`Please add at least ${opt.minPhotos} photos of ${few.name}.`); return; } go(2); });
     if (step === 2) void run(async () => { const h = await saveOwner(owner); setHome(h); setOwner({ ...h.owner }); setReq(await getRequest(req!.id)); go(3); });
     if (step === 3) void run(async () => { setReq(await getRequest(req!.id)); setSign({ ...sign, name: '' }); go(4); });
     if (step === 4) void run(async () => { const r = await submitRequest(req!.id, sign); setSent(true); setReq(r); window.setTimeout(() => top.current?.scrollIntoView({ block: 'start' }), 30); });
   };
   const jb = (key: string, label: string, type: Field['type'] = 'text', o: Partial<Field> & { list?: string[]; min?: string } = {}) => { const { list, min, ...f } = o; return <Box f={{ key, label, type, ...f }} id={`trip-${key}`} value={J[key] as string} bad={bad[key]} list={list} min={min} onChange={(v) => change(key, v)} />; };
-  const ob = (key: string, label: string, o: Partial<Field> = {}) => <Box f={{ key, label, type: 'text', must: true, ...o }} id={`own-${key}`} value={owner[key]} bad={bad[key]} onChange={(v) => { setBad(without(bad, key)); setOwner({ ...owner, [key]: v }); }} />;
+  const ob = (key: string, label: string, o: Partial<Field> = {}) => <Box f={{ key, label, type: 'text', must: true, ...o }} id={`own-${key}`} value={owner[key]} bad={bad[key]} onChange={(v) => { setError(''); setBad(without(bad, key)); setOwner({ ...owner, [key]: v }); }} />;
   const both = Number(trip.details.carrier_kg) || 0;
 
   return (
@@ -109,7 +112,7 @@ export const PetRequest: React.FC = () => {
           {m && m.subs.length > 1 && <div className="pw-pick" role="radiogroup" aria-label={m.label}>{m.subs.map((x) => <label key={x.key} className={trip.sub === x.key ? 'is-on' : ''}><input type="radio" name="pet-sub" checked={trip.sub === x.key} onChange={() => { setBad({}); setTrip({ ...trip, sub: x.key }); }} />{x.label}</label>)}</div>}
           {m && <>
             <h3 className="pw-sub">Your journey</h3>
-            <div className="pw-grid is-3">
+            <div className="pw-grid is-3 is-places">
               {jb('from_country', 'From country', 'select', { must: true, options: lands })}{jb('from_state', 'From state', 'text', { must: true, list: J.from_country === 'India' ? STATES : undefined })}{jb('from_city', 'From city', 'text', { must: true })}
               {jb('to_country', 'To country', 'select', { must: true, options: lands })}{jb('to_state', 'To state', 'text', { must: true, list: J.to_country === 'India' ? STATES : undefined })}{jb('to_city', 'To city', 'text', { must: true })}
             </div>
@@ -121,7 +124,7 @@ export const PetRequest: React.FC = () => {
               {m.number && jb('service_no', m.number, 'text', { hint: 'If you have it' })}{m.number && jb('pnr', 'PNR', 'text', { hint: 'If you have booked' })}{abroad && jb('transit', 'Countries on the way', 'text', { hint: 'For example: Qatar' })}
             </div>
             <h3 className="pw-sub">{m.label} details</h3>
-            <div className="pw-grid">{m.fields.map((f) => <Box key={f.key} f={f} id={`det-${f.key}`} value={trip.details[f.key]} bad={bad[f.key]} min={f.type === 'date' ? today() : undefined} onChange={(v) => detail(f.key, v)} />)}</div>
+            <div className="pw-grid">{m.fields.filter((f) => !(noCarrier(trip.details) && /^carrier_/.test(f.key))).map((f) => <Box key={f.key} f={f} id={`det-${f.key}`} value={trip.details[f.key]} bad={bad[f.key]} min={f.type === 'date' ? today() : undefined} onChange={(v) => detail(f.key, v)} />)}</div>
             {trip.details.pet_booking === 'Booked' && <p className="pw-hint">Please add the railway receipt in the Papers step.</p>}
           </>}
         </section>}
@@ -155,7 +158,7 @@ export const PetRequest: React.FC = () => {
         {step === 4 && home && req && <section data-testid="step-sign">
           <h3 className="pw-sub">Your request {req.ref}</h3>
           <dl className="pw-facts"><dt>Trip</dt><dd>{req.from} to {req.to}, {m?.label}</dd><dt>Date</dt><dd>{showDate(req.depart)}{req.back ? `, back ${showDate(req.back)}` : ''}</dd><dt>Pets</dt><dd>{req.pets.join(', ')}</dd><dt>Papers to send later</dt><dd>{req.missing.map((x) => (x.petName ? `${x.label} (${x.petName})` : x.label)).join(', ') || 'None'}</dd></dl>
-          <h3 className="pw-sub">Travel rules</h3><Checks list={req.checks} />
+          {req.checks.length > 0 && <h3 className="pw-sub">Travel rules</h3>}<Checks list={req.checks} />
           <h3 className="pw-sub">Owner declaration</h3>
           <ol className="pw-declare">{opt.declaration.lines.map((l) => <li key={l}>{l}</li>)}</ol>
           <div className={`pw-agree${bad.accept ? ' is-bad' : ''}`}><label><input type="checkbox" checked={sign.accept} onChange={(e) => { setBad(without(bad, 'accept')); setSign({ ...sign, accept: e.target.checked }); }} data-testid="pet-accept" /> I declare that all of this is true, for {req.pets.join(', ')}.</label>{bad.accept && <small className="pw-bad">{bad.accept}</small>}</div>
