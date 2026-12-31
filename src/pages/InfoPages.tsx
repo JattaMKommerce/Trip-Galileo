@@ -302,6 +302,13 @@ const LEGAL: Record<string, { title: string; sections: Array<[string, string[]]>
       ['Bookings', ['A booking is confirmed only after we receive the advance payment and send a written confirmation.', 'Prices on the website are indicative "starting from" prices per person on twin sharing and may change until the booking is confirmed.']],
       ['Payments', ['An advance (normally 25%) confirms the booking. The balance is due 15 days before travel unless stated otherwise in your quote.', 'Vouchers and tickets are issued after full payment.']],
       ['Changes', ['Changes after confirmation depend on hotel, airline and supplier policies and may carry charges.', 'Itineraries may be changed for reasons beyond our control, such as weather, road closures or government orders.']],
+      ['Special fares', [
+        'Student, armed forces, senior citizen, and doctors and nurses fares are offered by some airlines, on some flights only. The airline decides who can use them, the price, the baggage and the change and cancellation rules, and can change or stop them at any time.',
+        'Prices on our website are regular fares unless we say otherwise. When you ask for a special fare, you send us a request. It is not a booking, no seat or price is held, and nothing is charged. We check with the airline and tell you the fare, if there is one, before you pay. We cannot promise that a special fare will be available or lower than the regular fare.',
+        'Who can usually use them: students aged 12 or older in full-time study with a valid student ID; serving and retired armed forces and paramilitary personnel and their dependants with a valid service or dependant card; travellers aged 60 or older with a photo ID showing their date of birth; doctors and nurses with a valid hospital ID or registration certificate. The airline\'s own rules always apply.',
+        'Every traveller on a special fare must carry their own original, valid ID at check-in and boarding. If the ID is missing, expired or does not match, the airline may charge the fare difference, cancel the ticket or refuse boarding. The traveller is responsible for these costs.',
+        'You must give true and correct details. We are not responsible for losses caused by wrong or false details.'
+      ]],
       ['Travel documents', ['Travellers are responsible for valid passports, visas, permits and identity documents.', 'Visa approval is at the sole discretion of the embassy; visa fees are non-refundable.']],
       ['Liability', ['We act as an agent for hotels, transporters, airlines and other suppliers and are not liable for their acts or omissions.']]
     ]
@@ -312,6 +319,7 @@ const LEGAL: Record<string, { title: string; sections: Array<[string, string[]]>
       ['What we collect', [
         'Name, phone, email, travel dates and preferences you share through our forms, WhatsApp or calls.',
         'Passport and identity details only when needed for bookings or visas.',
+        'If you ask for a special flight fare: your ID number or date of birth and, for some fares, your college or hospital name. We use these only to check that fare with the airline and to help with that booking.',
         'If you run a travel business: your name, mobile number, email and company details when you book a demo, sign up as a partner or unlock our product tour.',
         'What you type or say to Hannah or Lexi, our AI assistants.'
       ]],
@@ -360,6 +368,13 @@ export const LegalPage: React.FC<{ kind: 'terms' | 'privacy' | 'refund' }> = ({ 
   const { tenant } = useSite();
   const doc = LEGAL[kind];
   usePageTitle(`${doc.title} | ${tenant.agencyName}`);
+  // a link to one section, e.g. /terms#special-fares
+  React.useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (!id) return;
+    const t = window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ block: 'start' }), 300);
+    return () => window.clearTimeout(t);
+  }, [kind]);
   return (
     <>
       <PageHero title={doc.title} image={img('plane', 1800)} crumbs={[{ label: 'Home', to: '/' }, { label: doc.title }]} />
@@ -367,7 +382,7 @@ export const LegalPage: React.FC<{ kind: 'terms' | 'privacy' | 'refund' }> = ({ 
         <article className="container article">
           {/* always TripGalileo's own policies: the CRM's legal pages are the CRM vendor's, not TripGalileo's */}
           {doc.sections.map(([h, ps]) => (
-            <section key={h}>
+            <section key={h} id={h.toLowerCase().replace(/[^a-z0-9]+/g, '-')} style={{ scrollMarginTop: 110 }}>
               <h2>{h}</h2>
               <ul>{ps.map((p) => <li key={p}>{p}</li>)}</ul>
             </section>

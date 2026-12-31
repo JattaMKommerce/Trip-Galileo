@@ -147,3 +147,17 @@ html.fl-filters-open body { overflow: hidden; }
 .fl-quick button:disabled { opacity: .4; cursor: default; }
 .fl-air-q { width: 100%; height: 34px; border: 1px solid rgba(25, 30, 59, .16); border-radius: 8px; padding: 0 10px; font: inherit; font-size: .84rem; margin-bottom: 6px; }
 .fl-more { border: 0; background: none; color: var(--sm-blue-hover); font: 600 .82rem/1 inherit; padding: 6px 0; cursor: pointer; }
+/* special fares: the choices under the search, the button on each flight and its form */
+.fl-sf-row { margin: 0 0 16px; }
+.fl-sf-row .ss-fares { padding-top: 10px; }
+.fl-sf-note { margin: 10px 0 0; padding: 10px 14px; border-radius: 12px; background: var(--sm-pale); color: var(--sm-navy); font-size: .86rem; line-height: 1.5; }
+.fl-sf-open { display: flex; align-items: center; gap: 6px; width: 100%; padding: 10px 18px; border: 0; border-top: 1px solid rgba(25, 30, 59, .06); background: var(--sm-pale); color: var(--sm-navy); font-family: inherit; font-weight: 700; font-size: .84rem; line-height: 1.3; cursor: pointer; text-align: left; }
+.fl-sf-open:hover { text-decoration: underline; }
+.fl-sf-form { padding: 16px 18px; border-top: 1px solid rgba(25, 30, 59, .08); }
+.fl-sf-title { display: block; margin-bottom: 10px; color: var(--sm-navy); }
+.fl-sf-title::first-letter { text-transform: uppercase; }
+.fl-sf-hint { display: block; margin-top: 4px; color: var(--sm-text-2); font-size: .78rem; line-height: 1.4; }
+.fl-sf-form .world-agree a, .enquiry-card .world-agree a { text-decoration: underline; }
+.fl-sf-acts { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+.fl-sf-sent { display: flex; gap: 10px; padding: 14px 18px; border-top: 1px solid rgba(25, 30, 59, .08); background: #ECFDF3; color: #14532D; font-size: .88rem; line-height: 1.5; }
+.fl-sf-sent svg { flex: none; margin-top: 2px; }

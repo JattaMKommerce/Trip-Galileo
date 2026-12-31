@@ -33,6 +33,8 @@ export interface Lead {
   adults?: number;
   children?: number;
   notes?: string;
+  /** sent to the CRM only: never kept in the visitor's browser (ID numbers) */
+  privateNotes?: string;
   packageSlug?: string;
   packageTitle?: string;
   slotId?: string;
@@ -118,7 +120,7 @@ export async function resendPendingLeads() {
   }
 }
 
-export async function submitLead(lead: Lead, tenant?: string): Promise<StoredLead> {
+export async function submitLead({ privateNotes, ...lead }: Lead, tenant?: string): Promise<StoredLead> {
   const stored: StoredLead = {
     ...lead,
     id: `L${Date.now().toString(36).toUpperCase()}`,
@@ -182,11 +184,11 @@ export async function submitLead(lead: Lead, tenant?: string): Promise<StoredLea
     };
     const key = pendingKey(payload);
     try {
-      await createCrmLead(payload);
+      await createCrmLead(privateNotes ? { ...payload, message: `${privateNotes}\n${payload.message}` } : payload);
     } catch (e) {
       // offline, or the server / CRM was down: keep it and send it again on the visitor's next page load
       const err = e as Error & { retryable?: boolean };
-      if (err instanceof TypeError || err.retryable) queuePending(key, payload);
+      if (err instanceof TypeError || err.retryable) queuePending(key, privateNotes ? { ...payload, message: `${payload.message}\n(ID details were not saved: please ask the customer.)` } : payload);
       throw e;
     }
     dropPending(key);

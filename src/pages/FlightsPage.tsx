@@ -15,6 +15,7 @@ import { recordRecent, shortDay } from '../services/recent';
 import { usePets } from '../services/tester';
 import { PROMO } from '../data/promo';
 import { InnerSearch, InnerAddon } from '../components/explore/InnerSearch';
+import { SPECIAL, SpecialFareCheck, SpecialFareRow, specialFrom, type SpecialKind } from '../components/flights/SpecialFare';
 import { Counter, Field, PlaceField, RangeField, airportOptions, type DayPrices } from '../components/explore/SuperSearch';
 
 /**
@@ -183,6 +184,15 @@ const FlightBooker: React.FC<{ opts: FlightOptions }> = ({ opts }) => {
   const [pax, setPax] = useState({ adults: Math.max(1, Number(q0.get('a')) || 1), children: Number(q0.get('c')) || 0, infants: Number(q0.get('i')) || 0 });
   const [cabin, setCabin] = useState(CABINS.some(([k]) => k === q0.get('cabin')) ? (q0.get('cabin') as string) : 'ECONOMY');
 
+  // student, armed forces... : our team checks these with the airline; never sent to the fare search or the booking
+  const [special, setSpecial] = useState<SpecialKind | ''>(() => specialFrom(q0.get('sf')));
+  const chooseSpecial = (v: SpecialKind | '') => {
+    setSpecial(v);
+    const u = new URLSearchParams(window.location.search);
+    if (v) u.set('sf', v); else u.delete('sf');
+    window.history.replaceState(null, '', `/flights${String(u) ? `?${u}` : ''}`);
+  };
+
   const [results, setResults] = useState<{ flights: Flight[]; trip: Trip } | null>(null);
   const [sort, setSort] = useState<SortBy>('best');
   const [filt, setFilt] = useState<Filt>(NO_FILT);
@@ -252,6 +262,8 @@ const FlightBooker: React.FC<{ opts: FlightOptions }> = ({ opts }) => {
       const u = new URLSearchParams({ from: r.trip.from, to: r.trip.to, date: r.trip.date, ...(r.trip.ret ? { ret: r.trip.ret } : {}), a: String(pax.adults), c: String(pax.children), i: String(pax.infants), cabin });
       if (from?.city) u.set('fromName', from.city);
       if (to?.city) u.set('toName', to.city);
+      const sf = specialFrom(new URLSearchParams(window.location.search).get('sf'));
+      if (sf) u.set('sf', sf);
       const people = pax.adults + pax.children + pax.infants;
       recordRecent({ key: `flights:${r.trip.from}:${r.trip.to}:${r.trip.date}:${r.trip.ret || ''}`, kind: 'flight-search', title: `${from?.city || r.trip.from} → ${to?.city || r.trip.to}`, sub: `${shortDay(r.trip.date)}${r.trip.ret ? ` – ${shortDay(r.trip.ret)}` : ' · one way'} · ${people} traveller${people === 1 ? '' : 's'}`, to: `/flights?${u}` });
       window.history.replaceState(null, '', `/flights?${u}`);
@@ -429,6 +441,7 @@ const FlightBooker: React.FC<{ opts: FlightOptions }> = ({ opts }) => {
           <table className="stay-price">
             <tbody><tr className="stay-price-total"><td>Total for all travellers (taxes included)</td><td>{money(f.total, f.currency)}</td></tr></tbody>
           </table>
+          {special && <div className="fl-sf-note" role="status" data-testid="fl-sf-regular">This books the regular fare, not the {SPECIAL[special].fare}. For the {SPECIAL[special].fare}, go back and tap “Check {SPECIAL[special].fare}”.</div>}
           {checked.priceChanged && <div className="form-error" role="status">The airline updated this fare since your search; the price above is the latest.</div>}
 
           {types.map((t, i) => (
@@ -543,7 +556,7 @@ const FlightBooker: React.FC<{ opts: FlightOptions }> = ({ opts }) => {
             <FieldError f={fields} k="contact_last_name" />
             <label className="world-agree">
               <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
-              <span>The names match the passports or IDs, and I accept the fare rules above{f.refundable ? '' : ' (this fare is non-refundable)'}.</span>
+              <span>The names match the passports or IDs, and I accept the fare rules above{f.refundable ? '' : ' (this fare is non-refundable)'} and the <a href="/terms" target="_blank" rel="noopener">Terms &amp; Conditions</a>.</span>
             </label>
             <FieldError f={fields} k="agree" />
             {error && <div className="form-error" role="alert">{error}</div>}
@@ -574,6 +587,7 @@ const FlightBooker: React.FC<{ opts: FlightOptions }> = ({ opts }) => {
           <button type="button" className="bz-btn is-primary ss-apply" onClick={() => setPaxOpen(false)}>Done</button>
         </Field>
       </InnerSearch>
+      <SpecialFareRow value={special} onChange={chooseSpecial} />
       {opts.sandbox && <div className="world-test-note">Test mode, shown only to testers: tickets booked here are tests and no real money is taken.</div>}
       {opts.indicative && !opts.sandbox && <IndicativeNote what="flight" />}
       {(['from', 'to', 'date', 'return_date', 'adults', 'children', 'infants'] as const).some((k) => fields[k]) && (
@@ -699,6 +713,11 @@ const FlightBooker: React.FC<{ opts: FlightOptions }> = ({ opts }) => {
                           Flight details{fares[0]!.checkedBag ? ` · check-in bag ${fares[0]!.checkedBag}` : ''}{fares.some((x) => x.refundable) ? ' · refundable fare available' : ''} <ChevronDown size={14} />
                         </button>
                         {details && <div className="fl-card-itin"><Itinerary legs={f.legs} /></div>}
+                        {special && <SpecialFareCheck key={special} kind={special} trip={{
+                          from: (from?.code === results.trip.from && from.city) || results.trip.from, to: (to?.code === results.trip.to && to.city) || results.trip.to, fromCode: results.trip.from, toCode: results.trip.to, date: results.trip.date, ret: results.trip.ret || '',
+                          adults: results.trip.adults, children: results.trip.children, infants: results.trip.infants, cabin: cabinName(results.trip.cabin),
+                          flight: f.legs.flatMap((l) => l.segments.map((g) => `${g.airline} ${g.number} ${g.from}-${g.to} ${g.dep.slice(0, 10)} ${hm(g.dep)}`)).join(', '), shown: money(fares[0]!.total, fares[0]!.currency)
+                        }} />}
                         {open && (
                           <div className="fl-fares" data-testid="fl-fares">
                             {fares.map((x, n) => (

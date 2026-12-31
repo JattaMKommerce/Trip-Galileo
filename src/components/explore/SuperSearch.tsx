@@ -523,9 +523,12 @@ export const SuperSearch: React.FC<{ tab?: Tab; onTabChange?: (t: Tab) => void }
     if (tab === 'flights') {
       // testers book real fares on /flights; everyone else sends a fare request, as before
       const CABIN: Record<string, string> = { Economy: 'ECONOMY', 'Premium Economy': 'PREMIUM_ECONOMY', Business: 'BUSINESS', First: 'FIRST', 'First Class': 'FIRST' };
+      const SF: Record<string, string> = { Student: 'student', 'Senior citizen': 'senior', 'Armed forces': 'forces', 'Doctors & nurses': 'medical' };
       if (from.code && to.code && flightsLive) {
         const u = new URLSearchParams({ from: from.code, fromName: from.name, to: to.code, toName: to.name, date: depart, ...(trip === 'round' && ret ? { ret } : {}), a: String(pax.a), c: String(pax.c), i: String(pax.i), cabin: CABIN[cls] || 'ECONOMY' });
         if (!IS_APP && addStay && to.name) { u.set('stay', '1'); u.set('stayCity', to.name); }
+        const sf = SF[fare];
+        if (sf) u.set('sf', sf);
         navigate(`/flights?${u}`);
         return;
       }
