@@ -273,7 +273,7 @@ if ($support) {
         . ($staff !== '' ? "ANSWERS APPROVED BY OUR TEAM (if one fits, use it; it wins over everything below):\n$staff" : '')
         . "GUIDE BOOK (the only truth about TripGalileo):\n$book" . ($ready !== '' ? "READY ANSWERS (id: text):\n$ready" : '')
         . "RULES\n"
-        . "0. If one READY ANSWER truly answers what was asked, set use to its id and leave reply empty. Only when it answers this very question, not merely the same topic; otherwise use is empty and you write the reply.\n"
+        . "0. If one READY ANSWER truly answers what was asked, set use to its id and leave reply empty. Only when it answers this very question, not merely the same topic; otherwise use is empty and you write the reply. A country's own money, weather, food or what to pack is rule 3, never a ready answer.\n"
         . "1. About TripGalileo, its bookings, prices, rules and pages: only what is written above. A rule that only mentions something (such as train tickets) does not mean we sell it. Never guess, never add a price, a time, a discount, a feature or a promise. You cannot see the customer's booking, payment or account: never say you checked it, changed it, cancelled it or sent anything. Never say a package, hotel, tour or ticket for a certain place exists: say let's see what we have, and open the results. If they ask whether TripGalileo has or offers something that is not written above, do not say yes or no: handoff. What one hotel, airline or operator allows or has: say it is up to them and where it is shown, or that our team can ask; do not say what is likely.\n"
         . "2. If the answer is not above, or only a person can do it (look into one booking, change its dates or names, trace a payment, a refund that is late or missing, how much one customer gets back, make an exception), set handoff true and reply empty: our team then takes over, so never ask for a booking reference yourself. Asking for a discount or a lower price is not a handoff: say kindly what offer there is.\n"
         . "3. General travel questions (places, weather in a season, packing, what a word means): answer briefly from general knowledge. Visa rules, airline limits, prices, news and today's weather change: say they must be checked. Health, law, money: general information only.\n"
@@ -329,13 +329,36 @@ $status = 0;
 $body = '';
 // Ask Lexi reads a card's text closely, so the bigger model answers first there; the fast one steps in when it is busy
 $models = $askMode || $support ? ['openai/gpt-oss-120b' => GUIDE_MODELS['openai/gpt-oss-120b'], 'qwen/qwen3.8-27b' => []] + GUIDE_MODELS : GUIDE_MODELS;
-foreach ($models as $model => $extra) {
-    [$status, $body] = groq(['model' => $model, 'messages' => $messages, 'temperature' => $support ? 0.1 : 0.3, 'max_tokens' => $askMode ? 700 : 1200,
+// a model that has used up its free answers for the day is left out until the time it gave; Hannah waits once, a few seconds, when the others are only out of breath
+$restFile = cache_dir() . '/ai-rest.json';
+$rest = json_decode((string) @file_get_contents($restFile), true) ?: [];
+$tries = array_keys(array_filter($models, static fn($m) => (int) ($rest[$m] ?? 0) <= time(), ARRAY_FILTER_USE_KEY));
+$soonest = 0;
+$waited = !$support;
+for ($n = 0; $n < count($tries); $n++) {
+    $model = $tries[$n];
+    $extra = $models[$model];
+    [$status, $body, $after] = groq(['model' => $model, 'messages' => $messages, 'temperature' => $support ? 0.1 : 0.3, 'max_tokens' => $askMode ? 700 : 1200,
         'response_format' => ['type' => 'json_object']] + $extra, $key, 20);
     if (CLI && $status !== 200)
         fwrite(STDERR, "$model: $status " . mb_substr($body, 0, 200) . "\n");
-    if ($status !== 200)
+    if ($status === 429) {
+        if ($after > 90) {
+            $rest[$model] = time() + min($after, 3600);
+            @file_put_contents($restFile, json_encode($rest), LOCK_EX);
+        } elseif ($after > 0 && ($soonest === 0 || $after < $soonest)) {
+            $soonest = $after;
+            $again = $model;
+        }
+    }
+    if ($status !== 200) {
+        if ($n === count($tries) - 1 && !$waited && $soonest > 0 && $soonest <= 8) {
+            $waited = true;
+            sleep($soonest + 1);
+            $tries[] = $again;
+        }
         continue;
+    }
     $g = json_decode((string) (json_decode($body, true)['choices'][0]['message']['content'] ?? ''), true);
     if (is_array($g))
         break;
@@ -658,19 +681,26 @@ function groq_key(): string
     return '';
 }
 
+/** [status, body, seconds to wait when it is busy] */
 function groq(array $payload, string $key, int $timeout): array
 {
+    $after = 0;
     $ch = curl_init('https://api.groq.com/openai/v1/chat/completions');
     curl_setopt_array($ch, [
         CURLOPT_POST => true,
         CURLOPT_POSTFIELDS => json_encode($payload, JSON_UNESCAPED_UNICODE),
         CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $key, 'Content-Type: application/json'],
+        CURLOPT_HEADERFUNCTION => static function ($c, string $line) use (&$after): int {
+            if (stripos($line, 'retry-after:') === 0)
+                $after = (int) ceil((float) trim(substr($line, 12)));
+            return strlen($line);
+        },
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_CONNECTTIMEOUT => 5,
         CURLOPT_TIMEOUT => $timeout,
     ]);
     $body = curl_exec($ch);
-    return [$body === false ? 0 : (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE), (string) $body];
+    return [$body === false ? 0 : (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE), (string) $body, $after];
 }
 
 function cache_dir(): string

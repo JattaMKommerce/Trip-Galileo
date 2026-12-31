@@ -382,9 +382,9 @@ export const SupportCall: React.FC<{ onClose: () => void }> = ({ onClose }) => {
       if (g.actions.length) { setFull(false); if (window.innerWidth <= 760) setMini(true); void runActions(g.actions, signIn.current); }
       return say(g.reply, { help: true, aloud: true, item: to && to.type === 'navigate' ? { id: 'ai', answer: g.reply, page: to.to, q: [text] } : undefined });
     }
-    // no AI just now: her best match, or the closest ones to choose from
-    if (!g && found.item) return ready(found.item);
-    if (!g && found.options.length) return say(data.say.pick, { options: found.options });
+    // no AI just now: her best match only when she understood every word, the closest ones when they are close; never a guess
+    if (!g && found.item && found.whole) return ready(found.item);
+    if (!g && found.options.length && (found.whole || found.score >= 0.6)) return say(data.say.pick, { options: found.options });
     offer.current = true;
     say(data.say.cannot, { help: true });
   }, [add, answer, client, data, finish, full, say, send, toTeam]);
