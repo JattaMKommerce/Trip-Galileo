@@ -78,9 +78,17 @@ export async function hearCaller(on: { ready: () => void; busy: () => void; text
 const SERVER = new Set(['kn', 'hi', 'ta', 'te', 'ml', 'mr', 'bn', 'gu', 'pa', 'or']);
 const SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
 let line: HTMLAudioElement | null = null, turn = 0, serverOff = false, stopped: (() => void) | null = null;
+let face: HTMLVideoElement | null = null;
+/** the video started in the tap that began the call, for Hannah to talk in: iPhones allow a video's sound later only if that video was started in a tap */
+export function tappedVideo(): HTMLVideoElement | null { const v = face; face = null; return v; }
 /** in the tap that starts the call: phones let a page make sound later only through something started in a tap */
 export function openLine() {
   allowSpeech();
+  try {
+    face = document.createElement('video');
+    face.setAttribute('playsinline', ''); face.playsInline = true; face.src = SILENCE;
+    void face.play().catch(() => { /* she shows "Tap to hear Hannah" then */ });
+  } catch { face = null; }
   try { line ||= new Audio(); line.src = SILENCE; void line.play().catch(() => { /* asked again at the next tap */ }); } catch { /* the device's voice then */ }
 }
 export function hush() { turn++; stopSpeaking(); if (line) { line.onended = line.onerror = null; line.pause(); } stopped?.(); }

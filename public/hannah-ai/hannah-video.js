@@ -56,7 +56,7 @@
     this.poster.alt = '';
     if (this.opts.poster) this.poster.src = this.opts.poster;
     this.idle = this.makeVideo('hnv__idle', true);
-    this.talk = this.makeVideo('hnv__talk', false);
+    this.talk = this.makeVideo('hnv__talk', false, this.opts.talk);   // opts.talk: a video already started in the visitor's tap (iPhones allow sound only from those)
     container.appendChild(this.poster);
     container.appendChild(this.idle);
     container.appendChild(this.talk);
@@ -85,8 +85,8 @@
     });
   }
 
-  Player.prototype.makeVideo = function (cls, loop) {
-    var v = document.createElement('video');
+  Player.prototype.makeVideo = function (cls, loop, ready) {
+    var v = ready || document.createElement('video');
     v.className = cls;
     v.playsInline = true;
     v.setAttribute('playsinline', '');

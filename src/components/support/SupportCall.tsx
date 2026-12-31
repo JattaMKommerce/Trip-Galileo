@@ -5,7 +5,7 @@ import { ArrowUpRight, Check, Headphones, LifeBuoy, List, Maximize2, Mic, MicOff
 import { useSite } from '../../context/SiteContext';
 import { navigate } from '../../router';
 import { askGuide, runActions } from '../../services/guide';
-import { canHear, codeOfLetters, hearCaller, hush, sayIn, sayLine, sayWoman, type Heard, type Listening } from '../../services/supportVoice';
+import { canHear, codeOfLetters, hearCaller, hush, sayIn, sayLine, sayWoman, type Heard, type Listening, tappedVideo } from '../../services/supportVoice';
 import { sayOf } from '../../services/hotelPrices';
 import { goWanted, leaves, wanted } from '../../services/openTalk';
 import { SHOW, useTalkHere, type TalkButton, type TalkReply } from '../../services/pageTalk';
@@ -55,7 +55,7 @@ type Stage = null | 'issue' | 'ref' | 'phone';
 let files: Promise<SupportData> | null = null;
 const load = () => (files ??= Promise.all([
   fetch(`${BASE}support.json?v=${CLIPS}`).then((r) => { if (!r.ok) throw new Error('support.json'); return r.json() as Promise<SupportData>; }),
-  win.NexoraHannahVideo ? null : new Promise<void>((ok, no) => { const s = document.createElement('script'); s.src = `${BASE}hannah-video.js?v=2`; s.onload = () => ok(); s.onerror = () => no(new Error('hannah-video.js')); document.head.appendChild(s); })
+  win.NexoraHannahVideo ? null : new Promise<void>((ok, no) => { const s = document.createElement('script'); s.src = `${BASE}hannah-video.js?v=4`; s.onload = () => ok(); s.onerror = () => no(new Error('hannah-video.js')); document.head.appendChild(s); })
 ]).then(([d]) => d).catch((e) => { files = null; throw e; }));
 
 /** questions a first-time caller sees */
@@ -212,7 +212,7 @@ export const SupportCall: React.FC<{ onClose: () => void }> = ({ onClose }) => {
       if (gone || !video.current || !win.NexoraHannahVideo) return;
       brain.current = supportBrain(d);
       setData(d);
-      p = win.NexoraHannahVideo(video.current, { base: `${BASE}video/`, version: `5s${CLIPS}`, manifestUrl: `${BASE}video/manifest.json?v=5s${CLIPS}`, poster: `${BASE}video/poster.jpg?v=5` });
+      p = win.NexoraHannahVideo(video.current, { talk: tappedVideo() || undefined, base: `${BASE}video/`, version: `5s${CLIPS}`, manifestUrl: `${BASE}video/manifest.json?v=5s${CLIPS}`, poster: `${BASE}video/poster.jpg?v=5` });
       player.current = p;
       void p.ready.then(() => { if (!gone) p!.preload([d.say.welcome, d.say.hello].find((x) => p!.has(x)) || ''); return rung; }).then(() => {
         if (gone) return;

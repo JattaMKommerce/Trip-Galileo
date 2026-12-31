@@ -26,7 +26,7 @@ const RE = {
 };
 const STOP = new Set('is are the a an it in on of to for and or any there do does we i you can with this that have has be will what which how when where who kya hai hain ka ki ke mein me se koi tour cruise trip activity included include allowed available provided get need bring much many please tell about'.split(' '));
 const SAME: Record<string, string[]> = { lunch: ['lunch', 'meal'], dinner: ['dinner', 'meal', 'buffet'], food: ['food', 'meal', 'lunch', 'dinner', 'snack', 'buffet'], khana: ['food', 'meal', 'lunch', 'dinner'], drinks: ['drink', 'beverage', 'wine', 'beer', 'champagne'], drink: ['drink', 'beverage', 'wine', 'beer'], alcohol: ['alcohol', 'wine', 'beer', 'champagne'], tickets: ['ticket', 'admission', 'entry', 'entrance'], ticket: ['ticket', 'admission', 'entry', 'entrance'], entry: ['entry', 'entrance', 'admission'], toilet: ['toilet', 'restroom', 'bathroom'], toilets: ['toilet', 'restroom', 'bathroom'], wheelchair: ['wheelchair'], pets: ['pet', 'animal'], dog: ['pet', 'dog', 'animal'], pregnant: ['pregnan'], wear: ['wear', 'dress', 'clothes', 'shoes'], tip: ['gratuit', 'tip'], tips: ['gratuit', 'tip'], water: ['water'], transport: ['transport', 'vehicle', 'transfer'], transfer: ['transfer', 'transport', 'pickup'] };
-const stem = (w: string) => w.replace(/(ies)$/, 'y').replace(/(?<=\w{3})s$/, '');
+const stem = (w: string) => w.replace(/(ies)$/, 'y').replace(/(\w{3})s$/, '$1'); // no look-behind here: iPhones before iOS 16.4 cannot read it
 const cut = (s: string, n = 260) => (s.length > n ? `${s.slice(0, n).replace(/\s+\S*$/, '')}…` : s);
 const dot = (x: string) => { const s = x.replace(/\s+/g, ' ').trim(); return /[.!?।…]$/.test(s) ? s : `${s}.`; };
 
@@ -34,7 +34,7 @@ const dot = (x: string) => { const s = x.replace(/\s+/g, ' ').trim(); return /[.
 function findLines(q: string, t: Tour) {
   const words = [...new Set((q.toLowerCase().match(/[a-z]{3,}/g) || []).filter((w) => !STOP.has(w)).flatMap((w) => SAME[w] || [stem(w)]))].filter((w) => w.length >= 3);
   const hit = (s: string) => words.some((w) => new RegExp(`\\b${w}`, 'i').test(s));
-  return words.length ? { yes: t.included.filter(hit), no: t.excluded.filter(hit), info: t.info.filter(hit), said: t.description.split(/\n+|(?<=[.!?])\s+/).map((x) => x.trim()).filter((s) => s.length > 14 && hit(s)) } : { yes: [], no: [], info: [], said: [] };
+  return words.length ? { yes: t.included.filter(hit), no: t.excluded.filter(hit), info: t.info.filter(hit), said: t.description.replace(/([.!?])\s+/g, '$1\n').split(/\n+/).map((x) => x.trim()).filter((s) => s.length > 14 && hit(s)) } : { yes: [], no: [], info: [], said: [] };
 }
 
 export function tourAnswer(q: string, f: TourFacts): { text: string; part?: TourPart } | null {

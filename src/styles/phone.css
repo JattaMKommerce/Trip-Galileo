@@ -93,3 +93,12 @@ html .hl-cats button.is-on em { color: var(--sm-navy); }
   html:not(.is-app) .mx-rail > :is(.mx-pkg, .mx-act, .mx-tile, .mx-dest) { flex-basis: 184px !important; width: 184px !important; min-width: 0 !important; }
 }
 @media (max-width: 420px) { html:not(.is-app) .ft-brand .tg-logo { --h: 38px !important; } html:not(.is-app) .ft-biz { gap: 7px; padding: 9px 8px; } html:not(.is-app) .ft-biz-ico { width: 24px; height: 24px; } }
+
+/* Safari (iPhone, iPad, Mac) draws its own squashed drop-down and ignores our height: ours is used there too */
+@supports (font: -apple-system-body) {
+  select.form-control, .act-sort select, .crx-sort select {
+    -webkit-appearance: none; appearance: none; padding-right: 34px !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23191E3B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important; background-position: right 11px center !important; background-size: 16px !important;
+  }
+}

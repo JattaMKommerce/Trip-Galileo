@@ -626,3 +626,5 @@
 
 /* the original hero, now the "How it works" section under the globe */
 .bz-hero .bz-hero-h2 { font-family: var(--font-display); font-size: clamp(2rem, 3.2vw, 2.8rem); line-height: 1.08; letter-spacing: -0.035em; font-weight: 700; margin: 0 0 18px; color: var(--bz-ink); text-wrap: balance; }
+/* very small phones: the menu button stays on the screen */
+@media (max-width: 380px) { .bz-nav-in { gap: 10px; justify-content: space-between; } .bz-nav-cta { gap: 6px; } .bz-nav-cta .bz-btn.is-primary { padding: 0 11px; font-size: .84rem; } .bz-nav-cta .bz-btn.is-primary svg { display: none; } .bz-burger { width: 38px; height: 38px; flex: none; } .bz-brand { flex-shrink: 1; min-width: 0; } }

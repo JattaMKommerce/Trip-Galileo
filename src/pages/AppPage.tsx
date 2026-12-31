@@ -1,8 +1,11 @@
 import React from 'react';
-import { Download, FileDown, ShieldCheck, Smartphone } from 'lucide-react';
+import { Compass, Share, PlusSquare, Download, FileDown, ShieldCheck, Smartphone } from 'lucide-react';
 import { usePageTitle } from '../router';
 import { ANDROID_APP } from '../data/appRelease';
 import '../styles/app-page.css';
+
+/** the Android file is no use on an iPhone or iPad: they get the Home Screen steps */
+const IOS = /iPhone|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 
 /** tripgalileo.com/app: download the Android app (the footer's QR code opens this page). */
 export const AppPage: React.FC = () => {
@@ -15,9 +18,9 @@ export const AppPage: React.FC = () => {
             <span className="apg-kicker"><Smartphone size={15} /> Android app</span>
             <h1>TripGalileo for Android</h1>
             <p className="apg-lede">Explore destinations, plan your trip and chat with Lexi, all from your phone.</p>
-            <a className="apg-btn" href={ANDROID_APP.file} download="TripGalileo.apk">
+            {IOS ? <a className="apg-btn" href="#iphone" data-testid="apg-iphone"><Smartphone size={18} /> See the iPhone steps</a> : <a className="apg-btn" href={ANDROID_APP.file} download="TripGalileo.apk">
               <Download size={18} /> Download the app
-            </a>
+            </a>}
             <p className="apg-meta">Version {ANDROID_APP.version} · {ANDROID_APP.size} · Android {ANDROID_APP.minAndroid} or newer</p>
           </div>
           <figure className="apg-qr">
@@ -34,7 +37,13 @@ export const AppPage: React.FC = () => {
             <li><ShieldCheck size={20} /><div><strong>Allow the install if Android asks</strong><span>Android asks once before it installs an app that isn't from the Play Store. Choose Settings, turn on "Allow from this source", then go back.</span></div></li>
             <li><Smartphone size={20} /><div><strong>Open TripGalileo</strong><span>Tap Install, then Open. Later versions install over this one, so you only do this once.</span></div></li>
           </ol>
-          <p className="apg-note">Using an iPhone? The app is Android only for now. Everything in it also works on this website.</p>
+          <h2 id="iphone" style={{ marginTop: 48 }}>Using an iPhone or iPad?</h2>
+          <p className="apg-note" style={{ marginTop: 0 }}>There is no App Store app yet. You can keep TripGalileo on your Home Screen instead: it opens this website with one tap, with nothing to download.</p>
+          <ol className="apg-steps">
+            <li><Compass size={20} /><div><strong>Open tripgalileo.com in Safari</strong><span>Use the Safari browser on your iPhone or iPad.</span></div></li>
+            <li><Share size={20} /><div><strong>Tap Share</strong><span>It is the square with an arrow pointing up. On newer iPhones, tap the three dots first.</span></div></li>
+            <li><PlusSquare size={20} /><div><strong>Tap Add to Home Screen</strong><span>Scroll down the list to find it, then tap Add. The TripGalileo icon appears with your apps.</span></div></li>
+          </ol>
         </div>
       </section>
     </div>
