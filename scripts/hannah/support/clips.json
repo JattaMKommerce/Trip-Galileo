@@ -60,6 +60,11 @@
   "say": "Yes. We never show your password to anyone, and we never ask for your code or password on a call or in a chat. Please don't share them with anyone, even someone who says they're from TripGalileo."
  },
  {
+  "id": "c670",
+  "key": "I can't stop them from here, but our team can. Please email support.tripgalileo@gmail.com with your mobile number and email, and they'll take you off our offers list.",
+  "say": "I can't stop them from here, but our team can. Please email support dot tripgalileo at gmail dot com with your mobile number and email, and they'll take you off our offers list."
+ },
+ {
   "id": "c513",
   "key": "You can ask us to delete your account and your data. Please email support.tripgalileo@gmail.com from your registered email, and our team will take care of it.",
   "say": "You can ask us to delete your account and your data. Please email support dot tripgalileo at gmail dot com from your registered email, and our team will take care of it."
@@ -403,6 +408,11 @@
   "id": "c667",
   "key": "Some airlines offer student fares, if you have a valid student ID. On Flights, choose Student and search, then tap Check student fare on the flight you like. Our team checks it with the airline and messages you on WhatsApp.",
   "say": "Some airlines offer student fares, if you have a valid student ID. On Flights, choose Student and search, then tap Check student fare on the flight you like. Our team checks it with the airline and messages you on WhatsApp."
+ },
+ {
+  "id": "c669",
+  "key": "We don't sell train or bus tickets on our website. If your holiday needs a train or a bus, message our team on WhatsApp, and they'll tell you what they can arrange.",
+  "say": "We don't sell train or bus tickets on our website. If your holiday needs a train or a bus, message our team on WhatsApp, and they'll tell you what they can arrange."
  },
  {
   "id": "c668",

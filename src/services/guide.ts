@@ -20,8 +20,8 @@ export type GuideAction =
   | { type: 'search'; tab: Tab; from?: string; to?: string; toName?: string; city?: string; run?: boolean }
   | { type: 'plan'; request: string }
   | { type: 'highlight'; target: string } | { type: 'click'; target: string };
-export interface GuideAnswer { reply: string; actions: GuideAction[]; steps: string[]; handoff: boolean }
-export interface GuidePage { path: string; title: string; signed_in: boolean; cart: number; flights_live: boolean; holidays?: string[]; /** Hannah's support call: her own short instructions and guide book */ support?: boolean }
+export interface GuideAnswer { reply: string; actions: GuideAction[]; steps: string[]; handoff: boolean; /** support call: the id of the ready answer that fits */ use?: string }
+export interface GuidePage { path: string; title: string; signed_in: boolean; cart: number; flights_live: boolean; holidays?: string[]; /** Hannah's support call: her own short instructions and guide book */ support?: boolean; /** ids of her ready answers that came close */ near?: string[] }
 
 /** same as setSearch() in SuperSearch, without loading the search code into every page */
 const setSearch = (detail: SearchPrefill) => { window.dispatchEvent(new CustomEvent('tg:search-set', { detail })); };
@@ -138,7 +138,7 @@ export async function askGuide(message: string, history: Array<{ role: string; c
     if (!r.ok) return null;
     const j = await r.json();
     if (!j || typeof j !== 'object') return null;
-    return { reply: String(j.reply || ''), actions: Array.isArray(j.actions) ? j.actions : [], steps: Array.isArray(j.steps) ? j.steps.map(String) : [], handoff: !!j.handoff };
+    return { reply: String(j.reply || ''), actions: Array.isArray(j.actions) ? j.actions : [], steps: Array.isArray(j.steps) ? j.steps.map(String) : [], handoff: !!j.handoff, ...(typeof j.use === 'string' && j.use ? { use: j.use } : {}) };
   } catch { return null; }
 }
 

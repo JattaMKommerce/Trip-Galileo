@@ -33,7 +33,7 @@ import '../../styles/support-call.css';
  */
 const BASE = '/hannah-ai/';
 /** raised by scripts/hannah/support/install.py when new clips are installed */
-const CLIPS = '6';
+const CLIPS = '8';
 /** it rings this long before she picks up */
 const RING_MS = 6500;
 /** other languages: an audio call, read by the device's voice (her videos are in English) */
@@ -364,24 +364,27 @@ export const SupportCall: React.FC<{ onClose: () => void }> = ({ onClose }) => {
         return say(got.map((r) => r.text).join(' '), { help: team || undefined, page: { key: h.key, go, card: got.find((r) => r.card)?.card } });
       }
     }
-    if (found.item) {
-      answer(found.item);
-      // "open", "show me": there at once, not only a button
-      if (found.item.page && SHOW.test(meant)) { setFull(false); if (window.innerWidth <= 760) setMini(true); navigate(found.item.page); }
-      return;
-    }
-    if (found.options.length > 1) return say(data.say.pick, { options: found.options });
-
-    // not in her answers: the AI guide, in writing
+    /** she says a ready answer; "open", "show me": its page opens at once too */
+    const ready = (item: SupportItem) => {
+      answer(item);
+      if (item.page && SHOW.test(meant)) { setFull(false); if (window.innerWidth <= 760) setMini(true); navigate(item.page); }
+    };
+    // only when every word was understood and it clearly fits: the AI reads the rest and may still pick a ready answer
+    if (found.item && ((found.whole && found.score >= 0.82) || found.score >= 1)) return ready(found.item);
+    // not surely one of her answers: the AI with her guide book; the closest answers are offered only when it cannot
     setState('thinking');
-    const g = await askGuide(meant, all.current.slice(-6).map((l) => ({ role: l.who === 'user' ? 'user' : 'assistant', content: l.text })), { path: window.location.pathname, title: 'Customer support', signed_in: !!client, cart: 0, flights_live: true, support: true }, audioNow.current ? languageName() : 'English');
+    const g = await askGuide(meant, all.current.slice(-6).map((l) => ({ role: l.who === 'user' ? 'user' : 'assistant', content: l.text })), { path: window.location.pathname, title: 'Customer support', signed_in: !!client, cart: 0, flights_live: true, support: true, near: found.options.map((o) => o.id) }, audioNow.current ? languageName() : 'English');
     if (dead.current) return;
+    const picked = g?.use ? b.byId(g.use) : null;
+    if (picked) return ready(picked);
     if (g?.reply && !g.handoff) {
       const to = g.actions.find((a) => a.type === 'navigate');
       if (g.actions.length) { setFull(false); if (window.innerWidth <= 760) setMini(true); void runActions(g.actions, signIn.current); }
       return say(g.reply, { help: true, aloud: true, item: to && to.type === 'navigate' ? { id: 'ai', answer: g.reply, page: to.to, q: [text] } : undefined });
     }
-    if (found.options.length) return say(data.say.pick, { options: found.options });
+    // no AI just now: her best match, or the closest ones to choose from
+    if (!g && found.item) return ready(found.item);
+    if (!g && found.options.length) return say(data.say.pick, { options: found.options });
     offer.current = true;
     say(data.say.cannot, { help: true });
   }, [add, answer, client, data, finish, full, say, send, toTeam]);

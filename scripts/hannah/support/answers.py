@@ -45,6 +45,8 @@ A('signout', 'can', "Open the menu under your name at the top right and tap Sign
   'how do i sign out|log out|logout|sign out of my account')
 A('account-safe', 'might', "Yes. We never show your password to anyone, and we never ask for your code or password on a call or in a chat. Please don't share them with anyone, even someone who says they're from TripGalileo.", None,
   'is my account safe|account hacked|someone asked for my otp|should i share otp|is my password safe|security of my account|i shared my otp')
+A('stop-messages', 'can', "I can't stop them from here, but our team can. Please email support.tripgalileo@gmail.com with your mobile number and email, and they'll take you off our offers list.", None,
+  'how do i stop your messages|unsubscribe me|stop sending me messages|stop whatsapp messages|dont send me offers|remove me from your list|stop emails')
 A('delete-account', 'might', "You can ask us to delete your account and your data. Please email support.tripgalileo@gmail.com from your registered email, and our team will take care of it.", None,
   'delete my account|close my account|remove my data|deactivate account|erase my information')
 
@@ -130,7 +132,7 @@ A('flight-change', 'might', "Changing a flight depends on the fare rules, and th
 A('flight-cancel', 'will', "Open the flight in My Bookings and tap Cancel. You'll see what the airline gives back before you confirm. Some fares give no money back.", '/account',
   'cancel my flight|cancel flight ticket|flight refund|flight cancellation charges|refund for flight ticket|is my flight refundable')
 A('flight-delay', 'might', "Please check the airline's app or the airport screens first, because they're the most up to date. If the airline cancels your flight, tell us, and we'll help you with a refund or another flight, by the airline's rules.", None,
-  'flight delayed|flight cancelled by airline|airline has cancelled the flight|airline cancelled my flight|missed my flight|missed connection|flight is late')
+  'my flight was cancelled by the airline what next|airline cancelled my flight|flight delayed|flight cancelled by airline|airline has cancelled the flight|airline cancelled my flight|missed my flight|missed connection|flight is late')
 A('baggage', 'will', "Baggage depends on the airline and the fare. You'll see the check in bag with each fare, and on your booking. Extra bags can be bought from the airline.", None,
   'baggage allowance|how much luggage|cabin bag|extra baggage|luggage limit|check in bag|how many kilos')
 A('web-checkin', 'might', "You check in on the airline's own website or app, using your PNR and last name. It usually opens one or two days before the flight. Seats and meals can often be chosen there too.", None,
@@ -204,6 +206,8 @@ A('hello500', 'will', "Use the code HELLO500 for five hundred rupees off your fi
   'any discount|coupon code|promo code|offers|hello500|first booking offer|voucher code|discount for new users')
 A('student-discount', 'might', "Some airlines offer student fares, if you have a valid student ID. On Flights, choose Student and search, then tap Check student fare on the flight you like. Our team checks it with the airline and messages you on WhatsApp.", '/flights',
   'student discount|do you have student discount|discount for students|student offer|i am a student any discount|student fare|student fare flight|student flight ticket|student concession|student extra baggage|college student offer|student id discount')
+A('train-bus', 'might', "We don't sell train or bus tickets on our website. If your holiday needs a train or a bus, message our team on WhatsApp, and they'll tell you what they can arrange.", None,
+  'do you sell train tickets|book a train ticket|train booking|book a bus|bus ticket|railway ticket|irctc|can you book a train|bus booking')
 A('special-fares', 'might', "Some airlines have special fares for armed forces, senior citizens, and doctors and nurses. On Flights, choose yours and search, then tap Check on the flight you like. Our team checks it with the airline and messages you.", '/flights',
   'army discount|armed forces fare|defence discount|military fare|senior citizen discount|senior citizen fare|senior citizen concession on flight|is there any concession for my father a senior citizen|discount for old people|doctor discount|nurse discount|doctors fare|special fare|special fares|ex serviceman discount')
 A('coupon-fail', 'might', "Check the spelling of the code first. HELLO500 works once, on your first booking, in rupees. If that's you and it still fails, tell us your booking reference and our team will check it.", None,
@@ -308,7 +312,7 @@ A('biz-verify', 'might', "Open your portal and tap Send a new code for WhatsApp,
 A('biz-approval', 'might', "Our team checks every new business before the trial starts. There's nothing for you to do. We email you as soon as you're approved.", '/b2b',
   'business not approved|when will you approve my business|when will my business be approved|account under review|we are checking your details|approval pending')
 A('biz-crm-login', 'will', "Sign in to your business portal and tap Open my CRM. One click and you're in. You can also change your CRM email or password there.", '/b2b',
-  'open my crm|crm login not working|crm password|invalid email or password crm|how do i open crm|crm credentials')
+  'crm password not working|my crm password is not working|forgot crm password|open my crm|crm login not working|crm password|invalid email or password crm|how do i open crm|crm credentials')
 A('biz-staff', 'might', "In your CRM, open your team settings and add each person with their email. They get an invite, set their own password, and see only what you allow. Ask them to check spam too.", '/b2b',
   'add my staff|invite employee|employee did not get invite|add team member|staff login|user permissions')
 A('biz-website', 'might', "In your portal, tap Make my website. Pick a theme, add your name, logo and colours, and it's ready. It opens to visitors when your trial starts.", '/b2b',
