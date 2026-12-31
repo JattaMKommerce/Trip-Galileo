@@ -85,9 +85,9 @@
   "say": "Waiting for confirmation means we have your request, but it isn't booked yet and nothing has been charged. Our team checks it with the hotel, airline or partner, then messages you on WhatsApp."
  },
  {
-  "id": "c518",
-  "key": "Your voucher is in My Bookings once the trip is confirmed. Open the booking and tap Download voucher. Keep it on your phone, and carry a photo ID for every guest.",
-  "say": "Your voucher is in My Bookings once the trip is confirmed. Open the booking and tap Download voucher. Keep it on your phone, and carry a photo ID for every guest."
+  "id": "c661",
+  "key": "Your voucher is in My Bookings once the trip is confirmed and fully paid. Open the booking and tap Download voucher. Keep it on your phone, and carry a photo ID for every guest.",
+  "say": "Your voucher is in My Bookings once the trip is confirmed and fully paid. Open the booking and tap Download voucher. Keep it on your phone, and carry a photo ID for every guest."
  },
  {
   "id": "c519",
@@ -400,6 +400,11 @@
   "say": "Use the code hello five hundred for five hundred rupees off your first holiday, hotel or cab booking. It's for new customers, once per person, and our team takes it off your final price."
  },
  {
+  "id": "c662",
+  "key": "We don't have a separate student discount right now. New customers can use the code HELLO500 for five hundred rupees off their first booking. If you're flying, our team can check whether the airline has a student fare.",
+  "say": "We don't have a separate student discount right now. New customers can use the code hello five hundred for five hundred rupees off their first booking. If you're flying, our team can check whether the airline has a student fare."
+ },
+ {
   "id": "c581",
   "key": "Check the spelling of the code first. HELLO500 works once, on your first booking, in rupees. If that's you and it still fails, tell us your booking reference and our team will check it.",
   "say": "Check the spelling of the code first. hello five hundred works once, on your first booking, in rupees. If that's you and it still fails, tell us your booking reference and our team will check it."
@@ -435,9 +440,9 @@
   "say": "Open My Bookings, choose the trip, and tap Cancel. You'll see any charge before you confirm. For a holiday package, please write to your trip manager on WhatsApp or email."
  },
  {
-  "id": "c588",
-  "key": "For packages, cancelling thirty days or more before travel costs ten percent. From fifteen to twenty nine days it's fifty percent. In the last fifteen days there's no refund, unless your quote says otherwise.",
-  "say": "For packages, cancelling thirty days or more before travel costs ten percent. From fifteen to twenty nine days it's fifty percent. In the last fifteen days there's no refund, unless your quote says otherwise."
+  "id": "c663",
+  "key": "For packages, cancelling thirty days or more before travel costs ten percent. From fifteen to twenty nine days it's fifty percent. With less than fifteen days left, or if you don't travel, there's no refund, unless your quote says otherwise.",
+  "say": "For packages, cancelling thirty days or more before travel costs ten percent. From fifteen to twenty nine days it's fifty percent. With less than fifteen days left, or if you don't travel, there's no refund, unless your quote says otherwise."
  },
  {
   "id": "c589",

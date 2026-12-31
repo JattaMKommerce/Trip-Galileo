@@ -33,7 +33,7 @@ import '../../styles/support-call.css';
  */
 const BASE = '/hannah-ai/';
 /** raised by scripts/hannah/support/install.py when new clips are installed */
-const CLIPS = '3';
+const CLIPS = '4';
 /** it rings this long before she picks up */
 const RING_MS = 6500;
 /** other languages: an audio call, read by the device's voice (her videos are in English) */

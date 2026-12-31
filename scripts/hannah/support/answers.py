@@ -58,7 +58,7 @@ A('booking-status', 'will', "Open My Bookings and choose your trip: it shows the
   'what is my booking status|is my booking confirmed|booking confirmation|status of my reservation|has my trip been confirmed|when will my booking be confirmed|did my booking go through')
 A('pending-booking', 'will', "Waiting for confirmation means we have your request, but it isn't booked yet and nothing has been charged. Our team checks it with the hotel, airline or partner, then messages you on WhatsApp.", '/account',
   'my booking is pending|booking still pending|waiting for confirmation|why is my booking not confirmed|payment pending status|booking submitted but not confirmed|how long does confirmation take', pay=True)
-A('voucher', 'will', "Your voucher is in My Bookings once the trip is confirmed. Open the booking and tap Download voucher. Keep it on your phone, and carry a photo ID for every guest.", '/account',
+A('voucher', 'will', "Your voucher is in My Bookings once the trip is confirmed and fully paid. Open the booking and tap Download voucher. Keep it on your phone, and carry a photo ID for every guest.", '/account',
   'where is my voucher|download voucher|hotel voucher|i need my voucher|get my ticket|booking document|download ticket|e ticket')
 A('invoice', 'will', "Open the booking in My Bookings and tap Download invoice. If the invoice isn't there yet, tell me and our team will send it.", '/account',
   'i need an invoice|send me the bill|download invoice|gst invoice|bill for my booking|receipt|tax invoice|get my bill')
@@ -202,6 +202,8 @@ A('emi', 'can', "Monthly instalments aren't available on our website right now. 
   'emi|pay monthly|instalments|no cost emi|pay later option|loan for trip', pay=True)
 A('hello500', 'will', "Use the code HELLO500 for five hundred rupees off your first holiday, hotel or cab booking. It's for new customers, once per person, and our team takes it off your final price.", None,
   'any discount|coupon code|promo code|offers|hello500|first booking offer|voucher code|discount for new users')
+A('student-discount', 'might', "We don't have a separate student discount right now. New customers can use the code HELLO500 for five hundred rupees off their first booking. If you're flying, our team can check whether the airline has a student fare.", None,
+  'student discount|do you have student discount|discount for students|student offer|i am a student any discount|student fare|college student offer|student id discount')
 A('coupon-fail', 'might', "Check the spelling of the code first. HELLO500 works once, on your first booking, in rupees. If that's you and it still fails, tell us your booking reference and our team will check it.", None,
   'coupon not working|promo code invalid|code is not valid|discount not applied|hello500 not working')
 A('price-changed', 'might', "Hotel and airline prices move all day. We check the price again just before booking, and we always show you the new total first. You never pay more without agreeing.", None,
@@ -219,7 +221,7 @@ A('cheaper', 'can', "Prices are often lower on weekdays and outside holidays, an
 group('Changes, cancellation and refunds')
 A('cancel', 'will', "Open My Bookings, choose the trip, and tap Cancel. You'll see any charge before you confirm. For a holiday package, please write to your trip manager on WhatsApp or email.", '/account',
   'i want to cancel my booking|cancel my trip|how do i cancel|cancellation process|cancel booking|cancel my package|cancel the holiday')
-A('cancel-charges', 'will', "For packages, cancelling thirty days or more before travel costs ten percent. From fifteen to twenty nine days it's fifty percent. In the last fifteen days there's no refund, unless your quote says otherwise.", '/refund',
+A('cancel-charges', 'will', "For packages, cancelling thirty days or more before travel costs ten percent. From fifteen to twenty nine days it's fifty percent. With less than fifteen days left, or if you don't travel, there's no refund, unless your quote says otherwise.", '/refund',
   'cancellation charges|how much will you deduct if i cancel|cancellation policy|how much will be deducted|cancellation fee|penalty for cancelling|what if i cancel late|will i get full refund')
 A('refund-time', 'will', "Once a refund is approved, it goes back the way you paid. It usually takes seven to fourteen working days after we receive the money from the hotel, airline or partner.", '/refund',
   'when will i get my refund|refund not received|refund status|how long does refund take|where is my refund|refund pending|money not returned')

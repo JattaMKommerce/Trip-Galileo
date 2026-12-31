@@ -10,6 +10,8 @@ export interface Wanted { /** what she says while the page opens */ say: string;
 
 const GO = /\b(open|show|see|view|find|search|look(ing)? for|take me|go to|get me|give me|bring|browse|explore|list|book|need|want|plan|dikha\w*|dikhao|kholo?|khol\w*|le (chalo|jao)|chahiye|chahie|dhund\w*|dhoond\w*|batao|jana (hai|he)|jaana (hai|he))\b/i;
 const ASKING = /\b(my|mine|mera|meri|mere|cancel\w*|refund\w*|problem|issue|not|didn'?t|haven'?t|can'?t|cannot|never|fail\w*|chang(e|ed|ing)|status|delay\w*|lost|otp|invoice|receipt|drivers?|baggage|check.?in|check.?out|wrong|complain\w*|paid|pay|payment|nahi|insurance|charged)\b|\b(how|why|when|who|kaise|kyon|kyun|kab)\b/i;
+const GOING = /\b(ja+na|ghumna|ghoomna) (hai|he|h|chaht[ai]|chahiye|tha|thi)\b|\b(want|like|love|planning|plan|wish|thinking) (to|of) (go|going|travel|travell?ing|visit|visiting)\b/i;
+const NOT_A_TRIP = /\b(beach|mountains?|hills?|office|home|ghar|page|settings|abroad|foreign|somewhere|kahin|kahi|bahar|airport|bookings?|account|profile|back|bathroom|next|step|website|site|crm|portal|solo|alone|temples?)\b/i;
 const QUESTION = /^(is|are|does|do|can i|could i|should|will|what|which|where|kya)\b/i;
 
 const KINDS: [OpenKind, RegExp, string][] = [
@@ -80,7 +82,11 @@ export function wanted(said: string): Wanted | null {
     const back = /\bto [a-z ]{3,40}? from /.test(route[0]), a = placeOf(back ? route[2] : route[1]), b = placeOf(back ? route[1] : route[2]);
     if (a && b && (hit || /^from /.test(route[0]))) return { say: `Here are the flights from ${a} to ${b}.`, label: `See flights to ${b}`, exact: true, firm: true, open: { type: 'open', kind: 'flights', fromName: a, place: b, checkin: date || undefined, adults: Number(/\b(\d{1,2}) (?:adults?|people|persons?|log)\b/.exec(rest)?.[1]) || undefined } };
   }
-  if (!hit) return null;
+  if (!hit) {
+    // "mujhe Goa jaana hai", "I want to go to Kerala": a trip there, though no hotel, flight or package was named
+    const there = GOING.test(text) && !/\b(from|se)\b/.test(rest) && !NOT_A_TRIP.test(text) && few <= 10 ? placeOf(rest.replace(/^.*\b(?:to|of) (?:go|going|travel|travell?ing|visit|visiting)\b/, ' ').replace(new RegExp(String.raw`\b${MONTH}\b`, 'gi'), ' ').replace(/\b(karu|karun|karna|karoon|kru|karein|kare|am|with|my|wife|husband|friends?|parents|mom|dad|this|year|summer|winter|ghumna|ghoomna|soon|agle|agla|is|mahine|mahina|hafte|saal|kal|parso)\b/g, ' ')) : '';
+    return there ? { say: `Let's plan your trip to ${there}. Here is what we have.`, label: `See ${there}`, exact: true, firm: true, open: { type: 'open', kind: 'holidays', place: there, checkin: date || undefined } } : null;
+  }
   const [kind, , name] = hit;
   let place = placeOf(rest);
   if (kind === 'flights' && !place && /\bto\b/.test(rest)) place = placeOf(rest.replace(/^.*\bto\b/, ''));
