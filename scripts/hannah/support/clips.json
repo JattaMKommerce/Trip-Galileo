@@ -400,9 +400,9 @@
   "say": "Use the code hello five hundred for five hundred rupees off your first holiday, hotel or cab booking. It's for new customers, once per person, and our team takes it off your final price."
  },
  {
-  "id": "c662",
-  "key": "We don't have a separate student discount right now. New customers can use the code HELLO500 for five hundred rupees off their first booking. If you're flying, our team can check whether the airline has a student fare.",
-  "say": "We don't have a separate student discount right now. New customers can use the code hello five hundred for five hundred rupees off their first booking. If you're flying, our team can check whether the airline has a student fare."
+  "id": "c664",
+  "key": "Yes, airlines like IndiGo and Air India offer student fares, if you have a valid student ID. Our website shows regular fares, so message our team your route and date, and they'll check. New customers also get five hundred rupees off with HELLO500.",
+  "say": "Yes, airlines like IndiGo and Air India offer student fares, if you have a valid student ID. Our website shows regular fares, so message our team your route and date, and they'll check. New customers also get five hundred rupees off with hello five hundred."
  },
  {
   "id": "c581",

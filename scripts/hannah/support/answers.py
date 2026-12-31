@@ -202,8 +202,8 @@ A('emi', 'can', "Monthly instalments aren't available on our website right now. 
   'emi|pay monthly|instalments|no cost emi|pay later option|loan for trip', pay=True)
 A('hello500', 'will', "Use the code HELLO500 for five hundred rupees off your first holiday, hotel or cab booking. It's for new customers, once per person, and our team takes it off your final price.", None,
   'any discount|coupon code|promo code|offers|hello500|first booking offer|voucher code|discount for new users')
-A('student-discount', 'might', "We don't have a separate student discount right now. New customers can use the code HELLO500 for five hundred rupees off their first booking. If you're flying, our team can check whether the airline has a student fare.", None,
-  'student discount|do you have student discount|discount for students|student offer|i am a student any discount|student fare|college student offer|student id discount')
+A('student-discount', 'might', "Yes, airlines like IndiGo and Air India offer student fares, if you have a valid student ID. Our website shows regular fares, so message our team your route and date, and they'll check. New customers also get five hundred rupees off with HELLO500.", None,
+  'student discount|do you have student discount|discount for students|student offer|i am a student any discount|student fare|student fare flight|student flight ticket|student concession|student extra baggage|college student offer|student id discount')
 A('coupon-fail', 'might', "Check the spelling of the code first. HELLO500 works once, on your first booking, in rupees. If that's you and it still fails, tell us your booking reference and our team will check it.", None,
   'coupon not working|promo code invalid|code is not valid|discount not applied|hello500 not working')
 A('price-changed', 'might', "Hotel and airline prices move all day. We check the price again just before booking, and we always show you the new total first. You never pay more without agreeing.", None,
