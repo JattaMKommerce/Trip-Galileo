@@ -260,9 +260,9 @@
   "say": "Reach the airport at least two hours before a flight within India, and three hours before an international flight."
  },
  {
-  "id": "c553",
-  "key": "Open Cars, choose airport transfer, local, or outstation, and enter your pickup and time. Pick a car and tap Book now, pay later. You see the price before you book.",
-  "say": "Open Cars, choose airport transfer, local, or outstation, and enter your pickup and time. Pick a car and tap Book now, pay later. You see the price before you book."
+  "id": "c665",
+  "key": "Our cabs are launching soon, so you can't book one online just yet. Our team can still arrange a car with your hotel or holiday. Open Cabs and tap Ask us, or message us on WhatsApp.",
+  "say": "Our cabs are launching soon, so you can't book one online just yet. Our team can still arrange a car with your hotel or holiday. Open Cabs and tap Ask us, or message us on WhatsApp."
  },
  {
   "id": "c554",
@@ -295,9 +295,9 @@
   "say": "Tell us quickly, with your booking reference and what you left behind. Our team will contact the cab partner and let you know on WhatsApp."
  },
  {
-  "id": "c560",
-  "key": "For a trip of several days, a wedding or many cars, ask for quotes. Up to five verified cab partners send you their price, and you choose the one you like.",
-  "say": "For a trip of several days, a wedding or many cars, ask for quotes. Up to five verified cab partners send you their price, and you choose the one you like."
+  "id": "c666",
+  "key": "For a trip of several days, a wedding or many cars, tell our team your dates, places and number of people. Our cabs are launching soon, so for now the team arranges it and confirms the price first.",
+  "say": "For a trip of several days, a wedding or many cars, tell our team your dates, places and number of people. Our cabs are launching soon, so for now the team arranges it and confirms the price first."
  },
  {
   "id": "c561",
@@ -400,9 +400,14 @@
   "say": "Use the code hello five hundred for five hundred rupees off your first holiday, hotel or cab booking. It's for new customers, once per person, and our team takes it off your final price."
  },
  {
-  "id": "c664",
-  "key": "Yes, airlines like IndiGo and Air India offer student fares, if you have a valid student ID. Our website shows regular fares, so message our team your route and date, and they'll check. New customers also get five hundred rupees off with HELLO500.",
-  "say": "Yes, airlines like IndiGo and Air India offer student fares, if you have a valid student ID. Our website shows regular fares, so message our team your route and date, and they'll check. New customers also get five hundred rupees off with hello five hundred."
+  "id": "c667",
+  "key": "Some airlines offer student fares, if you have a valid student ID. On Flights, choose Student and search, then tap Check student fare on the flight you like. Our team checks it with the airline and messages you on WhatsApp.",
+  "say": "Some airlines offer student fares, if you have a valid student ID. On Flights, choose Student and search, then tap Check student fare on the flight you like. Our team checks it with the airline and messages you on WhatsApp."
+ },
+ {
+  "id": "c668",
+  "key": "Some airlines have special fares for armed forces, senior citizens, and doctors and nurses. On Flights, choose yours and search, then tap Check on the flight you like. Our team checks it with the airline and messages you.",
+  "say": "Some airlines have special fares for armed forces, senior citizens, and doctors and nurses. On Flights, choose yours and search, then tap Check on the flight you like. Our team checks it with the airline and messages you."
  },
  {
   "id": "c581",

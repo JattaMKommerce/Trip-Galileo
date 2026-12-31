@@ -140,7 +140,7 @@ A('airport-time', 'can', "Reach the airport at least two hours before a flight w
 
 # ------------------------------------------------------------------------------------------------ cabs
 group('Cabs')
-A('book-cab', 'will', "Open Cars, choose airport transfer, local, or outstation, and enter your pickup and time. Pick a car and tap Book now, pay later. You see the price before you book.", '/cabs',
+A('book-cab', 'will', "Our cabs are launching soon, so you can't book one online just yet. Our team can still arrange a car with your hotel or holiday. Open Cabs and tap Ask us, or message us on WhatsApp.", '/cabs',
   'how do i book a cab|book a taxi|airport transfer|book a car with driver|outstation cab|local cab|airport pickup')
 A('driver-details', 'will', "The driver's name, car number and your trip code come to your WhatsApp before the trip. You can also see the driver on the map from your booking page.", '/account',
   'who is my driver|driver details|driver number|car number|driver not assigned|when will i get driver details|track my cab|where is my driver')
@@ -154,7 +154,7 @@ A('cab-extra', 'might', "Your booking shows what the fare covers. On trips price
   'driver asking extra money|toll charges|parking charges|extra km charges|cab fare too high|night charges|driver demanded money')
 A('left-in-cab', 'can', "Tell us quickly, with your booking reference and what you left behind. Our team will contact the cab partner and let you know on WhatsApp.", None,
   'i left my bag in the cab|lost item|forgot phone in taxi|lost and found|left something in car')
-A('cab-quotes', 'can', "For a trip of several days, a wedding or many cars, ask for quotes. Up to five verified cab partners send you their price, and you choose the one you like.", '/quotes/new',
+A('cab-quotes', 'can', "For a trip of several days, a wedding or many cars, tell our team your dates, places and number of people. Our cabs are launching soon, so for now the team arranges it and confirms the price first.", '/cabs',
   'cab for many days|wedding cars|driver for whole trip|tempo traveller|multiple cars|quotes from cab partners')
 
 # ------------------------------------------------------------------------------------------------ cruises, things to do, visa, pets, corporate
@@ -202,8 +202,10 @@ A('emi', 'can', "Monthly instalments aren't available on our website right now. 
   'emi|pay monthly|instalments|no cost emi|pay later option|loan for trip', pay=True)
 A('hello500', 'will', "Use the code HELLO500 for five hundred rupees off your first holiday, hotel or cab booking. It's for new customers, once per person, and our team takes it off your final price.", None,
   'any discount|coupon code|promo code|offers|hello500|first booking offer|voucher code|discount for new users')
-A('student-discount', 'might', "Yes, airlines like IndiGo and Air India offer student fares, if you have a valid student ID. Our website shows regular fares, so message our team your route and date, and they'll check. New customers also get five hundred rupees off with HELLO500.", None,
+A('student-discount', 'might', "Some airlines offer student fares, if you have a valid student ID. On Flights, choose Student and search, then tap Check student fare on the flight you like. Our team checks it with the airline and messages you on WhatsApp.", '/flights',
   'student discount|do you have student discount|discount for students|student offer|i am a student any discount|student fare|student fare flight|student flight ticket|student concession|student extra baggage|college student offer|student id discount')
+A('special-fares', 'might', "Some airlines have special fares for armed forces, senior citizens, and doctors and nurses. On Flights, choose yours and search, then tap Check on the flight you like. Our team checks it with the airline and messages you.", '/flights',
+  'army discount|armed forces fare|defence discount|military fare|senior citizen discount|senior citizen fare|senior citizen concession on flight|is there any concession for my father a senior citizen|discount for old people|doctor discount|nurse discount|doctors fare|special fare|special fares|ex serviceman discount')
 A('coupon-fail', 'might', "Check the spelling of the code first. HELLO500 works once, on your first booking, in rupees. If that's you and it still fails, tell us your booking reference and our team will check it.", None,
   'coupon not working|promo code invalid|code is not valid|discount not applied|hello500 not working')
 A('price-changed', 'might', "Hotel and airline prices move all day. We check the price again just before booking, and we always show you the new total first. You never pay more without agreeing.", None,

@@ -21,7 +21,7 @@ export type GuideAction =
   | { type: 'plan'; request: string }
   | { type: 'highlight'; target: string } | { type: 'click'; target: string };
 export interface GuideAnswer { reply: string; actions: GuideAction[]; steps: string[]; handoff: boolean }
-export interface GuidePage { path: string; title: string; signed_in: boolean; cart: number; flights_live: boolean; holidays?: string[] }
+export interface GuidePage { path: string; title: string; signed_in: boolean; cart: number; flights_live: boolean; holidays?: string[]; /** Hannah's support call: her own short instructions and guide book */ support?: boolean }
 
 /** same as setSearch() in SuperSearch, without loading the search code into every page */
 const setSearch = (detail: SearchPrefill) => { window.dispatchEvent(new CustomEvent('tg:search-set', { detail })); };

@@ -33,7 +33,7 @@ import '../../styles/support-call.css';
  */
 const BASE = '/hannah-ai/';
 /** raised by scripts/hannah/support/install.py when new clips are installed */
-const CLIPS = '5';
+const CLIPS = '6';
 /** it rings this long before she picks up */
 const RING_MS = 6500;
 /** other languages: an audio call, read by the device's voice (her videos are in English) */
@@ -374,7 +374,7 @@ export const SupportCall: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 
     // not in her answers: the AI guide, in writing
     setState('thinking');
-    const g = await askGuide(meant, all.current.slice(-6).map((l) => ({ role: l.who === 'user' ? 'user' : 'assistant', content: l.text })), { path: window.location.pathname, title: 'Customer support', signed_in: !!client, cart: 0, flights_live: true }, audioNow.current ? languageName() : 'English');
+    const g = await askGuide(meant, all.current.slice(-6).map((l) => ({ role: l.who === 'user' ? 'user' : 'assistant', content: l.text })), { path: window.location.pathname, title: 'Customer support', signed_in: !!client, cart: 0, flights_live: true, support: true }, audioNow.current ? languageName() : 'English');
     if (dead.current) return;
     if (g?.reply && !g.handoff) {
       const to = g.actions.find((a) => a.type === 'navigate');
