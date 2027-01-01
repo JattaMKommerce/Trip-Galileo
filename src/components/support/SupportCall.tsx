@@ -34,6 +34,8 @@ import '../../styles/support-call.css';
 const BASE = '/hannah-ai/';
 /** raised by scripts/hannah/support/install.py when new clips are installed */
 const CLIPS = '8';
+/** languages whose answers are written and checked by us (support-<code>.json, scripts/hannah/languages/make_words.py); the page translator does the others */
+const WRITTEN = new Set(['hi']);
 /** it rings this long before she picks up */
 const RING_MS = 6500;
 /** other languages: an audio call, read by the device's voice (her videos are in English) */
@@ -106,6 +108,15 @@ export const SupportCall: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const language = useLanguage();
   const [videoAnyway, setVideoAnyway] = useState(false);   // another language, but the customer asked for Hannah in English
   const english = language === 'en' || videoAnyway;
+  const [written, setWritten] = useState<Record<string, string>>({});
+  useEffect(() => {
+    let left = false;
+    setWritten({});
+    if (!english && WRITTEN.has(language)) void fetch(`${BASE}support-${language}.json?v=${CLIPS}`).then((r) => (r.ok ? r.json() : {})).then((w) => { if (!left) setWritten(w); }).catch(() => { /* the page translator then */ });
+    return () => { left = true; };
+  }, [english, language]);
+  /** our own words for it, which the page translator must leave alone */
+  const T = (en: string) => (written[en] ? <span key={en} className="notranslate" translate="no">{written[en]}</span> : en);
   const [live, setLive] = useState(false);                 // she has picked up
   const [audio, setAudio] = useState(false);               // the audio call has taken over
   const [noVoice, setNoVoice] = useState(false);
@@ -447,28 +458,28 @@ export const SupportCall: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 
       <div className="sc-side">
         <div className="sc-log" ref={log} aria-live="polite">
-          {failed && <div className="sc-line is-bot"><p className="sc-words">I could not connect just now. Please check your internet and call again, or message our team on WhatsApp.</p><span className="sc-acts"><a href={wa} target="_blank" rel="noopener noreferrer">WhatsApp <ArrowUpRight size={14} /></a><a href={supportMail(asked)}>Email us <ArrowUpRight size={14} /></a></span></div>}
+          {failed && <div className="sc-line is-bot"><p className="sc-words">I could not connect just now. Please check your internet and call again, or message our team on WhatsApp.</p><span className="sc-acts"><a href={wa} target="_blank" rel="noopener noreferrer">WhatsApp <ArrowUpRight size={14} /></a><a href={supportMail(asked)}>{T('Email us')} <ArrowUpRight size={14} /></a></span></div>}
           {lines.map((l, i) => (
             <div key={i} className={`sc-line is-${l.who}`}>
-              <p className={`sc-words${l.who === 'user' && l.own ? ' notranslate' : ''}`} translate={l.who === 'user' && l.own ? 'no' : undefined}>{l.text}</p>
+              <p className={`sc-words${l.who === 'user' && l.own ? ' notranslate' : ''}`} translate={l.who === 'user' && l.own ? 'no' : undefined}>{l.own ? l.text : T(l.text)}</p>
               {l.page && page?.key === l.page.key && (l.page.card || l.page.go) && (
                 <span className="sc-acts" data-testid="sc-hotel">
                   {l.page.card?.act && (l.page.card.act.alive?.() ?? true) && <button type="button" className="is-go" onClick={() => goPage(l.page!.card!.act!)} data-testid="sc-room">{l.page.card.act.label}, {l.page.card.price} {l.page.card.per}</button>}
                   {l.page.go && <button type="button" onClick={() => goPage(l.page!.go!)}>{l.page.go.label} <ArrowUpRight size={14} /></button>}
                 </span>
               )}
-              {l.options && <span className="sc-opts">{l.options.map((o) => <button key={o.id} type="button" onClick={() => { add({ who: 'user', text: ask(o) }); answer(o); }} data-testid="sc-option">{ask(o)}</button>)}{i === last && <button type="button" onClick={toTeam}>None of these</button>}</span>}
+              {l.options && <span className="sc-opts">{l.options.map((o) => <button key={o.id} type="button" onClick={() => { add({ who: 'user', text: ask(o) }); answer(o); }} data-testid="sc-option">{ask(o)}</button>)}{i === last && <button type="button" onClick={toTeam}>{T('None of these')}</button>}</span>}
               {(l.item?.page || (i === last && l.help && !stage.current)) && (
                 <span className="sc-acts">
-                  {l.item?.page && <button type="button" className="is-go" onClick={() => open(l.item!.page!)} data-testid="sc-open">Open the page <ArrowUpRight size={14} /></button>}
+                  {l.item?.page && <button type="button" className="is-go" onClick={() => open(l.item!.page!)} data-testid="sc-open">{T('Open the page')} <ArrowUpRight size={14} /></button>}
                   {i === last && l.help && !stage.current && <>
-                    {!offer.current && !(l.item && TEAM_OFFER.has(l.item.id)) && <button type="button" onClick={() => { issue.current = ''; add({ who: 'user', text: 'That solved it' }); say(data!.say.glad); }} data-testid="sc-solved"><Check size={14} /> Solved</button>}
-                    <button type="button" onClick={toTeam} data-testid="sc-team"><LifeBuoy size={14} /> {offer.current || (l.item && TEAM_OFFER.has(l.item.id)) ? 'Send to our team' : 'I still need help'}</button>
-                    {(offer.current || !!l.item && (TEAM_NOW.has(l.item.id) || TEAM_OFFER.has(l.item.id) || ['contact', 'email-us'].includes(l.item.id))) && <a href={supportMail(asked)} data-testid="sc-email">Email us <ArrowUpRight size={14} /></a>}
+                    {!offer.current && !(l.item && TEAM_OFFER.has(l.item.id)) && <button type="button" onClick={() => { issue.current = ''; add({ who: 'user', text: 'That solved it' }); say(data!.say.glad); }} data-testid="sc-solved"><Check size={14} /> {T('Solved')}</button>}
+                    <button type="button" onClick={toTeam} data-testid="sc-team"><LifeBuoy size={14} /> {offer.current || (l.item && TEAM_OFFER.has(l.item.id)) ? T('Send to our team') : T('I still need help')}</button>
+                    {(offer.current || !!l.item && (TEAM_NOW.has(l.item.id) || TEAM_OFFER.has(l.item.id) || ['contact', 'email-us'].includes(l.item.id))) && <a href={supportMail(asked)} data-testid="sc-email">{T('Email us')} <ArrowUpRight size={14} /></a>}
                   </>}
                 </span>
               )}
-              {l.done && i === last && <span className="sc-acts"><a href={wa} target="_blank" rel="noopener noreferrer">WhatsApp <ArrowUpRight size={14} /></a><a href={supportMail(asked)}>Email us <ArrowUpRight size={14} /></a></span>}
+              {l.done && i === last && <span className="sc-acts"><a href={wa} target="_blank" rel="noopener noreferrer">WhatsApp <ArrowUpRight size={14} /></a><a href={supportMail(asked)}>{T('Email us')} <ArrowUpRight size={14} /></a></span>}
             </div>
           ))}
           {state === 'thinking' && <div className="sc-line is-bot sc-dots"><i /><i /><i /></div>}

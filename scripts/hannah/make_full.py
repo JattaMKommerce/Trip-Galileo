@@ -94,7 +94,7 @@ else:
     p = KPipeline(lang_code='h'); rep = {}; os.makedirs(O + '/hi', exist_ok=True); pad = np.zeros(3600, dtype=np.float32)
     for i, t in text.items():
         try:
-            a = np.concatenate([np.asarray(x) for _, _, x in p(t, voice='@VOICE@', speed=0.95)]); a = a * min(6.0, 0.057 / max(1e-4, float(np.sqrt(np.mean(a ** 2)))))
+            a = np.concatenate([np.asarray(x) for _, _, x in p(t.replace('व्हाट्सऐप', 'वॉट्स ऐप'), voice='@VOICE@', speed=0.95)]); a = a * min(6.0, 0.057 / max(1e-4, float(np.sqrt(np.mean(a ** 2)))))
             sf.write('/content/b.wav', np.clip(np.concatenate([pad, a, pad]), -0.95, 0.95), 24000)
             subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', '/content/b.wav', '-c:a', 'libmp3lame', '-b:a', '56k', '%s/hi/%s.mp3' % (O, i)], check=True)
             rep[i] = dict(say=t, file='hi/%s.mp3' % i, ok=True, voice='backup')

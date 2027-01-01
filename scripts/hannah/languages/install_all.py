@@ -34,5 +34,8 @@ with tempfile.TemporaryDirectory() as tmp:
         print(lang, kept[lang], 'of', len(LINES))
     print(sum(kept.values()), 'recordings')
     if '--go' in sys.argv and kept:
-        subprocess.run(['rsync', '-rtz', '--chmod=D750,F640', '-e', 'ssh -p %s -i %s -o BatchMode=yes' % (PORT, KEY), tmp + '/', SERVER + ':' + FOLDER + '/'], check=True)
+        for d, _, files in os.walk(tmp):
+            os.chmod(d, 0o750)
+            for f in files: os.chmod(os.path.join(d, f), 0o640)
+        subprocess.run(['rsync', '-rtpz', '-e', 'ssh -p %s -i %s -o BatchMode=yes' % (PORT, KEY), tmp + '/', SERVER + ':' + FOLDER + '/'], check=True)
         print('installed on the server')
